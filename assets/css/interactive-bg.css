@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Joitex Fiber • 3D Interactive Background & Ambient Glow Styles
+   - Colors engineered directly from Joitex Fiber brand identity:
+     * Corporate Crimson Red: #FC012E
+     * Deep Midnight Navy: #000734 / Royal Blue: #1E40AF
+   ========================================================================== */
+
+/* Fullscreen Background 3D Canvas */
+.bg-pattern-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: auto;
+}
+
+/* Floating 3D Ambient Brand Orbs */
+.ambient-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+    animation: floatAmbientOrb 22s ease-in-out infinite alternate;
+}
+
+/* Orb 1: Primary Company Crimson Red */
+.orb-1 {
+    width: 540px;
+    height: 540px;
+    background: rgba(252, 1, 46, 0.16);
+    top: -120px;
+    left: -120px;
+}
+
+/* Orb 2: Deep Midnight Navy / Royal Blue */
+.orb-2 {
+    width: 480px;
+    height: 480px;
+    background: rgba(30, 58, 138, 0.18);
+    bottom: -100px;
+    right: -100px;
+    animation-delay: -8s;
+}
+
+/* Orb 3: Subtle Radiant Crimson Highlight */
+.orb-3 {
+    width: 380px;
+    height: 380px;
+    background: rgba(252, 1, 46, 0.11);
+    top: 32%;
+    left: 62%;
+    animation-delay: -15s;
+}
+
+/* Dark Theme Specular Glow Boost */
+.dark .orb-1,
+[data-theme="dark"] .orb-1 {
+    background: rgba(252, 1, 46, 0.26);
+}
+
+.dark .orb-2,
+[data-theme="dark"] .orb-2 {
+    background: rgba(37, 99, 235, 0.22);
+}
+
+.dark .orb-3,
+[data-theme="dark"] .orb-3 {
+    background: rgba(252, 1, 46, 0.16);
+}
+
+@keyframes floatAmbientOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(65px, 50px) scale(1.12); }
+    100% { transform: translate(-50px, 80px) scale(0.92); }
+}

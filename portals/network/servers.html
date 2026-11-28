@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infrastructure Servers - Joitex Fiber</title>
+    <!-- Joitex Fiber Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <style>
+        .server-card {
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #6366f1;
+            padding: 1.1rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .server-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+        .server-card.status-online { border-left-color: #10b981; }
+        .server-card.status-offline { border-left-color: #ef4444; }
+        .server-card.status-maintenance { border-left-color: #f59e0b; }
+        [data-theme="dark"] .server-card {
+            background: #111a2e;
+            border-color: #1d2943;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        [data-theme="dark"] .server-card:hover {
+            border-color: #2563eb;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        .server-role-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e0e7ff;
+            color: #4338ca;
+            border: 1px solid #c7d2fe;
+        }
+        [data-theme="dark"] .server-role-pill {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            border-color: rgba(165, 180, 252, 0.3);
+        }
+
+        .spec-badge {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+        [data-theme="dark"] .spec-badge {
+            background: #1e293b;
+            color: #cbd5e1;
+            border-color: #334155;
+        }
+
+        .status-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .status-pulse-online {
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+        .status-pulse-offline {
+            background: #ef4444;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulse-red 1.5s infinite;
+        }
+        .status-pulse-maint {
+            background: #f59e0b;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .status-beacon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .status-beacon-pill .beacon-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+            animation: pulse-green 1.8s infinite;
+        }
+        .status-beacon-pill.active {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        [data-theme="dark"] .status-beacon-pill.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #4ade80;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .noc-hud-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 992px) {
+            .noc-hud-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 576px) {
+            .noc-hud-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .noc-hud-cell {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.65rem 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .noc-hud-cell:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+        [data-theme="dark"] .noc-hud-cell {
+            background: #13203a;
+            border-color: #1d2943;
+        }
+        .noc-hud-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .noc-hud-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .noc-hud-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .network-filter-toolbar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        [data-theme="dark"] .network-filter-toolbar {
+            background: #0b1120;
+            border-color: #1d2943;
+        }
+
+        .server-spec-console {
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            margin: 0.75rem 0;
+        }
+        [data-theme="dark"] .server-spec-console {
+            background: #0b1120;
+            border-color: #1d2943;
+        }
+
+        .network-tech-table thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .network-tech-table tbody td {
+            padding: 0.60rem 0.85rem;
+            font-size: 0.77rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        [data-theme="dark"] .network-tech-table thead th {
+            background: #13203a;
+            color: #8e9db5;
+            border-bottom-color: #1d2943;
+        }
+        [data-theme="dark"] .network-tech-table tbody tr:hover {
+            background: #182b4d;
+        }
+        [data-theme="dark"] .network-tech-table tbody td {
+            border-bottom-color: #16223b;
+            color: #ffffff;
+        }
+
+        .alert-down {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Network Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>NOC Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="olt-details.html" class="nav-link">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>OLT & ONU Diagnostics</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="switches.html" class="nav-link">
+                            <i class="bi bi-hdd-stack"></i>
+                            <span>Switches</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mikrotik-ccr.html" class="nav-link">
+                            <i class="bi bi-router"></i>
+                            <span>MikroTik CCR</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="servers.html" class="nav-link active">
+                            <i class="bi bi-server"></i>
+                            <span>Servers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="leased-lines.html" class="nav-link">
+                            <i class="bi bi-broadcast-pin"></i>
+                            <span>Leased Lines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ip-management.html" class="nav-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>IPAM & Subnets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gis-map.html" class="nav-link">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>GIS &amp; Fiber Map</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="downtime.html" class="nav-link">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime & Incidents</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Services</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="services.html" class="nav-link">
+                            <i class="bi bi-cloud-check"></i>
+                            <span>External Services</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="notifications.html" class="nav-link">
+                            <i class="bi bi-sliders text-danger"></i>
+                            <span>Notification Policy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item active">Servers</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">NA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">Network Admin</div>
+                            <div class="user-role">Network Admin</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="content-header mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h1 class="content-title mb-0">Infrastructure Servers</h1>
+                            <span class="status-beacon-pill active"><span class="beacon-dot"></span> Core Virtualization &amp; AAA Fabric</span>
+                        </div>
+                        <p class="content-subtitle mb-0">RADIUS AAA, DNS Resolvers, Core Databases, and Bare-Metal Hypervisors</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllServers" onclick="pingAllServers()">
+                            <i class="bi bi-broadcast"></i><span>Ping All Servers</span>
+                        </button>
+                        <a href="ip-management.html" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5">
+                            <i class="bi bi-diagram-3"></i><span>IP Management</span>
+                        </a>
+                        <button class="btn btn-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="openAddServerModal()">
+                            <i class="bi bi-plus-circle"></i><span>Add Server</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Down Servers Alert Banner -->
+            <div id="serversDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                    <div>
+                        <strong>Server Alert:</strong> <span id="serversDownCount">0 Servers are</span> OFFLINE / DOWN and not responding to pings!
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineServers()">Show Offline Only</button>
+                    <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="pingAllServers()"><i class="bi bi-arrow-repeat me-1"></i>Recheck All</button>
+                </div>
+            </div>
+
+            <!-- Standardized 4-Cell Telemetry HUD Grid -->
+            <div class="noc-hud-grid">
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label">Total Servers</div>
+                        <div class="noc-hud-value text-dark" id="statTotalServers">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-slate-100 text-slate-700">
+                        <i class="bi bi-server"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-success">Active Online</div>
+                        <div class="noc-hud-value text-success" id="statOnlineServers">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-success-subtle text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-danger">Servers Offline / Down</div>
+                        <div class="noc-hud-value text-danger" id="statOfflineServers">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-danger-subtle text-danger">
+                        <i class="bi bi-exclamation-octagon"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-primary">RADIUS &amp; Core AAA</div>
+                        <div class="noc-hud-value text-primary" id="statRadiusServers">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-primary-subtle text-primary">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Single-Line Filter & Control Toolbar -->
+            <div class="network-filter-toolbar">
+                <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
+                    <div class="input-group input-group-sm" style="max-width: 280px; min-width: 200px;">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="serverSearchInput" placeholder="Search server hostname, IP, role, OS..." onkeyup="filterServers()">
+                    </div>
+                    <select class="form-select form-select-sm" id="serverRoleFilter" onchange="filterServers()" style="width: auto; min-width: 160px;">
+                        <option value="">All Roles</option>
+                        <option value="RADIUS Server">RADIUS / AAA Server</option>
+                        <option value="DNS Server">DNS Server</option>
+                        <option value="Web Server">Web / Portal Server</option>
+                        <option value="Database Server">Database Server</option>
+                        <option value="Monitoring / NMS">Monitoring / NMS</option>
+                        <option value="Virtualization Host">Virtualization Host</option>
+                        <option value="Storage / NAS">Storage / NAS</option>
+                        <option value="Core Router">Core Router / CHR</option>
+                    </select>
+                    <select class="form-select form-select-sm" id="serverStatusFilter" onchange="filterServers()" style="width: auto; min-width: 130px;">
+                        <option value="">All Statuses</option>
+                        <option value="ONLINE">Online</option>
+                        <option value="OFFLINE">Offline</option>
+                        <option value="MAINTENANCE">Maintenance</option>
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="resetServerFilters()" title="Reset Filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary active" id="btnServerGrid" onclick="setServerView('grid')" title="Grid View">
+                            <i class="bi bi-grid-fill"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btnServerTable" onclick="setServerView('table')" title="Table View">
+                            <i class="bi bi-table"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Servers Grid View Container -->
+            <div id="serversGridWrap">
+                <div class="row g-3" id="serversGridContainer">
+                    <div class="col-12 text-center p-5 text-muted">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Loading servers...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Servers Table View Container -->
+            <div id="serversTableWrap" style="display: none;">
+                <div class="card border shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table network-tech-table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Server Identity</th>
+                                    <th>Primary IP</th>
+                                    <th>Role &amp; Fabric</th>
+                                    <th>OS &amp; Platform</th>
+                                    <th>Hardware Specs</th>
+                                    <th>Location / Site</th>
+                                    <th>Live Status &amp; Ping</th>
+                                    <th>Next Ping</th>
+                                    <th class="text-end pe-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="serversTableBody">
+                                <tr><td colspan="9" class="text-center p-4 text-muted">Loading servers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add / Edit Server Modal -->
+    <div class="modal fade" id="serverModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <form id="serverForm" onsubmit="handleSaveServer(event)">
+                    <input type="hidden" id="serverModalId">
+                    <div class="modal-header bg-slate-900 text-white">
+                        <h5 class="modal-title fw-bold text-white" id="serverModalTitle">
+                            <i class="bi bi-server me-2"></i>Add Infrastructure Server
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Server Hostname / Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="srvName" placeholder="e.g. SRV-RADIUS-Primary" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Primary IP Address <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="srvIp" placeholder="e.g. 10.100.1.20" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Server Role <span class="text-danger">*</span></label>
+                                <select class="form-select" id="srvRole">
+                                    <option value="RADIUS Server" selected>RADIUS / AAA Server (FreeRADIUS)</option>
+                                    <option value="DNS Server">DNS Server (BIND / PowerDNS)</option>
+                                    <option value="Web Server">Web / Portal Server (Nginx / Apache)</option>
+                                    <option value="Database Server">Database Server (PostgreSQL / MySQL)</option>
+                                    <option value="Monitoring / NMS">Monitoring / NMS (Zabbix / Prometheus)</option>
+                                    <option value="Virtualization Host">Virtualization Host (Proxmox VE / ESXi)</option>
+                                    <option value="Storage / NAS">Storage / NAS (TrueNAS / Ceph)</option>
+                                    <option value="Core Router">Core Router / CHR (Mikrotik Cloud Hosted)</option>
+                                    <option value="DHCP Server">DHCP Server / Kea</option>
+                                    <option value="Other">Other Server</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Operating System / Platform</label>
+                                <select class="form-select" id="srvOs">
+                                    <option value="Ubuntu 22.04 LTS" selected>Ubuntu 22.04 LTS</option>
+                                    <option value="Ubuntu 24.04 LTS">Ubuntu 24.04 LTS</option>
+                                    <option value="Debian 12 Bookworm">Debian 12 Bookworm</option>
+                                    <option value="Rocky Linux 9">Rocky Linux 9</option>
+                                    <option value="CentOS 7 / 8">CentOS 7 / 8 Stream</option>
+                                    <option value="Proxmox VE 8">Proxmox VE 8</option>
+                                    <option value="Windows Server 2022">Windows Server 2022</option>
+                                    <option value="RouterOS v7 (CHR)">RouterOS v7 (CHR)</option>
+                                    <option value="Other OS">Other OS</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">CPU Specs</label>
+                                <input type="text" class="form-control" id="srvCpu" placeholder="e.g. 16 vCPU AMD EPYC">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">RAM Memory</label>
+                                <input type="text" class="form-control" id="srvRam" placeholder="e.g. 64 GB DDR4">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Storage / Disk</label>
+                                <input type="text" class="form-control" id="srvDisk" placeholder="e.g. 2TB NVMe RAID-1">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Hardware Brand / Vendor</label>
+                                <input type="text" class="form-control" id="srvVendor" placeholder="e.g. Dell PowerEdge R740">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Location / Data Center</label>
+                                <input type="text" class="form-control" id="srvLocation" placeholder="e.g. Pune DC - Rack A3">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Operational Status</label>
+                                <select class="form-select" id="srvStatus">
+                                    <option value="ONLINE" selected>ONLINE</option>
+                                    <option value="OFFLINE">OFFLINE</option>
+                                    <option value="MAINTENANCE">MAINTENANCE</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Site Name</label>
+                                <input type="text" class="form-control" id="srvSite" placeholder="e.g. Primary Datacenter">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Serial Number / Asset Tag</label>
+                                <input type="text" class="form-control" id="srvSerial" placeholder="e.g. SRV-ASSET-0091">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Description / Purpose Notes</label>
+                                <textarea class="form-control" id="srvDesc" rows="2" placeholder="Describe services hosted or maintenance scope"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary fw-semibold" id="btnSaveServer">
+                            <i class="bi bi-check2-circle me-1"></i>Save Server
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/portal-switcher.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        function getAuthToken() {
+            if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
+            try {
+                const sess = JSON.parse(localStorage.getItem('joitex_session') || sessionStorage.getItem('joitex_session') || '{}');
+                return sess.token || (sess.user && sess.user.token) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getAuthHeaders(extra = {}) {
+            const token = getAuthToken();
+            const headers = { ...extra };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            return headers;
+        }
+
+        let allServers = [];
+        let currentServerView = localStorage.getItem('servers_view') || 'grid';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && typeof auth.protectPage === 'function') {
+                auth.protectPage(['network', 'admin']);
+            }
+            const user = (typeof auth !== 'undefined' && typeof auth.getCurrentUser === 'function') ? auth.getCurrentUser() : null;
+            if (user && document.getElementById('userName')) {
+                document.getElementById('userName').textContent = user.name || 'Network Admin';
+            }
+            await loadServers();
+            setServerView(currentServerView);
+
+            // Automatic live ICMP status: trigger immediate check on load and every 15 seconds
+            triggerAutoPingServers(true);
+            if (!autoPingSrvInterval) {
+                autoPingSrvInterval = setInterval(() => {
+                    triggerAutoPingServers(true);
+                }, 15000);
+            }
+        });
+
+        let autoPingSrvInterval = null;
+        let isAutoPingingSrv = false;
+
+        async function triggerAutoPingServers(silent = true) {
+            if (isAutoPingingSrv || !allServers || allServers.length === 0) return;
+            isAutoPingingSrv = true;
+            try {
+                const res = await fetch('/api/network/servers/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    await loadServers(true);
+                }
+            } catch (err) {
+                console.debug('[Servers Auto-Ping] tick deferred:', err);
+            } finally {
+                isAutoPingingSrv = false;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function copyTextToClipboard(text, btn) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                if (btn) {
+                    const originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check2 text-success" style="font-size: 0.75rem;"></i>';
+                    setTimeout(() => { btn.innerHTML = originalHtml; }, 1200);
+                }
+            }).catch(err => {
+                console.error('Clipboard copy failed:', err);
+            });
+        }
+
+        async function loadServers(silent = false) {
+            try {
+                const res = await fetch('/api/network/servers', {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    allServers = await res.json();
+                    updateServerStats(allServers);
+                    filterServers();
+                } else if (!silent) {
+                    Toast.error('Failed to load servers');
+                }
+            } catch (err) {
+                console.error(err);
+                if (!silent) Toast.error('Network error loading servers');
+            }
+        }
+
+        function updateServerStats(list) {
+            const total = list.length;
+            const online = list.filter(s => (s.status || '').toUpperCase() === 'ONLINE').length;
+            const offline = list.filter(s => (s.status || '').toUpperCase() !== 'ONLINE').length;
+            const radius = list.filter(s => (s.role || '').toLowerCase().includes('radius')).length;
+
+            document.getElementById('statTotalServers').textContent = total;
+            document.getElementById('statOnlineServers').textContent = online;
+            document.getElementById('statOfflineServers').textContent = offline;
+            document.getElementById('statRadiusServers').textContent = radius;
+
+            const downAlert = document.getElementById('serversDownAlert');
+            const downCountSpan = document.getElementById('serversDownCount');
+            if (downAlert && downCountSpan) {
+                if (offline > 0) {
+                    downCountSpan.textContent = `${offline} ${offline === 1 ? 'Server is' : 'Servers are'}`;
+                    downAlert.classList.remove('d-none');
+                } else {
+                    downAlert.classList.add('d-none');
+                }
+            }
+        }
+
+        function filterOnlyOfflineServers() {
+            const statusSelect = document.getElementById('serverStatusFilter');
+            if (statusSelect) {
+                statusSelect.value = 'OFFLINE';
+                filterServers();
+            }
+        }
+
+        function setServerView(view) {
+            currentServerView = view;
+            localStorage.setItem('servers_view', view);
+            const btnGrid = document.getElementById('btnServerGrid');
+            const btnTable = document.getElementById('btnServerTable');
+            const gridWrap = document.getElementById('serversGridWrap');
+            const tableWrap = document.getElementById('serversTableWrap');
+
+            if (view === 'grid') {
+                btnGrid.classList.add('active');
+                btnTable.classList.remove('active');
+                gridWrap.style.display = 'block';
+                tableWrap.style.display = 'none';
+            } else {
+                btnTable.classList.add('active');
+                btnGrid.classList.remove('active');
+                gridWrap.style.display = 'none';
+                tableWrap.style.display = 'block';
+            }
+        }
+
+        function filterServers() {
+            const query = (document.getElementById('serverSearchInput')?.value || '').trim().toLowerCase();
+            const roleFilter = document.getElementById('serverRoleFilter')?.value;
+            const statusFilter = document.getElementById('serverStatusFilter')?.value;
+
+            let filtered = allServers.filter(s => {
+                const matchRole = !roleFilter || (s.role && s.role.toLowerCase().includes(roleFilter.toLowerCase()));
+                const matchStatus = !statusFilter || (s.status && s.status.toUpperCase() === statusFilter.toUpperCase());
+                const matchQuery = !query ||
+                    (s.name && s.name.toLowerCase().includes(query)) ||
+                    (s.ip_address && s.ip_address.toLowerCase().includes(query)) ||
+                    (s.role && s.role.toLowerCase().includes(query)) ||
+                    (s.os_platform && s.os_platform.toLowerCase().includes(query)) ||
+                    (s.location && s.location.toLowerCase().includes(query)) ||
+                    (s.site && s.site.toLowerCase().includes(query));
+
+                return matchRole && matchStatus && matchQuery;
+            });
+
+            renderServers(filtered);
+        }
+
+        function resetServerFilters() {
+            if (document.getElementById('serverSearchInput')) document.getElementById('serverSearchInput').value = '';
+            if (document.getElementById('serverRoleFilter')) document.getElementById('serverRoleFilter').value = '';
+            if (document.getElementById('serverStatusFilter')) document.getElementById('serverStatusFilter').value = '';
+            filterServers();
+        }
+
+        function renderServers(list) {
+            const gridContainer = document.getElementById('serversGridContainer');
+            const tableBody = document.getElementById('serversTableBody');
+
+            if (!list.length) {
+                const emptyHtml = `
+                    <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
+                        <i class="bi bi-server fs-1 text-muted d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No Infrastructure Servers Found</h5>
+                        <p class="text-muted small">Add your RADIUS authentication servers, DNS systems, or core virtualization hosts.</p>
+                        <button class="btn btn-sm btn-primary mt-2" onclick="openAddServerModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Server
+                        </button>
+                    </div>`;
+                if (gridContainer) gridContainer.innerHTML = emptyHtml;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No servers found matching criteria.</td></tr>`;
+                return;
+            }
+
+            // Render Grid
+            if (gridContainer) {
+                gridContainer.innerHTML = list.map(s => {
+                    const isOnline = (s.status || '').toUpperCase() === 'ONLINE';
+                    const isMaint = (s.status || '').toUpperCase() === 'MAINTENANCE';
+                    const statusCls = isOnline ? 'status-online' : (isMaint ? 'status-maintenance' : 'status-offline');
+                    const badgeCls = isOnline ? 'bg-success-subtle text-success border border-success' : (isMaint ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                    const pulseCls = isOnline ? 'status-pulse-online' : (isMaint ? 'status-pulse-maint' : 'status-pulse-offline');
+                    const pingMs = (s.last_response_time_ms !== null && s.last_response_time_ms !== undefined && s.last_response_time_ms > 0) ? `${s.last_response_time_ms} ms` : null;
+
+                    return `
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="server-card ${statusCls} h-100 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="overflow-hidden me-2">
+                                    <div class="d-flex align-items-center gap-1.5 mb-0.5">
+                                        <i class="bi bi-server text-primary fs-5"></i>
+                                        <h6 class="fw-bold text-dark mb-0 text-truncate" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</h6>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                        <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">${escapeHtml(s.vendor || 'Host')} ${escapeHtml(s.model || '')}</span>
+                                        ${s.serial_number ? `<span class="text-muted font-monospace" style="font-size: 0.68rem;">SN: ${escapeHtml(s.serial_number)}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <span class="badge ${badgeCls} px-2 py-1 d-inline-flex align-items-center">
+                                        <span class="status-pulse ${pulseCls}"></span>${escapeHtml(s.status || 'OFFLINE')}
+                                    </span>
+                                    ${pingMs ? `<div class="mt-1"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="server-spec-console">
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Primary IP:</span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <code class="fw-bold text-primary font-monospace" style="font-size: 0.82rem;">${escapeHtml(s.ip_address)}</code>
+                                        <button class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="copyTextToClipboard('${escapeHtml(s.ip_address)}', this)" title="Copy IP">
+                                            <i class="bi bi-clipboard" style="font-size: 0.75rem;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Server Role:</span>
+                                    <span class="server-role-pill">${escapeHtml(s.role || 'Server')}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">OS / Platform:</span>
+                                    <span class="spec-badge font-monospace">${escapeHtml(s.os_platform || 'Linux')}</span>
+                                </div>
+                                ${(s.cpu_specs || s.ram_specs || s.disk_specs) ? `
+                                <div class="d-flex align-items-center gap-1.5 mt-1.5 pt-1.5 border-top text-muted font-monospace" style="font-size: 0.70rem;">
+                                    ${s.cpu_specs ? `<span><i class="bi bi-cpu me-0.5 text-secondary"></i>${escapeHtml(s.cpu_specs)}</span>` : ''}
+                                    ${s.ram_specs ? `<span class="text-muted">&bull;</span><span><i class="bi bi-memory me-0.5 text-secondary"></i>${escapeHtml(s.ram_specs)}</span>` : ''}
+                                    ${s.disk_specs ? `<span class="text-muted">&bull;</span><span><i class="bi bi-hdd me-0.5 text-secondary"></i>${escapeHtml(s.disk_specs)}</span>` : ''}
+                                </div>` : ''}
+                            </div>
+
+                            <!-- Live Polling / Ping Countdown -->
+                            <div class="d-flex justify-content-between align-items-center py-1 px-2 mb-2 rounded bg-light border schedule-row"
+                                 data-next-poll="${s.next_ping_poll || s.next_health_poll || ''}"
+                                 data-last-poll="${s.last_ping_poll || s.last_polled_at || ''}"
+                                 style="font-size: 0.72rem;">
+                                <span class="text-secondary fw-semibold"><i class="bi bi-broadcast me-1"></i>Live Polling (15s):</span>
+                                <div>
+                                    <span class="text-muted me-1">Last: <span class="last-poll-text">-</span></span>
+                                    <span class="badge bg-primary-subtle text-primary border font-monospace"><span class="countdown-sec">--</span>s</span>
+                                </div>
+                            </div>
+
+                            <div class="small text-muted mb-2 px-1 d-flex align-items-center gap-1 text-truncate" title="${escapeHtml(s.location || s.site || 'Data Center')}">
+                                <i class="bi bi-geo-alt text-danger"></i>
+                                <span class="text-truncate">${escapeHtml(s.location || s.site || 'Data Center')}</span>
+                            </div>
+
+                            ${s.description ? `<p class="small text-muted mb-2.5 px-1 text-truncate" title="${escapeHtml(s.description)}">${escapeHtml(s.description)}</p>` : ''}
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 mt-auto border-top">
+                                <div class="d-flex gap-1 align-items-center">
+                                    <button class="btn btn-sm btn-outline-primary py-0.5 px-2.5 d-flex align-items-center gap-1" id="btnPingSrv_${s.id}" onclick="pingSingleServer(${s.id})" title="Check Online/Offline Status">
+                                        <i class="bi bi-activity"></i><span>Ping</span>
+                                    </button>
+                                    <a href="ip-management.html" class="btn btn-sm btn-light border py-0.5 px-2" title="View in IPAM">
+                                        <i class="bi bi-diagram-3"></i>
+                                    </a>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="editServer(${s.id})" title="Edit Server"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteServer(${s.id}, '${escapeHtml(s.name)}')" title="Delete Server"><i class="bi bi-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Render Table
+            if (tableBody) {
+                tableBody.innerHTML = list.map(s => {
+                    const isOnline = (s.status || '').toUpperCase() === 'ONLINE';
+                    const isMaint = (s.status || '').toUpperCase() === 'MAINTENANCE';
+                    const badgeCls = isOnline ? 'bg-success-subtle text-success border border-success' : (isMaint ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                    const pulseCls = isOnline ? 'status-pulse-online' : (isMaint ? 'status-pulse-maint' : 'status-pulse-offline');
+                    const pingMs = (s.last_response_time_ms !== null && s.last_response_time_ms !== undefined && s.last_response_time_ms > 0) ? `${s.last_response_time_ms} ms` : null;
+
+                    return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-server text-primary fs-5"></i>
+                                <div>
+                                    <div class="fw-bold text-dark">${escapeHtml(s.name)}</div>
+                                    ${s.serial_number ? `<small class="text-muted font-monospace" style="font-size: 0.7rem;">SN: ${escapeHtml(s.serial_number)}</small>` : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <code class="font-monospace text-primary fw-bold">${escapeHtml(s.ip_address)}</code>
+                                <button class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="copyTextToClipboard('${escapeHtml(s.ip_address)}', this)" title="Copy IP">
+                                    <i class="bi bi-clipboard" style="font-size: 0.72rem;"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td><span class="server-role-pill">${escapeHtml(s.role || 'Server')}</span></td>
+                        <td><span class="spec-badge font-monospace">${escapeHtml(s.os_platform || '-')}</span></td>
+                        <td>
+                            <div class="font-monospace text-muted" style="font-size: 0.72rem;">
+                                ${escapeHtml(s.cpu_specs || '')} ${escapeHtml(s.ram_specs || '')}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-truncate" style="max-width: 160px;" title="${escapeHtml(s.location || s.site || '-')}">
+                                <i class="bi bi-geo-alt text-danger me-1"></i>${escapeHtml(s.location || s.site || '-')}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge ${badgeCls} d-inline-flex align-items-center">
+                                <span class="status-pulse ${pulseCls}"></span>${escapeHtml(s.status || 'OFFLINE')}
+                            </span>
+                            ${pingMs ? `<div class="mt-0.5"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                        </td>
+                        <td>
+                            <div class="schedule-row" data-next-poll="${s.next_ping_poll || s.next_health_poll || ''}" data-last-poll="${s.last_ping_poll || s.last_polled_at || ''}">
+                                <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.72rem;">
+                                    <i class="bi bi-clock me-1 text-secondary"></i><span class="countdown-sec">--</span>s
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-end pe-3 text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn btn-sm btn-outline-primary py-0.5 px-2" id="btnPingSrvTable_${s.id}" onclick="pingSingleServer(${s.id})" title="Ping Server">
+                                    <i class="bi bi-activity"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary py-0.5 px-2" onclick="editServer(${s.id})"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger py-0.5 px-2" onclick="deleteServer(${s.id}, '${escapeHtml(s.name)}')"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+            tickServerCountdowns();
+        }
+
+        function tickServerCountdowns() {
+            const now = Date.now();
+            document.querySelectorAll('.schedule-row').forEach(el => {
+                const nextIso = el.getAttribute('data-next-poll');
+                const lastIso = el.getAttribute('data-last-poll');
+                const secEl = el.querySelector('.countdown-sec');
+                const lastEl = el.querySelector('.last-poll-text');
+
+                if (secEl) {
+                    if (!nextIso) {
+                        secEl.textContent = '--';
+                    } else {
+                        const target = new Date(nextIso.endsWith('Z') ? nextIso : nextIso + 'Z').getTime();
+                        const diffSec = Math.max(0, Math.round((target - now) / 1000));
+                        secEl.textContent = diffSec > 0 ? diffSec : 'Due';
+                        if (diffSec === 0) {
+                            secEl.className = 'countdown-sec fw-bold text-warning';
+                        }
+                    }
+                }
+                if (lastEl && lastIso) {
+                    const diffAgo = Math.max(0, Math.round((now - new Date(lastIso).getTime()) / 1000));
+                    lastEl.textContent = diffAgo < 60 ? `${diffAgo}s ago` : `${Math.floor(diffAgo / 60)}m ago`;
+                }
+            });
+        }
+        setInterval(tickServerCountdowns, 1000);
+
+        async function pingSingleServer(id) {
+            const btn = document.getElementById(`btnPingSrv_${id}`);
+            const btnTable = document.getElementById(`btnPingSrvTable_${id}`);
+            const setBtnLoading = (loading) => {
+                if (btn) {
+                    btn.disabled = loading;
+                    btn.innerHTML = loading ? '<span class="spinner-border spinner-border-sm"></span>' : '<i class="bi bi-activity me-1"></i>Ping';
+                }
+                if (btnTable) {
+                    btnTable.disabled = loading;
+                    btnTable.innerHTML = loading ? '<span class="spinner-border spinner-border-sm"></span>' : '<i class="bi bi-activity me-1"></i>Ping';
+                }
+            };
+            setBtnLoading(true);
+
+            try {
+                const res = await fetch(`/api/network/servers/${id}/ping`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const idx = allServers.findIndex(s => s.id === id);
+                    if (idx !== -1) {
+                        allServers[idx].status = data.status;
+                        allServers[idx].last_response_time_ms = data.latency_ms;
+                    }
+                    updateServerStats(allServers);
+                    filterServers();
+
+                    if (data.status === 'ONLINE') {
+                        Toast.success(`${data.name} is ONLINE (${data.latency_ms} ms)`);
+                    } else {
+                        Toast.error(`${data.name} is DOWN / OFFLINE (${data.message || 'No response'})`);
+                    }
+                } else {
+                    Toast.error(data.error || 'Failed to ping server');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error executing ping');
+            } finally {
+                setBtnLoading(false);
+            }
+        }
+
+        async function pingAllServers() {
+            const btn = document.getElementById('btnPingAllServers');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+            }
+
+            try {
+                const res = await fetch('/api/network/servers/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    Toast.success(`Ping Complete: ${data.online} Online, ${data.offline} Offline (Total: ${data.total})`);
+                    await loadServers();
+                } else {
+                    Toast.error(data.error || 'Failed to ping all servers');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error during ping-all');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            }
+        }
+
+        function openAddServerModal() {
+            document.getElementById('serverModalId').value = '';
+            document.getElementById('serverModalTitle').innerHTML = '<i class="bi bi-server me-2"></i>Add Infrastructure Server';
+            document.getElementById('srvName').value = '';
+            document.getElementById('srvIp').value = '';
+            document.getElementById('srvRole').value = 'RADIUS Server';
+            document.getElementById('srvOs').value = 'Ubuntu 22.04 LTS';
+            document.getElementById('srvCpu').value = '';
+            document.getElementById('srvRam').value = '';
+            document.getElementById('srvDisk').value = '';
+            document.getElementById('srvVendor').value = '';
+            document.getElementById('srvLocation').value = '';
+            document.getElementById('srvSite').value = '';
+            document.getElementById('srvStatus').value = 'ONLINE';
+            document.getElementById('srvSerial').value = '';
+            document.getElementById('srvDesc').value = '';
+
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('serverModal'));
+            modal.show();
+        }
+
+        async function editServer(id) {
+            try {
+                const res = await fetch(`/api/network/servers/${id}`, {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    const s = await res.json();
+                    document.getElementById('serverModalId').value = s.id;
+                    document.getElementById('serverModalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Edit Infrastructure Server';
+                    document.getElementById('srvName').value = s.name || '';
+                    document.getElementById('srvIp').value = s.ip_address || '';
+                    document.getElementById('srvRole').value = s.role || 'RADIUS Server';
+                    document.getElementById('srvOs').value = s.os_platform || 'Ubuntu 22.04 LTS';
+                    document.getElementById('srvCpu').value = s.cpu_specs || '';
+                    document.getElementById('srvRam').value = s.ram_specs || '';
+                    document.getElementById('srvDisk').value = s.disk_specs || '';
+                    document.getElementById('srvVendor').value = s.vendor || '';
+                    document.getElementById('srvLocation').value = s.location || '';
+                    document.getElementById('srvSite').value = s.site || '';
+                    document.getElementById('srvStatus').value = s.status || 'ONLINE';
+                    document.getElementById('srvSerial').value = s.serial_number || '';
+                    document.getElementById('srvDesc').value = s.description || '';
+
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('serverModal')).show();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleSaveServer(e) {
+            e.preventDefault();
+            const id = document.getElementById('serverModalId')?.value;
+            const payload = {
+                name: document.getElementById('srvName').value.trim(),
+                ip_address: document.getElementById('srvIp').value.trim(),
+                role: document.getElementById('srvRole').value,
+                os_platform: document.getElementById('srvOs').value,
+                cpu_specs: document.getElementById('srvCpu').value.trim(),
+                ram_specs: document.getElementById('srvRam').value.trim(),
+                disk_specs: document.getElementById('srvDisk').value.trim(),
+                vendor: document.getElementById('srvVendor').value.trim(),
+                location: document.getElementById('srvLocation').value.trim(),
+                site: document.getElementById('srvSite').value.trim(),
+                status: document.getElementById('srvStatus').value,
+                serial_number: document.getElementById('srvSerial').value.trim(),
+                description: document.getElementById('srvDesc').value.trim()
+            };
+
+            const btn = document.getElementById('btnSaveServer');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+            try {
+                const url = id ? `/api/network/servers/${id}` : '/api/network/servers';
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    Toast.success(id ? 'Server updated' : 'Server added successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('serverModal'))?.hide();
+                    await loadServers();
+                } else {
+                    Toast.error(data.error || 'Failed to save server');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error saving server');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        async function deleteServer(id, name) {
+            if (confirm(`Are you sure you want to delete server "${name}"?`)) {
+                try {
+                    const res = await fetch(`/api/network/servers/${id}`, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        Toast.success('Server deleted successfully');
+                        await loadServers();
+                    } else {
+                        Toast.error(data.error || 'Failed to delete server');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    Toast.error('Network error deleting server');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

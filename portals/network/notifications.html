@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Notification Policy - Joitex Fiber IVM</title>
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/notification-policy.css?v=2.6.0">
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Operations</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>NOC Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="olt-details.html" class="nav-link">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>OLT Management</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="switches.html" class="nav-link">
+                            <i class="bi bi-hdd-stack"></i>
+                            <span>Switches</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mikrotik-ccr.html" class="nav-link">
+                            <i class="bi bi-router"></i>
+                            <span>MikroTik CCR</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="servers.html" class="nav-link">
+                            <i class="bi bi-server"></i>
+                            <span>Servers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="leased-lines.html" class="nav-link">
+                            <i class="bi bi-broadcast-pin"></i>
+                            <span>Leased Lines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ip-management.html" class="nav-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>IPAM &amp; Subnets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gis-map.html" class="nav-link">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>GIS &amp; Fiber Map</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="downtime.html" class="nav-link">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime &amp; Logs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="alerts.html" class="nav-link">
+                            <i class="bi bi-bell"></i>
+                            <span>Active Alerts</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">System &amp; Policy</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="services.html" class="nav-link">
+                            <i class="bi bi-cpu"></i>
+                            <span>External Services</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="notifications.html" class="nav-link active">
+                            <i class="bi bi-sliders"></i>
+                            <span>Notification Policy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="header-action d-lg-none me-2" id="mobileMenuToggle"><i class="bi bi-list"></i></button>
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item">Policy</li>
+                        <li class="breadcrumb-item active">Notification Policy</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor: pointer;">
+                        <div class="user-avatar bg-primary text-white" id="userAvatar">NOC</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">NOC Engineer</div>
+                            <div class="user-role" id="userRoleBadge">Network Operations</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Header Section -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h1 class="content-title mb-0 fs-5 fw-bold">NOC Incident Alert Policy</h1>
+                    <p class="content-subtitle mb-0 small text-muted">Manage automated fiber cut alarms, OLT &amp; switch reachability alerts, and Telegram broadcasts.</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="NotificationPolicyManager.loadRules()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="NotificationPolicyManager.openCreateRuleModal()">
+                        <i class="bi bi-plus-circle me-1"></i>Add Custom Alert
+                    </button>
+                </div>
+            </div>
+
+            <!-- Compact KPI Metrics Deck (Rule 3) -->
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-3">
+                    <div class="metric-card-compact">
+                        <div>
+                            <div class="metric-title">NOC Rules</div>
+                            <div class="metric-val text-primary" id="statActiveRules">0</div>
+                            <small class="text-muted" style="font-size: 0.65rem;">Active triggers</small>
+                        </div>
+                        <div class="metric-icon-badge bg-primary-subtle text-primary">
+                            <i class="bi bi-diagram-3-fill"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="metric-card-compact">
+                        <div>
+                            <div class="metric-title">Automated Alerts</div>
+                            <div class="metric-val text-danger" id="statAutomatedRules">0</div>
+                            <small class="text-muted" style="font-size: 0.65rem;">Zero-delay outage dispatches</small>
+                        </div>
+                        <div class="metric-icon-badge bg-danger-subtle text-danger">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="metric-card-compact">
+                        <div>
+                            <div class="metric-title">Scheduled Reports</div>
+                            <div class="metric-val text-info" id="statScheduledRules">0</div>
+                            <small class="text-muted" style="font-size: 0.65rem;">Daily network health digests</small>
+                        </div>
+                        <div class="metric-icon-badge bg-info-subtle text-info">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="metric-card-compact">
+                        <div>
+                            <div class="metric-title">Manual Shares</div>
+                            <div class="metric-val text-secondary" id="statManualRules">0</div>
+                            <small class="text-muted" style="font-size: 0.65rem;">Operator advisories</small>
+                        </div>
+                        <div class="metric-icon-badge bg-secondary-subtle text-secondary">
+                            <i class="bi bi-share-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Scope Track -->
+            <div class="mb-3">
+                <div class="scope-track" id="scopeTrack"></div>
+            </div>
+
+            <!-- Policy Matrix Card -->
+            <div class="card mb-3">
+                <div class="card-header compact-toolbar d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold small text-dark"><i class="bi bi-sliders me-1.5 text-primary"></i>NOC Alerts Matrix</span>
+                        <span class="badge bg-secondary-subtle text-secondary font-monospace" id="ruleCounterBadge" style="font-size: 0.68rem;">0 Rules</span>
+                    </div>
+                    <!-- Single-row compact toolbar -->
+                    <div class="d-flex align-items-center gap-2">
+                        <select class="form-select form-select-sm" id="modeFilterSelect" style="width: 120px; font-size: 0.76rem;">
+                            <option value="ALL">All Modes</option>
+                            <option value="AUTOMATED">Automated</option>
+                            <option value="SCHEDULED">Scheduled</option>
+                            <option value="MANUAL">Manual</option>
+                            <option value="DISABLED">Disabled</option>
+                        </select>
+                        <div class="input-group input-group-sm" style="width: 200px;">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="ruleSearchInput" placeholder="Search rules...">
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3" style="min-width: 200px;">Event &amp; Scope</th>
+                                    <th>Trigger</th>
+                                    <th>Channels</th>
+                                    <th style="min-width: 170px;">Recipients</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-3" style="min-width: 100px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rulesTableBody">
+                                <tr><td colspan="6" class="text-center p-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Delivery Logs -->
+            <div class="card">
+                <div class="card-header compact-toolbar d-flex align-items-center justify-content-between" data-bs-toggle="collapse" data-bs-target="#collapseLogs" role="button" aria-expanded="false" style="cursor: pointer;" onclick="NotificationPolicyManager.loadLogs()">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold small text-dark"><i class="bi bi-clock-history me-1.5 text-primary"></i>Recent NOC Delivery Logs</span>
+                        <small class="text-muted" style="font-size: 0.68rem;">Click to view live audit records</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="event.stopPropagation(); NotificationPolicyManager.loadLogs();" title="Refresh Logs">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <i class="bi bi-chevron-down"></i>
+                    </div>
+                </div>
+                <div class="collapse" id="collapseLogs">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-3">Timestamp (IST)</th>
+                                        <th>Event Key</th>
+                                        <th>Channel</th>
+                                        <th>Recipient</th>
+                                        <th>Status</th>
+                                        <th class="pe-3">Operator</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody">
+                                    <tr><td colspan="6" class="text-center p-3 text-muted">Click to view recent logs</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal 1: Create / Edit Policy Rule (Traditional Spacious Multi-Channel Layout) -->
+    <div class="modal fade" id="ruleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <!-- Modal Header -->
+                <div class="modal-header py-3 px-4 bg-light border-bottom">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <span class="p-2 rounded-2 bg-primary-subtle text-primary fs-5">
+                            <i class="bi bi-sliders"></i>
+                        </span>
+                        <div>
+                            <h5 class="modal-title fw-bold text-dark mb-0" id="ruleModalTitle">Configure Notification Policy</h5>
+                            <small class="text-muted" id="ruleModalSubtitle">Configure operational trigger, dispatch timing, and multi-channel routing</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body p-4 bg-light-subtle">
+                    <form id="ruleForm" onsubmit="return false;">
+                        <input type="hidden" id="formRuleId">
+                        <input type="hidden" id="formCategory" value="NETWORK">
+
+                        <!-- SECTION 1: Event Identity & Operational Scope -->
+                        <div class="card border rounded-3 mb-3 shadow-none bg-white">
+                            <div class="card-header bg-white py-2.5 px-3 border-bottom d-flex align-items-center justify-content-between">
+                                <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-info-circle text-primary me-1.5"></i>1. Event Identity & Scope
+                                </span>
+                                <span class="badge bg-secondary-subtle text-secondary font-monospace" id="formCategoryBadge">NETWORK</span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Event Display Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="formEventName" placeholder="e.g. P0 OLT Core Offline Alert" required>
+                                        <div class="form-text text-muted small">Human-readable name shown on dashboards and alert logs.</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Unique Event Key <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control font-monospace text-uppercase" id="formEventKey" placeholder="e.g. NET_OLT_DOWN" onchange="NotificationPolicyManager.renderAllTagsPalettes(this.value)" required>
+                                        <div class="form-text text-muted small">System identifier used in backend triggers.</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Module & Scope Link</label>
+                                        <select class="form-select" id="formModulePage"></select>
+                                        <div class="form-text text-muted small">Direct operational page linked to this alert.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Operational Description & Protocol</label>
+                                        <input type="text" class="form-control" id="formDescription" placeholder="Explain trigger scenario, required operator action, and SLA expectations...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: Trigger Timing & Delivery Mode -->
+                        <div class="card border rounded-3 mb-3 shadow-none bg-white">
+                            <div class="card-header bg-white py-2.5 px-3 border-bottom">
+                                <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-clock-history text-primary me-1.5"></i>2. Dispatch Mode & Timing Guardrails
+                                </span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Dispatch Mode</label>
+                                        <select class="form-select" id="formDispatchMode" onchange="NotificationPolicyManager.toggleScheduleField()">
+                                            <option value="AUTOMATED">Automated (Instant on Trigger Event)</option>
+                                            <option value="SCHEDULED">Scheduled (Daily Consolidated Digest)</option>
+                                            <option value="MANUAL">Manual Share (Operator Click-to-Chat / Share Modal)</option>
+                                            <option value="DISABLED">Disabled (Completely Mute Alert)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3" id="scheduledTimeWrapper" style="display: none;">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Daily Digest Time (IST)</label>
+                                        <input type="time" class="form-control font-monospace" id="formScheduledTime" value="08:00">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="p-2.5 rounded-2 border bg-light-subtle d-flex align-items-center justify-content-between">
+                                            <div class="me-2">
+                                                <div class="fw-semibold text-dark small">Overnight Quiet Hours (22:00 - 07:00 IST)</div>
+                                                <small class="text-muted d-block" style="font-size: 0.72rem;">Queues non-critical alerts overnight; flushes at 07:00 IST.</small>
+                                            </div>
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input fs-5" type="checkbox" id="formQuietHours" checked>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3: Multi-Channel Sub-Forms (Differentiated for each channel) -->
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+                                <h6 class="fw-bold text-dark text-uppercase mb-0 small" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-broadcast text-primary me-1.5"></i>3. Channel Configurations, Help Guides & Previews
+                                </h6>
+                                <span class="text-muted small">Configure and preview each delivery channel independently</span>
+                            </div>
+
+                            <!-- Master Template Sync Hidden Anchor -->
+                            <input type="hidden" id="formTemplateBody">
+
+                            <!-- 3.1 WhatsApp Sub-Form -->
+                            <div class="channel-subform-card channel-whatsapp" id="cardWhatsApp">
+                                <div class="channel-subform-header">
+                                    <div class="channel-title-group">
+                                        <span class="channel-icon-avatar bg-success-subtle text-success">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </span>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="fw-bold text-dark fs-6">WhatsApp Dispatch</span>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle py-0.5" id="badgeWhatsApp">Active</span>
+                                                <button type="button" class="channel-help-btn" onclick="NotificationPolicyManager.toggleChannelHelp('whatsapp')" title="How to configure WhatsApp (Portal & Application setup)"><i class="bi bi-question-circle"></i></button>
+                                            </div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">Automated or operator click-to-chat WhatsApp mobile messages</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-success fw-semibold" id="btnViewWhatsApp" onclick="NotificationPolicyManager.toggleChannelView('whatsapp')">
+                                            <i class="bi bi-eye me-1"></i>View Template & Preview
+                                        </button>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input fs-5" type="checkbox" id="formWhatsApp" checked onchange="NotificationPolicyManager.onChannelSwitchChange('whatsapp')">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Collapsible Help Guide Box -->
+                                <div class="channel-guide-box" id="helpWhatsApp" style="display: none;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                        <span class="fw-bold text-success small"><i class="bi bi-info-circle me-1"></i>WhatsApp Integration Guide</span>
+                                        <button type="button" class="btn-close btn-close-sm" onclick="NotificationPolicyManager.toggleChannelHelp('whatsapp')" aria-label="Close"></button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-6 border-end pe-md-3">
+                                            <div class="guide-title text-success"><i class="bi bi-sliders me-1"></i>Portal Configuration</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>Navigate to <strong>Admin > System Settings > WhatsApp Gateway</strong>.</li>
+                                                <li>Select Gateway Provider: <code>TTBS Smartflo</code> or <code>Meta Cloud API</code>.</li>
+                                                <li>Ensure the permanent Bearer Token, Phone Number ID, and Business Account ID are saved.</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6 ps-md-3">
+                                            <div class="guide-title text-success"><i class="bi bi-cloud-check me-1"></i>Meta / TTBS Application Setup</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>In Meta Developer Portal, verify your WhatsApp Business number.</li>
+                                                <li>For outbound utility alerts to external users, pre-register message templates (HSM) under the <code>UTILITY</code> category.</li>
+                                                <li>Target numbers must include 10 or 12 digits (e.g. <code>9822114455</code> or <code>919822114455</code>).</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Configuration Inputs -->
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Mobile Phone(s)</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="formTargetPhone" placeholder="e.g. 9822114455, 9822114456">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated recipient mobile numbers for direct dispatch.</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Dispatch Target Type</label>
+                                        <select class="form-select form-select-sm" id="formWhatsAppTargetType">
+                                            <option value="DIRECT">Direct Mobile Contact</option>
+                                            <option value="GROUP">WhatsApp Group Broadcast</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Pre-approved HSM Template (Optional)</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="formWhatsAppTemplateName" placeholder="e.g. joitex_outage_alert">
+                                    </div>
+                                </div>
+
+                                <!-- Expandable Template & Live Preview Panel -->
+                                <div class="channel-expandable-panel" id="expandWhatsApp" style="display: none;">
+                                    <div class="row g-3">
+                                        <div class="col-lg-7">
+                                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                                <label class="form-label small fw-semibold text-dark mb-0">WhatsApp Message Template</label>
+                                                <span class="badge bg-light text-muted border py-0.5" style="font-size: 0.65rem;">Click tag to insert</span>
+                                            </div>
+                                            <div class="p-1.5 rounded bg-white border mb-2 tags-palette-container" id="tagsPaletteWhatsApp"></div>
+                                            <textarea class="form-control font-monospace" id="formTemplateWhatsApp" rows="6" placeholder="Type WhatsApp message template with {tags}..." oninput="NotificationPolicyManager.syncFromChannel('whatsapp')"></textarea>
+                                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                                <small class="text-muted" style="font-size: 0.68rem;">WhatsApp markdown supported: <code>*bold*</code>, <code>_italic_</code>, <code>~strikethrough~</code></small>
+                                                <span class="text-muted small" id="charCountWhatsApp" style="font-size: 0.68rem;">0 chars</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-5">
+                                            <label class="form-label small fw-semibold text-dark mb-1"><i class="bi bi-phone text-success me-1"></i>WhatsApp Mobile Preview</label>
+                                            <div class="p-2.5 rounded-3 bg-light border" style="background-color: #efeae2 !important; min-height: 180px;">
+                                                <div class="preview-whatsapp-bubble">
+                                                    <div class="fw-bold text-success mb-1" style="font-size: 0.72rem;">Joitex Fiber Operations</div>
+                                                    <div id="previewTextWhatsApp">Loading preview...</div>
+                                                    <div class="msg-time">
+                                                        <span id="previewTimeWhatsApp">11:15 AM</span>
+                                                        <i class="bi bi-check-all text-primary"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.2 Telegram Sub-Form -->
+                            <div class="channel-subform-card channel-telegram" id="cardTelegram">
+                                <div class="channel-subform-header">
+                                    <div class="channel-title-group">
+                                        <span class="channel-icon-avatar bg-info-subtle text-info">
+                                            <i class="bi bi-telegram"></i>
+                                        </span>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="fw-bold text-dark fs-6">Telegram Bot & Channel Dispatch</span>
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle py-0.5" id="badgeTelegram">Active</span>
+                                                <button type="button" class="channel-help-btn" onclick="NotificationPolicyManager.toggleChannelHelp('telegram')" title="How to configure Telegram (Portal & Application setup)"><i class="bi bi-question-circle"></i></button>
+                                            </div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">Instant bot alerts to operations groups or direct employee chats</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-info fw-semibold" id="btnViewTelegram" onclick="NotificationPolicyManager.toggleChannelView('telegram')">
+                                            <i class="bi bi-eye me-1"></i>View Template & Preview
+                                        </button>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input fs-5" type="checkbox" id="formTelegram" checked onchange="NotificationPolicyManager.onChannelSwitchChange('telegram')">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Collapsible Help Guide Box -->
+                                <div class="channel-guide-box" id="helpTelegram" style="display: none;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                        <span class="fw-bold text-info small"><i class="bi bi-info-circle me-1"></i>Telegram Integration Guide</span>
+                                        <button type="button" class="btn-close btn-close-sm" onclick="NotificationPolicyManager.toggleChannelHelp('telegram')" aria-label="Close"></button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-6 border-end pe-md-3">
+                                            <div class="guide-title text-info"><i class="bi bi-sliders me-1"></i>Portal Configuration</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>Navigate to <strong>Admin > System Settings > Telegram Gateway</strong>.</li>
+                                                <li>Enter your central <strong>Bot Token</strong> and default departmental group IDs.</li>
+                                                <li>Employees can link their Telegram in 1 click from their Profile modal using <code>/start link_token</code>.</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6 ps-md-3">
+                                            <div class="guide-title text-info"><i class="bi bi-cloud-check me-1"></i>Telegram BotFather Application Setup</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>In the Telegram app, search for <code>@BotFather</code> and send <code>/newbot</code>.</li>
+                                                <li>Copy the generated HTTP API Bot Token into Joitex IVM Settings.</li>
+                                                <li>Add the bot as an Administrator to your Operations Group, and send <code>/id</code> to obtain the numeric Group Chat ID (e.g. <code>-100192837465</code>).</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Configuration Inputs -->
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Dispatch Destination</label>
+                                        <select class="form-select form-select-sm" id="formTelegramTarget">
+                                            <option value="GROUP">Departmental Group Chat</option>
+                                            <option value="DIRECT">Direct Employee Chat</option>
+                                            <option value="BOTH">Both Group & Direct Employees</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Telegram Chat ID(s) / Handles</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="formTelegramChats" placeholder="e.g. -100192837465, @joitex_noc">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated numeric Chat IDs (prefix <code>-100</code> for supergroups) or public channel handles.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Expandable Template & Live Preview Panel -->
+                                <div class="channel-expandable-panel" id="expandTelegram" style="display: none;">
+                                    <div class="row g-3">
+                                        <div class="col-lg-7">
+                                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                                <label class="form-label small fw-semibold text-dark mb-0">Telegram Message Template</label>
+                                                <span class="badge bg-light text-muted border py-0.5" style="font-size: 0.65rem;">Click tag to insert</span>
+                                            </div>
+                                            <div class="p-1.5 rounded bg-white border mb-2 tags-palette-container" id="tagsPaletteTelegram"></div>
+                                            <textarea class="form-control font-monospace" id="formTemplateTelegram" rows="6" placeholder="Type Telegram message template with {tags}..." oninput="NotificationPolicyManager.syncFromChannel('telegram')"></textarea>
+                                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                                <small class="text-muted" style="font-size: 0.68rem;">Telegram markdown supported: <code>*bold*</code>, <code>_italic_</code>, <code>`code`</code></small>
+                                                <span class="text-muted small" id="charCountTelegram" style="font-size: 0.68rem;">0 chars</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-5">
+                                            <label class="form-label small fw-semibold text-dark mb-1"><i class="bi bi-telegram text-info me-1"></i>Telegram Message Preview</label>
+                                            <div class="p-2.5 rounded-3 bg-light border" style="min-height: 180px;">
+                                                <div class="preview-telegram-bubble">
+                                                    <div class="tg-sender"><i class="bi bi-robot me-1"></i>Joitex IVM Bot <span class="badge bg-info-subtle text-info font-monospace py-0 px-1" style="font-size: 0.62rem;">BOT</span></div>
+                                                    <div id="previewTextTelegram">Loading preview...</div>
+                                                    <div class="text-end text-muted mt-1" style="font-size: 0.65rem;" id="previewTimeTelegram">11:15 AM</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.3 Email Sub-Form -->
+                            <div class="channel-subform-card channel-email" id="cardEmail">
+                                <div class="channel-subform-header">
+                                    <div class="channel-title-group">
+                                        <span class="channel-icon-avatar bg-primary-subtle text-primary">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="fw-bold text-dark fs-6">Outbound Email (SMTP)</span>
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-0.5" id="badgeEmail">Active</span>
+                                                <button type="button" class="channel-help-btn" onclick="NotificationPolicyManager.toggleChannelHelp('email')" title="How to configure Email (Portal & Application setup)"><i class="bi bi-question-circle"></i></button>
+                                            </div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">Automated carrier-grade SMTP notifications with corporate letterhead</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" id="btnViewEmail" onclick="NotificationPolicyManager.toggleChannelView('email')">
+                                            <i class="bi bi-eye me-1"></i>View Template & Preview
+                                        </button>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input fs-5" type="checkbox" id="formEmail" checked onchange="NotificationPolicyManager.onChannelSwitchChange('email')">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Collapsible Help Guide Box -->
+                                <div class="channel-guide-box" id="helpEmail" style="display: none;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                        <span class="fw-bold text-primary small"><i class="bi bi-info-circle me-1"></i>Outbound Email Integration Guide</span>
+                                        <button type="button" class="btn-close btn-close-sm" onclick="NotificationPolicyManager.toggleChannelHelp('email')" aria-label="Close"></button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-6 border-end pe-md-3">
+                                            <div class="guide-title text-primary"><i class="bi bi-sliders me-1"></i>Portal Configuration</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>Navigate to <strong>Admin > System Settings > Email Gateway</strong>.</li>
+                                                <li>Configure SMTP Host (e.g. <code>smtp.gmail.com</code> or <code>smtp.office365.com</code>), Port (<code>587</code> TLS or <code>465</code> SSL).</li>
+                                                <li>Provide authenticated username and password, then execute the live test email trigger.</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6 ps-md-3">
+                                            <div class="guide-title text-primary"><i class="bi bi-cloud-check me-1"></i>Mail Provider Application Setup</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>For Google Workspace or Office 365, generate a dedicated 16-character <strong>App Password</strong> with 2FA enabled.</li>
+                                                <li>Verify that domain DNS includes active SPF (<code>v=spf1 include:... ~all</code>) and DKIM TXT records to prevent corporate spam filtering.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Configuration Inputs -->
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Recipient Email(s)</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="formTargetEmails" placeholder="e.g. noc@joitex.com, ops@joitex.com">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated destination email inboxes.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Employee Roles</label>
+                                        <input type="text" class="form-control form-control-sm" id="formTargetRoles" placeholder="e.g. admin, network, finance">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Dispatches to all active staff members holding these system roles.</div>
+                                    </div>
+                                </div>
+
+                                <!-- Expandable Template & Live Preview Panel -->
+                                <div class="channel-expandable-panel" id="expandEmail" style="display: none;">
+                                    <div class="row g-3">
+                                        <div class="col-lg-7">
+                                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                                <label class="form-label small fw-semibold text-dark mb-0">Email Body Template</label>
+                                                <span class="badge bg-light text-muted border py-0.5" style="font-size: 0.65rem;">Click tag to insert</span>
+                                            </div>
+                                            <div class="p-1.5 rounded bg-white border mb-2 tags-palette-container" id="tagsPaletteEmail"></div>
+                                            <textarea class="form-control font-monospace" id="formTemplateEmail" rows="6" placeholder="Type email notification body with {tags}..." oninput="NotificationPolicyManager.syncFromChannel('email')"></textarea>
+                                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                                <small class="text-muted" style="font-size: 0.68rem;">Email templates are automatically enclosed in the responsive Joitex corporate letterhead.</small>
+                                                <span class="text-muted small" id="charCountEmail" style="font-size: 0.68rem;">0 chars</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-5">
+                                            <label class="form-label small fw-semibold text-dark mb-1"><i class="bi bi-envelope-open text-primary me-1"></i>Email Letterhead Preview</label>
+                                            <div class="preview-email-card">
+                                                <div class="email-top-bar"></div>
+                                                <div class="email-header-meta">
+                                                    <div><strong>From:</strong> Joitex Fiber NOC &lt;notifications@joitex.com&gt;</div>
+                                                    <div><strong>Subject:</strong> <span id="previewEmailSubject" class="text-danger fw-semibold">[JOITEX ALERT]</span></div>
+                                                    <div><strong>To:</strong> <span id="previewEmailTo" class="font-monospace text-muted">noc@joitex.com</span></div>
+                                                </div>
+                                                <div class="email-body" id="previewTextEmail">Loading preview...</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3.4 In-App Alerts Sub-Form -->
+                            <div class="channel-subform-card channel-inapp" id="cardInApp">
+                                <div class="channel-subform-header">
+                                    <div class="channel-title-group">
+                                        <span class="channel-icon-avatar bg-warning-subtle text-warning">
+                                            <i class="bi bi-bell"></i>
+                                        </span>
+                                        <div>
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="fw-bold text-dark fs-6">In-App Operations Center Alerts</span>
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle py-0.5" id="badgeInApp">Active</span>
+                                                <button type="button" class="channel-help-btn" onclick="NotificationPolicyManager.toggleChannelHelp('inapp')" title="How to configure In-App Alerts (Portal & Application setup)"><i class="bi bi-question-circle"></i></button>
+                                            </div>
+                                            <small class="text-muted" style="font-size: 0.72rem;">Real-time live browser popups, audio chime, and top bar notification bell</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-warning text-dark fw-semibold" id="btnViewInApp" onclick="NotificationPolicyManager.toggleChannelView('inapp')">
+                                            <i class="bi bi-eye me-1"></i>View Template & Preview
+                                        </button>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input fs-5" type="checkbox" id="formInApp" checked onchange="NotificationPolicyManager.onChannelSwitchChange('inapp')">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Collapsible Help Guide Box -->
+                                <div class="channel-guide-box" id="helpInApp" style="display: none;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                        <span class="fw-bold text-warning small"><i class="bi bi-info-circle me-1"></i>In-App Notification Guide</span>
+                                        <button type="button" class="btn-close btn-close-sm" onclick="NotificationPolicyManager.toggleChannelHelp('inapp')" aria-label="Close"></button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-6 border-end pe-md-3">
+                                            <div class="guide-title text-warning"><i class="bi bi-sliders me-1"></i>Portal Configuration</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>In-App notifications are managed by the unified <code>InAppNotificationCenter</code> client.</li>
+                                                <li>Alerts are persisted in the database (<code>in_app_notifications</code>) and broadcast across WebSocket channels (<code>module_notification</code>).</li>
+                                                <li>Users view alerts via the floating quick-action widget or top bar bell popover.</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6 ps-md-3">
+                                            <div class="guide-title text-warning"><i class="bi bi-cloud-check me-1"></i>Browser / Device Setup</div>
+                                            <ul class="mb-0 ps-3 text-muted">
+                                                <li>Operators must allow browser notification permissions for the Joitex domain when prompted.</li>
+                                                <li>WebSocket traffic over Port 5000/5002 must be permitted through local proxies or corporate security gateways.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Configuration Inputs -->
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Roles</label>
+                                        <input type="text" class="form-control form-control-sm" id="formInAppRoles" placeholder="e.g. admin, network, callcenter, sales">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Specifies which logged-in user roles will see this in-app alert.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Alert Severity Level</label>
+                                        <select class="form-select form-select-sm" id="formInAppPriority">
+                                            <option value="CRITICAL">Critical (Crimson Red / High Audio Priority)</option>
+                                            <option value="WARNING">Warning (Amber Orange / Standard Alert)</option>
+                                            <option value="INFO">Informational (Blue / Neutral Status Notice)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Expandable Template & Live Preview Panel -->
+                                <div class="channel-expandable-panel" id="expandInApp" style="display: none;">
+                                    <div class="row g-3">
+                                        <div class="col-lg-7">
+                                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                                <label class="form-label small fw-semibold text-dark mb-0">In-App Notification Template</label>
+                                                <span class="badge bg-light text-muted border py-0.5" style="font-size: 0.65rem;">Click tag to insert</span>
+                                            </div>
+                                            <div class="p-1.5 rounded bg-white border mb-2 tags-palette-container" id="tagsPaletteInApp"></div>
+                                            <textarea class="form-control font-monospace" id="formTemplateInApp" rows="6" placeholder="Type in-app alert template with {tags}..." oninput="NotificationPolicyManager.syncFromChannel('inapp')"></textarea>
+                                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                                <small class="text-muted" style="font-size: 0.68rem;">Displayed directly in the staff notification drawer and floating widget.</small>
+                                                <span class="text-muted small" id="charCountInApp" style="font-size: 0.68rem;">0 chars</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-5">
+                                            <label class="form-label small fw-semibold text-dark mb-1"><i class="bi bi-bell-fill text-warning me-1"></i>In-App Notification Toast Preview</label>
+                                            <div class="preview-inapp-card">
+                                                <div class="inapp-header">
+                                                    <span class="badge bg-danger text-white py-0.5 px-1.5" id="previewInAppBadge" style="font-size: 0.65rem;">CRITICAL</span>
+                                                    <span class="text-secondary small" style="font-size: 0.65rem;">Just now • IST</span>
+                                                </div>
+                                                <div class="fw-bold text-white mb-1" id="previewInAppTitle">P0 OLT Core Offline Alert</div>
+                                                <div id="previewTextInApp" class="text-light" style="font-size: 0.74rem;">Loading preview...</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer py-2.5 px-4 bg-light border-top d-flex align-items-center justify-content-between">
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnTestFromEdit" onclick="NotificationPolicyManager.testFromEditModal()">
+                            <i class="bi bi-send me-1"></i>Test Alert Now
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary px-3 fw-semibold" id="btnSaveRule" onclick="NotificationPolicyManager.saveRule()">
+                            <i class="bi bi-check-circle me-1"></i>Save Rule Policy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Send Test Notification -->
+    <div class="modal fade" id="testModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2 px-3 bg-light">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-send me-1.5 text-primary"></i>Test Alert Dispatch</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <input type="hidden" id="testRuleId">
+                    <div class="mb-2.5">
+                        <span class="badge bg-secondary-subtle text-secondary font-monospace" id="testEventKeyBadge">-</span>
+                        <div class="fw-semibold text-dark mt-1" id="testRuleName">-</div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold text-muted mb-0.5">Test Channel</label>
+                        <select class="form-select form-select-sm" id="testChannelSelect">
+                            <option value="WHATSAPP">WhatsApp</option>
+                            <option value="TELEGRAM">Telegram</option>
+                            <option value="EMAIL">Email</option>
+                            <option value="IN_APP">In-App Alert</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-muted mb-0.5">Phone Number</label>
+                            <input type="text" class="form-control form-control-sm font-monospace" id="testTargetPhone" placeholder="Mobile number">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-muted mb-0.5">Email Address</label>
+                            <input type="text" class="form-control form-control-sm" id="testTargetEmail" placeholder="Email address">
+                        </div>
+                    </div>
+                    <div id="testResultAlert" style="display: none;"></div>
+                </div>
+                <div class="modal-footer py-2 px-3 bg-light">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnSubmitTest" onclick="NotificationPolicyManager.sendTestNotification()">
+                        <i class="bi bi-send me-1"></i>Dispatch Test
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Delete Confirmation -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2 px-3 bg-danger-subtle text-danger">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-trash me-1.5"></i>Delete Rule</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3 text-center">
+                    <p class="small mb-1">Are you sure you want to delete this notification policy rule?</p>
+                    <p class="fw-bold small text-dark mb-0" id="deleteRuleNameTarget">-</p>
+                </div>
+                <div class="modal-footer py-1.5 px-3 bg-light justify-content-center">
+                    <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-danger px-3 fw-semibold" onclick="NotificationPolicyManager.executeDeleteRule()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Channel-Specific Direct Rule Editor -->
+    <div class="modal fade" id="channelEditModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header py-2.5 px-3.5 bg-light border-bottom d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <span class="p-2 rounded-2 fs-5 d-flex align-items-center justify-content-center" id="channelModalIconBadge" style="width: 36px; height: 36px;">
+                            <i class="bi bi-whatsapp"></i>
+                        </span>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h6 class="modal-title fw-bold text-dark mb-0" id="channelModalTitle">Configure Channel</h6>
+                                <span class="badge" id="channelModalStatusBadge">Active</span>
+                            </div>
+                            <small class="text-muted" id="channelModalSubtitle">Event &bull; KEY</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3.5 bg-light-subtle">
+                    <input type="hidden" id="channelEditRuleId">
+                    <input type="hidden" id="channelEditType">
+
+                    <!-- Status Switch Card -->
+                    <div class="card border rounded-3 mb-3 bg-white shadow-none">
+                        <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="fw-bold text-dark small" id="channelToggleLabel">Enable Channel Dispatch for this Event</div>
+                                <small class="text-muted" id="channelToggleDesc" style="font-size: 0.72rem;">When enabled, triggers for this event will transmit outbound alerts via this channel.</small>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input fs-5" type="checkbox" id="channelToggleSwitch" onchange="NotificationPolicyManager.onChannelToggleSwitch(this.checked)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp Fields -->
+                    <div id="channelSectionWhatsApp" style="display: none;">
+                        <div class="card border rounded-3 mb-3 bg-white shadow-none">
+                            <div class="card-header bg-white py-2 px-3 border-bottom">
+                                <span class="fw-bold small text-success text-uppercase" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-whatsapp me-1.5"></i>WhatsApp Delivery Settings
+                                </span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-2.5">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Recipient Type</label>
+                                        <select class="form-select form-select-sm" id="channelWhatsAppTargetType">
+                                            <option value="DIRECT">Direct Mobile Contact</option>
+                                            <option value="GROUP">WhatsApp Group Broadcast</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Mobile Phone(s)</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="channelWhatsAppPhone" placeholder="e.g. 9822114455, 9822114456">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated 10-digit mobile numbers for direct alert dispatch.</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Pre-approved HSM Template (Optional)</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="channelWhatsAppTemplate" placeholder="e.g. joitex_alert_template">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Telegram Fields -->
+                    <div id="channelSectionTelegram" style="display: none;">
+                        <div class="card border rounded-3 mb-3 bg-white shadow-none">
+                            <div class="card-header bg-white py-2 px-3 border-bottom">
+                                <span class="fw-bold small text-info text-uppercase" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-telegram me-1.5"></i>Telegram Bot Settings
+                                </span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-2.5">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Dispatch Destination</label>
+                                        <select class="form-select form-select-sm" id="channelTelegramTarget">
+                                            <option value="GROUP">Departmental Group Chat</option>
+                                            <option value="DIRECT">Direct Employee Chat</option>
+                                            <option value="BOTH">Both Group &amp; Direct Employees</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Telegram Chat ID(s) / Handles</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="channelTelegramChats" placeholder="e.g. -100192837465, @joitex_admin">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated numeric Chat IDs (prefix -100 for groups) or public handles.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Fields -->
+                    <div id="channelSectionEmail" style="display: none;">
+                        <div class="card border rounded-3 mb-3 bg-white shadow-none">
+                            <div class="card-header bg-white py-2 px-3 border-bottom">
+                                <span class="fw-bold small text-primary text-uppercase" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-envelope me-1.5"></i>Outbound Email Settings
+                                </span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-2.5">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Recipient Email(s)</label>
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="channelEmailRecipients" placeholder="e.g. admin@joitex.com, ops@joitex.com">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated destination email inboxes.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target Employee Role(s)</label>
+                                        <input type="text" class="form-control form-control-sm" id="channelEmailRoles" placeholder="e.g. admin, network, finance">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Dispatches to staff members holding these system roles.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-App Fields -->
+                    <div id="channelSectionInApp" style="display: none;">
+                        <div class="card border rounded-3 mb-3 bg-white shadow-none">
+                            <div class="card-header bg-white py-2 px-3 border-bottom">
+                                <span class="fw-bold small text-warning text-uppercase" style="letter-spacing: 0.5px;">
+                                    <i class="bi bi-bell me-1.5"></i>In-App Operations Alert Settings
+                                </span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-2.5">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Target User Role(s)</label>
+                                        <input type="text" class="form-control form-control-sm" id="channelInAppRoles" placeholder="e.g. admin, network, callcenter">
+                                        <div class="form-text text-muted" style="font-size: 0.68rem;">Specifies which logged-in roles will receive this notification.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold text-dark mb-1">Alert Severity Level</label>
+                                        <select class="form-select form-select-sm" id="channelInAppPriority">
+                                            <option value="CRITICAL">Critical (Crimson Red / High Audio Priority)</option>
+                                            <option value="WARNING">Warning (Amber Orange / Standard Alert)</option>
+                                            <option value="INFO">Informational (Blue / Neutral Status Notice)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Template & Live Preview -->
+                    <div class="card border rounded-3 bg-white shadow-none mb-2">
+                        <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
+                            <span class="fw-bold small text-dark text-uppercase" style="letter-spacing: 0.5px;">
+                                <i class="bi bi-chat-left-text me-1.5 text-primary"></i>Message Template &amp; Live Preview
+                            </span>
+                            <span class="badge bg-light text-muted border py-0.5" style="font-size: 0.65rem;">Click tag to insert</span>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="mb-2 tags-palette-container p-1.5 rounded bg-light-subtle border" id="channelTagsPalette"></div>
+                            <div class="row g-3">
+                                <div class="col-lg-7">
+                                    <label class="form-label small fw-semibold text-dark mb-1">Template Content</label>
+                                    <textarea class="form-control font-monospace" id="channelTemplateTextarea" rows="6" placeholder="Type notification template with {tags}..." oninput="NotificationPolicyManager.onChannelTemplateInput()"></textarea>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <small class="text-muted" id="channelTemplateHint" style="font-size: 0.68rem;">Supports markdown formatting.</small>
+                                        <span class="text-muted small" id="channelCharCount" style="font-size: 0.68rem;">0 chars</span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-5">
+                                    <label class="form-label small fw-semibold text-dark mb-1" id="channelPreviewLabel">Channel Live Preview</label>
+                                    <div id="channelPreviewContainer" style="min-height: 180px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Test Result Alert Area -->
+                    <div id="channelTestResultAlert" style="display: none;"></div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer py-2 px-3.5 bg-light border-top d-flex align-items-center justify-content-between">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnChannelTest" onclick="NotificationPolicyManager.dispatchChannelTest()">
+                            <i class="bi bi-send me-1"></i>Dispatch Test
+                        </button>
+                        <button type="button" class="btn btn-sm btn-success fw-semibold px-3" id="btnChannelSave" onclick="NotificationPolicyManager.saveChannelConfig()">
+                            <i class="bi bi-check-circle me-1"></i>Save Configuration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/auth.js?v=4"></script>
+    <script src="/assets/js/common.js?v=2.6.0"></script>
+    <script src="/assets/js/notification-policy.js?v=2.6.3"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            NotificationPolicyManager.init({
+                portal: 'network',
+                portalName: 'Network NOC',
+                category: 'NETWORK',
+                allowAllCategories: false,
+                themeBtnClass: 'btn-primary',
+                pageFilters: [
+                    { key: 'NET_OLT_DOWN', label: 'OLT Outages', icon: 'bi-exclamation-octagon' },
+                    { key: 'NET_OLT_RECOVERED', label: 'OLT Restored', icon: 'bi-check2-circle' },
+                    { key: 'NET_SWITCH_DOWN', label: 'Switch Outages', icon: 'bi-hdd-stack' },
+                    { key: 'NET_SWITCH_RECOVERED', label: 'Switch Restored', icon: 'bi-hdd' }
+                ],
+                defaultPages: [
+                    { path: 'network/olt-details', label: 'OLT Chassis Fleet (olt-details.html)' },
+                    { path: 'network/switches', label: 'Distribution Switches (switches.html)' },
+                    { path: 'network/ip-management', label: 'IPAM & Subnets (ip-management.html)' },
+                    { path: 'network/downtime', label: 'Downtime & Incident Logs (downtime.html)' },
+                    { path: 'network/alerts', label: 'Active Alerts (alerts.html)' }
+                ]
+            });
+        });
+    </script>
+</body>
+
+</html>

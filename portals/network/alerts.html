@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Alerts - Joitex Fiber</title>
+    <!-- Joitex Fiber Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <style>
+        .alert-card {
+            border-left: 4px solid #e5e7eb;
+            transition: all 0.2s ease;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-card.critical {
+            border-left-color: #dc3545;
+        }
+
+        .alert-card.major {
+            border-left-color: #fd7e14;
+        }
+
+        .alert-card.minor {
+            border-left-color: #ffc107;
+        }
+
+        .severity-badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .severity-badge.critical {
+            background-color: #dc3545;
+        }
+
+        .severity-badge.major {
+            background-color: #fd7e14;
+        }
+
+        .severity-badge.minor {
+            background-color: #ffc107;
+        }
+    </style>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Network</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i
+                                class="bi bi-speedometer2"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i
+                                class="bi bi-hdd-network"></i><span>OLT Details</span></a></li>
+
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i
+                                class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i
+                                class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i
+                                class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i
+                                class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i
+                                class="bi bi-diagram-3"></i><span>IP Management</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i
+                                class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i
+                                class="bi bi-exclamation-triangle"></i><span>Downtime Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link active"><i
+                                class="bi bi-bell"></i><span>Active Alerts</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i
+                                class="bi bi-sliders text-danger"></i><span>Notification Policy</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item active">Active Alerts</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">
+                            NA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">Network Admin</div>
+                            <div class="user-role">Admin</div>
+                        </div>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i
+                                    class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="content-header">
+                <div>
+                    <h1 class="content-title">Active Alerts</h1>
+                    <p class="content-subtitle">Real-time network alerts and issues</p>
+                </div>
+                <button class="btn btn-primary" onclick="loadAlerts()"><i
+                        class="bi bi-arrow-clockwise me-2"></i>Refresh</button>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card h-100 border bg-white shadow-sm">
+                        <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-xs fw-bold text-uppercase text-muted mb-1">Critical Anomalies</div>
+                                <div class="fs-2 fw-bold text-slate-900 font-mono-num" id="criticalCount">0</div>
+                                <span class="status-pill status-pill-danger mt-1">
+                                    <span class="status-dot"></span>P1 Outage
+                                </span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-3 border text-slate-700">
+                                <i class="bi bi-x-octagon fs-4"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border bg-white shadow-sm">
+                        <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-xs fw-bold text-uppercase text-muted mb-1">Major Incidents</div>
+                                <div class="fs-2 fw-bold text-slate-900 font-mono-num" id="majorCount">0</div>
+                                <span class="status-pill status-pill-warning mt-1">
+                                    <span class="status-dot"></span>P2 Degraded
+                                </span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-3 border text-slate-700">
+                                <i class="bi bi-exclamation-triangle fs-4"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border bg-white shadow-sm">
+                        <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-xs fw-bold text-uppercase text-muted mb-1">Minor Telemetry Alerts</div>
+                                <div class="fs-2 fw-bold text-slate-900 font-mono-num" id="minorCount">0</div>
+                                <span class="status-pill status-pill-neutral mt-1">
+                                    <span class="status-dot"></span>P3 Advisory
+                                </span>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-3 border text-slate-700">
+                                <i class="bi bi-info-circle fs-4"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Current Alert List</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush" id="alertsList">
+                        <div class="text-center p-5 text-muted">Loading alerts...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        auth.protectPage(['network']);
+
+        let socket = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name;
+                const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.querySelector('.user-avatar').textContent = initials;
+            }
+
+            // Real-Time WebSocket Push Integration
+            try {
+                if (typeof initSocketIO === 'function') {
+                    socket = initSocketIO(() => console.log('Alerts Real-Time WebSockets Connected'));
+                } else if (typeof io !== 'undefined') {
+                    socket = io(window.location.origin, {
+                        transports: ['polling', 'websocket'],
+                        reconnection: true,
+                        reconnectionAttempts: 5,
+                        reconnectionDelay: 3000,
+                        timeout: 10000
+                    });
+                }
+                if (socket) {
+                    socket.on('connect', () => console.log('Alerts Real-Time WebSockets Connected'));
+                    socket.on('connect_error', (err) => console.warn('Alerts Socket.IO notice (will retry):', err && err.message ? err.message : err));
+                    socket.on('new_alarm', (alarm) => {
+                        console.log('Live Alarm Ingested:', alarm);
+                        if (typeof Toast !== 'undefined' && Toast.warning) {
+                            Toast.warning(`[NEW ALERT] ${alarm.severity ? alarm.severity.toUpperCase() : 'ALERT'}: ${alarm.message || ''}`);
+                        }
+                        loadAlerts();
+                    });
+                    socket.on('alarm_resolved', () => {
+                        console.log('Live Alert Resolution Broadcast Received');
+                        loadAlerts();
+                    });
+                }
+            } catch (sockErr) {
+                console.warn('SocketIO warning in alerts:', sockErr);
+            }
+
+            loadAlerts();
+            // Polling backup every 15 seconds
+            setInterval(loadAlerts, 15000);
+        });
+
+        async function loadAlerts() {
+            try {
+                const res = await fetch('/api/network/incidents', {
+                    headers: { 'Authorization': `Bearer ${auth.token}` }
+                });
+                const incidents = await res.json();
+
+                // Filter for active only
+                const active = incidents.filter(i => i.status !== 'resolved');
+
+                const critical = active.filter(i => i.severity === 'critical').length;
+                const major = active.filter(i => i.severity === 'major').length;
+                const minor = active.filter(i => i.severity === 'minor').length;
+
+                document.getElementById('criticalCount').textContent = critical;
+                document.getElementById('majorCount').textContent = major;
+                document.getElementById('minorCount').textContent = minor;
+
+                const list = document.getElementById('alertsList');
+                if (active.length === 0) {
+                    list.innerHTML = `
+                        <div class="text-center p-5 bg-white rounded border border-slate-200">
+                            <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
+                            <h5 class="fw-bold text-slate-900">No Active Network Incidents</h5>
+                            <p class="text-muted mb-0">All core routers, OLT fleets, and PON subscriber lines are operating within normal thresholds.</p>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = active.map(i => {
+                        const sev = (i.severity || 'minor').toLowerCase();
+                        let pillClass = 'status-pill-neutral';
+                        if (sev === 'critical' || sev === 'p1') pillClass = 'status-pill-danger';
+                        else if (sev === 'major') pillClass = 'status-pill-warning';
+
+                        const isMassPower = i.incident_type === 'MASS_POWER_OUTAGE' || (i.title && i.title.toLowerCase().includes('mass power'));
+                        const cardBorder = isMassPower ? 'border-danger border-2' : 'border-slate-200';
+                        const extraBadge = isMassPower ? '<span class="badge bg-danger text-white"><i class="bi bi-lightning-fill me-1"></i>MASS POWER OUTAGE</span>' : '';
+
+                        return `
+                        <div class="card border ${cardBorder} shadow-sm mb-3 p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
+                                        <span class="status-pill ${pillClass}">
+                                            <span class="status-dot"></span>${sev.toUpperCase()}
+                                        </span>
+                                        ${extraBadge}
+                                        <h6 class="mb-0 fw-bold text-slate-900">${i.title}</h6>
+                                        <span class="text-xs text-muted font-monospace">${i.incident_number || ''}</span>
+                                    </div>
+                                    <p class="mb-2 text-slate-600 small">${i.description}</p>
+                                    <div class="small text-muted d-flex align-items-center gap-3">
+                                        <span><i class="bi bi-hdd-network me-1"></i><strong>${i.device_name || 'Core Network'}</strong></span>
+                                        <span><i class="bi bi-people me-1"></i>Affected: <strong class="text-slate-900">${i.affected_count || 0}</strong></span>
+                                        <span><i class="bi bi-clock me-1"></i>Started: ${formatDateTime(i.started_at)}</span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <button class="btn btn-sm btn-outline-corporate px-3" onclick="resolveAlert(${i.id})">
+                                        <i class="bi bi-check2-circle me-1 text-success"></i>Mark Resolved
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    }).join('');
+                }
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function resolveAlert(id) {
+            if (confirm('Are you sure you want to mark this incident as resolved?')) {
+                try {
+                    const res = await fetch(`/api/network/incidents/${id}/resolve`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${auth.token}` }
+                    });
+                    if (res.ok) {
+                        Toast.success('Incident resolved successfully');
+                        loadAlerts();
+                    } else {
+                        Toast.error('Failed to resolve incident');
+                    }
+                } catch (e) { console.error(e); }
+            }
+        }
+    </script>
+</body>
+
+</html>

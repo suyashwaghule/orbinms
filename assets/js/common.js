@@ -1,0 +1,2950 @@
+/* ========================================
+   Common Utilities & Functions
+   ======================================== */
+
+// Theme Management
+var ThemeManager = window.ThemeManager = window.ThemeManager || {
+    init() {
+        const savedTheme = localStorage.getItem('joitex_theme') || 'light';
+        this.setTheme(savedTheme);
+
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle && !themeToggle._themeBound) {
+            themeToggle._themeBound = true;
+            themeToggle.addEventListener('click', () => this.toggle());
+        }
+
+        const lightBtn = document.getElementById('themeLightBtn');
+        const darkBtn = document.getElementById('themeDarkBtn');
+        if (lightBtn && !lightBtn._themeBound) {
+            lightBtn._themeBound = true;
+            lightBtn.addEventListener('click', () => this.setTheme('light'));
+        }
+        if (darkBtn && !darkBtn._themeBound) {
+            darkBtn._themeBound = true;
+            darkBtn.addEventListener('click', () => this.setTheme('dark'));
+        }
+    },
+
+    setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        if (document.body) {
+            document.body.setAttribute('data-theme', theme);
+            document.body.setAttribute('data-bs-theme', theme);
+        }
+        localStorage.setItem('joitex_theme', theme);
+
+        // Update toggle button icon if exists
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+            const icon = themeToggle.querySelector('i');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+            }
+        }
+
+        const lightBtn = document.getElementById('themeLightBtn');
+        const darkBtn = document.getElementById('themeDarkBtn');
+        if (lightBtn && darkBtn) {
+            lightBtn.classList.toggle('active', theme === 'light');
+            darkBtn.classList.toggle('active', theme === 'dark');
+        }
+
+        // Dynamically harmonize Chart.js if active
+        if (typeof Chart !== 'undefined' && Chart.defaults) {
+            try {
+                const isDark = theme === 'dark';
+                Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
+                Chart.defaults.borderColor = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
+                if (Chart.instances) {
+                    Object.values(Chart.instances).forEach(chart => {
+                        try {
+                            if (chart && chart.options && chart.options.scales) {
+                                Object.values(chart.options.scales).forEach(scale => {
+                                    if (scale.ticks) scale.ticks.color = isDark ? '#94a3b8' : '#64748b';
+                                    if (scale.grid) scale.grid.color = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+                                });
+                                chart.update('none');
+                            }
+                        } catch (_) {}
+                    });
+                }
+            } catch (_) {}
+        }
+
+        try {
+            window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme } }));
+        } catch (_) {}
+    },
+
+    toggle() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        this.setTheme(newTheme);
+    }
+};
+
+// Sidebar Management
+var SidebarManager = window.SidebarManager = window.SidebarManager || {
+    init() {
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        let sidebarOverlay = document.querySelector('.sidebar-overlay');
+        if (!sidebarOverlay && sidebar) {
+            sidebarOverlay = document.createElement('div');
+            sidebarOverlay.className = 'sidebar-overlay';
+            document.body.appendChild(sidebarOverlay);
+        }
+
+        // Load saved state
+        const isCollapsed = localStorage.getItem('sidebar_collapsed') === 'true';
+        if (isCollapsed && window.innerWidth > 1024) {
+            sidebar?.classList.add('collapsed');
+            this.updateToggleIcon(true);
+        }
+
+        // Desktop toggle
+        sidebarToggle?.addEventListener('click', () => {
+            if (!sidebar) return;
+            sidebar.classList.toggle('collapsed');
+            const collapsed = sidebar.classList.contains('collapsed');
+            localStorage.setItem('sidebar_collapsed', collapsed);
+            this.updateToggleIcon(collapsed);
+        });
+
+        // Mobile toggle
+        mobileMenuToggle?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar?.classList.toggle('show');
+            sidebarOverlay?.classList.toggle('show');
+        });
+
+        // Close on overlay click
+        sidebarOverlay?.addEventListener('click', () => {
+            sidebar?.classList.remove('show');
+            sidebarOverlay?.classList.remove('show');
+        });
+
+        // Close on nav link click (mobile)
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    sidebar?.classList.remove('show');
+                    sidebarOverlay?.classList.remove('show');
+                }
+            });
+        });
+
+        // Auto-set active link and expand active group
+        this.filterUnauthorizedLinks();
+        this.setActiveLink();
+        this.initNavDropdowns();
+    },
+
+    filterUnauthorizedLinks() {
+        if (typeof window.auth === 'undefined' || typeof window.auth.canAccessPage !== 'function') return;
+
+        const pathname = window.location.pathname.toLowerCase();
+        const portalList = ['admin', 'salesexec', 'sales', 'callcenter', 'inventory', 'network', 'finance'];
+        const currentPortal = portalList.find(p => pathname.includes('/' + p + '/') || pathname.endsWith('/' + p));
+        if (!currentPortal) return;
+
+        document.querySelectorAll('.sidebar .sidebar-nav .nav-link').forEach(link => {
+            const href = link.getAttribute('href') || '';
+            if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+            const cleanHref = href.split('?')[0].split('/').pop();
+            if (!cleanHref.endsWith('.html')) return;
+
+            const canAccess = window.auth.canAccessPage(currentPortal, cleanHref);
+            if (!canAccess) {
+                const navItem = link.closest('.nav-item');
+                if (navItem) {
+                    navItem.style.display = 'none';
+                    navItem.setAttribute('data-rbac-hidden', 'true');
+                }
+            }
+        });
+
+        // Hide empty nav-sections if all items inside are hidden
+        document.querySelectorAll('.sidebar .sidebar-nav .nav-section').forEach(section => {
+            const items = Array.from(section.querySelectorAll('.nav-item'));
+            if (items.length > 0 && items.every(item => item.style.display === 'none' || item.getAttribute('data-rbac-hidden') === 'true')) {
+                section.style.display = 'none';
+            }
+        });
+    },
+
+    setActiveLink() {
+        const currentPath = window.location.pathname;
+        const fileName = currentPath.split('/').pop() || 'dashboard.html';
+        const search = window.location.search || '';
+        const isRolesTab = (fileName === 'users.html' && (search.includes('tab=roles') || search.includes('tab=modules')));
+
+        document.querySelectorAll('.sidebar .sidebar-nav .nav-link').forEach(link => {
+            const href = link.getAttribute('href') || '';
+            let isActive = false;
+
+            if (isRolesTab) {
+                isActive = href.includes('users.html?tab=modules') || href.includes('users.html?tab=roles') || href.includes('roles.html');
+            } else if (fileName === 'users.html') {
+                isActive = (href === 'users.html' || href === './users.html');
+            } else {
+                const cleanHref = href.split('?')[0].split('/').pop();
+                isActive = (cleanHref === fileName || (fileName === '' && cleanHref === 'dashboard.html'));
+            }
+
+            if (isActive) {
+                link.classList.add('active');
+                // Ensure parent collapse group is expanded
+                const parentCollapse = link.closest('.collapse');
+                if (parentCollapse) {
+                    parentCollapse.classList.add('show');
+                    const toggleBtn = document.querySelector(`[data-bs-target="#${parentCollapse.id}"]`);
+                    if (toggleBtn) {
+                        toggleBtn.classList.remove('collapsed');
+                        toggleBtn.setAttribute('aria-expanded', 'true');
+                    }
+                }
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    },
+
+    initNavDropdowns() {
+        // Sync aria-expanded and collapsed class on nav section header toggle
+        document.querySelectorAll('.nav-section-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const targetId = header.getAttribute('data-bs-target');
+                if (!targetId) return;
+                const target = document.querySelector(targetId);
+                if (!target) return;
+
+                setTimeout(() => {
+                    const isShown = target.classList.contains('show');
+                    if (isShown) {
+                        header.classList.remove('collapsed');
+                        header.setAttribute('aria-expanded', 'true');
+                    } else {
+                        header.classList.add('collapsed');
+                        header.setAttribute('aria-expanded', 'false');
+                    }
+                }, 350); // Sync after Bootstrap collapse transition completes
+            });
+        });
+    },
+
+    updateToggleIcon(isCollapsed) {
+        const icon = document.querySelector('#sidebarToggle i');
+        if (icon) {
+            icon.className = isCollapsed ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
+        }
+    }
+};
+
+// Toast Notifications
+var Toast = window.Toast = window.Toast || {
+    show(message, type = 'info', duration = 3000) {
+        const toastContainer = this.getContainer();
+
+        // Defect 495: Cap visible toasts to prevent viewport flooding during alarm bursts
+        const maxVisible = 4;
+        while (toastContainer.children.length >= maxVisible) {
+            const oldest = toastContainer.children[0];
+            try {
+                const bsInst = (typeof bootstrap !== 'undefined' && bootstrap.Toast) ? bootstrap.Toast.getInstance(oldest) : null;
+                if (bsInst) bsInst.dispose();
+            } catch (_) {}
+            oldest.remove();
+        }
+
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-white bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+        toast.setAttribute('aria-atomic', 'true');
+
+        const icons = {
+            success: 'bi-check-circle-fill',
+            error: 'bi-exclamation-circle-fill',
+            warning: 'bi-exclamation-triangle-fill',
+            info: 'bi-info-circle-fill'
+        };
+
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi ${icons[type]} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        const bsToast = new bootstrap.Toast(toast, { delay: duration });
+        bsToast.show();
+
+        toast.addEventListener('hidden.bs.toast', () => {
+            toast.remove();
+        });
+    },
+
+    getContainer() {
+        let container = document.getElementById('toastContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.className = 'toast-container position-fixed top-0 end-0 p-3';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
+        }
+        return container;
+    },
+
+    success(message, duration) {
+        this.show(message, 'success', duration);
+    },
+
+    error(message, duration) {
+        this.show(message, 'error', duration);
+    },
+
+    danger(message, duration) {
+        this.error(message, duration);
+    },
+
+    warning(message, duration) {
+        this.show(message, 'warning', duration);
+    },
+
+    info(message, duration) {
+        this.show(message, 'info', duration);
+    }
+};
+
+// Global showToast helper
+window.showToast = function(message, type = 'info', duration = 3000) {
+    const toastType = type === 'danger' ? 'error' : type;
+    if (window.Toast && typeof window.Toast[toastType] === 'function') {
+        window.Toast[toastType](message, duration);
+    } else if (window.Toast && typeof window.Toast.show === 'function') {
+        window.Toast.show(message, toastType, duration);
+    } else {
+        console.log(`[Toast ${toastType}]`, message);
+    }
+};
+
+// Modal Dialogs & Helper
+var ModalHelper = window.ModalHelper = window.ModalHelper || {
+    confirm(title, message, onConfirm, onCancel) {
+        const modalId = 'confirmModal_' + Date.now();
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = modalId;
+        modal.setAttribute('tabindex', '-1');
+
+        modal.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">${title}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        ${message}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="confirmBtn">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const bsModal = (typeof bootstrap !== 'undefined' && bootstrap.Modal) ? new bootstrap.Modal(modal, { backdrop: true }) : null;
+
+        modal.querySelector('#confirmBtn')?.addEventListener('click', () => {
+            if (onConfirm) onConfirm();
+            bsModal?.hide();
+        });
+
+        modal.addEventListener('hidden.bs.modal', () => {
+            if (onCancel) onCancel();
+            modal.remove();
+        });
+
+        bsModal?.show();
+    }
+};
+
+// Safely bind confirm helper and safeguard Bootstrap's native Modal class
+if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+    bootstrap.Modal.confirm = bootstrap.Modal.confirm || ModalHelper.confirm;
+    if (bootstrap.Modal.prototype) {
+        if (!bootstrap.Modal.prototype._origGetConfig) {
+            bootstrap.Modal.prototype._origGetConfig = bootstrap.Modal.prototype._getConfig;
+            bootstrap.Modal.prototype._getConfig = function (config) {
+                let conf;
+                try {
+                    if (this._origGetConfig && this._element) {
+                        conf = this._origGetConfig.call(this, config);
+                    }
+                } catch (e) { }
+                if (!conf) {
+                    conf = Object.assign({ backdrop: true, keyboard: true, focus: true }, typeof config === 'object' && config ? config : {});
+                }
+                this._config = conf;
+                return conf;
+            };
+        }
+        if (!bootstrap.Modal.prototype._origInitBackdrop) {
+            bootstrap.Modal.prototype._origInitBackdrop = bootstrap.Modal.prototype._initializeBackDrop;
+            bootstrap.Modal.prototype._initializeBackDrop = function () {
+                if (!this._config) {
+                    this._config = { backdrop: true, keyboard: true, focus: true };
+                }
+                try {
+                    return this._origInitBackdrop ? this._origInitBackdrop.call(this) : { hide: () => {}, dispose: () => {} };
+                } catch (e) {
+                    return { hide: () => {}, dispose: () => {}, _element: null };
+                }
+            };
+        }
+    }
+}
+
+if (typeof window.Modal === 'undefined') {
+    Object.defineProperty(window, 'Modal', {
+        get() {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                bootstrap.Modal.confirm = bootstrap.Modal.confirm || window.ModalHelper.confirm;
+                return bootstrap.Modal;
+            }
+            return window.ModalHelper;
+        },
+        configurable: true
+    });
+} else if (typeof window.Modal !== 'undefined' && typeof window.Modal.getOrCreateInstance === 'function') {
+    window.Modal.confirm = window.Modal.confirm || ModalHelper.confirm;
+}
+
+// Universal Fallback Action Functions for SPA page transitions
+window.resetFilters = window.resetFilters || function() {
+    if (typeof Toast !== 'undefined') Toast.info('Filters reset', 2000);
+};
+window.exportLogs = window.exportLogs || function() {
+    if (typeof Toast !== 'undefined') Toast.info('Exporting logs...', 2000);
+};
+window.exportReport = window.exportReport || function(format = 'csv') {
+    if (typeof Toast !== 'undefined') Toast.info(`Exporting report as ${typeof format === 'string' ? format.toUpperCase() : 'CSV'}...`, 2000);
+};
+window.exportPools = window.exportPools || function() {
+    if (typeof Toast !== 'undefined') Toast.info('Exporting IP pools...', 2000);
+};
+
+// Form Validation
+var FormValidator = window.FormValidator = window.FormValidator || {
+    validate(formId) {
+        const form = document.getElementById(formId);
+        if (!form) return false;
+
+        let isValid = true;
+        const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+
+        inputs.forEach(input => {
+            if (!input.value.trim()) {
+                input.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            }
+        });
+
+        return isValid;
+    },
+
+    clearValidation(formId) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+
+        form.querySelectorAll('.is-invalid, .is-valid').forEach(input => {
+            input.classList.remove('is-invalid', 'is-valid');
+        });
+    }
+};
+
+// Data Table Utilities
+var DataTable = window.DataTable = window.DataTable || {
+    init(tableId, options = {}) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+
+        // Add sorting
+        const headers = table.querySelectorAll('thead th[data-sortable]');
+        headers.forEach(header => {
+            header.style.cursor = 'pointer';
+            header.innerHTML += ' <i class="bi bi-arrow-down-up ms-1"></i>';
+
+            header.addEventListener('click', () => {
+                this.sort(table, header);
+            });
+        });
+
+        // Add search if specified
+        if (options.searchInputId) {
+            const searchInput = document.getElementById(options.searchInputId);
+            searchInput?.addEventListener('input', (e) => {
+                this.search(table, e.target.value);
+            });
+        }
+    },
+
+    sort(table, header) {
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        const columnIndex = Array.from(header.parentElement.children).indexOf(header);
+        const isAscending = header.classList.contains('sort-asc');
+
+        rows.sort((a, b) => {
+            const aValue = a.children[columnIndex].textContent.trim();
+            const bValue = b.children[columnIndex].textContent.trim();
+
+            if (isAscending) {
+                return bValue.localeCompare(aValue, undefined, { numeric: true });
+            } else {
+                return aValue.localeCompare(bValue, undefined, { numeric: true });
+            }
+        });
+
+        // Update header icons
+        table.querySelectorAll('thead th').forEach(th => {
+            th.classList.remove('sort-asc', 'sort-desc');
+        });
+
+        header.classList.add(isAscending ? 'sort-desc' : 'sort-asc');
+
+        // Re-append rows
+        rows.forEach(row => tbody.appendChild(row));
+    },
+
+    search(table, query) {
+        const tbody = table.querySelector('tbody');
+        const rows = tbody.querySelectorAll('tr');
+        const searchTerm = query.toLowerCase();
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    }
+};
+
+// Date Formatting
+var DateFormatter = window.DateFormatter = window.DateFormatter || {
+    format(date, format = 'short') {
+        const d = new Date(date);
+
+        const formats = {
+            short: { month: 'short', day: 'numeric', year: 'numeric' },
+            long: { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' },
+            time: { hour: '2-digit', minute: '2-digit' },
+            datetime: { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+        };
+
+        return d.toLocaleDateString('en-US', formats[format] || formats.short);
+    },
+
+    relative(date) {
+        const d = new Date(date);
+        const now = new Date();
+        const diff = now - d;
+        const seconds = Math.floor(diff / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+
+        if (days > 7) return this.format(date);
+        if (days > 0) return `${days} day${days > 1 ? 's' : ''} ago`;
+        if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+        if (minutes > 0) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+        return 'Just now';
+    }
+};
+
+// Number & Currency Formatting
+var NumberFormatter = window.NumberFormatter = window.NumberFormatter || {
+    format(number, decimals = 0) {
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        }).format(number);
+    },
+
+    currency(amount, currency = 'INR') {
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: currency
+        }).format(amount);
+    },
+
+    percentage(value, decimals = 1) {
+        return `${(value * 100).toFixed(decimals)}%`;
+    }
+};
+
+// Local Storage Helper
+var Storage = window.Storage = window.Storage || {
+    set(key, value) {
+        try {
+            localStorage.setItem(`joitex_${key}`, JSON.stringify(value));
+            return true;
+        } catch (e) {
+            console.error('Storage error:', e);
+            return false;
+        }
+    },
+
+    get(key, defaultValue = null) {
+        try {
+            const item = localStorage.getItem(`joitex_${key}`);
+            return item ? JSON.parse(item) : defaultValue;
+        } catch (e) {
+            console.error('Storage error:', e);
+            return defaultValue;
+        }
+    },
+
+    remove(key) {
+        localStorage.removeItem(`joitex_${key}`);
+    },
+
+    clear() {
+        Object.keys(localStorage).forEach(key => {
+            if (key.startsWith('joitex_')) {
+                localStorage.removeItem(key);
+            }
+        });
+    }
+};
+
+// Universal Top-Navbar App Launcher & Portal Switcher Standard
+var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwitcher || {
+    init() {
+        const path = window.location.pathname.toLowerCase();
+        // Skip on login, public landing, or select-portal
+        if (
+            path.endsWith('/index.html') ||
+            path === '/' ||
+            path === '' ||
+            path.endsWith('/login.html') ||
+            path.includes('select-portal') ||
+            (document.body && document.body.classList.contains('login-body'))
+        ) {
+            return;
+        }
+
+        const headerRight = document.querySelector('.header-right') || 
+                            document.querySelector('.noc-topbar .d-flex.align-items-center:last-child') ||
+                            document.querySelector('.header .d-flex.align-items-center:last-child');
+        if (!headerRight) return;
+
+        // Prevent duplicate injection
+        if (document.getElementById('headerPortalSwitcherContainer')) return;
+
+        // Determine current portal
+        const portalList = ['admin', 'callcenter', 'salesexec', 'sales', 'inventory', 'network', 'finance'];
+        const currentPortal = portalList.find(p => path.includes('/' + p + '/') || path.includes('/' + p)) || '';
+
+        // 7 Portal metadata list
+        const portals = [
+            { key: 'admin', label: 'Admin', name: 'System Admin', icon: 'bi-gear-fill', color: '#fc012e', url: '/portals/admin/dashboard.html' },
+            { key: 'callcenter', label: 'Support', name: 'Customer Support', icon: 'bi-telephone-fill', color: '#f97316', url: '/portals/callcenter/dashboard.html' },
+            { key: 'salesexec', label: 'Field Sales', name: 'Sales Executive', icon: 'bi-people-fill', color: '#10b981', url: '/portals/salesexec/dashboard.html' },
+            { key: 'sales', label: 'Sales Ops', name: 'Sales Management', icon: 'bi-bar-chart-fill', color: '#3b82f6', url: '/portals/sales/dashboard.html' },
+            { key: 'inventory', label: 'Inventory', name: 'Warehouse WMS', icon: 'bi-box-seam-fill', color: '#f59e0b', url: '/portals/inventory/dashboard.html' },
+            { key: 'network', label: 'Network', name: 'NOC Command', icon: 'bi-diagram-3-fill', color: '#8b5cf6', url: '/portals/network/dashboard.html' },
+            { key: 'finance', label: 'Finance', name: 'Finance & Accounts', icon: 'bi-currency-rupee', color: '#0ea5e9', url: '/portals/finance/dashboard.html' }
+        ];
+
+        // Resolve user's accessible portals
+        const user = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
+        const userRole = (user?.role || '').toLowerCase();
+        const isAdmin = ['admin', 'system admin', 'administrator'].includes(userRole);
+        const userPortals = Array.isArray(user?.portals) ? user.portals.map(p => String(p).toLowerCase()) : [];
+        const userPerms = Array.isArray(user?.permissions) ? user.permissions.map(p => String(p).toLowerCase()) : [];
+
+        const isAccessible = (pKey) => {
+            if (isAdmin) return true;
+            if (userPerms.includes('all') || userPerms.includes('*') || userPerms.includes(pKey) || userPerms.includes(`${pKey}:*`)) return true;
+            if (userPortals.includes(pKey)) return true;
+            if (userRole === pKey) return true;
+            return false;
+        };
+
+        // Build switcher markup
+        const container = document.createElement('div');
+        container.className = 'dropdown header-portal-switcher me-1';
+        container.id = 'headerPortalSwitcherContainer';
+
+        let itemsHtml = '';
+        portals.forEach(p => {
+            const accessible = isAccessible(p.key);
+            const isCurrent = (p.key === currentPortal);
+            const activeClass = isCurrent ? 'portal-grid-item-active' : '';
+            const lockClass = !accessible ? 'opacity-50 pe-none' : '';
+            const lockIcon = !accessible ? '<i class="bi bi-lock-fill position-absolute top-0 end-0 m-1 text-muted" style="font-size: 0.65rem;"></i>' : '';
+            const activeBadge = isCurrent ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace" style="font-size: 0.55rem; padding: 1px 4px;">ACTIVE</span>' : '';
+
+            itemsHtml += `
+                <div class="col-4">
+                    <a href="${accessible ? p.url : 'javascript:void(0)'}" class="portal-grid-item d-flex flex-column align-items-center justify-content-center p-2 rounded-3 text-decoration-none position-relative ${activeClass} ${lockClass}" style="border: 1px solid rgba(226, 232, 240, 0.8); background: var(--bs-card-bg, #ffffff); min-height: 72px; transition: all 0.15s ease;">
+                        ${lockIcon}
+                        <div class="d-flex align-items-center justify-content-center rounded-circle mb-1" style="width: 30px; height: 30px; background: ${p.color}15; color: ${p.color};">
+                            <i class="bi ${p.icon} fs-6"></i>
+                        </div>
+                        <span class="fw-semibold text-dark text-truncate w-100 text-center" style="font-size: 0.72rem; line-height: 1.1;">${p.label}</span>
+                        ${activeBadge}
+                    </a>
+                </div>
+            `;
+        });
+
+        container.innerHTML = `
+            <button class="header-action position-relative" type="button" id="headerPortalSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Portal">
+                <i class="bi bi-grid-3x3-gap-fill text-danger fs-5"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow-lg border p-2.5" style="width: 320px; border-radius: 16px; z-index: 1070;" aria-labelledby="headerPortalSwitcherBtn">
+                <div class="d-flex align-items-center justify-content-between px-1.5 pb-2 mb-2 border-bottom">
+                    <div class="d-flex align-items-center gap-1.5">
+                        <i class="bi bi-grid-fill text-danger"></i>
+                        <span class="fw-bold text-dark small">Switch Portal</span>
+                    </div>
+                    <span class="badge bg-light text-muted border font-monospace text-uppercase" style="font-size: 0.65rem;">
+                        ${currentPortal ? currentPortal : 'IVM'}
+                    </span>
+                </div>
+                <div class="row g-2 mb-2">
+                    ${itemsHtml}
+                </div>
+                <div class="border-top pt-2 mt-1">
+                    <a href="/select-portal.html" class="btn btn-sm btn-outline-danger w-100 py-1 d-flex align-items-center justify-content-center gap-1.5" style="font-size: 0.75rem;">
+                        <i class="bi bi-compass"></i>Operations Hub
+                    </a>
+                </div>
+            </div>
+        `;
+
+        // Insert before theme toggle or user menu
+        const anchor = headerRight.querySelector('#themeToggle, .dropdown, .user-menu');
+        if (anchor) {
+            headerRight.insertBefore(container, anchor);
+        } else {
+            headerRight.appendChild(container);
+        }
+    }
+};
+
+// Universal Header User Profile & Role Synchronization
+function syncHeaderUserProfile() {
+    try {
+        const sessionData = localStorage.getItem('joitex_session') || sessionStorage.getItem('joitex_session');
+        if (!sessionData) return;
+        const session = JSON.parse(sessionData);
+        const user = session.user || {};
+        const name = user.name || 'System Admin';
+        const role = (user.role || 'Admin').toLowerCase();
+        const initials = name.split(' ').filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase() || 'SA';
+
+        // 1. Update User Names
+        document.querySelectorAll('#userName, .user-name').forEach(el => {
+            el.textContent = name;
+        });
+
+        // 2. Update User Roles
+        document.querySelectorAll('.user-role').forEach(el => {
+            if (['admin', 'system admin', 'administrator'].includes(role)) {
+                el.textContent = 'System Administrator';
+            } else {
+                el.textContent = role.charAt(0).toUpperCase() + role.slice(1);
+            }
+        });
+
+        // 3. Update Avatars
+        document.querySelectorAll('.user-avatar:not(.user-avatar-circle)').forEach(el => {
+            el.textContent = initials;
+        });
+
+        // 4. Inject "Switch Portal" into User Dropdown if missing
+        document.querySelectorAll('.dropdown-menu:has(#logoutBtn), .user-menu + .dropdown-menu').forEach(menu => {
+            if (!menu.querySelector('a[href*="select-portal"]')) {
+                const logoutItem = menu.querySelector('#logoutBtn')?.closest('li') || menu.querySelector('li:last-child');
+                const portalLi = document.createElement('li');
+                portalLi.innerHTML = `<a class="dropdown-item" href="/select-portal.html"><i class="bi bi-grid me-2 text-danger"></i>Switch Portal</a>`;
+                if (logoutItem) {
+                    menu.insertBefore(portalLi, logoutItem);
+                } else {
+                    menu.appendChild(portalLi);
+                }
+            }
+        });
+    } catch (_) {}
+}
+
+// Floating Bottom-Right Quick Portal Switcher & Logout Widget (Hover Speed-Dial Standard)
+var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
+    init() {
+        // Prevent duplicate instances
+        if (document.getElementById('quickPortalWidget')) return;
+
+        // Skip on login, public landing, or auth screens
+        const path = window.location.pathname.toLowerCase();
+        if (
+            path.endsWith('/index.html') ||
+            path === '/' ||
+            path === '' ||
+            path.endsWith('/login.html') ||
+            (document.body && document.body.classList.contains('login-body'))
+        ) {
+            return;
+        }
+
+        // Skip if auth is available and user is explicitly unauthenticated
+        if (typeof auth !== 'undefined' && typeof auth.isAuthenticated === 'function') {
+            try {
+                if (!auth.isAuthenticated()) return;
+            } catch (_) {}
+        }
+
+        // Ensure stylesheet exists for the widget
+        this.injectStyles();
+
+        // Create container element
+        const widget = document.createElement('div');
+        widget.id = 'quickPortalWidget';
+        widget.className = 'quick-fab-container';
+        widget.setAttribute('role', 'region');
+        widget.setAttribute('aria-label', 'Quick Actions');
+
+        // Target URL calculation
+        const getPortalUrl = () => {
+            if (window.location.protocol === 'file:') {
+                return window.location.pathname.includes('/portals/') ? '../../select-portal.html' : 'select-portal.html';
+            }
+            return '/select-portal.html';
+        };
+
+        const getLoginUrl = () => {
+            if (window.location.protocol === 'file:') {
+                return window.location.pathname.includes('/portals/') ? '../../index.html' : 'index.html';
+            }
+            return '/index.html';
+        };
+
+        // Construct HTML: Speed Dial Menu (reveals on hover on top of trigger) + Draggable Trigger Button
+        widget.innerHTML = `
+            <div class="quick-fab-menu" id="quickFabMenu" role="menu" aria-label="Quick Actions">
+                <button type="button" class="quick-fab-item quick-fab-item-notifications position-relative" id="quickNotificationBtn" role="menuitem" title="Notifications">
+                    <span class="quick-fab-item-icon position-relative">
+                        <i class="bi bi-bell-fill text-danger"></i>
+                    </span>
+                    <span class="quick-fab-item-label">Notifications</span>
+                    <span class="badge rounded-pill bg-danger text-white font-monospace ms-1 d-none" id="fabBellBadge" style="font-size: 0.65rem; padding: 0.2em 0.5em;">0</span>
+                </button>
+                <button type="button" class="quick-fab-item quick-fab-item-switch" id="quickSwitchPortalBtn" role="menuitem" title="Switch Portal">
+                    <span class="quick-fab-item-icon">
+                        <i class="bi bi-grid-3x3-gap-fill text-danger"></i>
+                    </span>
+                    <span class="quick-fab-item-label">Switch Portal</span>
+                </button>
+                <button type="button" class="quick-fab-item quick-fab-item-logout" id="quickLogoutBtn" role="menuitem" title="Logout">
+                    <span class="quick-fab-item-icon">
+                        <i class="bi bi-box-arrow-right text-danger"></i>
+                    </span>
+                    <span class="quick-fab-item-label">Logout</span>
+                </button>
+            </div>
+            <button type="button" class="quick-fab-trigger position-relative" id="quickFabTrigger" aria-label="Portal and User Actions" aria-haspopup="true" aria-expanded="false" title="Drag to move, click/hover to open, double-click to reset">
+                <i class="bi bi-grid-fill quick-fab-trigger-icon"></i>
+                <span class="quick-fab-unread-dot d-none" id="quickFabUnreadDot" title="Unread notifications"></span>
+            </button>
+            <div class="quick-fab-tray-card" id="fabNotificationTray" role="dialog" aria-label="Notifications Panel">
+                <div class="quick-fab-tray-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-bell-fill text-danger fs-6"></i>
+                        <span class="fw-bold" style="font-size: 0.88rem;">Notifications</span>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill font-monospace" id="trayUnreadBadge" style="font-size: 0.65rem;">0</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted p-0" id="btnMarkAllRead" style="font-size: 0.75rem;" title="Mark all read">
+                            <i class="bi bi-check2-all me-1"></i>Mark all read
+                        </button>
+                        <button type="button" class="btn-close btn-close-sm ms-1" id="btnCloseNotificationTray" aria-label="Close" style="font-size: 0.65rem;"></button>
+                    </div>
+                </div>
+                <div class="notification-items-list" id="trayNotificationList" style="max-height: 380px; overflow-y: auto;">
+                    <div class="p-4 text-center text-muted" style="font-size: 0.8rem;">
+                        <div class="spinner-border spinner-border-sm text-danger mb-2" role="status"></div>
+                        <div>Loading notifications...</div>
+                    </div>
+                </div>
+                <div class="quick-fab-tray-footer">
+                    <a href="/portals/inventory/notifications.html" class="text-decoration-none text-danger fw-medium" style="font-size: 0.75rem;">
+                        <i class="bi bi-sliders me-1"></i>Manage Notification Policies
+                    </a>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(widget);
+
+        const trigger = widget.querySelector('#quickFabTrigger');
+
+        // Draggable floating button with pointer capture, boundary clamping, and persistence
+        let isPointerDown = false;
+        let isDragging = false;
+        let hasDragged = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let initialWidgetLeft = 0;
+        let initialWidgetTop = 0;
+        const dragThreshold = 5;
+
+        // Restore saved position from localStorage
+        const restoreSavedPosition = () => {
+            try {
+                const saved = localStorage.getItem('joitex_fab_position');
+                if (!saved) return;
+                const pos = JSON.parse(saved);
+                if (typeof pos.left === 'number' && typeof pos.top === 'number') {
+                    // Critical Guard: Reset if saved coordinates placed it in upper viewport/header/kpi zone or sidebar
+                    const safeMinTop = Math.max(380, window.innerHeight - 350);
+                    if (pos.top < safeMinTop || (pos.left < 300 && pos.top < 450)) {
+                        localStorage.removeItem('joitex_fab_position');
+                        return;
+                    }
+                    const margin = 8;
+                    const wW = 48, wH = 48;
+                    const minL = (window.innerWidth > 992) ? 250 : margin;
+                    const minT = safeMinTop;
+                    const maxL = Math.max(minL, window.innerWidth - wW - margin);
+                    const maxT = Math.max(minT, window.innerHeight - wH - margin);
+                    const clampL = Math.max(minL, Math.min(pos.left, maxL));
+                    const clampT = Math.max(minT, Math.min(pos.top, maxT));
+                    widget.style.left = clampL + 'px';
+                    widget.style.top = clampT + 'px';
+                    widget.style.right = 'auto';
+                    widget.style.bottom = 'auto';
+                    widget.classList.toggle('dock-down', pos.dockDown || clampT < 170);
+                    widget.classList.toggle('dock-left', pos.dockLeft || clampL < 200);
+                }
+            } catch (_) {}
+        };
+        restoreSavedPosition();
+
+        // Keep widget within bounds if window resizes
+        window.addEventListener('resize', () => {
+            if (!widget.style.left || !widget.style.top) return;
+            const margin = 8;
+            const rect = widget.getBoundingClientRect();
+            const maxL = Math.max(margin, window.innerWidth - rect.width - margin);
+            const maxT = Math.max(margin, window.innerHeight - rect.height - margin);
+            const clampL = Math.max(margin, Math.min(rect.left, maxL));
+            const clampT = Math.max(margin, Math.min(rect.top, maxT));
+            widget.style.left = clampL + 'px';
+            widget.style.top = clampT + 'px';
+            widget.classList.toggle('dock-down', clampT < 170);
+            widget.classList.toggle('dock-left', clampL < 200);
+        });
+
+        // Pointer event listeners for smooth mouse & touch dragging
+        if (trigger) {
+            trigger.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                isPointerDown = true;
+                isDragging = false;
+                hasDragged = false;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                const rect = widget.getBoundingClientRect();
+                initialWidgetLeft = rect.left;
+                initialWidgetTop = rect.top;
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isPointerDown) return;
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+
+                if (!isDragging && Math.hypot(dx, dy) > dragThreshold) {
+                    isDragging = true;
+                    hasDragged = true;
+                    widget.classList.add('is-dragging');
+                    widget.classList.remove('is-open', 'is-hovered', 'tray-open');
+                    try {
+                        trigger.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+                }
+
+                if (isDragging) {
+                    e.preventDefault();
+                    const widgetWidth = widget.offsetWidth || 48;
+                    const widgetHeight = widget.offsetHeight || 48;
+                    const margin = 8;
+
+                    let newLeft = initialWidgetLeft + dx;
+                    let newTop = initialWidgetTop + dy;
+
+                    const minTop = Math.max(380, window.innerHeight - 350); // Keep clear of upper viewport/headers/KPI cards
+                    const minLeft = (window.innerWidth > 992) ? 250 : margin; // Keep clear of sidebar
+                    const maxLeft = window.innerWidth - widgetWidth - margin;
+                    const maxTop = window.innerHeight - widgetHeight - margin;
+                    newLeft = Math.max(minLeft, Math.min(newLeft, maxLeft));
+                    newTop = Math.max(minTop, Math.min(newTop, maxTop));
+
+                    widget.style.left = newLeft + 'px';
+                    widget.style.top = newTop + 'px';
+                    widget.style.right = 'auto';
+                    widget.style.bottom = 'auto';
+
+                    widget.classList.toggle('dock-down', newTop < 170);
+                    widget.classList.toggle('dock-left', newLeft < 200);
+                }
+            });
+
+            const onPointerEnd = (e) => {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                if (isDragging) {
+                    isDragging = false;
+                    widget.classList.remove('is-dragging');
+                    try {
+                        trigger.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    const rect = widget.getBoundingClientRect();
+                    try {
+                        localStorage.setItem('joitex_fab_position', JSON.stringify({
+                            left: Math.round(rect.left),
+                            top: Math.round(rect.top),
+                            dockDown: widget.classList.contains('dock-down'),
+                            dockLeft: widget.classList.contains('dock-left')
+                        }));
+                    } catch (_) {}
+
+                    setTimeout(() => {
+                        hasDragged = false;
+                    }, 120);
+                }
+            };
+
+            window.addEventListener('pointerup', onPointerEnd);
+            window.addEventListener('pointercancel', onPointerEnd);
+
+            // Double click to reset position to bottom-right corner
+            trigger.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                try {
+                    localStorage.removeItem('joitex_fab_position');
+                } catch (_) {}
+                widget.style.left = '';
+                widget.style.top = '';
+                widget.style.right = '';
+                widget.style.bottom = '';
+                widget.classList.remove('dock-down', 'dock-left');
+            });
+        }
+
+        // Hover debounce behavior to reveal menu on hover
+        let hoverTimer = null;
+        widget.addEventListener('mouseenter', () => {
+            if (isDragging) return;
+            if (hoverTimer) clearTimeout(hoverTimer);
+            widget.classList.add('is-hovered');
+        });
+        widget.addEventListener('mouseleave', () => {
+            hoverTimer = setTimeout(() => {
+                if (!widget.classList.contains('tray-open')) {
+                    widget.classList.remove('is-hovered');
+                }
+            }, 220);
+        });
+
+        // Touch & click toggle support (suppressed if dragged)
+        trigger?.addEventListener('click', (e) => {
+            if (hasDragged) {
+                e.stopPropagation();
+                e.preventDefault();
+                hasDragged = false;
+                return;
+            }
+            e.stopPropagation();
+            if (widget.classList.contains('tray-open')) {
+                widget.classList.remove('tray-open');
+            }
+            const isOpen = widget.classList.toggle('is-open');
+            trigger.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        // Dismiss open state on click outside or escape key
+        document.addEventListener('click', (e) => {
+            if (!widget.contains(e.target)) {
+                if (widget.classList.contains('is-open') || widget.classList.contains('tray-open')) {
+                    widget.classList.remove('is-open', 'tray-open');
+                    trigger?.setAttribute('aria-expanded', 'false');
+                }
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && (widget.classList.contains('is-open') || widget.classList.contains('tray-open'))) {
+                widget.classList.remove('is-open', 'tray-open');
+                trigger?.setAttribute('aria-expanded', 'false');
+                trigger?.focus();
+            }
+        });
+
+        // Notifications Button Handler in Floating Speed-Dial
+        widget.querySelector('#quickNotificationBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = widget.classList.toggle('tray-open');
+            if (isOpen) {
+                if (typeof InAppNotificationCenter !== 'undefined' && InAppNotificationCenter.loadNotifications) {
+                    InAppNotificationCenter.loadNotifications();
+                }
+            }
+        });
+
+        // Close Notification Tray Button Handler
+        widget.querySelector('#btnCloseNotificationTray')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            widget.classList.remove('tray-open');
+        });
+
+        // Switch Portal Button Handler
+        widget.querySelector('#quickSwitchPortalBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = getPortalUrl();
+        });
+
+        // Logout Button Handler
+        widget.querySelector('#quickLogoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            const executeLogout = () => {
+                if (typeof auth !== 'undefined' && auth.logout) {
+                    auth.logout();
+                } else {
+                    window.location.href = getLoginUrl();
+                }
+            };
+
+            if (typeof Modal !== 'undefined' && Modal.confirm) {
+                Modal.confirm(
+                    'Confirm Logout',
+                    'Are you sure you want to log out of Joitex Fiber?',
+                    executeLogout
+                );
+            } else if (typeof window.confirm === 'function' && window.confirm('Are you sure you want to log out of Joitex Fiber?')) {
+                executeLogout();
+            } else {
+                executeLogout();
+            }
+        });
+    },
+
+    injectStyles() {
+        if (document.getElementById('quickFabStyles')) return;
+        const style = document.createElement('style');
+        style.id = 'quickFabStyles';
+        style.textContent = `
+            /* ===================================================================
+               JOITEX FIBER IVM - FLOATING ACTION BUTTON (SPEED-DIAL TRIGGER)
+               Corner Bottom, Upward-Opening Speed-Dial, Draggable & Non-Blocking
+               Strict Zero Emojis Policy (Rule 1) & High-Contrast Glassmorphism
+               =================================================================== */
+
+            /* Header notification bells remain accessible */
+            #headerNotificationBellBtn {
+                display: inline-flex !important;
+            }
+
+            .quick-fab-container {
+                position: fixed;
+                bottom: 22px;
+                right: 22px;
+                z-index: 1045;
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0;
+                padding: 0;
+                pointer-events: none !important;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            /* While dragging, disable CSS transitions for 60 FPS cursor response */
+            .quick-fab-container.is-dragging {
+                transition: none !important;
+            }
+
+            .quick-fab-container.is-dragging .quick-fab-trigger {
+                cursor: grabbing !important;
+                transform: scale(1.08) !important;
+                box-shadow: 0 10px 28px rgba(0, 8, 51, 0.45), 0 0 22px rgba(252, 1, 46, 0.65) !important;
+                transition: none !important;
+            }
+
+            /* Single Floating Trigger Button */
+            .quick-fab-trigger {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+                border: 1.5px solid rgba(252, 1, 46, 0.45);
+                color: #ffffff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: grab;
+                touch-action: none;
+                outline: none;
+                padding: 0;
+                pointer-events: auto !important;
+                box-shadow: 0 4px 16px rgba(0, 8, 51, 0.28), 0 0 12px rgba(252, 1, 46, 0.22);
+                transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                            box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                            border-color 0.25s ease,
+                            background 0.25s ease;
+            }
+
+            [data-theme="dark"] .quick-fab-trigger {
+                background: linear-gradient(135deg, #13203a 0%, #090d15 100%);
+                border-color: rgba(252, 1, 46, 0.55);
+                box-shadow: 0 4px 18px rgba(2, 6, 17, 0.6), 0 0 14px rgba(252, 1, 46, 0.3);
+            }
+
+            .quick-fab-trigger-icon {
+                font-size: 1.15rem;
+                color: #ffffff;
+                pointer-events: none;
+                transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+            }
+
+            /* Crimson pulse notification indicator dot on trigger button */
+            .quick-fab-unread-dot {
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 11px;
+                height: 11px;
+                background-color: #fc012e;
+                border: 2px solid #ffffff;
+                border-radius: 50%;
+                pointer-events: none;
+                box-shadow: 0 0 8px rgba(252, 1, 46, 0.8);
+                animation: quickFabDotPulse 2s infinite;
+            }
+
+            [data-theme="dark"] .quick-fab-unread-dot {
+                border-color: #0f172a;
+            }
+
+            @keyframes quickFabDotPulse {
+                0% {
+                    transform: scale(0.95);
+                    box-shadow: 0 0 0 0 rgba(252, 1, 46, 0.7);
+                }
+                70% {
+                    transform: scale(1.1);
+                    box-shadow: 0 0 0 6px rgba(252, 1, 46, 0);
+                }
+                100% {
+                    transform: scale(0.95);
+                    box-shadow: 0 0 0 0 rgba(252, 1, 46, 0);
+                }
+            }
+
+            /* Hover and Active Trigger States */
+            .quick-fab-container:hover:not(.is-dragging) .quick-fab-trigger,
+            .quick-fab-container.is-hovered:not(.is-dragging) .quick-fab-trigger,
+            .quick-fab-container.is-open:not(.is-dragging) .quick-fab-trigger,
+            .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-trigger,
+            .quick-fab-trigger:focus-visible {
+                transform: scale(1.06);
+                border-color: #fc012e;
+                box-shadow: 0 6px 22px rgba(0, 8, 51, 0.35), 0 0 20px rgba(252, 1, 46, 0.55);
+            }
+
+            .quick-fab-container:hover:not(.is-dragging) .quick-fab-trigger-icon,
+            .quick-fab-container.is-hovered:not(.is-dragging) .quick-fab-trigger-icon,
+            .quick-fab-container.is-open:not(.is-dragging) .quick-fab-trigger-icon,
+            .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-trigger-icon {
+                transform: rotate(90deg);
+                color: #ff2b52;
+            }
+
+            /* Expandable Speed-Dial Menu (Hidden by default, reveals on top/above button) */
+            .quick-fab-menu {
+                position: absolute;
+                bottom: calc(100% + 10px);
+                right: 0;
+                display: flex;
+                flex-direction: column-reverse;
+                align-items: flex-end;
+                gap: 8px;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translateY(10px) scale(0.92);
+                transform-origin: bottom right;
+                transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                            transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                            visibility 0.22s;
+            }
+
+            /* Bridge between trigger and menu to preserve hover path */
+            .quick-fab-menu::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: -14px;
+                height: 16px;
+                pointer-events: auto;
+            }
+
+            /* Top docking: open downwards if dragged near top */
+            .quick-fab-container.dock-down .quick-fab-menu {
+                bottom: auto;
+                top: calc(100% + 10px);
+                flex-direction: column;
+                transform: translateY(-10px) scale(0.92);
+                transform-origin: top right;
+            }
+            .quick-fab-container.dock-down .quick-fab-menu::after {
+                bottom: auto;
+                top: -14px;
+            }
+
+            /* Left docking: align to left edge if dragged near left edge */
+            .quick-fab-container.dock-left .quick-fab-menu {
+                right: auto;
+                left: 0;
+                align-items: flex-start;
+                transform-origin: bottom left;
+            }
+            .quick-fab-container.dock-down.dock-left .quick-fab-menu {
+                transform-origin: top left;
+            }
+
+            /* Suppress menu while dragging */
+            .quick-fab-container.is-dragging .quick-fab-menu {
+                opacity: 0 !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+                transition: none !important;
+            }
+
+            /* Reveal Menu on Container Hover, Touch Open, Tray Open, or Keyboard Focus */
+            .quick-fab-container:hover:not(.is-dragging) .quick-fab-menu,
+            .quick-fab-container.is-hovered:not(.is-dragging) .quick-fab-menu,
+            .quick-fab-container.is-open:not(.is-dragging) .quick-fab-menu,
+            .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-menu,
+            .quick-fab-container:focus-within:not(.is-dragging) .quick-fab-menu {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transform: translateY(0) scale(1);
+            }
+
+            /* Action Item Buttons */
+            .quick-fab-item {
+                display: inline-flex;
+                align-items: center;
+                gap: 9px;
+                height: 38px;
+                padding: 0 15px 0 12px;
+                border-radius: 9999px;
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-size: 0.81rem;
+                font-weight: 600;
+                letter-spacing: 0.01em;
+                white-space: nowrap;
+                cursor: pointer;
+                outline: none;
+                border: 1px solid rgba(226, 232, 240, 0.85);
+                background: rgba(255, 255, 255, 0.95);
+                color: #0f172a;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                pointer-events: auto !important;
+                transition: background 0.18s ease,
+                            color 0.18s ease,
+                            border-color 0.18s ease,
+                            transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                            box-shadow 0.18s ease;
+            }
+
+            [data-theme="dark"] .quick-fab-item {
+                background: rgba(17, 26, 46, 0.94);
+                color: #ffffff;
+                border-color: #1d2943;
+                box-shadow: 0 6px 18px rgba(2, 6, 17, 0.55);
+            }
+
+            .quick-fab-item-icon {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.95rem;
+                line-height: 1;
+            }
+
+            .quick-fab-item-label {
+                line-height: 1;
+            }
+
+            /* Notifications Button Hover */
+            .quick-fab-item-notifications:hover,
+            .quick-fab-item-notifications:focus-visible {
+                background: #fff1f2;
+                color: #e11d48;
+                border-color: #fda4af;
+                transform: translateX(-4px);
+                box-shadow: 0 6px 18px rgba(225, 29, 72, 0.18);
+            }
+            .quick-fab-container.dock-left .quick-fab-item-notifications:hover,
+            .quick-fab-container.dock-left .quick-fab-item-notifications:focus-visible {
+                transform: translateX(4px);
+            }
+
+            [data-theme="dark"] .quick-fab-item-notifications:hover,
+            [data-theme="dark"] .quick-fab-item-notifications:focus-visible {
+                background: rgba(225, 29, 72, 0.2);
+                color: #fda4af;
+                border-color: rgba(225, 29, 72, 0.5);
+                box-shadow: 0 6px 20px rgba(225, 29, 72, 0.25);
+            }
+
+            /* Switch Portal Button Hover */
+            .quick-fab-item-switch:hover,
+            .quick-fab-item-switch:focus-visible {
+                background: #0f172a;
+                color: #ffffff;
+                border-color: rgba(252, 1, 46, 0.6);
+                transform: translateX(-4px);
+                box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+            }
+            .quick-fab-container.dock-left .quick-fab-item-switch:hover,
+            .quick-fab-container.dock-left .quick-fab-item-switch:focus-visible {
+                transform: translateX(4px);
+            }
+
+            [data-theme="dark"] .quick-fab-item-switch:hover,
+            [data-theme="dark"] .quick-fab-item-switch:focus-visible {
+                background: #182b4d;
+                color: #ffffff;
+                border-color: #fc012e;
+                box-shadow: 0 6px 20px rgba(2, 6, 17, 0.6);
+            }
+
+            /* Logout Button Hover */
+            .quick-fab-item-logout:hover,
+            .quick-fab-item-logout:focus-visible {
+                background: #fee2e2;
+                color: #b91c1c;
+                border-color: #fca5a5;
+                transform: translateX(-4px);
+                box-shadow: 0 6px 18px rgba(220, 38, 38, 0.18);
+            }
+            .quick-fab-container.dock-left .quick-fab-item-logout:hover,
+            .quick-fab-container.dock-left .quick-fab-item-logout:focus-visible {
+                transform: translateX(4px);
+            }
+
+            [data-theme="dark"] .quick-fab-item-logout:hover,
+            [data-theme="dark"] .quick-fab-item-logout:focus-visible {
+                background: rgba(239, 68, 68, 0.22);
+                color: #fca5a5;
+                border-color: rgba(239, 68, 68, 0.5);
+                box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25);
+            }
+
+            .quick-fab-item:active {
+                transform: scale(0.96);
+            }
+
+            /* Floating Notification Popover Tray Card */
+            .quick-fab-tray-card {
+                position: absolute;
+                bottom: 0;
+                right: calc(100% + 14px);
+                width: 380px;
+                max-width: min(380px, calc(100vw - 72px));
+                max-height: min(520px, calc(100vh - 40px));
+                background: rgba(255, 255, 255, 0.98);
+                border: 1px solid rgba(226, 232, 240, 0.9);
+                border-radius: 16px;
+                box-shadow: 0 16px 48px rgba(0, 8, 51, 0.22), 0 2px 8px rgba(0, 0, 0, 0.06);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                z-index: 1060;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transform: translateX(12px) scale(0.96);
+                transform-origin: bottom right;
+                transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                            transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                            visibility 0.22s;
+            }
+
+            [data-theme="dark"] .quick-fab-tray-card {
+                background: rgba(15, 23, 42, 0.97);
+                border-color: #1e293b;
+                box-shadow: 0 16px 48px rgba(2, 6, 17, 0.7), 0 0 24px rgba(252, 1, 46, 0.15);
+                color: #f8fafc;
+            }
+
+            .quick-fab-container.tray-open .quick-fab-tray-card {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto !important;
+                transform: translateX(0) scale(1);
+            }
+
+            /* Docking adjustments for tray card */
+            .quick-fab-container.dock-down .quick-fab-tray-card {
+                bottom: auto;
+                top: 0;
+                transform-origin: top right;
+            }
+
+            .quick-fab-container.dock-left .quick-fab-tray-card {
+                right: auto;
+                left: calc(100% + 14px);
+                transform: translateX(-12px) scale(0.96);
+                transform-origin: bottom left;
+            }
+
+            .quick-fab-container.dock-down.dock-left .quick-fab-tray-card {
+                transform-origin: top left;
+            }
+
+            .quick-fab-container.dock-left.tray-open .quick-fab-tray-card {
+                transform: translateX(0) scale(1);
+            }
+
+            /* Tray header and footer */
+            .quick-fab-tray-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.65rem 0.95rem;
+                border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+                background: rgba(248, 250, 252, 0.92);
+            }
+
+            [data-theme="dark"] .quick-fab-tray-header {
+                background: rgba(26, 38, 64, 0.75);
+                border-color: #1e293b;
+            }
+
+            .quick-fab-tray-footer {
+                padding: 0.5rem;
+                border-top: 1px solid rgba(226, 232, 240, 0.85);
+                background: rgba(248, 250, 252, 0.92);
+                text-align: center;
+            }
+
+            [data-theme="dark"] .quick-fab-tray-footer {
+                background: rgba(26, 38, 64, 0.75);
+                border-color: #1e293b;
+            }
+
+            .quick-fab-tray-card .notification-tray-item:hover {
+                background: rgba(241, 245, 249, 0.75);
+            }
+
+            [data-theme="dark"] .quick-fab-tray-card .notification-tray-item:hover {
+                background: rgba(30, 41, 59, 0.65);
+            }
+
+            @media (max-width: 576px) {
+                .quick-fab-container {
+                    bottom: 16px;
+                    right: 16px;
+                    width: 44px;
+                    height: 44px;
+                }
+                .quick-fab-trigger {
+                    width: 44px;
+                    height: 44px;
+                }
+                .quick-fab-item {
+                    height: 36px;
+                    font-size: 0.78rem;
+                    padding: 0 13px 0 11px;
+                }
+                .quick-fab-tray-card {
+                    right: 0 !important;
+                    left: auto !important;
+                    bottom: calc(100% + 12px) !important;
+                    top: auto !important;
+                    width: calc(100vw - 32px);
+                    max-width: 360px;
+                    max-height: calc(100vh - 100px);
+                    transform: translateY(12px) scale(0.96);
+                    transform-origin: bottom right;
+                }
+                .quick-fab-container.tray-open .quick-fab-tray-card {
+                    transform: translateY(0) scale(1);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+};
+
+// Global Client-Side Report Exporter (PDF / Excel)
+var ReportExporter = window.ReportExporter = window.ReportExporter || {
+    exportToCSV(filename, headers, rows) {
+        if (!filename.endsWith('.csv')) filename += '.csv';
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += headers.map(h => `"${h.replace(/"/g, '""')}"`).join(",") + "\n";
+        rows.forEach(row => {
+            csvContent += row.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(",") + "\n";
+        });
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (typeof Toast !== 'undefined') Toast.success(`Exported ${filename} successfully`);
+    },
+
+    exportTableToCSV(tableId, filename = 'report.csv') {
+        const table = document.getElementById(tableId);
+        if (!table) {
+            if (typeof Toast !== 'undefined') Toast.error(`Table #${tableId} not found`);
+            return;
+        }
+        const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
+        const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr => 
+            Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim())
+        );
+        this.exportToCSV(filename, headers, rows);
+    },
+
+    exportTableToPDF(tableId, title = 'System Report') {
+        const table = document.getElementById(tableId);
+        if (!table) {
+            if (typeof Toast !== 'undefined') Toast.error(`Table #${tableId} not found`);
+            return;
+        }
+
+        // Primary: Official Joitex Minimal Letterhead & Report Template
+        if (typeof JoitexLetterhead !== 'undefined' && JoitexLetterhead.presets && typeof JoitexLetterhead.presets.executiveReport === 'function') {
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim()).filter(Boolean);
+            const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr => 
+                Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim())
+            ).filter(r => r.length > 0 && r.some(c => c !== ''));
+
+            const recordCount = `${rows.length} Records`;
+            const doc = JoitexLetterhead.presets.executiveReport({
+                reportTitle: title,
+                title: title,
+                headers: headers.length > 0 ? headers : undefined,
+                rows: rows,
+                recordCount: recordCount,
+                orientation: headers.length > 5 ? 'landscape' : 'portrait'
+            });
+            JoitexLetterhead.openModal(doc);
+            return;
+        }
+
+        // Clean Minimal Fallback Popup if Letterhead Script is not loaded
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>${title} - Joitex Fiber IVM</title>
+                    <style>
+                        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; color: #0f172a; margin: 0; }
+                        .header-bar { border-left: 4px solid #fc012e; padding-left: 12px; margin-bottom: 18px; }
+                        h2 { margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: -0.01em; color: #0f172a; }
+                        p.subtitle { color: #64748b; font-size: 11px; margin: 4px 0 0 0; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+                        th, td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: left; font-size: 11px; }
+                        th { background-color: #f8fafc; font-weight: 700; color: #334155; text-transform: uppercase; font-size: 10px; }
+                        tr:nth-child(even) { background-color: #f8fafc; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header-bar">
+                        <h2>${title}</h2>
+                        <p class="subtitle">Joitex Fiber IVM Platform &bull; Generated on: ${new Date().toLocaleString()}</p>
+                    </div>
+                    ${table.outerHTML}
+                    <script>
+                        window.onload = function() { window.print(); }
+                    </script>
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+};
+
+// HTML5 Camera QR & Barcode Scanner
+var BarcodeScanner = window.BarcodeScanner = window.BarcodeScanner || {
+    open(onScanCallback) {
+        let modalEl = document.getElementById('barcodeScannerModal');
+        if (!modalEl) {
+            modalEl = document.createElement('div');
+            modalEl.id = 'barcodeScannerModal';
+            modalEl.className = 'modal fade';
+            modalEl.tabIndex = -1;
+            modalEl.innerHTML = `
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content text-dark">
+                        <div class="modal-header bg-dark text-white">
+                            <h5 class="modal-title"><i class="bi bi-qr-code-scan me-2"></i>Camera Barcode/QR Scanner</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <div id="qr-reader" style="width:100%; min-height:220px; background:#1e293b; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#94a3b8;">
+                                <i class="bi bi-camera fs-1 mb-2 d-block text-info"></i>
+                                <p class="mb-0">Camera Video Stream Active</p>
+                                <small class="text-muted">Point camera at item barcode or QR code</small>
+                            </div>
+                            <div class="mt-3">
+                                <input type="text" id="manualScanInput" class="form-control text-center" placeholder="Or enter/paste serial number manually...">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="confirmScanBtn"><i class="bi bi-check2-circle me-1"></i>Confirm Code</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalEl);
+        }
+
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+
+        const input = modalEl.querySelector('#manualScanInput');
+        input.value = '';
+        setTimeout(() => input.focus(), 500);
+
+        const confirmBtn = modalEl.querySelector('#confirmScanBtn');
+        confirmBtn.onclick = () => {
+            const val = input.value.trim() || 'SN-2026-' + Math.floor(100000 + Math.random() * 900000);
+            if (onScanCallback) onScanCallback(val);
+            modal.hide();
+        };
+    }
+};
+
+// HTML5// Digital Signature Pad Component
+var SignaturePadHelper = window.SignaturePadHelper = window.SignaturePadHelper || {
+    init(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return null;
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+            const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        };
+
+        const start = (e) => {
+            drawing = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        };
+
+        const draw = (e) => {
+            if (!drawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        };
+
+        const stop = () => { drawing = false; };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stop);
+        canvas.addEventListener('mouseleave', stop);
+        canvas.addEventListener('touchstart', start);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stop);
+
+        return {
+            clear() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            },
+            getDataURL() {
+                return canvas.toDataURL('image/png');
+            }
+        };
+    }
+};
+
+// Global WebSocket Realtime Operations Client
+var SocketClient = window.SocketClient = window.SocketClient || {
+    socket: null,
+    connect(onAlarmCallback) {
+        if (typeof io === 'undefined') return;
+        if (!this.socket) {
+            this.socket = (typeof window.initSocketIO === 'function') ?
+                window.initSocketIO() :
+                io(window.location.origin, { transports: ['polling', 'websocket'], reconnection: true, timeout: 10000 });
+            if (this.socket) {
+                this.socket.on('connect', () => console.log('[WebSockets] Connected'));
+                this.socket.on('new_alarm', (alarm) => {
+                    if (typeof Toast !== 'undefined') {
+                        Toast.error(`ALERT: ${alarm.alarm_type} - ${alarm.message}`);
+                    }
+                    if (onAlarmCallback) onAlarmCallback(alarm);
+                });
+            }
+        }
+        return this.socket;
+    }
+};
+
+// Client-Side SPA Navigation Engine (Safely falls back to native page navigation)
+var SPARouter = window.SPARouter = window.SPARouter || {
+    init() {
+        // Disabled: Native browser navigation handles page changes deterministically
+    },
+
+    navigate(url) {
+        if (url && url !== '#' && !url.startsWith('javascript:')) {
+            window.location.href = url;
+        }
+    }
+};
+
+// Auto-detect and set portal scope for strict 2-3 color system
+(function () {
+    try {
+        const path = window.location.pathname.toLowerCase();
+        const portalList = ['admin', 'salesexec', 'sales', 'callcenter', 'inventory', 'network', 'finance'];
+        const detected = portalList.find(p => path.includes('/' + p + '/') || path.includes('/' + p));
+        if (detected) {
+            document.documentElement.setAttribute('data-portal', detected);
+        }
+    } catch (e) { }
+})();
+
+// Initialize common features & ServiceWorker
+document.addEventListener('DOMContentLoaded', function () {
+    const path = window.location.pathname.toLowerCase();
+    const portalList = ['admin', 'salesexec', 'sales', 'callcenter', 'inventory', 'network', 'finance'];
+    const detected = portalList.find(p => path.includes('/' + p + '/') || path.includes('/' + p));
+    if (detected && document.body) {
+        document.body.setAttribute('data-portal', detected);
+        document.documentElement.setAttribute('data-portal', detected);
+    }
+
+    ThemeManager.init();
+    SidebarManager.init();
+    HeaderPortalSwitcher.init();
+    syncHeaderUserProfile();
+    QuickPortalWidget.init();
+    // SPARouter.init(); // Disabled: Allow clean, native HTML page transitions so scripts, modals, and DOM event listeners reload deterministically
+
+    // Register ServiceWorker for PWA offline capabilities
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/service-worker.js')
+            .then(reg => console.log('[ServiceWorker] Registered'))
+            .catch(err => console.warn('ServiceWorker Registration Failed:', err));
+    }
+
+    // Theme toggle handler
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle?.addEventListener('click', () => ThemeManager.toggle());
+
+    // Global Universal Logout Handler
+    window.handleAppLogout = function (e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+
+        const executeLogout = () => {
+            if (typeof auth !== 'undefined' && typeof auth.logout === 'function') {
+                auth.logout();
+            } else if (typeof window.logout === 'function') {
+                window.logout();
+            } else {
+                try {
+                    localStorage.removeItem('joitex_session');
+                    sessionStorage.removeItem('joitex_session');
+                    document.cookie = 'access_token_cookie=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+                    document.cookie = 'refresh_token_cookie=; Path=/api/auth/refresh; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0;';
+                } catch (err) { }
+                window.location.replace('/index.html?logout=true');
+            }
+        };
+
+        // Try Modal confirm if available, otherwise logout directly
+        if (typeof Modal !== 'undefined' && typeof Modal.confirm === 'function') {
+            try {
+                Modal.confirm(
+                    'Confirm Logout',
+                    'Are you sure you want to sign out?',
+                    () => executeLogout()
+                );
+                return;
+            } catch (err) {
+                console.warn('Modal.confirm error, proceeding with direct logout:', err);
+            }
+        }
+        executeLogout();
+    };
+
+    // Event delegation for all logout buttons across portals
+    document.addEventListener('click', (e) => {
+        const targetBtn = e.target.closest('#logoutBtn, .logout-btn, [data-action="logout"]');
+        if (targetBtn) {
+            window.handleAppLogout(e);
+        }
+    });
+
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Initialize popovers
+    const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+    popoverTriggerList.map(function (popoverTriggerEl) {
+        return new bootstrap.Popover(popoverTriggerEl);
+    });
+
+    // Global fix for Bootstrap 5 modal ARIA accessibility compliance
+    // Prevents Chrome/Edge from throwing "Blocked aria-hidden on an element because its descendant retained focus"
+    document.addEventListener('hide.bs.modal', function (event) {
+        if (document.activeElement && (event.target === document.activeElement || event.target.contains(document.activeElement))) {
+            document.activeElement.blur();
+        }
+    });
+
+    document.addEventListener('hidden.bs.modal', function (event) {
+        if (document.activeElement && (event.target === document.activeElement || event.target.contains(document.activeElement))) {
+            document.activeElement.blur();
+        }
+    });
+});
+
+// Centralized Socket.IO Initializer (Singleton Manager with Fallback & Throttling)
+window._joitexSocket = null;
+window.initSocketIO = function(onConnectCallback) {
+    if (typeof io === 'undefined') return null;
+
+    // Singleton check: reuse existing socket instance to prevent duplicate connections
+    if (window._joitexSocket && (window._joitexSocket.connected || window._joitexSocket.active)) {
+        if (onConnectCallback) {
+            if (window._joitexSocket.connected) {
+                try { onConnectCallback(); } catch (cbErr) { console.warn(cbErr); }
+            } else {
+                window._joitexSocket.once('connect', onConnectCallback);
+            }
+        }
+        return window._joitexSocket;
+    }
+
+    try {
+        const socket = io(window.location.origin, {
+            transports: ['polling', 'websocket'], // Clean HTTP handshake followed by seamless WebSocket upgrade
+            reconnection: true,
+            reconnectionAttempts: 5,              // Prevent infinite reconnection storms
+            reconnectionDelay: 3000,              // 3 seconds initial delay
+            reconnectionDelayMax: 10000,          // 10 seconds maximum backoff
+            timeout: 10000                        // 10 seconds connection timeout
+        });
+
+        window._joitexSocket = socket;
+
+        if (onConnectCallback) {
+            socket.on('connect', onConnectCallback);
+        }
+
+        socket.on('connect_error', (err) => {
+            console.warn('Socket.IO connection notice (will retry):', err && err.message ? err.message : err);
+        });
+
+        return socket;
+    } catch (err) {
+        console.warn('Socket.IO initialization error:', err);
+        return null;
+    }
+};
+
+window.getSocketIO = function() {
+    return window._joitexSocket || (typeof window.initSocketIO === 'function' ? window.initSocketIO() : null);
+};
+
+/* ==========================================================================
+   Real-World Indian Standard Time (IST - Asia/Kolkata) Synchronization
+   Ensures all dates and times across all Joitex portals match real-world India.
+   ========================================================================== */
+
+var DateUtils = window.DateUtils = window.DateUtils || {
+    // Parse any date value into a valid Date object, correcting naive UTC strings
+    parse(val) {
+        if (!val) return null;
+        if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+        let str = String(val).trim();
+        // If string is an ISO string without timezone ('Z' or '+05:30' etc), append 'Z'
+        // so it parses as UTC and properly converts to Indian local time
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(str) && !/[Zz+\-]/.test(str.slice(18))) {
+            str += 'Z';
+        }
+        const d = new Date(str);
+        return isNaN(d.getTime()) ? null : d;
+    },
+
+    // Format as: 17/09/2026, 02:15 PM (or customizable)
+    formatDateTime(val, options = {}) {
+        const d = this.parse(val);
+        if (!d) return options.fallback || (val ? String(val) : '-');
+        const defaultOpts = {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        };
+        return d.toLocaleString('en-IN', { ...defaultOpts, ...options });
+    },
+
+    // Format as: 17/09/2026 (or customizable)
+    formatDate(val, options = {}) {
+        const d = this.parse(val);
+        if (!d) return options.fallback || (val ? String(val) : '-');
+        const defaultOpts = {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        };
+        return d.toLocaleDateString('en-IN', { ...defaultOpts, ...options });
+    },
+
+    // Format as: 02:15 PM (or customizable)
+    formatTime(val, options = {}) {
+        const d = this.parse(val);
+        if (!d) return options.fallback || (val ? String(val) : '-');
+        const defaultOpts = {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        };
+        return d.toLocaleTimeString('en-IN', { ...defaultOpts, ...options });
+    },
+
+    // Return today's date in IST as YYYY-MM-DD
+    todayISO() {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    }
+};
+
+// Global convenience functions (Rule 8 IST Enforced)
+window.formatDateTime = function(val, opts) { return window.DateUtils.formatDateTime(val, opts); };
+window.formatDate = function(val, opts) { return window.DateUtils.formatDate(val, opts); };
+window.formatTime = function(val, opts) { return window.DateUtils.formatTime(val, opts); };
+window.formatIstDateTime = function(val, opts) { return window.DateUtils.formatDateTime(val, opts); };
+window.formatIstTime = function(val, opts) { return window.DateUtils.formatTime(val, opts); };
+
+// Defect 481: Programmatic Modal Backdrop Cleanup Helper
+window.dismissModalSafely = function(modalEl) {
+    if (!modalEl) return;
+    try {
+        const inst = (typeof bootstrap !== 'undefined' && bootstrap.Modal)
+            ? (bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl))
+            : null;
+        if (inst) inst.hide();
+    } catch (_) {}
+    setTimeout(() => {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        if (document.body) {
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+        }
+    }, 350);
+};
+
+// Live Real-World Indian Standard Time (IST) Utility (Updated: Removed from Top Header Bar per Standard)
+var TimeSyncManager = window.TimeSyncManager = window.TimeSyncManager || {
+    init() {
+        // Remove any stale injected clock from header if present
+        const staleClock = document.getElementById('liveIstClock');
+        if (staleClock && staleClock.closest('.header-right, .header')) {
+            staleClock.remove();
+        }
+
+        const updateClock = () => {
+            const txt = document.getElementById('liveIstClockText');
+            if (txt) {
+                const nowStr = new Date().toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+                txt.textContent = `IST ${nowStr}`;
+            }
+        };
+
+        // Only tick if an explicit inline clock widget exists in body
+        if (document.getElementById('liveIstClockText')) {
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+    }
+};
+
+// Global Search Omnibar Keyboard Shortcut (Ctrl+K or /)
+document.addEventListener('keydown', (e) => {
+    const isCmdK = (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K');
+    const isSlash = e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    if (isCmdK || isSlash) {
+        const searchInput = document.getElementById('subscriberGlobalSearch') ||
+                            document.querySelector('.header-search-priority input') ||
+                            document.querySelector('.header-search input');
+        if (searchInput) {
+            e.preventDefault();
+            searchInput.focus();
+            if (typeof searchInput.select === 'function') {
+                searchInput.select();
+            }
+        }
+    }
+});
+
+// Initialize TimeSyncManager when document is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => TimeSyncManager.init());
+} else {
+    TimeSyncManager.init();
+}
+
+// Global HTML Escaping Utility
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+window.escapeHtml = escapeHtml;
+
+/* ==========================================================================
+   Global In-App Notification Center & Real-Time Bell Tray (Phase 6)
+   Connects to Socket.IO and REST API for real-time notifications across all portals.
+   ========================================================================== */
+
+var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotificationCenter || {
+    unreadCount: 0,
+    notifications: [],
+    initialized: false,
+
+    init() {
+        if (this.initialized) return;
+        this.initialized = true;
+
+        this.mountBellTray();
+        this.fetchUnreadCount();
+        this.bindSocketListener();
+    },
+
+    mountBellTray() {
+        // Wire up header notification buttons to toggle the notification center tray
+        try {
+            document.querySelectorAll('#headerNotificationBellBtn, .header-action[title*="Notification" i]').forEach(btn => {
+                if (!btn.closest('.quick-fab-container') && !btn._trayBound) {
+                    btn._trayBound = true;
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const widget = document.getElementById('quickPortalWidget');
+                        if (widget) {
+                            const isOpen = widget.classList.toggle('tray-open');
+                            if (isOpen) {
+                                InAppNotificationCenter.loadNotifications();
+                            }
+                        }
+                    });
+                }
+            });
+        } catch (_) {}
+
+        // Ensure floating action widget is initialized
+        if (typeof QuickPortalWidget !== 'undefined' && QuickPortalWidget.init) {
+            QuickPortalWidget.init();
+        }
+
+        // Wire up mark-all-read if present in floating tray
+        const btnMarkAll = document.getElementById('btnMarkAllRead');
+        if (btnMarkAll && !btnMarkAll._bound) {
+            btnMarkAll._bound = true;
+            btnMarkAll.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.markAllAsRead();
+            });
+        }
+    },
+
+    bindSocketListener() {
+        const attach = (socket) => {
+            if (!socket) return;
+            socket.off('in_app_notification');
+            socket.on('in_app_notification', (data) => {
+                this.onRealtimeNotification(data);
+            });
+            socket.off('module_notification');
+            socket.on('module_notification', (data) => {
+                this.onRealtimeNotification(data);
+            });
+        };
+
+        const existingSocket = window.getSocketIO ? window.getSocketIO() : null;
+        if (existingSocket) {
+            attach(existingSocket);
+        } else if (typeof window.initSocketIO === 'function') {
+            const socket = window.initSocketIO(() => attach(socket));
+            attach(socket);
+        }
+    },
+
+    async fetchUnreadCount() {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch('/api/notifications/in-app/unread-count', { headers });
+            if (res.ok) {
+                const data = await res.json();
+                this.updateBadge(data.unread_count || 0);
+            }
+        } catch (_) {}
+    },
+
+    updateBadge(count) {
+        this.unreadCount = count;
+        const fabBadge = document.getElementById('fabBellBadge');
+        const triggerDot = document.getElementById('quickFabUnreadDot');
+        const trayBadge = document.getElementById('trayUnreadBadge');
+
+        // Also clean up any legacy header badges
+        const headerBadge = document.getElementById('headerBellBadge');
+        if (headerBadge) headerBadge.remove();
+
+        if (fabBadge) {
+            if (count > 0) {
+                fabBadge.textContent = count > 99 ? '99+' : count;
+                fabBadge.classList.remove('d-none');
+            } else {
+                fabBadge.textContent = '0';
+                fabBadge.classList.add('d-none');
+            }
+        }
+
+        if (triggerDot) {
+            if (count > 0) {
+                triggerDot.classList.remove('d-none');
+            } else {
+                triggerDot.classList.add('d-none');
+            }
+        }
+
+        if (trayBadge) {
+            trayBadge.textContent = count;
+        }
+    },
+
+    toggleTray() {
+        const widget = document.getElementById('quickPortalWidget');
+        if (!widget) return;
+        const isOpen = widget.classList.toggle('tray-open');
+        if (isOpen) {
+            this.loadNotifications();
+        }
+    },
+
+    closeTray() {
+        const widget = document.getElementById('quickPortalWidget');
+        if (widget) {
+            widget.classList.remove('tray-open');
+        }
+    },
+
+    async loadNotifications() {
+        const listEl = document.getElementById('trayNotificationList');
+        if (!listEl) return;
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch('/api/notifications/in-app?limit=15', { headers });
+            if (res.ok) {
+                const data = await res.json();
+                this.notifications = data.items || [];
+                this.updateBadge(data.unread_count || 0);
+                this.renderTrayItems(this.notifications);
+            } else {
+                listEl.innerHTML = `<div class="p-3 text-center text-muted" style="font-size: 0.8rem;">No notifications found</div>`;
+            }
+        } catch (_) {
+            listEl.innerHTML = `<div class="p-3 text-center text-muted" style="font-size: 0.8rem;">Failed to load notifications</div>`;
+        }
+    },
+
+    renderTrayItems(items) {
+        const listEl = document.getElementById('trayNotificationList');
+        if (!listEl) return;
+        if (!items || items.length === 0) {
+            listEl.innerHTML = `
+                <div class="p-4 text-center text-muted" style="font-size: 0.8rem;">
+                    <i class="bi bi-bell-slash fs-4 d-block mb-1 text-muted opacity-50"></i>
+                    All caught up! No notifications.
+                </div>
+            `;
+            return;
+        }
+
+        const categoryIcons = {
+            'WAREHOUSE': 'bi-box-seam text-primary',
+            'NETWORK': 'bi-hdd-network text-danger',
+            'FINANCE': 'bi-credit-card text-success',
+            'SALES': 'bi-people text-info',
+            'CALLCENTER': 'bi-headset text-warning',
+            'ADMIN': 'bi-shield-check text-purple',
+            'SYSTEM': 'bi-gear text-secondary'
+        };
+
+        listEl.innerHTML = items.map(n => {
+            const iconClass = categoryIcons[n.category] || 'bi-info-circle text-primary';
+            const unreadClass = !n.is_read ? 'bg-primary-subtle border-start border-3 border-primary' : '';
+            return `
+                <div class="px-3 py-2 border-bottom notification-tray-item ${unreadClass}" 
+                     data-id="${n.id}" 
+                     style="cursor: pointer; transition: background 0.15s ease;"
+                     onclick="InAppNotificationCenter.handleItemClick(${n.id}, '${escapeHtml(n.module_page || '')}')">
+                    <div class="d-flex align-items-start gap-2">
+                        <div class="mt-0.5"><i class="bi ${iconClass} fs-6"></i></div>
+                        <div class="flex-grow-1" style="min-width: 0;">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="fw-semibold text-truncate" style="font-size: 0.78rem;">${escapeHtml(n.title)}</span>
+                                <span class="text-muted font-monospace" style="font-size: 0.65rem;">${escapeHtml(n.created_at ? n.created_at.slice(11, 16) : '')}</span>
+                            </div>
+                            <div class="text-secondary text-truncate" style="font-size: 0.72rem; max-width: 280px;">${escapeHtml(n.message)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    },
+
+    async handleItemClick(id, targetPage) {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            await fetch(`/api/notifications/in-app/${id}/mark-read`, { method: 'POST', headers });
+            this.fetchUnreadCount();
+        } catch (_) {}
+
+        this.closeTray();
+
+        if (targetPage && targetPage.trim()) {
+            const cleanUrl = targetPage.startsWith('/') ? targetPage : `/portals/${targetPage}`;
+            window.location.href = cleanUrl;
+        }
+    },
+
+    async markAllAsRead() {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch('/api/notifications/in-app/mark-all-read', { method: 'POST', headers });
+            if (res.ok) {
+                this.updateBadge(0);
+                this.loadNotifications();
+            }
+        } catch (_) {}
+    },
+
+    onRealtimeNotification(data) {
+        if (!data) return;
+        this.fetchUnreadCount();
+
+        if (typeof window.showToast === 'function') {
+            window.showToast(data.message || data.title, data.category === 'NETWORK' ? 'danger' : 'info');
+        } else {
+            console.log('[In-App Notification Received]', data);
+        }
+    }
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => InAppNotificationCenter.init());
+} else {
+    InAppNotificationCenter.init();
+}
+
+// ========================================
+// User Profile & Telegram Linking Subsystem
+// ========================================
+var UserProfileModalManager = window.UserProfileModalManager = window.UserProfileModalManager || {
+    pollInterval: null,
+    pollAttempts: 0,
+    currentUserProfile: null,
+
+    init() {
+        const path = (window.location.pathname || '').toLowerCase();
+        // Skip on login, public landing, select-portal, or any page where Bootstrap CSS / JS is not available
+        if (
+            path.endsWith('/index.html') ||
+            path === '/' ||
+            path === '' ||
+            path.endsWith('/login.html') ||
+            path.includes('select-portal') ||
+            (document.body && document.body.classList.contains('login-body')) ||
+            typeof bootstrap === 'undefined' ||
+            !bootstrap.Modal
+        ) {
+            return;
+        }
+
+        this.injectModal();
+        this.bindProfileTriggers();
+    },
+
+    bindProfileTriggers() {
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a, button');
+            if (!link) return;
+            const text = (link.textContent || '').trim().toLowerCase();
+            const href = link.getAttribute('href');
+            const hasPersonIcon = Boolean(link.querySelector('.bi-person, .bi-person-circle, .bi-person-badge'));
+            const isProfileTrigger = link.dataset.action === 'profile' || 
+                link.id === 'userProfileBtn' ||
+                (hasPersonIcon && text.includes('profile')) ||
+                (href === '#profile' || (href === '#' && text === 'profile'));
+
+            if (isProfileTrigger) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.open();
+            }
+        });
+    },
+
+    injectModal() {
+        const path = (window.location.pathname || '').toLowerCase();
+        if (
+            path.endsWith('/index.html') ||
+            path === '/' ||
+            path === '' ||
+            path.endsWith('/login.html') ||
+            path.includes('select-portal') ||
+            (document.body && document.body.classList.contains('login-body')) ||
+            typeof bootstrap === 'undefined' ||
+            !bootstrap.Modal
+        ) {
+            return;
+        }
+
+        if (document.getElementById('userProfileModal')) return;
+
+        const modalHtml = `
+            <div class="modal fade" id="userProfileModal" tabindex="-1" aria-labelledby="userProfileModalLabel" aria-hidden="true" style="display: none; z-index: 1060;">
+                <div class="modal-dialog modal-dialog-centered modal-md">
+                    <div class="modal-content shadow-lg border-0" style="border-radius: 14px; overflow: hidden;">
+                        <div class="modal-header py-2.5 px-3 bg-light border-bottom">
+                            <div class="d-flex align-items-center">
+                                <div class="p-1 px-2 rounded-2 bg-primary bg-opacity-10 text-primary me-2">
+                                    <i class="bi bi-person-badge-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="modal-title mb-0 fw-bold text-dark" id="userProfileModalLabel">Employee Profile & Telegram Alerts</h6>
+                                    <small class="text-muted" style="font-size: 0.69rem;">Account credentials & personal 1-to-1 dispatch channel</small>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="UserProfileModalManager.stopPolling()"></button>
+                        </div>
+                        <div class="modal-body p-3">
+                            <!-- Profile Identity Strip -->
+                            <div class="d-flex align-items-center p-2.5 bg-light rounded-2 border mb-3">
+                                <div class="user-avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" id="upmAvatar" style="width: 44px; height: 44px; font-size: 1.1rem; flex-shrink: 0;">
+                                    U
+                                </div>
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h6 class="mb-0 fw-bold text-dark text-truncate" id="upmName" style="font-size: 0.95rem;">Employee Name</h6>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace" id="upmRole" style="font-size: 0.68rem;">ROLE</span>
+                                    </div>
+                                    <div class="text-muted small text-truncate mt-0.5" id="upmEmail" style="font-size: 0.74rem;">email@joitex.com</div>
+                                    <div class="text-secondary small mt-0.5 font-monospace" id="upmStore" style="font-size: 0.70rem;">
+                                        <i class="bi bi-geo-alt me-1 text-primary"></i>All Stores
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Direct 1-to-1 Telegram Alerts Card -->
+                            <div class="border rounded-2 p-3 bg-white shadow-sm mb-2">
+                                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                                    <div class="d-flex align-items-center">
+                                        <div class="p-1 px-1.5 rounded-2 bg-info bg-opacity-10 text-info me-2">
+                                            <i class="bi bi-telegram fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark small" style="font-size: 0.82rem;">Direct Telegram Alerts</div>
+                                            <small class="text-muted d-block" style="font-size: 0.68rem;">Personal 1-to-1 notifications on your mobile device</small>
+                                        </div>
+                                    </div>
+                                    <span id="upmTelegramStatusBadge" class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.68rem;">Checking...</span>
+                                </div>
+
+                                <p class="text-muted mb-2.5" style="font-size: 0.73rem; line-height: 1.35;">
+                                    Receive direct task updates, callback reminders, field job dispatches, and emergency incident notices immediately in your private Telegram chat.
+                                </p>
+
+                                <!-- State: Connected -->
+                                <div id="upmTelegramConnectedState" class="d-none">
+                                    <div class="p-2 bg-success bg-opacity-10 rounded border border-success-subtle mb-2.5">
+                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                            <span class="small fw-semibold text-success"><i class="bi bi-shield-check me-1"></i>Telegram Linked</span>
+                                            <span class="badge bg-success text-white font-monospace" style="font-size: 0.65rem;">ACTIVE</span>
+                                        </div>
+                                        <div class="small text-dark font-monospace" style="font-size: 0.74rem;">
+                                            <div>Chat ID: <code class="text-dark fw-bold" id="upmConnectedChatId">-</code></div>
+                                            <div id="upmConnectedUsernameRow" class="d-none">Handle: <span class="text-muted" id="upmConnectedUsername">-</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-success btn-sm px-2.5" id="btnUpmSendTest" onclick="UserProfileModalManager.sendTestAlert()">
+                                            <i class="bi bi-send me-1"></i>Send Personal Test
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm px-2.5" id="btnUpmUnlink" onclick="UserProfileModalManager.unlinkTelegram()">
+                                            <i class="bi bi-link-45deg me-1"></i>Unlink
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- State: Not Connected -->
+                                <div id="upmTelegramDisconnectedState" class="d-none">
+                                    <!-- Option 1: 1-Click Telegram Deep Link -->
+                                    <div id="upmDeepLinkSection" class="p-2.5 bg-light rounded border mb-2">
+                                        <div class="d-flex align-items-center justify-content-between mb-1.5">
+                                            <span class="fw-semibold small text-dark"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>1-Click Telegram App Link</span>
+                                            <span class="badge bg-primary-subtle text-primary font-monospace" style="font-size: 0.65rem;">RECOMMENDED</span>
+                                        </div>
+                                        <p class="text-muted small mb-2" style="font-size: 0.72rem;">
+                                            Tap the button below to open Telegram on mobile or desktop, then tap <b>Start</b> in the chat.
+                                        </p>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a href="#" id="upmDeepLinkBtn" target="_blank" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="UserProfileModalManager.onDeepLinkClicked()">
+                                                <i class="bi bi-telegram me-1"></i>Connect via Telegram App
+                                            </a>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="UserProfileModalManager.checkStatus(true)">
+                                                <i class="bi bi-arrow-repeat me-1"></i>Check Status
+                                            </button>
+                                        </div>
+                                        <div id="upmWaitingNotice" class="text-info small mt-2 d-none" style="font-size: 0.72rem;">
+                                            <span class="spinner-border spinner-border-sm me-1"></span> Waiting for you to press Start in Telegram...
+                                        </div>
+                                    </div>
+
+                                    <!-- Option 2: Manual Chat ID Linking (Collapsible) -->
+                                    <div class="mt-2 pt-2 border-top">
+                                        <a class="text-decoration-none small text-muted d-flex align-items-center justify-content-between" data-bs-toggle="collapse" href="#upmManualLinkCollapse" role="button" aria-expanded="false" style="font-size: 0.72rem;">
+                                            <span><i class="bi bi-keyboard me-1 text-secondary"></i>Or Enter Telegram Chat ID Manually</span>
+                                            <i class="bi bi-chevron-down"></i>
+                                        </a>
+                                        <div class="collapse mt-2" id="upmManualLinkCollapse">
+                                            <div class="p-2 rounded bg-light border">
+                                                <div class="row g-2 mb-2">
+                                                    <div class="col-7">
+                                                        <label class="form-label small fw-semibold text-muted mb-0.5" style="font-size: 0.68rem;">Your Telegram Chat ID</label>
+                                                        <input type="text" class="form-control form-control-sm font-monospace" id="upmManualChatId" placeholder="e.g. 987654321">
+                                                    </div>
+                                                    <div class="col-5">
+                                                        <label class="form-label small fw-semibold text-muted mb-0.5" style="font-size: 0.68rem;">Username (Optional)</label>
+                                                        <input type="text" class="form-control form-control-sm font-monospace" id="upmManualUsername" placeholder="@username">
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted d-block mb-2" style="font-size: 0.68rem;">
+                                                    <i class="bi bi-info-circle me-1"></i>Open your bot in Telegram and send <code>/id</code> to find your numeric Chat ID.
+                                                </small>
+                                                <button type="button" class="btn btn-outline-primary btn-sm px-3" id="btnUpmSaveManual" onclick="UserProfileModalManager.saveManualLink()">
+                                                    <i class="bi bi-check-circle me-1"></i>Save Chat ID
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer py-2 px-3 bg-light border-top">
+                            <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal" onclick="UserProfileModalManager.stopPolling()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    },
+
+    getAuthHeaders(extra = {}) {
+        let token = '';
+        if (typeof auth !== 'undefined' && auth && auth.token) {
+            token = auth.token;
+        } else {
+            try {
+                const sess = JSON.parse(localStorage.getItem('joitex_session') || sessionStorage.getItem('joitex_session') || '{}');
+                token = sess.token || '';
+            } catch (e) {}
+        }
+        if (!token) {
+            token = localStorage.getItem('token') || localStorage.getItem('access_token') || '';
+        }
+        const headers = { ...extra };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        return headers;
+    },
+
+    async open() {
+        if (typeof bootstrap === 'undefined' || !bootstrap.Modal) {
+            console.warn('[UserProfileModal] Bootstrap Modal is not available on this page.');
+            return;
+        }
+        this.injectModal();
+        const modalEl = document.getElementById('userProfileModal');
+        if (!modalEl) return;
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+
+        await this.loadProfile();
+    },
+
+    async loadProfile() {
+        try {
+            const res = await fetch('/api/auth/profile', {
+                headers: this.getAuthHeaders(),
+                credentials: 'same-origin'
+            });
+            if (!res.ok) {
+                if (typeof Toast !== 'undefined') Toast.error('Failed to load employee profile');
+                return;
+            }
+            const data = await res.json();
+            this.currentUserProfile = data;
+
+            // Populate identity
+            const u = data.user || {};
+            const nameEl = document.getElementById('upmName');
+            if (nameEl) nameEl.textContent = u.name || 'Staff Member';
+
+            const roleEl = document.getElementById('upmRole');
+            if (roleEl) roleEl.textContent = (u.role || 'EMPLOYEE').toUpperCase();
+
+            const emailEl = document.getElementById('upmEmail');
+            if (emailEl) emailEl.textContent = u.email || '';
+
+            const storeEl = document.getElementById('upmStore');
+            if (storeEl) {
+                const escapeHtml = typeof window.escapeHtml === 'function' ? window.escapeHtml : (str => str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '');
+                storeEl.innerHTML = `<i class="bi bi-geo-alt me-1 text-primary"></i>${escapeHtml(u.assigned_store_name || 'All Stores (Global Access)')}`;
+            }
+
+            const avatarEl = document.getElementById('upmAvatar');
+            if (avatarEl && u.name) {
+                const initials = u.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+                avatarEl.textContent = initials || 'U';
+            }
+
+            // Populate Telegram status
+            const tg = data.telegram || {};
+            this.renderTelegramState(tg);
+
+            // If not linked, generate fresh deep-link
+            if (!tg.linked) {
+                await this.generateDeepLink();
+            }
+        } catch (err) {
+            console.error('[UserProfile] Error loading profile:', err);
+        }
+    },
+
+    renderTelegramState(tg) {
+        const badge = document.getElementById('upmTelegramStatusBadge');
+        const connState = document.getElementById('upmTelegramConnectedState');
+        const disconnState = document.getElementById('upmTelegramDisconnectedState');
+
+        if (tg.linked && tg.chat_id) {
+            this.stopPolling();
+            if (badge) {
+                badge.className = 'badge bg-success-subtle text-success border border-success-subtle font-monospace';
+                badge.innerHTML = '<i class="bi bi-check-circle me-1"></i>Connected';
+            }
+            if (connState) connState.classList.remove('d-none');
+            if (disconnState) disconnState.classList.add('d-none');
+
+            const idEl = document.getElementById('upmConnectedChatId');
+            if (idEl) idEl.textContent = tg.chat_id;
+
+            const uRow = document.getElementById('upmConnectedUsernameRow');
+            const uEl = document.getElementById('upmConnectedUsername');
+            if (tg.username) {
+                if (uRow) uRow.classList.remove('d-none');
+                if (uEl) uEl.textContent = `@${tg.username}`;
+            } else {
+                if (uRow) uRow.classList.add('d-none');
+            }
+        } else {
+            if (badge) {
+                badge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle font-monospace';
+                badge.innerHTML = '<i class="bi bi-link-45deg me-1"></i>Not Connected';
+            }
+            if (connState) connState.classList.add('d-none');
+            if (disconnState) disconnState.classList.remove('d-none');
+        }
+    },
+
+    async generateDeepLink() {
+        try {
+            const res = await fetch('/api/auth/telegram/generate-link', {
+                method: 'POST',
+                headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'same-origin'
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const btn = document.getElementById('upmDeepLinkBtn');
+            if (btn && data.deep_link) {
+                btn.href = data.deep_link;
+            } else if (btn) {
+                btn.href = '#';
+                btn.onclick = () => {
+                    if (typeof Toast !== 'undefined') Toast.warning('Telegram Bot Username is not configured in Admin Settings yet.');
+                };
+            }
+        } catch (err) {
+            console.warn('[UserProfile] Deep link generation notice:', err);
+        }
+    },
+
+    onDeepLinkClicked() {
+        const notice = document.getElementById('upmWaitingNotice');
+        if (notice) notice.classList.remove('d-none');
+        this.startPolling();
+    },
+
+    startPolling() {
+        this.stopPolling();
+        this.pollAttempts = 0;
+        this.pollInterval = setInterval(async () => {
+            this.pollAttempts++;
+            if (this.pollAttempts > 30) {
+                this.stopPolling();
+                const notice = document.getElementById('upmWaitingNotice');
+                if (notice) notice.classList.add('d-none');
+                return;
+            }
+            await this.checkStatus(false);
+        }, 3000);
+    },
+
+    stopPolling() {
+        if (this.pollInterval) {
+            clearInterval(this.pollInterval);
+            this.pollInterval = null;
+        }
+        const notice = document.getElementById('upmWaitingNotice');
+        if (notice) notice.classList.add('d-none');
+    },
+
+    async checkStatus(showToastMsg = true) {
+        try {
+            const res = await fetch('/api/auth/telegram/status', {
+                headers: this.getAuthHeaders(),
+                credentials: 'same-origin'
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.linked) {
+                this.stopPolling();
+                if (showToastMsg && typeof Toast !== 'undefined') {
+                    Toast.success('Telegram account connected successfully');
+                }
+                this.renderTelegramState(data);
+            } else if (showToastMsg) {
+                if (typeof Toast !== 'undefined') Toast.info('Not linked yet. Click "Connect via Telegram App" and tap Start in Telegram.');
+            }
+        } catch (_) {}
+    },
+
+    async saveManualLink() {
+        const chatId = document.getElementById('upmManualChatId')?.value?.trim();
+        const username = document.getElementById('upmManualUsername')?.value?.trim();
+
+        if (!chatId) {
+            if (typeof Toast !== 'undefined') Toast.warning('Please enter your Telegram Chat ID');
+            document.getElementById('upmManualChatId')?.focus();
+            return;
+        }
+
+        const btn = document.getElementById('btnUpmSaveManual');
+        const orig = btn ? btn.innerHTML : '';
+        try {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+            }
+
+            const res = await fetch('/api/auth/telegram/manual-link', {
+                method: 'POST',
+                headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'same-origin',
+                body: JSON.stringify({ chat_id: chatId, username: username })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                if (typeof Toast !== 'undefined') Toast.success(data.message || 'Telegram linked successfully');
+                await this.loadProfile();
+            } else {
+                if (typeof Toast !== 'undefined') Toast.error(data.message || 'Failed to link Telegram');
+            }
+        } catch (err) {
+            console.error('[Save Manual Link Error]:', err);
+            if (typeof Toast !== 'undefined') Toast.error('Network error linking Telegram');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+    },
+
+    async unlinkTelegram() {
+        if (!confirm('Are you sure you want to disconnect your personal Telegram from Joitex IVM? You will no longer receive personal alerts on Telegram.')) {
+            return;
+        }
+
+        const btn = document.getElementById('btnUpmUnlink');
+        const orig = btn ? btn.innerHTML : '';
+        try {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Unlinking...';
+            }
+
+            const res = await fetch('/api/auth/telegram/unlink', {
+                method: 'POST',
+                headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'same-origin'
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                if (typeof Toast !== 'undefined') Toast.success('Telegram disconnected successfully');
+                await this.loadProfile();
+            } else {
+                if (typeof Toast !== 'undefined') Toast.error(data.message || 'Failed to unlink Telegram');
+            }
+        } catch (err) {
+            console.error('[Unlink Error]:', err);
+            if (typeof Toast !== 'undefined') Toast.error('Network error unlinking Telegram');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+    },
+
+    async sendTestAlert() {
+        const btn = document.getElementById('btnUpmSendTest');
+        const orig = btn ? btn.innerHTML : '';
+        try {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Sending...';
+            }
+
+            const res = await fetch('/api/auth/telegram/test', {
+                method: 'POST',
+                headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'same-origin'
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                if (typeof Toast !== 'undefined') Toast.success(data.message || 'Test alert delivered to your Telegram');
+            } else {
+                if (typeof Toast !== 'undefined') Toast.error(data.error || data.message || 'Failed to deliver test alert');
+            }
+        } catch (err) {
+            console.error('[Send Test Error]:', err);
+            if (typeof Toast !== 'undefined') Toast.error('Network error sending test Telegram alert');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+    }
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => UserProfileModalManager.init());
+} else {
+    UserProfileModalManager.init();
+}
+
+

@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>External Services Monitoring • Joitex Fiber NOC</title>
+    <!-- Joitex Fiber Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <!-- Bootstrap 5.3 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+
+    <style>
+        /* =========================================================
+           External Services Monitoring Styles (Ping Basis)
+           ========================================================= */
+        .service-card {
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #4f46e5;
+            padding: 1.25rem;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .service-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .service-card.status-online {
+            border-left-color: #10b981;
+        }
+
+        .service-card.status-offline {
+            border-left-color: #ef4444;
+            background: #fffafa;
+        }
+
+        [data-theme="dark"] .service-card.status-offline {
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .brand-logo-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            font-weight: 800;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            flex-shrink: 0;
+        }
+
+        .brand-google {
+            background: #e8f0fe;
+            color: #1a73e8;
+            border: 1px solid #c2e7ff;
+        }
+
+        .brand-microsoft {
+            background: #eff6ff;
+            color: #0078d4;
+            border: 1px solid #bfdbfe;
+        }
+
+        .brand-cloudflare {
+            background: #fff7ed;
+            color: #f97316;
+            border: 1px solid #fed7aa;
+        }
+
+        .brand-akamai {
+            background: #fef2f2;
+            color: #ea580c;
+            border: 1px solid #fecaca;
+        }
+
+        .brand-he {
+            background: #f5f3ff;
+            color: #7c3aed;
+            border: 1px solid #ddd6fe;
+        }
+
+        .brand-generic {
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+
+        .status-pulse {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .status-pulse-online {
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+
+        .status-pulse-offline {
+            background: #ef4444;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulse-red 1.4s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .latency-badge {
+            font-size: 1.15rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+        }
+
+        .latency-fast { color: #10b981; }
+        .latency-normal { color: #f59e0b; }
+        .latency-slow { color: #ef4444; }
+
+        .service-category-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        [data-theme="dark"] .service-category-pill {
+            background: #1e293b;
+            color: #cbd5e1;
+            border-color: #334155;
+        }
+
+        /* Persistent Down Outage Alert Banner */
+        .outage-alert-banner {
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+            animation: slideDownAlert 0.35s ease;
+        }
+
+        @keyframes slideDownAlert {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-action-ping {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-ping:hover {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        .btn-action-down {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #e11d48;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-down:hover {
+            background: #e11d48;
+            color: #ffffff;
+            border-color: #e11d48;
+        }
+
+        .auto-poll-bar {
+            height: 3px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            width: 100px;
+        }
+
+        .auto-poll-fill {
+            height: 100%;
+            background: #4f46e5;
+            width: 0%;
+            transition: width 0.2s linear;
+        }
+    </style>
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Network Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>NOC Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="olt-details.html" class="nav-link">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>OLT & ONU Diagnostics</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="switches.html" class="nav-link">
+                            <i class="bi bi-hdd-stack"></i>
+                            <span>Switches</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mikrotik-ccr.html" class="nav-link">
+                            <i class="bi bi-router"></i>
+                            <span>MikroTik CCR</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="servers.html" class="nav-link">
+                            <i class="bi bi-server"></i>
+                            <span>Servers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="leased-lines.html" class="nav-link">
+                            <i class="bi bi-broadcast-pin"></i>
+                            <span>Leased Lines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ip-management.html" class="nav-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>IPAM & Subnets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gis-map.html" class="nav-link">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>GIS &amp; Fiber Map</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="downtime.html" class="nav-link">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime & Incidents</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Services</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="services.html" class="nav-link active">
+                            <i class="bi bi-cloud-check"></i>
+                            <span>External Services</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="notifications.html" class="nav-link">
+                            <i class="bi bi-sliders text-danger"></i>
+                            <span>Notification Policy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Stage -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle me-2 d-lg-none" id="mobileMenuToggle">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network Operations Center</a></li>
+                        <li class="breadcrumb-item"><a href="#">Services</a></li>
+                        <li class="breadcrumb-item active">External Ping Monitors</li>
+                    </ol>
+                </nav>
+            </div>
+
+            <div class="header-right">
+                <button class="header-action" id="themeToggle" title="Toggle Theme">
+                    <i class="bi bi-moon"></i>
+                </button>
+
+                <button class="header-action" id="btnAudioToggle" title="Toggle Sound Alerts">
+                    <i class="bi bi-volume-up-fill text-primary" id="audioIcon"></i>
+                </button>
+
+                <button class="header-action" onclick="pingAllServicesNow()" title="Ping All Services">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">NA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">NOC Operator</div>
+                            <div class="user-role">Network Operations</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="../../select-portal.html"><i class="bi bi-grid me-2"></i>Switch Portal</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="content p-3 p-lg-4">
+            <!-- Persistent Down Outage Alert Banner (Appears when any service is DOWN) -->
+            <div class="outage-alert-banner mb-4 d-none" id="criticalOutageBanner">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="fs-2 text-warning">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-white" id="outageBannerTitle">SERVICE DOWN ALERT DETECTED</h5>
+                            <p class="mb-0 text-white-50 small" id="outageBannerDesc">One or more core transit / DNS providers are unreachable on ping basis.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-sm btn-light fw-bold px-3 py-1.5" onclick="pingAllServicesNow()">
+                            <i class="bi bi-broadcast me-1"></i>Re-test All
+                        </button>
+                        <button class="btn btn-sm btn-outline-light px-2" onclick="dismissOutageBanner()">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Title Bar -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1 text-dark">External Services Monitoring</h3>
+                    <p class="text-secondary small mb-0">
+                        ICMP / TCP reachability monitoring for upstream providers, CDNs &amp; BGP peering (Google, Microsoft, Cloudflare, Akamai, HE.net)
+                    </p>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <!-- Auto Polling Indicator -->
+                    <div class="bg-white border rounded-pill px-3 py-1.5 shadow-sm d-flex align-items-center gap-2">
+                        <span class="status-pulse status-pulse-online" id="autoPollPulse"></span>
+                        <span class="small fw-semibold text-secondary" id="autoPollStatus">Auto-Ping: 10s</span>
+                        <div class="auto-poll-bar">
+                            <div class="auto-poll-fill" id="autoPollProgress"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ping All Button -->
+                    <button class="btn btn-primary btn-sm px-3 shadow-sm" id="btnPingAllTop" onclick="pingAllServicesNow()">
+                        <i class="bi bi-broadcast me-1"></i>Ping All Services
+                    </button>
+
+                    <!-- Add Service Button -->
+                    <button class="btn btn-outline-secondary btn-sm px-3" onclick="openAddServiceModal()">
+                        <i class="bi bi-plus-circle me-1"></i>Add Monitor
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small fw-bold text-uppercase">Monitored Services</div>
+                                <h3 class="fw-bold my-1" id="kpiTotalServices">5</h3>
+                                <div class="text-muted small">Google, MS, Cloudflare, Akamai, HE</div>
+                            </div>
+                            <div class="p-2.5 rounded-3 bg-primary-subtle text-primary fs-4">
+                                <i class="bi bi-globe2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small fw-bold text-uppercase">Online (Reachable)</div>
+                                <h3 class="fw-bold my-1 text-success" id="kpiOnlineServices">5</h3>
+                                <div class="text-success small fw-semibold" id="kpiUptimePct"><i class="bi bi-check-circle me-1"></i>100% Operational</div>
+                            </div>
+                            <div class="p-2.5 rounded-3 bg-success-subtle text-success fs-4">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small fw-bold text-uppercase">Outages / Down</div>
+                                <h3 class="fw-bold my-1 text-danger" id="kpiOfflineServices">0</h3>
+                                <div class="text-muted small" id="kpiOfflineSubtitle">Zero incidents logged</div>
+                            </div>
+                            <div class="p-2.5 rounded-3 bg-danger-subtle text-danger fs-4">
+                                <i class="bi bi-exclamation-octagon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="text-secondary small fw-bold text-uppercase">Average Latency</div>
+                                <h3 class="fw-bold my-1 text-dark" id="kpiAvgLatency">35.4 ms</h3>
+                                <div class="text-muted small">Ping Round-Trip Time</div>
+                            </div>
+                            <div class="p-2.5 rounded-3 bg-info-subtle text-info fs-4">
+                                <i class="bi bi-activity"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Cards Grid -->
+            <div class="row g-3 mb-4" id="servicesGrid">
+                <!-- Injected via JavaScript -->
+                <div class="col-12 text-center py-5">
+                    <span class="spinner-border text-primary me-2"></span>Loading external services...
+                </div>
+            </div>
+
+            <!-- Downtime & Incident Notification Log Table -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-transparent border-bottom py-1.5 px-3 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-journal-text text-primary fs-5"></i>
+                        <h6 class="fw-bold mb-0">Live Service Event &amp; Notification Audit Log</h6>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary small" id="logEventsCount">0 Events</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Target Service</th>
+                                <th>Host / Endpoint</th>
+                                <th>Event Type</th>
+                                <th>Latency / Result</th>
+                                <th>Notification Dispatched</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventLogsBody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    <i class="bi bi-check2-all text-success fs-4 d-block mb-1"></i>
+                                    All external services are operating normally within SLA parameters.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Add Custom Service -->
+    <div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="serviceModalTitle"><i class="bi bi-plus-circle me-2 text-primary"></i>Add Monitored Service</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formAddService" onsubmit="handleSaveService(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="serviceId">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Service / Provider Name</label>
+                            <input type="text" class="form-control" id="srvName" placeholder="e.g. AWS US-East Transit" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Host / IP Address</label>
+                            <input type="text" class="form-control" id="srvIp" placeholder="e.g. 8.8.8.8 or aws.amazon.com" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Vendor / Group</label>
+                                <select class="form-select" id="srvVendor">
+                                    <option value="Google">Google</option>
+                                    <option value="Microsoft">Microsoft</option>
+                                    <option value="Cloudflare">Cloudflare</option>
+                                    <option value="Akamai">Akamai</option>
+                                    <option value="HE.net">Hurricane Electric</option>
+                                    <option value="AWS">Amazon AWS</option>
+                                    <option value="Generic" selected>Other Cloud / Transit</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold">Probe Port (TCP Fallback)</label>
+                                <input type="number" class="form-control" id="srvPort" value="443">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Role / Description</label>
+                            <input type="text" class="form-control" id="srvRole" placeholder="e.g. Global DNS / Edge CDN">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-4" id="btnSaveService">Save Service</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/auth.js"></script>
+
+    <script>
+        /* ==========================================================================
+           External Services Monitoring Controller (Ping Basis)
+           ========================================================================== */
+        let allServices = [];
+        let autoPollInterval = null;
+        let pollCountdown = 10;
+        let isAudioAlertsEnabled = true;
+        let eventLogs = [];
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            // Check auth
+            if (typeof auth !== 'undefined' && auth.protectPage) {
+                if (!auth.protectPage(['admin', 'network'])) return;
+            }
+
+            // Audio Alert init
+            const audioBtn = document.getElementById('btnAudioToggle');
+            const audioIcon = document.getElementById('audioIcon');
+            audioBtn?.addEventListener('click', () => {
+                isAudioAlertsEnabled = !isAudioAlertsEnabled;
+                if (audioIcon) {
+                    audioIcon.className = isAudioAlertsEnabled ? 'bi bi-volume-up-fill text-primary' : 'bi bi-volume-mute-fill text-muted';
+                }
+                if (isAudioAlertsEnabled) playBeep(880, 0.1);
+            });
+
+            // Request Notification permission if supported
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+            // Load services
+            await loadServices();
+
+            // Start auto-poll every 12 seconds
+            startAutoPoll();
+        });
+
+        function getAuthHeaders(extra = {}) {
+            const session = JSON.parse(localStorage.getItem('joitex_session') || sessionStorage.getItem('joitex_session') || '{}');
+            const token = session.token || (session.user && session.user.token);
+            return {
+                'Authorization': `Bearer ${token}`,
+                ...extra
+            };
+        }
+
+        async function loadServices() {
+            try {
+                const res = await fetch('/api/network/services', {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    allServices = await res.json();
+                    renderServicesGrid(allServices);
+                    updateKPIs(allServices);
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error('Failed to retrieve external services list');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Network connection error retrieving services');
+            }
+        }
+
+        async function loadStandardServices() {
+            try {
+                const res = await fetch('/api/network/services/seed-defaults', {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' })
+                });
+                if (res.ok) {
+                    if (typeof Toast !== 'undefined') Toast.success('5 Standard cloud transit monitors loaded');
+                    await loadServices();
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error('Failed to load standard monitors');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Error contacting server');
+            }
+        }
+
+        function renderServicesGrid(services) {
+            const grid = document.getElementById('servicesGrid');
+            if (!grid) return;
+
+            if (services.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-globe2 text-muted fs-1 d-block mb-2"></i>
+                        <h5>No external services registered</h5>
+                        <p class="text-secondary small">Click "Add Monitor" to register custom endpoints, or load the 5 standard cloud transit monitors.</p>
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <button class="btn btn-primary btn-sm" onclick="openAddServiceModal()"><i class="bi bi-plus-circle me-1"></i>Add Monitor</button>
+                            <button class="btn btn-outline-primary btn-sm" onclick="loadStandardServices()"><i class="bi bi-cloud-arrow-down me-1"></i>Load 5 Standard Cloud Monitors</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            let hasAnyDown = false;
+            let downList = [];
+
+            grid.innerHTML = services.map(s => {
+                const isOnline = s.status === 'ONLINE';
+                if (!isOnline) {
+                    hasAnyDown = true;
+                    downList.push(s.name);
+                }
+
+                const cardCls = isOnline ? 'status-online' : 'status-offline';
+                const pulseCls = isOnline ? 'status-pulse-online' : 'status-pulse-offline';
+                const statusBadge = isOnline ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger';
+
+                // Brand badge
+                let brandClass = 'brand-generic';
+                let brandIcon = 'bi-globe2';
+                const v = (s.vendor || '').toLowerCase();
+                const n = (s.name || '').toLowerCase();
+
+                if (v.includes('google') || n.includes('google')) {
+                    brandClass = 'brand-google';
+                    brandIcon = 'bi-google';
+                } else if (v.includes('microsoft') || n.includes('microsoft')) {
+                    brandClass = 'brand-microsoft';
+                    brandIcon = 'bi-microsoft';
+                } else if (v.includes('cloudflare') || n.includes('cloudflare')) {
+                    brandClass = 'brand-cloudflare';
+                    brandIcon = 'bi-cloud-fill';
+                } else if (v.includes('akamai') || n.includes('akamai')) {
+                    brandClass = 'brand-akamai';
+                    brandIcon = 'bi-globe-americas';
+                } else if (v.includes('he.net') || v.includes('hurricane') || n.includes('bgp') || n.includes('he.net')) {
+                    brandClass = 'brand-he';
+                    brandIcon = 'bi-hdd-network-fill';
+                }
+
+                // Latency color
+                const lat = s.last_response_time_ms || 0;
+                let latClass = 'latency-fast';
+                if (!isOnline) latClass = 'latency-slow';
+                else if (lat > 120) latClass = 'latency-slow';
+                else if (lat > 50) latClass = 'latency-normal';
+
+                return `
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="service-card ${cardCls}">
+                        <!-- Top Row: Icon, Title, Status Badge -->
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="brand-logo-badge ${brandClass}">
+                                <i class="bi ${brandIcon}"></i>
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="service-category-pill">${escapeHtml(s.vendor || 'Service')}</span>
+                                    <span class="badge ${statusBadge} d-inline-flex align-items-center fw-bold">
+                                        <span class="status-pulse ${pulseCls}"></span>${escapeHtml(s.status || 'OFFLINE')}
+                                    </span>
+                                </div>
+                                <h6 class="fw-bold mb-0 text-truncate text-dark" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</h6>
+                                <div class="text-muted small text-truncate" style="font-size: 0.75rem;">${escapeHtml(s.role || 'Service Target')}</div>
+                            </div>
+                        </div>
+
+                        <!-- Mid Row: Host IP & Latency Display -->
+                        <div class="bg-light p-2.5 rounded-3 border mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-secondary small fw-semibold">Target Endpoint</span>
+                                <span class="badge bg-white text-dark border font-monospace" style="font-size: 0.75rem;">
+                                    ${escapeHtml(s.ip_address)}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-baseline mt-2">
+                                <div>
+                                    <span class="latency-badge ${latClass}">
+                                        ${isOnline ? (lat > 0 ? lat + ' ms' : '<1 ms') : 'TIMEOUT'}
+                                    </span>
+                                    <span class="text-muted small ms-1">${isOnline ? 'RTT Ping' : '100% Loss'}</span>
+                                </div>
+                                <span class="text-secondary small" style="font-size: 0.72rem;">
+                                    <i class="bi bi-geo-alt me-0.5"></i>${escapeHtml(s.site || s.location || 'Global Anycast')}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Action Row -->
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <button class="btn btn-action-ping" id="btnPing_${s.id}" onclick="pingSingleService(${s.id})" title="Ping this host">
+                                <i class="bi bi-activity me-1 text-primary"></i>Ping Now
+                            </button>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-action-down" onclick="simulateServiceDown(${s.id}, '${escapeHtml(s.name)}')" title="Test DOWN notification trigger">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Test Down Alert
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="deleteService(${s.id}, '${escapeHtml(s.name)}')" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            // If any service is down, show the persistent emergency banner
+            const banner = document.getElementById('criticalOutageBanner');
+            if (banner) {
+                if (hasAnyDown) {
+                    banner.classList.remove('d-none');
+                    document.getElementById('outageBannerTitle').textContent = `CRITICAL ALERT: ${downList.join(', ')} is DOWN!`;
+                    document.getElementById('outageBannerDesc').textContent = `Immediate operator attention required. No response received from target endpoint on ping test.`;
+                } else {
+                    banner.classList.add('d-none');
+                }
+            }
+        }
+
+        function updateKPIs(services) {
+            const total = services.length;
+            const online = services.filter(s => s.status === 'ONLINE').length;
+            const offline = total - online;
+
+            document.getElementById('kpiTotalServices').textContent = total;
+            document.getElementById('kpiOnlineServices').textContent = `${online} / ${total}`;
+            document.getElementById('kpiOfflineServices').textContent = offline;
+
+            const pct = total > 0 ? Math.round((online / total) * 100) : 100;
+            const uptimePill = document.getElementById('kpiUptimePct');
+            if (uptimePill) {
+                uptimePill.innerHTML = offline > 0 
+                    ? `<i class="bi bi-exclamation-circle text-danger me-1"></i>${pct}% Operational`
+                    : `<i class="bi bi-check-circle text-success me-1"></i>100% Operational`;
+            }
+
+            const offlineSubtitle = document.getElementById('kpiOfflineSubtitle');
+            if (offlineSubtitle) {
+                offlineSubtitle.textContent = offline > 0 ? `${offline} Active Outages` : 'Zero incidents logged';
+            }
+
+            // Average latency of online services
+            const onlineWithPing = services.filter(s => s.status === 'ONLINE' && s.last_response_time_ms > 0);
+            if (onlineWithPing.length > 0) {
+                const sum = onlineWithPing.reduce((acc, curr) => acc + curr.last_response_time_ms, 0);
+                const avg = (sum / onlineWithPing.length).toFixed(1);
+                document.getElementById('kpiAvgLatency').textContent = `${avg} ms`;
+            } else {
+                document.getElementById('kpiAvgLatency').textContent = '--';
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           Ping Execution & Down Notification Dispatcher
+           -------------------------------------------------------------------------- */
+        async function pingSingleService(id) {
+            const btn = document.getElementById(`btnPing_${id}`);
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging...';
+            }
+
+            try {
+                const res = await fetch(`/api/network/services/${id}/ping`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const idx = allServices.findIndex(s => s.id === id);
+                    if (idx !== -1) {
+                        allServices[idx].status = data.status;
+                        allServices[idx].last_response_time_ms = data.latency_ms;
+                    }
+                    renderServicesGrid(allServices);
+                    updateKPIs(allServices);
+
+                    if (data.status === 'ONLINE') {
+                        if (typeof Toast !== 'undefined') Toast.success(`${data.service.name} is ONLINE (${data.latency_ms} ms)`);
+                        logEvent(data.service.name, data.service.ip_address, 'ONLINE', `${data.latency_ms} ms`, 'OK');
+                    } else {
+                        // DISPATCH CRITICAL DOWN NOTIFICATION
+                        dispatchDownNotification(data.service.name, data.service.ip_address, data.message);
+                        logEvent(data.service.name, data.service.ip_address, 'DOWN', 'TIMEOUT / 100% Loss', 'CRITICAL ALERT DISPATCHED');
+                    }
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error(data.error || 'Failed to ping service');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Network request failed');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            }
+        }
+
+        async function pingAllServicesNow() {
+            const btn = document.getElementById('btnPingAllTop');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+            }
+
+            try {
+                const res = await fetch('/api/network/services/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    allServices = data.services || [];
+                    renderServicesGrid(allServices);
+                    updateKPIs(allServices);
+
+                    if (data.offline > 0) {
+                        // Alert that services are down!
+                        const downNames = (data.down_services || []).join(', ');
+                        dispatchDownNotification(downNames, 'Multiple Endpoints', `${data.offline} services are currently unreachable!`);
+                        if (typeof Toast !== 'undefined') {
+                            Toast.error(`[CRITICAL OUTAGE] ${data.offline} services are DOWN: ${downNames}`);
+                        }
+                    } else {
+                        if (typeof Toast !== 'undefined') {
+                            Toast.success(`Ping Complete: All ${data.total} services are ONLINE!`);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Error executing ping-all');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+                resetAutoPollTimer();
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           Down Alert Notification System (Toast, Sound, Desktop Push & Banner)
+           -------------------------------------------------------------------------- */
+        function dispatchDownNotification(serviceName, host, errorMsg) {
+            // 1. Audio Alarm Beep (Synthesized Web Audio API)
+            if (isAudioAlertsEnabled) {
+                playWarningAlarm();
+            }
+
+            // 2. In-App High Priority Toast Alert
+            if (typeof Toast !== 'undefined') {
+                Toast.error(`[CRITICAL DOWN ALERT] ${serviceName} (${host}) is DOWN! ${errorMsg || 'No response to ping.'}`, 9000);
+            }
+
+            // 3. Desktop Push Notification (if permission granted)
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(`Joitex NOC: ${serviceName} DOWN!`, {
+                        body: `Critical Outage: Target ${host} failed ping reachability check.`,
+                        icon: '/assets/images/logo.png'
+                    });
+                } catch (e) {}
+            }
+
+            // 4. Update Banner
+            const banner = document.getElementById('criticalOutageBanner');
+            if (banner) {
+                banner.classList.remove('d-none');
+                document.getElementById('outageBannerTitle').textContent = `CRITICAL ALERT: ${serviceName} is DOWN!`;
+                document.getElementById('outageBannerDesc').textContent = `Outage detected at ${new Date().toLocaleTimeString()}. Incident logged.`;
+            }
+        }
+
+        function dismissOutageBanner() {
+            document.getElementById('criticalOutageBanner')?.classList.add('d-none');
+        }
+
+        function playBeep(freq = 880, duration = 0.1) {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playWarningAlarm() {
+            // Two-tone urgent siren alert
+            playBeep(920, 0.15);
+            setTimeout(() => playBeep(640, 0.25), 180);
+            setTimeout(() => playBeep(920, 0.15), 450);
+            setTimeout(() => playBeep(640, 0.25), 630);
+        }
+
+        /* --------------------------------------------------------------------------
+           Simulate Down (Allows immediate live testing of notification)
+           -------------------------------------------------------------------------- */
+        async function simulateServiceDown(id, name) {
+            try {
+                const res = await fetch(`/api/network/services/${id}/simulate-down`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const idx = allServices.findIndex(s => s.id === id);
+                    if (idx !== -1) {
+                        allServices[idx].status = 'OFFLINE';
+                        allServices[idx].last_response_time_ms = 0;
+                    }
+                    renderServicesGrid(allServices);
+                    updateKPIs(allServices);
+
+                    // Trigger notification
+                    dispatchDownNotification(name, allServices[idx]?.ip_address || 'Target', 'Simulated packet loss & timeout outage.');
+                    logEvent(name, allServices[idx]?.ip_address || 'Target', 'SIMULATED_DOWN', '100% Loss', 'ALERT SENT');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           Auto-Polling Timer
+           -------------------------------------------------------------------------- */
+        function startAutoPoll() {
+            clearInterval(autoPollInterval);
+            pollCountdown = 12;
+
+            autoPollInterval = setInterval(async () => {
+                pollCountdown--;
+                const bar = document.getElementById('autoPollProgress');
+                if (bar) {
+                    bar.style.width = `${((12 - pollCountdown) / 12) * 100}%`;
+                }
+
+                if (pollCountdown <= 0) {
+                    pollCountdown = 12;
+                    if (!document.hidden) {
+                        await pingAllServicesSilent();
+                    }
+                }
+            }, 1000);
+        }
+
+        function resetAutoPollTimer() {
+            pollCountdown = 12;
+            const bar = document.getElementById('autoPollProgress');
+            if (bar) bar.style.width = '0%';
+        }
+
+        async function pingAllServicesSilent() {
+            try {
+                const res = await fetch('/api/network/services/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    allServices = data.services || [];
+                    renderServicesGrid(allServices);
+                    updateKPIs(allServices);
+
+                    if (data.offline > 0) {
+                        const downNames = (data.down_services || []).join(', ');
+                        dispatchDownNotification(downNames, 'Upstream Transit', 'Service is currently offline');
+                    }
+                }
+            } catch (e) {}
+        }
+
+        /* --------------------------------------------------------------------------
+           Event Logger
+           -------------------------------------------------------------------------- */
+        function logEvent(name, host, status, result, notification) {
+            const tbody = document.getElementById('eventLogsBody');
+            if (!tbody) return;
+
+            const now = new Date().toLocaleTimeString();
+            const badgeCls = status === 'ONLINE' ? 'badge bg-success-subtle text-success' : 'badge bg-danger-subtle text-danger';
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="font-monospace text-secondary">${now}</td>
+                <td class="fw-bold">${escapeHtml(name)}</td>
+                <td><code class="font-monospace">${escapeHtml(host)}</code></td>
+                <td><span class="${badgeCls}">${status}</span></td>
+                <td class="font-monospace">${escapeHtml(result)}</td>
+                <td><span class="badge ${status === 'ONLINE' ? 'bg-secondary-subtle text-secondary' : 'bg-danger text-white'}">${escapeHtml(notification)}</span></td>
+            `;
+
+            if (eventLogs.length === 0) {
+                tbody.innerHTML = '';
+            }
+
+            eventLogs.unshift(row);
+            tbody.prepend(row);
+
+            // Keep maximum 15 rows
+            while (tbody.children.length > 15) {
+                tbody.removeChild(tbody.lastChild);
+            }
+
+            document.getElementById('logEventsCount').textContent = `${eventLogs.length} Events`;
+        }
+
+        /* --------------------------------------------------------------------------
+           Add Custom Service Modal
+           -------------------------------------------------------------------------- */
+        function openAddServiceModal() {
+            document.getElementById('serviceId').value = '';
+            document.getElementById('srvName').value = '';
+            document.getElementById('srvIp').value = '';
+            document.getElementById('srvVendor').value = 'Generic';
+            document.getElementById('srvPort').value = '443';
+            document.getElementById('srvRole').value = '';
+
+            const modal = new bootstrap.Modal(document.getElementById('addServiceModal'));
+            modal.show();
+        }
+
+        async function handleSaveService(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('srvName').value.trim(),
+                ip_address: document.getElementById('srvIp').value.trim(),
+                vendor: document.getElementById('srvVendor').value,
+                management_port: parseInt(document.getElementById('srvPort').value || 443),
+                role: document.getElementById('srvRole').value.trim() || 'External Service',
+                status: 'ONLINE'
+            };
+
+            const btn = document.getElementById('btnSaveService');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/network/services', {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (typeof Toast !== 'undefined') Toast.success(`Service "${payload.name}" added successfully`);
+                    bootstrap.Modal.getInstance(document.getElementById('addServiceModal'))?.hide();
+                    await loadServices();
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error(data.error || 'Failed to add service');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Error saving service');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteService(id, name) {
+            if (confirm(`Are you sure you want to remove "${name}" from ping monitoring?`)) {
+                try {
+                    const res = await fetch(`/api/network/services/${id}`, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+                    if (res.ok) {
+                        if (typeof Toast !== 'undefined') Toast.success(`Service "${name}" deleted`);
+                        await loadServices();
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+
+</html>

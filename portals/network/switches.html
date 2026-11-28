@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Switches - Joitex Fiber</title>
+    <!-- Joitex Fiber Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <style>
+        .switch-card {
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #0284c7;
+            padding: 1.1rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .switch-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+        .switch-card.status-online { border-left-color: #10b981; }
+        .switch-card.status-offline { border-left-color: #ef4444; }
+        .switch-card.status-maintenance { border-left-color: #f59e0b; }
+        [data-theme="dark"] .switch-card {
+            background: #111a2e;
+            border-color: #1d2943;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        [data-theme="dark"] .switch-card:hover {
+            border-color: #2563eb;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        .status-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .status-pulse-online {
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+        .status-pulse-offline {
+            background: #ef4444;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulse-red 1.5s infinite;
+        }
+        .status-pulse-maint {
+            background: #f59e0b;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .status-beacon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .status-beacon-pill .beacon-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+            animation: pulse-green 1.8s infinite;
+        }
+        .status-beacon-pill.active {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        [data-theme="dark"] .status-beacon-pill.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #4ade80;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .noc-hud-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 992px) {
+            .noc-hud-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 576px) {
+            .noc-hud-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .noc-hud-cell {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.65rem 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .noc-hud-cell:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+        [data-theme="dark"] .noc-hud-cell {
+            background: #13203a;
+            border-color: #1d2943;
+        }
+        .noc-hud-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .noc-hud-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .noc-hud-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .network-filter-toolbar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        [data-theme="dark"] .network-filter-toolbar {
+            background: #0b1120;
+            border-color: #1d2943;
+        }
+
+        .switch-spec-console {
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            margin: 0.75rem 0;
+        }
+        [data-theme="dark"] .switch-spec-console {
+            background: #0b1120;
+            border-color: #1d2943;
+        }
+
+        .role-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+        [data-theme="dark"] .role-pill {
+            background: rgba(3, 105, 161, 0.2);
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .port-badge {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+        [data-theme="dark"] .port-badge {
+            background: #13203a;
+            color: #8e9db5;
+            border-color: #1d2943;
+        }
+
+        .network-tech-table thead th,
+        .table thead th,
+        .table th {
+            background: #f8fafc !important;
+            color: #64748b !important;
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            line-height: 1.2 !important;
+            padding: 0.38rem 0.65rem !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            white-space: nowrap !important;
+            vertical-align: middle !important;
+        }
+        .network-tech-table tbody td,
+        .table tbody td {
+            padding: 0.42rem 0.65rem !important;
+            font-size: 0.81rem !important;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle !important;
+            line-height: 1.35 !important;
+        }
+        [data-theme="dark"] .network-tech-table thead th {
+            background: #13203a;
+            color: #8e9db5;
+            border-bottom-color: #1d2943;
+        }
+        [data-theme="dark"] .network-tech-table tbody tr:hover {
+            background: #182b4d;
+        }
+        [data-theme="dark"] .network-tech-table tbody td {
+            border-bottom-color: #16223b;
+            color: #ffffff;
+        }
+
+        /* Switch Physical Faceplate Styling */
+        .switch-faceplate-chassis {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.7), 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .switch-faceplate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+        .switch-faceplate-ports {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .switch-faceplate-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .switch-port-jack {
+            min-width: 46px;
+            width: 46px;
+            height: 42px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 2px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            user-select: none;
+        }
+        .switch-port-jack:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+        }
+        .switch-port-jack.port-active {
+            border-color: #10b981;
+            background: #064e3b22;
+        }
+        .switch-port-jack.port-optical {
+            border-color: #06b6d4;
+            background: #082f49;
+        }
+        .switch-port-jack.port-error {
+            border-color: #ef4444;
+        }
+        .port-led {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #475569;
+        }
+        .port-led.led-up {
+            background: #10b981;
+            box-shadow: 0 0 6px #10b981;
+        }
+        .port-led.led-down {
+            background: #64748b;
+        }
+        .port-number {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1;
+        }
+        .port-type-tag {
+            font-size: 0.55rem;
+            color: #94a3b8;
+            line-height: 1;
+            font-weight: 600;
+        }
+        .nav-tabs .nav-link {
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            padding: 0.6rem 1rem;
+            color: #94a3b8;
+        }
+        .nav-tabs .nav-link.active {
+            color: #ffffff !important;
+            background: transparent;
+            border-bottom-color: #38bdf8 !important;
+        }
+    </style>
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Network Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>NOC Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="olt-details.html" class="nav-link">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>OLT & ONU Diagnostics</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="switches.html" class="nav-link active">
+                            <i class="bi bi-hdd-stack"></i>
+                            <span>Switches</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mikrotik-ccr.html" class="nav-link">
+                            <i class="bi bi-router"></i>
+                            <span>MikroTik CCR</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="servers.html" class="nav-link">
+                            <i class="bi bi-server"></i>
+                            <span>Servers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="leased-lines.html" class="nav-link">
+                            <i class="bi bi-broadcast-pin"></i>
+                            <span>Leased Lines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ip-management.html" class="nav-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>IPAM & Subnets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gis-map.html" class="nav-link">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>GIS &amp; Fiber Map</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="downtime.html" class="nav-link">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime & Incidents</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Services</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="services.html" class="nav-link">
+                            <i class="bi bi-cloud-check"></i>
+                            <span>External Services</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="notifications.html" class="nav-link">
+                            <i class="bi bi-sliders text-danger"></i>
+                            <span>Notification Policy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item active">Switches</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">NA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">Network Admin</div>
+                            <div class="user-role">Network Admin</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="content-header mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h1 class="content-title mb-0">Network Switches</h1>
+                            <span class="status-beacon-pill active"><span class="beacon-dot"></span> L2/L3 Ethernet Fabric</span>
+                        </div>
+                        <p class="content-subtitle mb-0">Provision, monitor, and diagnose Core, Distribution, and Access switches</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllSwitches" onclick="pingAllSwitches()">
+                            <i class="bi bi-broadcast"></i><span>Ping All Switches</span>
+                        </button>
+                        <a href="ip-management.html" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5">
+                            <i class="bi bi-diagram-3"></i><span>IP Management</span>
+                        </a>
+                        <button class="btn btn-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="openAddSwitchModal()">
+                            <i class="bi bi-plus-circle"></i><span>Add Switch</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Switch Down Alert Banner -->
+            <div id="switchesDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                    <div>
+                        <strong>Switch Alert:</strong> <span id="switchesDownCountText">0 switches are currently DOWN / OFFLINE</span>!
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineSwitches()">
+                    <i class="bi bi-funnel me-1"></i>View Down Switches
+                </button>
+            </div>
+
+            <!-- Standardized 4-Cell Telemetry HUD Grid -->
+            <div class="noc-hud-grid">
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label">Total Switches</div>
+                        <div class="noc-hud-value text-dark" id="statTotalSwitches">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-slate-100 text-slate-700">
+                        <i class="bi bi-hdd-stack"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-success">Online / Reachable</div>
+                        <div class="noc-hud-value text-success" id="statOnlineSwitches">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-success-subtle text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-danger">Offline / Degraded</div>
+                        <div class="noc-hud-value text-danger" id="statOfflineSwitches">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-danger-subtle text-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-primary">Managed Ports Capacity</div>
+                        <div class="noc-hud-value text-primary" id="statTotalPorts">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-primary-subtle text-primary">
+                        <i class="bi bi-ethernet"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Single-Line Filter & Control Toolbar -->
+            <div class="network-filter-toolbar">
+                <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
+                    <div class="input-group input-group-sm" style="max-width: 280px; min-width: 200px;">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="switchSearchInput" placeholder="Search switch name, IP, model, site..." onkeyup="filterSwitches()">
+                    </div>
+                    <select class="form-select form-select-sm" id="switchVendorFilter" onchange="filterSwitches()" style="width: auto; min-width: 130px;">
+                        <option value="">All Vendors</option>
+                        <option value="Cisco">Cisco</option>
+                        <option value="Mikrotik">Mikrotik</option>
+                        <option value="Juniper">Juniper</option>
+                        <option value="Huawei">Huawei</option>
+                        <option value="Aruba">Aruba / HPE</option>
+                        <option value="TP-Link">TP-Link</option>
+                        <option value="D-Link">D-Link</option>
+                    </select>
+                    <select class="form-select form-select-sm" id="switchRoleFilter" onchange="filterSwitches()" style="width: auto; min-width: 140px;">
+                        <option value="">All Roles</option>
+                        <option value="Core Switch">Core Switch</option>
+                        <option value="Aggregation">Aggregation</option>
+                        <option value="Distribution">Distribution</option>
+                        <option value="Access Switch">Access Switch</option>
+                    </select>
+                    <select class="form-select form-select-sm" id="switchStatusFilter" onchange="filterSwitches()" style="width: auto; min-width: 130px;">
+                        <option value="">All Statuses</option>
+                        <option value="ONLINE">Online</option>
+                        <option value="OFFLINE">Offline</option>
+                        <option value="MAINTENANCE">Maintenance</option>
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="resetSwitchFilters()" title="Reset Filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary active" id="btnSwitchGrid" onclick="setSwitchView('grid')" title="Grid View">
+                            <i class="bi bi-grid-fill"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btnSwitchTable" onclick="setSwitchView('table')" title="Table View">
+                            <i class="bi bi-table"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Switches Grid View Container -->
+            <div id="switchesGridWrap">
+                <div class="row g-3" id="switchesGridContainer">
+                    <div class="col-12 text-center p-5 text-muted">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Loading switches...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Switches Table View Container -->
+            <div id="switchesTableWrap" style="display: none;">
+                <div class="card border shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table network-tech-table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Switch Identity</th>
+                                    <th>Management IP</th>
+                                    <th>Vendor &amp; Hardware</th>
+                                    <th>Role &amp; Topology</th>
+                                    <th>Ports Capacity</th>
+                                    <th>CPU &amp; Temperature</th>
+                                    <th>Location / Site</th>
+                                    <th>Live Status &amp; Ping</th>
+                                    <th>Next Ping</th>
+                                    <th class="text-end pe-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="switchesTableBody">
+                                <tr><td colspan="10" class="text-center p-4 text-muted">Loading switches...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add / Edit Switch Modal (Streamlined for SNMP Monitoring) -->
+    <div class="modal fade" id="switchModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <form id="switchForm" onsubmit="handleSaveSwitch(event)">
+                    <input type="hidden" id="switchModalId">
+                    <input type="hidden" id="swTotalPorts" value="24">
+                    <input type="hidden" id="swMgmtPort" value="22">
+                    <input type="hidden" id="swStatus" value="ONLINE">
+                    <input type="hidden" id="swSerial" value="">
+                    <input type="hidden" id="swSite" value="">
+
+                    <div class="modal-header bg-slate-900 text-white py-2.5 px-3">
+                        <h6 class="modal-title fw-bold text-white mb-0" id="switchModalTitle">
+                            <i class="bi bi-hdd-stack me-2"></i>Add Network Switch
+                        </h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body p-3">
+                        <!-- Primary Target -->
+                        <div class="row g-2 mb-2">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-semibold text-muted mb-1">Switch Name / Hostname <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" id="swName" placeholder="e.g. SW-Core-Pune-01" required>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-semibold text-muted mb-1">Management IP Address <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm font-monospace" id="swIp" placeholder="e.g. 10.100.1.10" required>
+                            </div>
+                        </div>
+
+                        <!-- SNMP Telemetry Configuration -->
+                        <div class="card bg-slate-50 border p-2.5 mb-2 rounded-2">
+                            <div class="d-flex align-items-center justify-content-between mb-1.5">
+                                <span class="small fw-bold text-dark"><i class="bi bi-broadcast me-1 text-primary"></i>SNMP Monitoring Settings</span>
+                                <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.65rem;">RFC 2863 IF-MIB</span>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-5">
+                                    <label class="form-label small text-muted mb-1">SNMP Community</label>
+                                    <input type="text" class="form-control form-control-sm" id="swSnmpCommunity" value="public" placeholder="public" required>
+                                </div>
+                                <div class="col-3">
+                                    <label class="form-label small text-muted mb-1">UDP Port</label>
+                                    <input type="number" class="form-control form-control-sm font-monospace" id="swSnmpPort" value="161" placeholder="161" required>
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label small text-muted mb-1">Version</label>
+                                    <select class="form-select form-select-sm" id="swSnmpVersion">
+                                        <option value="v2c" selected>SNMPv2c</option>
+                                        <option value="v1">SNMPv1</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hardware Profile -->
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small text-muted mb-1">Vendor</label>
+                                <select class="form-select form-select-sm" id="swVendor">
+                                    <option value="Cisco" selected>Cisco</option>
+                                    <option value="Mikrotik">MikroTik</option>
+                                    <option value="Juniper">Juniper</option>
+                                    <option value="Huawei">Huawei</option>
+                                    <option value="Aruba">Aruba / HPE</option>
+                                    <option value="D-Link">D-Link</option>
+                                    <option value="TP-Link">TP-Link</option>
+                                    <option value="Ubiquiti">Ubiquiti</option>
+                                    <option value="BDCOM">BDCOM</option>
+                                    <option value="Other">Generic / Other</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted mb-1">Switch Role</label>
+                                <select class="form-select form-select-sm" id="swRole">
+                                    <option value="Core Switch">Core Switch</option>
+                                    <option value="Aggregation">Aggregation</option>
+                                    <option value="Distribution">Distribution</option>
+                                    <option value="Access Switch" selected>Access Switch</option>
+                                    <option value="Edge Switch">Edge Switch</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible Location & Notes -->
+                        <div class="mb-1">
+                            <a class="text-decoration-none small text-muted d-inline-flex align-items-center gap-1" data-bs-toggle="collapse" href="#swMoreFieldsCollapse" role="button" aria-expanded="false">
+                                <i class="bi bi-chevron-down"></i>Additional Details (Optional)
+                            </a>
+                            <div class="collapse mt-2" id="swMoreFieldsCollapse">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Model (Optional)</label>
+                                        <input type="text" class="form-control form-control-sm" id="swModel" placeholder="e.g. Catalyst 2960X">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Location / Rack</label>
+                                        <input type="text" class="form-control form-control-sm" id="swLocation" placeholder="e.g. Pune Hub - Rack 4">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small text-muted mb-1">Description / Notes</label>
+                                        <input type="text" class="form-control form-control-sm" id="swDesc" placeholder="e.g. Uplink to Core Router port 1/1">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer bg-light py-2 px-3 d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary fw-semibold" id="btnSaveSwitch">
+                            <i class="bi bi-check2-circle me-1"></i>Save Switch
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Switch Interfaces, Faceplate & Diagnostics Modal -->
+    <div class="modal fade" id="switchInterfacesModal" tabindex="-1" aria-labelledby="switchInterfacesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white py-3 border-0">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-hdd-stack fs-5 text-info"></i>
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0" id="switchInterfacesModalLabel">Switch Monitoring & Port Diagnostics</h5>
+                            <small class="text-light-subtle" id="modalSwitchSubtitle">Target Switch: Loading...</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-sm btn-outline-light" id="btnRefreshSwitchPorts" onclick="refreshSwitchPortsModal()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Sync & Poll Now
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="bg-dark px-3 pt-1 border-top border-secondary">
+                    <ul class="nav nav-tabs border-bottom-0" id="switchModalTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-semibold" id="tab-ports" data-bs-toggle="tab" data-bs-target="#pane-ports" type="button" role="tab">
+                                <i class="bi bi-ethernet me-1"></i>Ports & Optics Faceplate
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold" id="tab-mac" data-bs-toggle="tab" data-bs-target="#pane-mac" type="button" role="tab" onclick="loadSwitchMacTable()">
+                                <i class="bi bi-diagram-3 me-1"></i>Learned MAC Table (FDB)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold" id="tab-health" data-bs-toggle="tab" data-bs-target="#pane-health" type="button" role="tab">
+                                <i class="bi bi-cpu me-1"></i>Hardware Health & Specs
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="modal-body p-3 bg-light">
+                    <div class="tab-content" id="switchModalTabContent">
+                        <!-- TAB 1: PORTS & OPTICS FACEPLATE -->
+                        <div class="tab-pane fade show active" id="pane-ports" role="tabpanel">
+                            <!-- Visual Physical Faceplate Rack Card -->
+                            <div class="switch-faceplate-chassis mb-3">
+                                <div class="switch-faceplate-header">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-primary text-white font-mono" style="font-size: 0.68rem;" id="faceplateModelBadge">SWITCH</span>
+                                        <small class="text-slate-300 fw-semibold" id="faceplateTitle">Physical Port Faceplate Matrix</small>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <small class="text-slate-400" style="font-size: 0.7rem;"><span class="port-led led-up d-inline-block me-1"></span>LINK UP</small>
+                                        <small class="text-slate-400" style="font-size: 0.7rem;"><span class="port-led led-down d-inline-block me-1"></span>LINK DOWN</small>
+                                        <small class="text-cyan-400" style="font-size: 0.7rem;"><span class="badge bg-info-subtle text-info border border-info py-0 px-1 me-1">SFP</span>FIBER</small>
+                                    </div>
+                                </div>
+                                <div class="switch-faceplate-ports" id="switchFaceplateContainer">
+                                    <div class="text-center py-3 text-slate-400 small">
+                                        <span class="spinner-border spinner-border-sm me-1"></span>Loading physical faceplate...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- KPI strip -->
+                            <div class="row g-2 mb-3 text-center">
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded border shadow-sm">
+                                        <small class="text-muted d-block fw-semibold" style="font-size: 0.72rem;">TOTAL PORTS</small>
+                                        <span class="fs-5 fw-bold text-dark font-mono-num" id="modalTotalPorts">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded border shadow-sm">
+                                        <small class="text-muted d-block fw-semibold" style="font-size: 0.72rem;">PORTS UP</small>
+                                        <span class="fs-5 fw-bold text-success font-mono-num" id="modalOnlinePorts">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded border shadow-sm">
+                                        <small class="text-muted d-block fw-semibold" style="font-size: 0.72rem;">OPTICAL SFP PORTS</small>
+                                        <span class="fs-5 fw-bold text-info font-mono-num" id="modalOpticalPorts">0</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded border shadow-sm">
+                                        <small class="text-muted d-block fw-semibold" style="font-size: 0.72rem;">ERRORS / DISCARDS</small>
+                                        <span class="fs-5 fw-bold text-danger font-mono-num" id="modalErrorPorts">0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Filter / Search bar -->
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                        <input type="text" class="form-control" id="modalPortSearch" placeholder="Search port name, alias, description, index..." onkeyup="filterModalPorts()">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 text-end d-flex justify-content-md-end gap-1">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-secondary active" id="btnPortFilterAll" onclick="setPortModalFilter('ALL', this)">All Ports</button>
+                                        <button type="button" class="btn btn-outline-success" onclick="setPortModalFilter('UP', this)">UP</button>
+                                        <button type="button" class="btn btn-outline-danger" onclick="setPortModalFilter('DOWN', this)">DOWN</button>
+                                        <button type="button" class="btn btn-outline-info" onclick="setPortModalFilter('OPTICAL', this)">Optical SFP</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Ports Table -->
+                            <div class="table-responsive bg-white rounded border shadow-sm" style="max-height: 400px;">
+                                <table class="table table-hover table-striped align-middle mb-0" style="font-size: 0.84rem;">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th style="min-width: 90px;">Port</th>
+                                            <th style="min-width: 130px;">Alias / Description</th>
+                                            <th style="min-width: 85px;">Status</th>
+                                            <th style="min-width: 85px;">Speed</th>
+                                            <th style="min-width: 120px;">Optics RX (dBm)</th>
+                                            <th style="min-width: 120px;">Optics TX (dBm)</th>
+                                            <th style="min-width: 110px;">Errors (In/Out)</th>
+                                            <th style="min-width: 140px;">Throughput (Rx/Tx)</th>
+                                            <th style="min-width: 130px;" class="text-end">Volume</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="modalPortsTableBody">
+                                        <tr>
+                                            <td colspan="9" class="text-center p-4 text-muted">
+                                                <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading interface telemetry...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: LEARNED MAC TABLE (FDB) -->
+                        <div class="tab-pane fade" id="pane-mac" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                <div class="input-group input-group-sm" style="max-width: 380px;">
+                                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" id="switchMacSearchInput" placeholder="Search MAC, VLAN, or Port name..." onkeyup="filterSwitchMacTable()">
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-light text-dark border font-mono-num" id="switchMacCountBadge">0 Learned MACs</span>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="loadSwitchMacTable()">
+                                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh FDB
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive bg-white rounded border shadow-sm" style="max-height: 480px;">
+                                <table class="table table-hover align-middle mb-0" style="font-size: 0.84rem;">
+                                    <thead class="table-light sticky-top">
+                                        <tr>
+                                            <th style="min-width: 180px;">Learned MAC Address</th>
+                                            <th style="min-width: 100px;">VLAN ID</th>
+                                            <th style="min-width: 150px;">Switch Port Name</th>
+                                            <th style="min-width: 110px;">Interface Index</th>
+                                            <th style="min-width: 120px;">Entry Type</th>
+                                            <th style="min-width: 100px;" class="text-end pe-3">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="switchMacTableBody">
+                                        <tr>
+                                            <td colspan="6" class="text-center p-4 text-muted">
+                                                Click <strong>Learned MAC Table (FDB)</strong> tab to inspect forwarding database.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: HARDWARE HEALTH & TELEMETRY -->
+                        <div class="tab-pane fade" id="pane-health" role="tabpanel">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="text-muted fw-semibold small text-uppercase">CPU Health</span>
+                                            <i class="bi bi-cpu fs-5 text-primary"></i>
+                                        </div>
+                                        <h3 class="fw-bold mb-1 font-mono-num" id="healthCpuVal">--</h3>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-primary" id="healthCpuBar" style="width: 0%;"></div>
+                                        </div>
+                                        <small class="text-muted mt-2" id="healthCpuDesc">Real-time processor utilization</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="text-muted fw-semibold small text-uppercase">RAM Usage</span>
+                                            <i class="bi bi-memory fs-5 text-info"></i>
+                                        </div>
+                                        <h3 class="fw-bold mb-1 font-mono-num" id="healthMemVal">--</h3>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-info" id="healthMemBar" style="width: 0%;"></div>
+                                        </div>
+                                        <small class="text-muted mt-2" id="healthMemDesc">Active physical memory allocation</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card border-0 shadow-sm rounded-3 p-3 bg-white h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="text-muted fw-semibold small text-uppercase">Chassis Temp</span>
+                                            <i class="bi bi-thermometer-half fs-5 text-danger"></i>
+                                        </div>
+                                        <h3 class="fw-bold mb-1 font-mono-num" id="healthTempVal">--</h3>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-danger" id="healthTempBar" style="width: 0%;"></div>
+                                        </div>
+                                        <small class="text-muted mt-2" id="healthTempDesc">Internal thermal sensor telemetry</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Hardware Specs Card -->
+                            <div class="card border-0 shadow-sm rounded-3 bg-white p-3">
+                                <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-info-circle me-1 text-primary"></i>Switch System & SNMP Profile</h6>
+                                <div class="row g-2" style="font-size: 0.85rem;">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">System Name (sysName)</small>
+                                            <strong id="healthSysName">-</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">Management IP & Port</small>
+                                            <strong id="healthMgmtIp">-</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">Serial Number</small>
+                                            <strong id="healthSerial">-</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">System Uptime</small>
+                                            <strong id="healthUptime">-</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">SNMP Community</small>
+                                            <strong id="healthSnmpComm">public</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">Configured Role</small>
+                                            <strong id="healthRole">Access Switch</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="p-2 bg-light rounded border">
+                                            <small class="text-muted d-block">System Description / Firmware (sysDescr)</small>
+                                            <code id="healthSysDescr" class="text-dark d-block text-break">-</code>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light py-2">
+                    <small class="text-muted me-auto"><i class="bi bi-shield-check me-1"></i>Hardware ground truth polled directly via RFC 2863 IF-MIB & BRIDGE-MIB.</small>
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/portal-switcher.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        function getAuthToken() {
+            if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
+            try {
+                const sess = JSON.parse(localStorage.getItem('joitex_session') || sessionStorage.getItem('joitex_session') || '{}');
+                return sess.token || (sess.user && sess.user.token) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getAuthHeaders(extra = {}) {
+            const token = getAuthToken();
+            const headers = { ...extra };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            return headers;
+        }
+
+        let allSwitches = [];
+        let currentSwitchView = localStorage.getItem('switches_view') || 'grid';
+
+        function wireIpPortAutoSplit(ipInput, snmpPortInput) {
+            if (!ipInput) return;
+            const handler = () => {
+                const val = (ipInput.value || '').trim();
+                if (val.includes(':')) {
+                    const parts = val.split(':');
+                    const host = parts[0].trim();
+                    const p = parseInt(parts[1].trim());
+                    if (host && p > 0 && p <= 65535) {
+                        ipInput.value = host;
+                        if (snmpPortInput) snmpPortInput.value = p;
+                    }
+                }
+            };
+            ipInput.addEventListener('blur', handler);
+            ipInput.addEventListener('change', handler);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && typeof auth.protectPage === 'function') {
+                auth.protectPage(['network', 'admin']);
+            }
+            const user = (typeof auth !== 'undefined' && typeof auth.getCurrentUser === 'function') ? auth.getCurrentUser() : null;
+            if (user && document.getElementById('userName')) {
+                document.getElementById('userName').textContent = user.name || 'Network Admin';
+            }
+            wireIpPortAutoSplit(document.getElementById('swIp'), document.getElementById('swSnmpPort'));
+            await loadSwitches();
+            setSwitchView(currentSwitchView);
+
+            // Automatic live ICMP status: trigger immediate parallel check on load and every 15 seconds
+            triggerAutoPingSwitches(true);
+            if (!autoPingInterval) {
+                autoPingInterval = setInterval(() => {
+                    triggerAutoPingSwitches(true);
+                }, 15000);
+            }
+        });
+
+        let autoPingInterval = null;
+        let isAutoPinging = false;
+
+        async function triggerAutoPingSwitches(silent = true) {
+            if (isAutoPinging || !allSwitches || allSwitches.length === 0) return;
+            isAutoPinging = true;
+            try {
+                const res = await fetch('/api/network/switches/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    await loadSwitches(true);
+                }
+            } catch (err) {
+                console.debug('[Switches Auto-Ping] tick deferred:', err);
+            } finally {
+                isAutoPinging = false;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function copyTextToClipboard(text, btn) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                if (btn) {
+                    const originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check2 text-success" style="font-size: 0.75rem;"></i>';
+                    setTimeout(() => { btn.innerHTML = originalHtml; }, 1200);
+                }
+            }).catch(err => {
+                console.error('Clipboard copy failed:', err);
+            });
+        }
+
+        async function loadSwitches(silent = false) {
+            try {
+                const res = await fetch('/api/network/switches', {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    allSwitches = await res.json();
+                    updateSwitchStats(allSwitches);
+                    filterSwitches();
+                } else if (!silent) {
+                    Toast.error('Failed to load switches');
+                }
+            } catch (err) {
+                console.error(err);
+                if (!silent) Toast.error('Network error loading switches');
+            }
+        }
+
+        function updateSwitchStats(list) {
+            const total = list.length;
+            const online = list.filter(s => (s.status || '').toUpperCase() === 'ONLINE').length;
+            const offline = list.filter(s => (s.status || '').toUpperCase() !== 'ONLINE').length;
+            const ports = list.reduce((acc, s) => acc + (s.total_ports || 24), 0);
+
+            document.getElementById('statTotalSwitches').textContent = total;
+            document.getElementById('statOnlineSwitches').textContent = online;
+            document.getElementById('statOfflineSwitches').textContent = offline;
+            document.getElementById('statTotalPorts').textContent = ports;
+
+            const downAlert = document.getElementById('switchesDownAlert');
+            const downCountSpan = document.getElementById('switchesDownCountText') || document.getElementById('switchesDownCount');
+            if (downAlert) {
+                if (offline > 0) {
+                    if (downCountSpan) {
+                        downCountSpan.textContent = `${offline} ${offline === 1 ? 'switch is' : 'switches are'} currently DOWN / OFFLINE`;
+                    }
+                    downAlert.classList.remove('d-none');
+                    downAlert.classList.add('d-flex');
+                } else {
+                    downAlert.classList.add('d-none');
+                    downAlert.classList.remove('d-flex');
+                }
+            }
+        }
+
+        function filterOnlyOfflineSwitches() {
+            const statusSelect = document.getElementById('switchStatusFilter');
+            if (statusSelect) {
+                statusSelect.value = 'OFFLINE';
+                filterSwitches();
+            }
+        }
+
+        function setSwitchView(view) {
+            currentSwitchView = view;
+            localStorage.setItem('switches_view', view);
+            const btnGrid = document.getElementById('btnSwitchGrid');
+            const btnTable = document.getElementById('btnSwitchTable');
+            const gridWrap = document.getElementById('switchesGridWrap');
+            const tableWrap = document.getElementById('switchesTableWrap');
+
+            if (view === 'grid') {
+                btnGrid.classList.add('active');
+                btnTable.classList.remove('active');
+                gridWrap.style.display = 'block';
+                tableWrap.style.display = 'none';
+            } else {
+                btnTable.classList.add('active');
+                btnGrid.classList.remove('active');
+                gridWrap.style.display = 'none';
+                tableWrap.style.display = 'block';
+            }
+        }
+
+        function filterSwitches() {
+            const query = (document.getElementById('switchSearchInput')?.value || '').trim().toLowerCase();
+            const vendorFilter = document.getElementById('switchVendorFilter')?.value;
+            const roleFilter = document.getElementById('switchRoleFilter')?.value;
+            const statusFilter = document.getElementById('switchStatusFilter')?.value;
+
+            let filtered = allSwitches.filter(s => {
+                const matchVendor = !vendorFilter || (s.vendor && s.vendor.toLowerCase() === vendorFilter.toLowerCase());
+                const matchRole = !roleFilter || (s.role && s.role.toLowerCase() === roleFilter.toLowerCase());
+                const matchStatus = !statusFilter || (s.status && s.status.toUpperCase() === statusFilter.toUpperCase());
+                const matchQuery = !query ||
+                    (s.name && s.name.toLowerCase().includes(query)) ||
+                    (s.ip_address && s.ip_address.toLowerCase().includes(query)) ||
+                    (s.vendor && s.vendor.toLowerCase().includes(query)) ||
+                    (s.model && s.model.toLowerCase().includes(query)) ||
+                    (s.location && s.location.toLowerCase().includes(query)) ||
+                    (s.site && s.site.toLowerCase().includes(query));
+
+                return matchVendor && matchRole && matchStatus && matchQuery;
+            });
+
+            renderSwitches(filtered);
+        }
+
+        function resetSwitchFilters() {
+            if (document.getElementById('switchSearchInput')) document.getElementById('switchSearchInput').value = '';
+            if (document.getElementById('switchVendorFilter')) document.getElementById('switchVendorFilter').value = '';
+            if (document.getElementById('switchRoleFilter')) document.getElementById('switchRoleFilter').value = '';
+            if (document.getElementById('switchStatusFilter')) document.getElementById('switchStatusFilter').value = '';
+            filterSwitches();
+        }
+
+        function renderSwitches(list) {
+            const gridContainer = document.getElementById('switchesGridContainer');
+            const tableBody = document.getElementById('switchesTableBody');
+
+            if (!list.length) {
+                const emptyHtml = `
+                    <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
+                        <i class="bi bi-hdd-stack fs-1 text-muted d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No Switches Found</h5>
+                        <p class="text-muted small">Register your first switch to manage network infrastructure, ports, and subnets.</p>
+                        <button class="btn btn-sm btn-primary mt-2" onclick="openAddSwitchModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Add Network Switch
+                        </button>
+                    </div>`;
+                if (gridContainer) gridContainer.innerHTML = emptyHtml;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No switches found matching criteria.</td></tr>`;
+                return;
+            }
+
+            // Render Grid
+            if (gridContainer) {
+                gridContainer.innerHTML = list.map(s => {
+                    const isOnline = (s.status || '').toUpperCase() === 'ONLINE';
+                    const isMaint = (s.status || '').toUpperCase() === 'MAINTENANCE';
+                    const statusCls = isOnline ? 'status-online' : (isMaint ? 'status-maintenance' : 'status-offline');
+                    const badgeCls = isOnline ? 'bg-success-subtle text-success border border-success' : (isMaint ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                    const pulseCls = isOnline ? 'status-pulse-online' : (isMaint ? 'status-pulse-maint' : 'status-pulse-offline');
+                    const pingMs = (isOnline && s.last_response_time_ms !== null && s.last_response_time_ms !== undefined && s.last_response_time_ms > 0) ? `${s.last_response_time_ms} ms` : null;
+
+                    const cpuVal = (isOnline && s.cpu_usage !== null && s.cpu_usage !== undefined) ? `${s.cpu_usage}%` : '--';
+                    const memVal = (isOnline && s.memory_usage !== null && s.memory_usage !== undefined) ? `${s.memory_usage}%` : '--';
+                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}°C` : '--';
+
+                    const cpuColor = (isOnline && s.cpu_usage !== null && s.cpu_usage > 80) ? 'text-danger' : ((isOnline && s.cpu_usage > 60) ? 'text-warning' : 'text-dark');
+                    const memColor = (isOnline && s.memory_usage !== null && s.memory_usage > 80) ? 'text-danger' : ((isOnline && s.memory_usage > 60) ? 'text-warning' : 'text-dark');
+                    const tempColor = (isOnline && s.temperature !== null && s.temperature > 65) ? 'text-danger' : ((isOnline && s.temperature > 50) ? 'text-warning' : 'text-dark');
+
+                    return `
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="switch-card ${statusCls} h-100 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="overflow-hidden me-2">
+                                    <div class="d-flex align-items-center gap-1.5 mb-0.5">
+                                        <i class="bi bi-hdd-stack text-primary fs-5"></i>
+                                        <h6 class="fw-bold text-dark mb-0 text-truncate" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</h6>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                        <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">${escapeHtml(s.vendor || 'Cisco')} ${escapeHtml(s.model || '')}</span>
+                                        ${s.serial_number ? `<span class="text-muted font-monospace" style="font-size: 0.68rem;">SN: ${escapeHtml(s.serial_number)}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <span class="badge ${badgeCls} px-2 py-1 d-inline-flex align-items-center">
+                                        <span class="status-pulse ${pulseCls}"></span>${escapeHtml(s.status || 'OFFLINE')}
+                                    </span>
+                                    ${pingMs ? `<div class="mt-1"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="switch-spec-console">
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Management IP:</span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <code class="fw-bold text-primary font-monospace" style="font-size: 0.82rem;">${escapeHtml(s.ip_address)}</code>
+                                        <button class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="copyTextToClipboard('${escapeHtml(s.ip_address)}', this)" title="Copy IP">
+                                            <i class="bi bi-clipboard" style="font-size: 0.75rem;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Switch Role:</span>
+                                    <span class="role-pill">${escapeHtml(s.role || 'Access Switch')}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Port Density:</span>
+                                    <span class="port-badge"><i class="bi bi-ethernet me-1"></i>${s.total_ports || 24} Ports Capacity</span>
+                                </div>
+                            </div>
+
+                            <!-- CPU Health & Temp Telemetry Grid -->
+                            <div class="row g-1 text-center my-1.5">
+                                <div class="col-4">
+                                    <div class="p-1.5 bg-light rounded border text-center" style="font-size: 0.70rem;">
+                                        <div class="text-muted fw-semibold" style="font-size: 0.65rem;">CPU LOAD</div>
+                                        <div class="fw-bold font-monospace ${cpuColor}">${cpuVal}</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-1.5 bg-light rounded border text-center" style="font-size: 0.70rem;">
+                                        <div class="text-muted fw-semibold" style="font-size: 0.65rem;">RAM USAGE</div>
+                                        <div class="fw-bold font-monospace ${memColor}">${memVal}</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-1.5 bg-light rounded border text-center" style="font-size: 0.70rem;">
+                                        <div class="text-muted fw-semibold" style="font-size: 0.65rem;">CHASSIS TEMP</div>
+                                        <div class="fw-bold font-monospace ${tempColor}">${tempVal}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Polling / Ping Countdown -->
+                            <div class="d-flex justify-content-between align-items-center py-1 px-2 my-1.5 rounded bg-light border schedule-row"
+                                 data-next-poll="${s.next_ping_poll || s.next_health_poll || ''}"
+                                 data-last-poll="${s.last_ping_poll || s.last_polled_at || ''}"
+                                 style="font-size: 0.72rem;">
+                                <span class="text-secondary fw-semibold"><i class="bi bi-broadcast me-1"></i>Live Polling (15s):</span>
+                                <div>
+                                    <span class="text-muted me-1">Last: <span class="last-poll-text">-</span></span>
+                                    <span class="badge bg-primary-subtle text-primary border font-monospace"><span class="countdown-sec">--</span>s</span>
+                                </div>
+                            </div>
+
+                            <div class="small text-muted mb-2 px-1 d-flex align-items-center gap-1 text-truncate" title="${escapeHtml(s.location || s.site || 'Data Center')}">
+                                <i class="bi bi-geo-alt text-danger"></i>
+                                <span class="text-truncate">${escapeHtml(s.location || s.site || 'Data Center')}</span>
+                            </div>
+
+                            ${s.description ? `<p class="small text-muted mb-2.5 px-1 text-truncate" title="${escapeHtml(s.description)}">${escapeHtml(s.description)}</p>` : ''}
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                                <div class="d-flex gap-1 align-items-center">
+                                    <button class="btn btn-sm btn-outline-primary py-0.5 px-2.5 d-flex align-items-center gap-1" id="btnPingSw_${s.id}" onclick="pingSingleSwitch(${s.id})" title="Check Online/Offline Status">
+                                        <i class="bi bi-activity"></i><span>Ping</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info py-0.5 px-2 d-flex align-items-center gap-1" onclick="openSwitchInterfacesModal(${s.id}, '${escapeHtml(s.name)}')" title="Ports, Optical RX/TX, Errors &amp; Statistics">
+                                        <i class="bi bi-diagram-3"></i><span>Ports &amp; Optics</span>
+                                    </button>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="editSwitch(${s.id})" title="Edit Switch"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteSwitch(${s.id}, '${escapeHtml(s.name)}')" title="Delete Switch"><i class="bi bi-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Render Table
+            if (tableBody) {
+                tableBody.innerHTML = list.map(s => {
+                    const isOnline = (s.status || '').toUpperCase() === 'ONLINE';
+                    const isMaint = (s.status || '').toUpperCase() === 'MAINTENANCE';
+                    const badgeCls = isOnline ? 'bg-success-subtle text-success border border-success' : (isMaint ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                    const pulseCls = isOnline ? 'status-pulse-online' : (isMaint ? 'status-pulse-maint' : 'status-pulse-offline');
+                    const pingMs = (isOnline && s.last_response_time_ms !== null && s.last_response_time_ms !== undefined && s.last_response_time_ms > 0) ? `${s.last_response_time_ms} ms` : null;
+
+                    const cpuVal = (isOnline && s.cpu_usage !== null && s.cpu_usage !== undefined) ? `${s.cpu_usage}%` : '--';
+                    const memVal = (isOnline && s.memory_usage !== null && s.memory_usage !== undefined) ? `${s.memory_usage}%` : '--';
+                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}°C` : '--';
+
+                    return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-hdd-stack text-primary fs-5"></i>
+                                <div>
+                                    <div class="fw-bold text-dark">${escapeHtml(s.name)}</div>
+                                    ${s.serial_number ? `<small class="text-muted font-monospace" style="font-size: 0.7rem;">SN: ${escapeHtml(s.serial_number)}</small>` : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <code class="font-monospace text-primary fw-bold">${escapeHtml(s.ip_address)}</code>
+                                <button class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="copyTextToClipboard('${escapeHtml(s.ip_address)}', this)" title="Copy IP">
+                                    <i class="bi bi-clipboard" style="font-size: 0.72rem;"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-dark">${escapeHtml(s.vendor || 'Cisco')}</span><br>
+                            <small class="text-muted font-monospace" style="font-size: 0.7rem;">${escapeHtml(s.model || '-')}</small>
+                        </td>
+                        <td><span class="role-pill">${escapeHtml(s.role || 'Access')}</span></td>
+                        <td><span class="port-badge">${s.total_ports || 24} Ports</span></td>
+                        <td>
+                            <div class="font-monospace" style="font-size: 0.75rem;">
+                                <span>CPU: <strong>${cpuVal}</strong> | RAM: <strong>${memVal}</strong></span><br>
+                                <span class="text-muted"><i class="bi bi-thermometer-half text-danger me-0.5"></i>${tempVal}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-truncate" style="max-width: 160px;" title="${escapeHtml(s.location || s.site || '-')}">
+                                <i class="bi bi-geo-alt text-danger me-1"></i>${escapeHtml(s.location || s.site || '-')}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge ${badgeCls} d-inline-flex align-items-center">
+                                <span class="status-pulse ${pulseCls}"></span>${escapeHtml(s.status || 'OFFLINE')}
+                            </span>
+                            ${pingMs ? `<div class="mt-0.5"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                        </td>
+                        <td>
+                            <div class="schedule-row" data-next-poll="${s.next_ping_poll || s.next_health_poll || ''}" data-last-poll="${s.last_ping_poll || s.last_polled_at || ''}">
+                                <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.72rem;">
+                                    <i class="bi bi-clock me-1 text-secondary"></i><span class="countdown-sec">--</span>s
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-end pe-3 text-nowrap">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn btn-sm btn-outline-info py-0.5 px-2" onclick="openSwitchInterfacesModal(${s.id}, '${escapeHtml(s.name)}')" title="Ports &amp; Optics">
+                                    <i class="bi bi-diagram-3"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary py-0.5 px-2" id="btnPingSwTable_${s.id}" onclick="pingSingleSwitch(${s.id})" title="Ping Switch">
+                                    <i class="bi bi-activity"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary py-0.5 px-2" onclick="editSwitch(${s.id})" title="Edit"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger py-0.5 px-2" onclick="deleteSwitch(${s.id}, '${escapeHtml(s.name)}')" title="Delete"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+            tickSwitchCountdowns();
+        }
+
+        async function pingSingleSwitch(id) {
+            const btn = document.getElementById(`btnPingSw_${id}`);
+            const btnTable = document.getElementById(`btnPingSwTable_${id}`);
+            const setBtnLoading = (loading) => {
+                if (btn) {
+                    btn.disabled = loading;
+                    btn.innerHTML = loading ? '<span class="spinner-border spinner-border-sm"></span>' : '<i class="bi bi-activity me-1"></i>Ping';
+                }
+                if (btnTable) {
+                    btnTable.disabled = loading;
+                    btnTable.innerHTML = loading ? '<span class="spinner-border spinner-border-sm"></span>' : '<i class="bi bi-activity me-1"></i>Ping';
+                }
+            };
+            setBtnLoading(true);
+
+            try {
+                const res = await fetch(`/api/network/switches/${id}/ping`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const idx = allSwitches.findIndex(s => s.id === id);
+                    if (idx !== -1) {
+                        allSwitches[idx].status = data.status;
+                        allSwitches[idx].last_response_time_ms = data.status === 'ONLINE' ? data.latency_ms : 0.0;
+                        if (data.status !== 'ONLINE') {
+                            allSwitches[idx].cpu_usage = null;
+                            allSwitches[idx].memory_usage = null;
+                            allSwitches[idx].temperature = null;
+                            allSwitches[idx].uptime_seconds = 0;
+                        }
+                    }
+                    updateSwitchStats(allSwitches);
+                    filterSwitches();
+
+                    if (data.status === 'ONLINE') {
+                        Toast.success(`${data.name} is ONLINE (${data.latency_ms} ms)`);
+                    } else {
+                        Toast.error(`${data.name} is DOWN / OFFLINE (${data.message || 'No response'})`);
+                    }
+                } else {
+                    Toast.error(data.error || 'Failed to ping switch');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error executing ping');
+            } finally {
+                setBtnLoading(false);
+            }
+        }
+
+        async function pingAllSwitches() {
+            const btn = document.getElementById('btnPingAllSwitches');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+            }
+
+            try {
+                const res = await fetch('/api/network/switches/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    Toast.success(`Ping Complete: ${data.online} Online, ${data.offline} Offline (Total: ${data.total})`);
+                    await loadSwitches();
+                } else {
+                    Toast.error(data.error || 'Failed to ping all switches');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error during ping-all');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            }
+        }
+
+        function openAddSwitchModal() {
+            document.getElementById('switchModalId').value = '';
+            document.getElementById('switchModalTitle').innerHTML = '<i class="bi bi-hdd-stack me-2"></i>Add Network Switch';
+            document.getElementById('swName').value = '';
+            document.getElementById('swIp').value = '';
+            document.getElementById('swVendor').value = 'Cisco';
+            document.getElementById('swModel').value = '';
+            document.getElementById('swRole').value = 'Access Switch';
+            document.getElementById('swSnmpCommunity').value = 'public';
+            document.getElementById('swSnmpPort').value = '161';
+            document.getElementById('swSnmpVersion').value = 'v2c';
+            document.getElementById('swLocation').value = '';
+            document.getElementById('swDesc').value = '';
+
+            const collapseEl = document.getElementById('swMoreFieldsCollapse');
+            if (collapseEl && collapseEl.classList.contains('show')) {
+                bootstrap.Collapse.getInstance(collapseEl)?.hide();
+            }
+
+            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('switchModal'));
+            modal.show();
+        }
+
+        async function editSwitch(id) {
+            try {
+                const res = await fetch(`/api/network/switches/${id}`, {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    const s = await res.json();
+                    document.getElementById('switchModalId').value = s.id;
+                    document.getElementById('switchModalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Edit Network Switch';
+                    document.getElementById('swName').value = s.name || '';
+                    document.getElementById('swIp').value = s.ip_address || '';
+                    document.getElementById('swVendor').value = s.vendor || 'Cisco';
+                    document.getElementById('swModel').value = s.model || '';
+                    document.getElementById('swRole').value = s.role || 'Access Switch';
+                    document.getElementById('swSnmpCommunity').value = s.snmp_community || 'public';
+                    document.getElementById('swSnmpPort').value = s.snmp_port || 161;
+                    document.getElementById('swSnmpVersion').value = s.snmp_version || 'v2c';
+                    document.getElementById('swLocation').value = s.location || '';
+                    document.getElementById('swDesc').value = s.description || '';
+
+                    if (s.model || s.location || s.description) {
+                        const collapseEl = document.getElementById('swMoreFieldsCollapse');
+                        if (collapseEl) bootstrap.Collapse.getOrCreateInstance(collapseEl).show();
+                    }
+
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('switchModal')).show();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleSaveSwitch(e) {
+            e.preventDefault();
+            const id = document.getElementById('switchModalId')?.value;
+            const existingSwitch = id ? allSwitches.find(s => s.id === parseInt(id)) : null;
+            const payload = {
+                name: document.getElementById('swName').value.trim(),
+                ip_address: document.getElementById('swIp').value.trim(),
+                vendor: document.getElementById('swVendor').value,
+                model: (document.getElementById('swModel')?.value || '').trim(),
+                role: document.getElementById('swRole')?.value || 'Access Switch',
+                total_ports: parseInt(document.getElementById('swTotalPorts')?.value || 24),
+                management_port: parseInt(document.getElementById('swMgmtPort')?.value || 22),
+                snmp_port: parseInt(document.getElementById('swSnmpPort')?.value || 161),
+                snmp_version: document.getElementById('swSnmpVersion')?.value || 'v2c',
+                snmp_community: (document.getElementById('swSnmpCommunity')?.value || 'public').trim(),
+                location: (document.getElementById('swLocation')?.value || '').trim(),
+                site: (document.getElementById('swSite')?.value || '').trim(),
+                status: existingSwitch ? (existingSwitch.status || 'PENDING') : 'PENDING',
+                serial_number: (document.getElementById('swSerial')?.value || '').trim(),
+                description: (document.getElementById('swDesc')?.value || '').trim()
+            };
+
+            const btn = document.getElementById('btnSaveSwitch');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+            try {
+                const url = id ? `/api/network/switches/${id}` : '/api/network/switches';
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    Toast.success(id ? 'Switch updated' : 'Switch added successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('switchModal'))?.hide();
+                    await loadSwitches();
+                } else {
+                    Toast.error(data.error || 'Failed to save switch');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error saving switch');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        async function deleteSwitch(id, name) {
+            if (confirm(`Are you sure you want to delete switch "${name}"?`)) {
+                try {
+                    const res = await fetch(`/api/network/switches/${id}`, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+                    const data = await res.json();
+                    if (res.ok) {
+                        Toast.success('Switch deleted successfully');
+                        await loadSwitches();
+                    } else {
+                        Toast.error(data.error || 'Failed to delete switch');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    Toast.error('Network error deleting switch');
+                }
+            }
+        }
+
+        // =====================================================================
+        // SWITCH PORTS, FACEPLATE, FDB & HEALTH MODAL ENGINE
+        // =====================================================================
+        let activeSwitchForModal = null;
+        let activeModalInterfaces = [];
+        let activeModalMacEntries = [];
+        let currentPortFilter = 'ALL';
+
+        function tickSwitchCountdowns() {
+            const now = Date.now();
+            document.querySelectorAll('.schedule-row').forEach(el => {
+                const nextIso = el.getAttribute('data-next-poll');
+                const lastIso = el.getAttribute('data-last-poll');
+                const secEl = el.querySelector('.countdown-sec');
+                const lastEl = el.querySelector('.last-poll-text');
+
+                if (secEl) {
+                    if (!nextIso) {
+                        secEl.textContent = '--';
+                    } else {
+                        const target = new Date(nextIso).getTime();
+                        const diffSec = Math.max(0, Math.round((target - now) / 1000));
+                        secEl.textContent = diffSec > 0 ? diffSec : 'Due';
+                        if (diffSec === 0) {
+                            secEl.className = 'countdown-sec fw-bold text-warning';
+                        }
+                    }
+                }
+                if (lastEl && lastIso) {
+                    const diffAgo = Math.max(0, Math.round((now - new Date(lastIso).getTime()) / 1000));
+                    lastEl.textContent = diffAgo < 60 ? `${diffAgo}s ago` : `${Math.floor(diffAgo / 60)}m ago`;
+                }
+            });
+        }
+
+        // Run countdown timer every second
+        setInterval(tickSwitchCountdowns, 1000);
+
+        function formatUptimeDuration(sec) {
+            if (!sec || sec <= 0) return '0s';
+            const days = Math.floor(sec / 86400);
+            const hrs = Math.floor((sec % 86400) / 3600);
+            const mins = Math.floor((sec % 3600) / 60);
+            const remSec = Math.floor(sec % 60);
+            if (days > 0) return `${days}d ${hrs}h ${mins}m`;
+            if (hrs > 0) return `${hrs}h ${mins}m ${remSec}s`;
+            if (mins > 0) return `${mins}m ${remSec}s`;
+            return `${remSec}s`;
+        }
+
+        async function openSwitchInterfacesModal(switchId, switchName) {
+            activeSwitchForModal = { id: switchId, name: switchName };
+            const sw = allSwitches.find(s => s.id === switchId);
+            const statusLabel = sw ? ` • Status: ${sw.status || 'UNKNOWN'}` : '';
+            const ipLabel = sw ? ` • IP: ${sw.ip_address || ''}` : '';
+            const vendorLabel = sw ? ` • ${sw.vendor || 'Switch'} ${sw.model || ''}` : '';
+            document.getElementById('modalSwitchSubtitle').textContent = `Target Switch: ${switchName} (ID #${switchId})${ipLabel}${vendorLabel}${statusLabel}`;
+            
+            // Default to Ports tab
+            const portsTabTrigger = document.getElementById('tab-ports');
+            if (portsTabTrigger && typeof bootstrap !== 'undefined') {
+                bootstrap.Tab.getOrCreateInstance(portsTabTrigger).show();
+            }
+
+            const modalEl = document.getElementById('switchInterfacesModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            await loadSwitchInterfaces(switchId);
+        }
+
+        async function loadSwitchInterfaces(switchId, forceRefresh = false) {
+            const tbody = document.getElementById('modalPortsTableBody');
+            const faceplateWrap = document.getElementById('switchFaceplateContainer');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading interface telemetry...</td></tr>`;
+            if (faceplateWrap) faceplateWrap.innerHTML = `<div class="text-center py-3 text-slate-400 small"><span class="spinner-border spinner-border-sm me-1"></span>Loading physical faceplate...</div>`;
+
+            try {
+                const url = `/api/network/switches/${switchId}/interfaces${forceRefresh ? '?refresh=true' : ''}`;
+                const res = await fetch(url, {
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    activeModalInterfaces = data.interfaces || [];
+                    if (data.status) {
+                        const idx = allSwitches.findIndex(s => s.id === switchId);
+                        if (idx !== -1) allSwitches[idx].status = data.status;
+                    }
+                    updateModalKPIs(activeModalInterfaces);
+                    renderSwitchFaceplate(activeModalInterfaces, data);
+                    filterModalPorts();
+                    populateHealthSpecs(data);
+                } else {
+                    if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>${data.error || 'Failed to load switch interfaces'}</td></tr>`;
+                    if (faceplateWrap) faceplateWrap.innerHTML = `<div class="text-center py-3 text-danger small"><i class="bi bi-exclamation-triangle me-1"></i>Failed to render faceplate</div>`;
+                }
+            } catch (err) {
+                console.error(err);
+                if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-danger"><i class="bi bi-wifi-off me-1"></i>Network error loading interface telemetry</td></tr>`;
+                if (faceplateWrap) faceplateWrap.innerHTML = `<div class="text-center py-3 text-danger small"><i class="bi bi-wifi-off me-1"></i>Network error</div>`;
+            }
+        }
+
+        function populateHealthSpecs(data) {
+            const sw = allSwitches.find(s => s.id === (data.switch_id || activeSwitchForModal?.id)) || {};
+            const isOnline = (data.status || sw.status || '').toUpperCase() === 'ONLINE';
+            
+            // Health values - ground truth: nullify if switch is not online
+            const cpu = isOnline ? (data.cpu_usage !== null && data.cpu_usage !== undefined ? data.cpu_usage : (sw.cpu_usage !== null ? sw.cpu_usage : null)) : null;
+            const mem = isOnline ? (data.memory_usage !== null && data.memory_usage !== undefined ? data.memory_usage : (sw.memory_usage !== null ? sw.memory_usage : null)) : null;
+            const temp = isOnline ? (data.temperature !== null && data.temperature !== undefined ? data.temperature : (sw.temperature !== null ? sw.temperature : null)) : null;
+            const uptime = isOnline ? (data.uptime_seconds || sw.uptime_seconds || 0) : 0;
+
+            if (document.getElementById('healthCpuVal')) {
+                document.getElementById('healthCpuVal').textContent = cpu !== null ? `${cpu}%` : '--';
+                const cpuBar = document.getElementById('healthCpuBar');
+                if (cpuBar) {
+                    cpuBar.style.width = `${Math.min(100, Math.max(0, cpu || 0))}%`;
+                    cpuBar.className = `progress-bar ${cpu > 80 ? 'bg-danger' : (cpu > 60 ? 'bg-warning' : 'bg-primary')}`;
+                }
+            }
+            if (document.getElementById('healthMemVal')) {
+                document.getElementById('healthMemVal').textContent = mem !== null ? `${mem}%` : '--';
+                const memBar = document.getElementById('healthMemBar');
+                if (memBar) {
+                    memBar.style.width = `${Math.min(100, Math.max(0, mem || 0))}%`;
+                    memBar.className = `progress-bar ${mem > 80 ? 'bg-danger' : (mem > 60 ? 'bg-warning' : 'bg-info')}`;
+                }
+            }
+            if (document.getElementById('healthTempVal')) {
+                document.getElementById('healthTempVal').textContent = temp !== null ? `${temp}°C` : '--';
+                const tempBar = document.getElementById('healthTempBar');
+                if (tempBar) {
+                    tempBar.style.width = `${Math.min(100, Math.max(0, (temp || 0) * 100 / 90))}%`;
+                    tempBar.className = `progress-bar ${temp > 65 ? 'bg-danger' : (temp > 50 ? 'bg-warning' : 'bg-success')}`;
+                }
+            }
+
+            // Specs
+            if (document.getElementById('healthSysName')) document.getElementById('healthSysName').textContent = (isOnline ? (data.switch_name || sw.name) : sw.name) || '-';
+            if (document.getElementById('healthMgmtIp')) document.getElementById('healthMgmtIp').textContent = `${data.switch_ip || sw.ip_address || '-'} : ${sw.management_port || 22}`;
+            if (document.getElementById('healthSerial')) document.getElementById('healthSerial').textContent = sw.serial_number || '-';
+            if (document.getElementById('healthUptime')) document.getElementById('healthUptime').textContent = isOnline && uptime > 0 ? formatUptimeDuration(uptime) : '--';
+            if (document.getElementById('healthSnmpComm')) document.getElementById('healthSnmpComm').textContent = sw.snmp_community || 'public';
+            if (document.getElementById('healthRole')) document.getElementById('healthRole').textContent = sw.role || 'Access Switch';
+            if (document.getElementById('healthSysDescr')) document.getElementById('healthSysDescr').textContent = (isOnline && (sw.description || data.description)) ? (data.description || sw.description) : (sw.description || '-');
+        }
+
+        function renderSwitchFaceplate(ports, data = {}) {
+            const container = document.getElementById('switchFaceplateContainer');
+            if (!container) return;
+
+            const sw = allSwitches.find(s => s.id === activeSwitchForModal?.id) || {};
+            const isOnline = (data.status || sw.status || '').toUpperCase() === 'ONLINE';
+            const vendor = sw.vendor || 'Switch';
+            const model = sw.model || '';
+            const titleEl = document.getElementById('faceplateTitle');
+            const badgeEl = document.getElementById('faceplateModelBadge');
+            if (titleEl) titleEl.textContent = `${vendor} ${model} • ${ports.length} Port Rack Matrix${isOnline ? '' : ' (DEVICE OFFLINE)'}`;
+            if (badgeEl) badgeEl.textContent = `${vendor.toUpperCase()}`;
+
+            if (!ports.length) {
+                container.innerHTML = `<div class="text-center py-3 text-slate-400 small">No physical switch ports discovered via SNMP.</div>`;
+                return;
+            }
+
+            // Split into top row (odd ports) and bottom row (even ports)
+            const topRowPorts = [];
+            const btmRowPorts = [];
+            ports.forEach((p, index) => {
+                if (index % 2 === 0) {
+                    topRowPorts.push(p);
+                } else {
+                    btmRowPorts.push(p);
+                }
+            });
+
+            const renderPortJack = (p) => {
+                const isAdminDown = (p.admin_status || '').toLowerCase() === 'down';
+                const isUp = isOnline && (p.oper_status || '').toLowerCase() === 'up';
+                const isOptical = p.rx_power !== null || p.tx_power !== null || (p.name || '').toLowerCase().includes('sfp') || (p.name || '').toLowerCase().includes('10ge');
+                const hasErrors = isOnline && ((p.in_errors || 0) > 0 || (p.out_errors || 0) > 0);
+                
+                let cls = 'switch-port-jack';
+                if (isUp) cls += ' port-active';
+                if (isOptical) cls += ' port-optical';
+                if (hasErrors) cls += ' port-error';
+                if (isAdminDown) cls += ' opacity-50';
+
+                const ledCls = isUp ? 'port-led led-up' : (isAdminDown ? 'port-led' : 'port-led led-down');
+                const speedShort = isUp ? (p.speed_mbps >= 1000 ? `${(p.speed_mbps / 1000).toFixed(0)}G` : `${p.speed_mbps || 0}M`) : (isAdminDown ? 'OFF' : '--');
+                const typeTag = isOptical ? 'SFP' : (isUp ? speedShort : (isAdminDown ? 'OFF' : '--'));
+
+                const rxRate = isUp ? (p.rx_rate_mbps || 0) : 0;
+                const txRate = isUp ? (p.tx_rate_mbps || 0) : 0;
+                const operStatusDisplay = !isOnline ? 'OFFLINE' : (isAdminDown ? 'ADMIN DISABLED' : (p.oper_status || 'down').toUpperCase());
+                const tooltip = `${escapeHtml(p.name)} (#${p.if_index}) [${operStatusDisplay}] | Speed: ${speedShort} | Rx: ${rxRate}M | Tx: ${txRate}M${(isOnline && p.rx_power !== null) ? ' | Opt Rx: ' + p.rx_power + ' dBm' : ''}${hasErrors ? ' | Errors: ' + ((p.in_errors || 0) + (p.out_errors || 0)) : ''}`;
+
+                return `
+                <div class="${cls}" title="${tooltip}" onclick="selectFaceplatePort(${p.if_index}, '${escapeHtml(p.name)}')">
+                    <span class="${ledCls}"></span>
+                    <span class="port-number">${p.if_index}</span>
+                    <span class="port-type-tag">${typeTag}</span>
+                </div>`;
+            };
+
+            container.innerHTML = `
+                <div class="switch-faceplate-row">${topRowPorts.map(renderPortJack).join('')}</div>
+                <div class="switch-faceplate-row">${btmRowPorts.map(renderPortJack).join('')}</div>
+            `;
+        }
+
+        function selectFaceplatePort(ifIndex, portName) {
+            const searchInput = document.getElementById('modalPortSearch');
+            if (searchInput) {
+                searchInput.value = portName || String(ifIndex);
+                filterModalPorts();
+            }
+        }
+
+        async function loadSwitchMacTable() {
+            if (!activeSwitchForModal) return;
+            const tbody = document.getElementById('switchMacTableBody');
+            const countBadge = document.getElementById('switchMacCountBadge');
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Interrogating hardware Forwarding Database (FDB)...</td></tr>`;
+
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/mac-table`, {
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    activeModalMacEntries = data.mac_entries || [];
+                    if (countBadge) countBadge.textContent = `${activeModalMacEntries.length} Learned MACs`;
+                    filterSwitchMacTable();
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>${data.message || 'Failed to query switch MAC table'}</td></tr>`;
+                }
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-danger"><i class="bi bi-wifi-off me-1"></i>Network error querying switch MAC table</td></tr>`;
+            }
+        }
+
+        function filterSwitchMacTable() {
+            const query = (document.getElementById('switchMacSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = activeModalMacEntries.filter(m => {
+                return !query ||
+                    (m.mac_address && m.mac_address.toLowerCase().includes(query)) ||
+                    (m.port_name && m.port_name.toLowerCase().includes(query)) ||
+                    String(m.vlan_id || '').includes(query) ||
+                    String(m.if_index || '').includes(query);
+            });
+
+            renderSwitchMacTable(filtered);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                Toast.success(`Copied: ${text}`);
+            }).catch(() => {
+                Toast.info(`MAC: ${text}`);
+            });
+        }
+
+        function renderSwitchMacTable(entries) {
+            const tbody = document.getElementById('switchMacTableBody');
+            if (!entries.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-muted">No learned MAC forwarding entries found. Verify downstream devices are actively transmitting frames.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = entries.map(e => {
+                return `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-1.5">
+                            <code class="fw-bold text-dark font-mono">${escapeHtml(e.mac_address)}</code>
+                            <button class="btn btn-sm btn-link p-0 text-secondary" onclick="copyToClipboard('${escapeHtml(e.mac_address)}')" title="Copy MAC">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary font-mono-num">VLAN ${e.vlan_id || 1}</span>
+                    </td>
+                    <td>
+                        <strong>${escapeHtml(e.port_name || ('Port ' + (e.bridge_port || e.if_index || '')))}</strong>
+                    </td>
+                    <td>
+                        <span class="text-muted small">#${e.if_index || e.bridge_port}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">${escapeHtml(e.status || 'Dynamic')}</span>
+                    </td>
+                    <td class="text-end pe-3">
+                        <button class="btn btn-sm btn-outline-info py-0.5 px-2" onclick="selectFaceplatePort(${e.if_index || 0}, '${escapeHtml(e.port_name || '')}')" title="Filter Port">
+                            <i class="bi bi-funnel me-1"></i>Port
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function refreshSwitchPortsModal() {
+            if (!activeSwitchForModal) return;
+            const btn = document.getElementById('btnRefreshSwitchPorts');
+            const orig = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Polling...';
+
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/poll?sync=true`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    Toast.success('Switch polled live successfully');
+                    await loadSwitchInterfaces(activeSwitchForModal.id, true);
+                    const macTab = document.getElementById('tab-mac');
+                    if (macTab && macTab.classList.contains('active')) {
+                        await loadSwitchMacTable();
+                    }
+                    await loadSwitches();
+                } else {
+                    Toast.error(data.error || 'Failed to poll switch');
+                }
+            } catch (err) {
+                console.error(err);
+                Toast.error('Network error triggering poll');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        function updateModalKPIs(ports) {
+            const sw = allSwitches.find(s => s.id === activeSwitchForModal?.id) || {};
+            const isOnline = (sw.status || '').toUpperCase() === 'ONLINE';
+            const total = ports.length;
+            const online = isOnline ? ports.filter(p => (p.oper_status || '').toLowerCase() === 'up').length : 0;
+            const optical = ports.filter(p => p.rx_power !== null || p.tx_power !== null).length;
+            const errors = isOnline ? ports.filter(p => (p.in_errors || 0) > 0 || (p.out_errors || 0) > 0 || (p.in_discards || 0) > 0 || (p.out_discards || 0) > 0).length : 0;
+
+            document.getElementById('modalTotalPorts').textContent = total;
+            document.getElementById('modalOnlinePorts').textContent = online;
+            document.getElementById('modalOpticalPorts').textContent = optical;
+            document.getElementById('modalErrorPorts').textContent = errors;
+        }
+
+        function setPortModalFilter(filter, btn) {
+            currentPortFilter = filter;
+            document.querySelectorAll('#switchInterfacesModal .btn-group button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            filterModalPorts();
+        }
+
+        function filterModalPorts() {
+            const query = (document.getElementById('modalPortSearch')?.value || '').trim().toLowerCase();
+            let filtered = activeModalInterfaces.filter(p => {
+                const matchQuery = !query ||
+                    (p.name && p.name.toLowerCase().includes(query)) ||
+                    (p.alias && p.alias.toLowerCase().includes(query)) ||
+                    String(p.if_index).includes(query);
+
+                let matchFilter = true;
+                if (currentPortFilter === 'UP') {
+                    matchFilter = (p.oper_status || '').toLowerCase() === 'up';
+                } else if (currentPortFilter === 'DOWN') {
+                    matchFilter = (p.oper_status || '').toLowerCase() !== 'up';
+                } else if (currentPortFilter === 'OPTICAL') {
+                    matchFilter = p.rx_power !== null || p.tx_power !== null;
+                }
+
+                return matchQuery && matchFilter;
+            });
+
+            renderModalPortsTable(filtered);
+        }
+
+        function formatPortBytes(bytes) {
+            if (!bytes || bytes <= 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function renderModalPortsTable(ports) {
+            const tbody = document.getElementById('modalPortsTableBody');
+            const sw = allSwitches.find(s => s.id === activeSwitchForModal?.id) || {};
+            const isOnline = (sw.status || '').toUpperCase() === 'ONLINE';
+
+            if (!ports.length) {
+                if (sw && (sw.status === 'SNMP_UNAVAILABLE' || sw.status === 'OFFLINE')) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4">
+                        <div class="text-warning mb-2"><i class="bi bi-exclamation-triangle fs-3"></i></div>
+                        <h6 class="fw-bold mb-1">No Interface Telemetry Available</h6>
+                        <p class="text-muted small mb-2">Switch status is <strong>${escapeHtml(sw.status)}</strong>. SNMP port 161 is unreachable or community string is invalid.</p>
+                        <p class="text-muted small mb-0">Check device configuration and click <strong>Sync & Poll Now</strong> above once SNMP is responding.</p>
+                    </td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-muted">No interfaces found matching filter criteria.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = ports.map(p => {
+                const isAdminDown = (p.admin_status || '').toLowerCase() === 'down';
+                const isUp = isOnline && (p.oper_status || '').toLowerCase() === 'up';
+                const isDormant = (p.oper_status || '').toLowerCase() === 'dormant';
+                const isTesting = (p.oper_status || '').toLowerCase() === 'testing';
+                const statusBadge = !isOnline
+                    ? '<span class="badge bg-secondary-subtle text-secondary border border-secondary">OFFLINE</span>'
+                    : (isAdminDown
+                        ? '<span class="badge bg-secondary-subtle text-secondary border border-secondary" title="Administratively Disabled (Intentional)"><i class="bi bi-slash-circle me-1"></i>ADMIN DOWN</span>'
+                        : (isUp
+                            ? '<span class="badge bg-success-subtle text-success border border-success">UP</span>'
+                            : (isDormant
+                                ? '<span class="badge bg-info-subtle text-info border border-info" title="802.1X Standby / LACP Passive">STANDBY</span>'
+                                : (isTesting
+                                    ? '<span class="badge bg-warning-subtle text-warning border border-warning" title="Diagnostic Testing">TESTING</span>'
+                                    : '<span class="badge bg-danger-subtle text-danger border border-danger">DOWN</span>'))));
+
+                // Speed
+                const speedLabel = isUp ? (p.speed_mbps >= 1000 ? `${(p.speed_mbps / 1000).toFixed(0)}G` : `${p.speed_mbps || 0}M`) : (isAdminDown ? 'DISABLED' : '--');
+
+                // Optics RX Power (Flaw 0301: distinguish copper from empty SFP cage)
+                const isOptName = (p.name || '').toLowerCase().includes('sfp') || (p.name || '').toLowerCase().includes('10ge') || (p.name || '').toLowerCase().includes('xge');
+                let rxBadge = isOptName ? '<span class="text-muted small">Empty / No SFP</span>' : '<span class="text-muted small">N/A (Copper)</span>';
+                if (isOnline && p.rx_power !== null && p.rx_power !== undefined) {
+                    const rxVal = parseFloat(p.rx_power);
+                    const rxCls = rxVal >= -24.0 ? 'bg-success-subtle text-success border border-success' : 'bg-danger-subtle text-danger border border-danger';
+                    rxBadge = `<span class="badge ${rxCls} fw-bold">${rxVal.toFixed(2)} dBm</span>`;
+                } else if (!isOnline && (p.rx_power !== null || p.tx_power !== null)) {
+                    rxBadge = '<span class="text-muted small">--</span>';
+                }
+
+                // Optics TX Power
+                let txBadge = isOptName ? '<span class="text-muted small">Empty / No SFP</span>' : '<span class="text-muted small">N/A (Copper)</span>';
+                if (isOnline && p.tx_power !== null && p.tx_power !== undefined) {
+                    const txVal = parseFloat(p.tx_power);
+                    const txCls = txVal >= 0.0 ? 'bg-primary-subtle text-primary border border-primary' : 'bg-info-subtle text-info border border-info';
+                    txBadge = `<span class="badge ${txCls} fw-bold">${txVal.toFixed(2)} dBm</span>`;
+                } else if (!isOnline && (p.rx_power !== null || p.tx_power !== null)) {
+                    txBadge = '<span class="text-muted small">--</span>';
+                }
+
+                // Error counts
+                const inErr = isOnline ? (p.in_errors || 0) : 0;
+                const outErr = isOnline ? (p.out_errors || 0) : 0;
+                const inDisc = isOnline ? (p.in_discards || 0) : 0;
+                const outDisc = isOnline ? (p.out_discards || 0) : 0;
+                const totalErr = inErr + outErr;
+                const totalDisc = inDisc + outDisc;
+
+                let errHtml = '<span class="text-success small"><i class="bi bi-check-circle me-1"></i>0</span>';
+                if (!isOnline) {
+                    errHtml = '<span class="text-muted small">--</span>';
+                } else if (totalErr > 0) {
+                    errHtml = `<span class="text-danger fw-bold small"><i class="bi bi-exclamation-triangle-fill me-1"></i>${inErr} in / ${outErr} out</span>`;
+                }
+
+                // Discards display
+                let discHtml = '';
+                if (isOnline && totalDisc > 0) {
+                    discHtml = `<div class="text-warning small" style="font-size: 0.7rem;">Disc: ${inDisc}/${outDisc}</div>`;
+                }
+
+                // Throughput
+                const rxRate = (isUp && p.rx_rate_mbps !== undefined && p.rx_rate_mbps !== null) ? p.rx_rate_mbps : 0;
+                const txRate = (isUp && p.tx_rate_mbps !== undefined && p.tx_rate_mbps !== null) ? p.tx_rate_mbps : 0;
+                const throughputHtml = isOnline ? `
+                    <div style="font-size: 0.75rem;">
+                        <span class="text-success"><i class="bi bi-arrow-down me-0.5"></i>${rxRate} Mbps</span><br>
+                        <span class="text-primary"><i class="bi bi-arrow-up me-0.5"></i>${txRate} Mbps</span>
+                    </div>` : `
+                    <div style="font-size: 0.75rem;" class="text-muted">
+                        <span>--</span>
+                    </div>`;
+
+                // Total Volume
+                const inVol = isOnline ? formatPortBytes(p.in_octets || 0) : '--';
+                const outVol = isOnline ? formatPortBytes(p.out_octets || 0) : '--';
+                const volumeHtml = isOnline ? `
+                    <div class="text-end" style="font-size: 0.75rem;">
+                        <span class="text-muted">In: <strong>${inVol}</strong></span><br>
+                        <span class="text-muted">Out: <strong>${outVol}</strong></span>
+                    </div>` : `
+                    <div class="text-end text-muted" style="font-size: 0.75rem;">
+                        <span>--</span>
+                    </div>`;
+
+                return `
+                <tr>
+                    <td>
+                        <strong>${escapeHtml(p.name)}</strong>
+                        <span class="text-muted small ms-1">(#${p.if_index})</span>
+                    </td>
+                    <td><small class="text-muted">${escapeHtml(p.alias || '-')}</small></td>
+                    <td>${statusBadge}</td>
+                    <td><span class="badge bg-light text-dark border">${speedLabel}</span></td>
+                    <td>${rxBadge}</td>
+                    <td>${txBadge}</td>
+                    <td>
+                        ${errHtml}
+                        ${discHtml}
+                    </td>
+                    <td>${throughputHtml}</td>
+                    <td>${volumeHtml}</td>
+                </tr>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

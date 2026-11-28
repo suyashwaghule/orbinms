@@ -1,0 +1,547 @@
+/* ==========================================================================
+   Joitex Fiber • 3D Animated Interactive Login Controller
+   - Light Theme Default & Seamless Dual-Theme Toggle
+   - Interactive Geometric Pattern Canvas with Cursor Repulsion & Ripple Waves
+   - Buttery Smooth 3D Perspective Card Tilt & Specular Glare Physics
+   - Animated Buttons, Liquid Ripples, & Role Presets
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Check if user is already authenticated (bypass if preview/logout query flag)
+    const urlParams = new URLSearchParams(window.location.search);
+    const forceShow = urlParams.has('preview') || urlParams.has('logout') || urlParams.has('force');
+    if (!forceShow && typeof auth !== 'undefined' && auth.isAuthenticated && auth.isAuthenticated()) {
+        window.location.href = (typeof getNavigationPath === 'function')
+            ? getNavigationPath('select-portal.html')
+            : 'select-portal.html';
+        return;
+    }
+
+    // Initialize all interactive systems
+    initInteractiveBackground();
+    init3DCardTilt();
+    initThemeToggle();
+    initSmartInputs();
+    initButtonRipples();
+    initLoginForm();
+});
+
+/* --------------------------------------------------------------------------
+   1. Interactive Background Pattern Canvas (Mouse Reactive Mesh & Ripple Waves)
+   -------------------------------------------------------------------------- */
+let canvasThemeObserver = null;
+
+function initInteractiveBackground() {
+    if (typeof window.initInteractiveBackground3D === 'function') {
+        window.initInteractiveBackground3D('bgPatternCanvas');
+        return;
+    }
+
+    const canvas = document.getElementById('bgPatternCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Mouse coordinates and influence
+    const mouse = {
+        x: -9999,
+        y: -9999,
+        radius: 160,
+        active: false
+    };
+
+    // Expanding geometric ripple rings on click
+    const ripples = [];
+
+    // Particle nodes
+    let particles = [];
+    const connectionMaxDist = 135;
+
+    function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.scale(dpr, dpr);
+
+        createParticles();
+    }
+
+    function createParticles() {
+        particles = [];
+        // Calculate particle density based on screen area
+        const count = Math.max(45, Math.min(95, Math.floor((width * height) / 18000)));
+
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.75,
+                vy: (Math.random() - 0.5) * 0.75,
+                radius: Math.random() * 2.2 + 1.6,
+                baseAlpha: Math.random() * 0.45 + 0.35,
+                pulseSpeed: Math.random() * 0.03 + 0.015,
+                pulseOffset: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    // Mouse & Touch Tracking
+    window.addEventListener('mousemove', function (e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+    });
+
+    window.addEventListener('mouseleave', function () {
+        mouse.active = false;
+        mouse.x = -9999;
+        mouse.y = -9999;
+    });
+
+    // Touch support for mobile devices
+    window.addEventListener('touchmove', function (e) {
+        if (e.touches.length > 0) {
+            mouse.x = e.touches[0].clientX;
+            mouse.y = e.touches[0].clientY;
+            mouse.active = true;
+        }
+    }, { passive: true });
+
+    window.addEventListener('touchend', function () {
+        mouse.active = false;
+    });
+
+    // Interactive Geometric Ripple Wave on Canvas Click
+    window.addEventListener('click', function (e) {
+        // Create ripple wave at click point
+        ripples.push({
+            x: e.clientX,
+            y: e.clientY,
+            radius: 8,
+            maxRadius: 240,
+            speed: 5.5,
+            alpha: 0.65
+        });
+    });
+
+    // Main Canvas Render Loop
+    let time = 0;
+    function render() {
+        time += 0.02;
+        ctx.clearRect(0, 0, width, height);
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const isDark = currentTheme === 'dark';
+
+        // Dynamic Color Palettes
+        const nodeColor = isDark ? '56, 189, 248' : '99, 102, 241';
+        const nodeColor2 = isDark ? '129, 140, 248' : '14, 165, 233';
+        const lineBaseRgb = isDark ? '71, 85, 105' : '148, 163, 184';
+        const mouseBeamRgb = isDark ? '56, 189, 248' : '79, 70, 229';
+        const rippleRgb = isDark ? '56, 189, 248' : '99, 102, 241';
+
+        // 1. Process & Draw Expanding Ripples
+        for (let r = ripples.length - 1; r >= 0; r--) {
+            const rip = ripples[r];
+            rip.radius += rip.speed;
+            rip.alpha *= 0.96;
+
+            ctx.beginPath();
+            ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${rippleRgb}, ${rip.alpha * 0.45})`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Push particles caught in the ripple wave outward
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                const dx = p.x - rip.x;
+                const dy = p.y - rip.y;
+                const dist = Math.hypot(dx, dy);
+                if (Math.abs(dist - rip.radius) < 20 && dist > 1) {
+                    const push = (1 - Math.abs(dist - rip.radius) / 20) * 2;
+                    p.x += (dx / dist) * push;
+                    p.y += (dy / dist) * push;
+                }
+            }
+
+            if (rip.radius >= rip.maxRadius || rip.alpha < 0.02) {
+                ripples.splice(r, 1);
+            }
+        }
+
+        // 2. Update and Position Particles
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+
+            // Ambient gentle drift
+            p.x += p.vx;
+            p.y += p.vy;
+
+            // Bounce off boundaries with soft margin
+            if (p.x < 0) { p.x = 0; p.vx *= -1; }
+            if (p.x > width) { p.x = width; p.vx *= -1; }
+            if (p.y < 0) { p.y = 0; p.vy *= -1; }
+            if (p.y > height) { p.y = height; p.vy *= -1; }
+
+            // Mouse Interactive Repulsion & Attraction Field
+            if (mouse.active) {
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < mouse.radius && dist > 1) {
+                    const force = (1 - dist / mouse.radius) * 3.5;
+                    p.x += (dx / dist) * force;
+                    p.y += (dy / dist) * force;
+
+                    // Draw dynamic light beam connecting cursor to nearby particles
+                    const beamAlpha = (1 - dist / mouse.radius) * (isDark ? 0.45 : 0.28);
+                    ctx.beginPath();
+                    ctx.moveTo(mouse.x, mouse.y);
+                    ctx.lineTo(p.x, p.y);
+                    ctx.strokeStyle = `rgba(${mouseBeamRgb}, ${beamAlpha})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Draw particle dot with subtle rhythmic breathing pulse
+            const pulse = Math.sin(time * 2 + p.pulseOffset) * 0.15;
+            const currentRadius = Math.max(1, p.radius + pulse);
+            const chosenColor = i % 2 === 0 ? nodeColor : nodeColor2;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, currentRadius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${chosenColor}, ${p.baseAlpha})`;
+            ctx.fill();
+        }
+
+        // 3. Draw Connecting Geometric Lattice Lines
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const p1 = particles[i];
+                const p2 = particles[j];
+                const dx = p1.x - p2.x;
+                const dy = p1.y - p2.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < connectionMaxDist) {
+                    const lineAlpha = (1 - dist / connectionMaxDist) * (isDark ? 0.32 : 0.22);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = `rgba(${lineBaseRgb}, ${lineAlpha})`;
+                    ctx.lineWidth = 0.85;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        requestAnimationFrame(render);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    render();
+}
+
+/* --------------------------------------------------------------------------
+   2. Static Card Presentation & Subtle Surface Specular Glare Physics
+   -------------------------------------------------------------------------- */
+function init3DCardTilt() {
+    const card = document.getElementById('loginCard');
+    const glare = document.getElementById('cardGlare');
+    if (!card) return;
+
+    // Login card is strictly static (no rotation or tilt)
+    card.style.transform = 'none';
+
+    let bounds;
+    function refreshBounds() {
+        bounds = card.getBoundingClientRect();
+    }
+    refreshBounds();
+    window.addEventListener('resize', refreshBounds);
+
+    document.addEventListener('mousemove', function (e) {
+        if (!bounds) refreshBounds();
+        // Maintain static card position
+        card.style.transform = 'none';
+
+        if (glare) {
+            const glareX = ((e.clientX - bounds.left) / bounds.width) * 100;
+            const glareY = ((e.clientY - bounds.top) / bounds.height) * 100;
+            card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
+            card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+        }
+    });
+
+    document.addEventListener('mouseleave', function () {
+        card.style.transform = 'none';
+    });
+}
+
+/* --------------------------------------------------------------------------
+   3. Dual Theme Controller (Light Studio & Dark Datacenter)
+   -------------------------------------------------------------------------- */
+function initThemeToggle() {
+    const toggleBtn = document.getElementById('themeToggle');
+    const lightBtn = document.getElementById('themeLightBtn');
+    const darkBtn = document.getElementById('themeDarkBtn');
+    const label = document.getElementById('themeLabel');
+
+    // Read stored theme, defaulting to LIGHT for Studio presentation
+    const savedTheme = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme, false);
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme, true);
+        });
+    }
+
+    if (lightBtn) {
+        lightBtn.addEventListener('click', function () {
+            applyTheme('light', true);
+        });
+    }
+
+    if (darkBtn) {
+        darkBtn.addEventListener('click', function () {
+            applyTheme('dark', true);
+        });
+    }
+
+    function applyTheme(theme, animate) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            if (darkBtn) darkBtn.classList.add('active');
+            if (lightBtn) lightBtn.classList.remove('active');
+        } else {
+            document.documentElement.classList.remove('dark');
+            if (lightBtn) lightBtn.classList.add('active');
+            if (darkBtn) darkBtn.classList.remove('active');
+        }
+        localStorage.setItem('joitex_theme', theme);
+
+        if (label) {
+            label.textContent = theme === 'dark' ? 'Dark' : 'Light';
+        }
+
+        // Add 3D flip animation feedback to toggle icon if present
+        const iconWrap = document.getElementById('toggleIconWrap');
+        if (iconWrap && animate) {
+            iconWrap.style.transform = theme === 'dark' ? 'rotateY(180deg) scale(1.15)' : 'rotateY(0deg) scale(1.15)';
+            setTimeout(() => {
+                iconWrap.style.transform = theme === 'dark' ? 'rotateY(180deg)' : 'rotateY(0deg)';
+            }, 250);
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Smart Inputs (Clear Button, Caps Lock Warning, Visibility Toggle)
+   -------------------------------------------------------------------------- */
+function initSmartInputs() {
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const btnClearEmail = document.getElementById('btnClearEmail');
+    const btnTogglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const capsWarning = document.getElementById('capsWarning');
+    const emailHint = document.getElementById('emailHint');
+
+    // Email Clear & Validation Hint
+    if (emailInput) {
+        emailInput.addEventListener('input', function () {
+            const val = this.value.trim();
+            if (btnClearEmail) {
+                if (val.length > 0) btnClearEmail.classList.remove('d-none');
+                else btnClearEmail.classList.add('d-none');
+            }
+
+            const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+            if (emailHint) {
+                if (isValid) {
+                    emailHint.textContent = 'Valid format';
+                    emailHint.style.color = '#10b981';
+                } else {
+                    emailHint.textContent = val.length > 0 ? 'Invalid format' : 'Required';
+                    emailHint.style.color = val.length > 0 ? '#ef4444' : '';
+                }
+            }
+        });
+
+        if (btnClearEmail) {
+            btnClearEmail.addEventListener('click', function () {
+                emailInput.value = '';
+                btnClearEmail.classList.add('d-none');
+                emailInput.focus();
+                emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        }
+    }
+
+    // Toggle Password Visibility
+    if (btnTogglePassword && passwordInput) {
+        btnTogglePassword.addEventListener('click', function () {
+            const isPassword = passwordInput.getAttribute('type') === 'password';
+            passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+            if (eyeIcon) {
+                eyeIcon.className = isPassword ? 'bi bi-eye-slash text-primary' : 'bi bi-eye';
+            }
+        });
+    }
+
+    // Caps Lock Detection
+    function handleCapsLock(e) {
+        if (!capsWarning) return;
+        if (e.getModifierState && e.getModifierState('CapsLock')) {
+            capsWarning.classList.remove('d-none');
+        } else {
+            capsWarning.classList.add('d-none');
+        }
+    }
+
+    window.addEventListener('keydown', handleCapsLock);
+    window.addEventListener('keyup', handleCapsLock);
+    if (passwordInput) {
+        passwordInput.addEventListener('focus', handleCapsLock);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   5. Liquid Button Click Ripple Animation
+   -------------------------------------------------------------------------- */
+function initButtonRipples() {
+    const buttons = document.querySelectorAll('.btn-animated-primary, .theme-toggle-3d');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            const rect = this.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const ripple = document.createElement('span');
+            ripple.className = 'btn-ripple';
+
+            const size = Math.max(rect.width, rect.height) * 2;
+            ripple.style.width = size + 'px';
+            ripple.style.height = size + 'px';
+            ripple.style.left = (x - size / 2) + 'px';
+            ripple.style.top = (y - size / 2) + 'px';
+
+            const container = this.querySelector('.btn-ripple-container') || this;
+            container.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 650);
+        });
+    });
+}
+
+/* --------------------------------------------------------------------------
+   7. Form Submission & 3D Error Handling
+   -------------------------------------------------------------------------- */
+function initLoginForm() {
+    const form = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const rememberCheckbox = document.getElementById('rememberMe');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const btnText = document.getElementById('btnSubmitText');
+    const errorAlert = document.getElementById('loginError');
+    const errorMsg = document.getElementById('errorMessage');
+    const loginCard = document.getElementById('loginCard');
+
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (errorAlert) errorAlert.classList.add('d-none');
+        if (loginCard) loginCard.classList.remove('shake-card');
+
+        const email = emailInput ? emailInput.value.trim() : '';
+        const password = passwordInput ? passwordInput.value : '';
+        const remember = rememberCheckbox ? rememberCheckbox.checked : true;
+
+        if (!email || !password) {
+            triggerError('Please provide both your email address and password.');
+            return;
+        }
+
+        // Enter animated loading state
+        btnSubmit.disabled = true;
+        const originalContent = btnText.innerHTML;
+        btnText.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Verifying Credentials...`;
+
+        try {
+            if (typeof auth === 'undefined' || !auth.login) {
+                throw new Error('Authentication service unavailable');
+            }
+
+            const result = await auth.login(email, password, remember);
+
+            if (result.success) {
+                // Success visual state
+                btnSubmit.classList.add('btn-success-state');
+                btnText.innerHTML = `<i class="bi bi-check-circle-fill me-2 fs-5"></i>Access Granted &bull; Redirecting...`;
+
+                setTimeout(() => {
+                    window.location.href = result.redirectUrl || (typeof getNavigationPath === 'function' ? getNavigationPath('select-portal.html') : 'select-portal.html');
+                }, 400);
+            } else {
+                triggerError(result.message || 'Invalid email address or password.');
+                btnSubmit.disabled = false;
+                btnText.innerHTML = originalContent;
+            }
+        } catch (err) {
+            console.error('Login error:', err);
+            triggerError('Unable to connect to authentication server. Please retry.');
+            btnSubmit.disabled = false;
+            btnText.innerHTML = originalContent;
+        }
+    });
+
+    function triggerError(msg) {
+        if (errorMsg) errorMsg.textContent = msg;
+        if (errorAlert) errorAlert.classList.remove('d-none');
+
+        if (loginCard) {
+            loginCard.classList.remove('shake-card');
+            void loginCard.offsetWidth; // Force CSS reflow
+            loginCard.classList.add('shake-card');
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   8. Account Recovery Modal Handler
+   -------------------------------------------------------------------------- */
+window.handleSendReset = function () {
+    const email = document.getElementById('recoveryEmail')?.value.trim();
+    const alertEl = document.getElementById('recoveryAlert');
+
+    if (!email) {
+        alert('Please enter your administrator or operator email.');
+        return;
+    }
+
+    if (alertEl) {
+        alertEl.classList.remove('d-none');
+    }
+};

@@ -1,0 +1,1347 @@
+/**
+ * Joitex Fiber IVM - Official Corporate Letterhead Design System (Pure HTML/CSS/SVG)
+ * ===================================================================================
+ * Built strictly according to the Authoritative Official Joitex Corporate Letterhead Stationery.
+ * Crafted using 100% pure HTML, CSS, and SVG vector code (ZERO raster image slices/cuts).
+ *
+ * - Header:
+ *   - Official Joitex Fiber emblem + brand typography + CONNECTING A BRIGHTER TOMORROW
+ *   - Vertical divider & official company identity: JOITEX TELECOM PRIVATE LIMITED
+ *   - CIN: U64200PN2021PTC199845 | GSTIN: 27AABCJ9821L1ZM
+ *   - Red pin icon & registered office address block
+ *   - Angular geometric vector polygon on the top-right corner (#1b2432 dark navy + #fc012e crimson slash)
+ *   - Contact strip with red circular icons (+91 97300 02199, www.joitex.com, info@joitex.com) and
+ *     horizontal red accent underline bar extending under the address to the right edge.
+ * - Watermark:
+ *   - Pure SVG vector subtle circular watermark with stylized Joitex J, pixel nodes, and speed curves.
+ * - Body:
+ *   - Pristine printable area with exact margins, executive typography, data tables, and signatory block.
+ * - Footer:
+ *   - Red accent dash, company credentials, registered office block.
+ *   - Bottom angled vector banner in dark navy (#1b2432) with crimson red (#fc012e) corner polygon and
+ *     "| PEOPLE | NETWORKS | POSSIBILITIES".
+ *
+ * - Rule 1: Zero Emojis Policy (Bootstrap Icons / SVG only).
+ * - Rule 8: Uniform IST Timezone.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600;700&display=swap');
+
+/* Master Official Letterhead Sheet Container */
+.joitex-letterhead-sheet {
+    background-color: #ffffff !important;
+    position: relative;
+    box-sizing: border-box;
+    color: #0f172a;
+    margin: 0 auto;
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    width: 794px; /* Standard A4 at 96 DPI (210mm) */
+    min-height: 1123px; /* Standard A4 at 96 DPI (297mm) */
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+/* Landscape Mode (Wide Sheets, Rosters) */
+.joitex-letterhead-sheet.landscape {
+    width: 1123px !important;
+    min-height: 794px !important;
+    max-width: none !important;
+}
+
+/* ========================================================================= */
+/* HEADER: 100% PURE HTML + CSS + SVG VECTOR CODE                            */
+/* ========================================================================= */
+.joitex-lh-header-block {
+    position: relative;
+    width: 100%;
+    padding: 28px 52px 0 52px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    background: #ffffff;
+    z-index: 2;
+}
+
+/* Top-Right Angular Polygon Vector */
+.joitex-lh-top-corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 135px;
+    height: 95px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.joitex-lh-top-corner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Header Main Row */
+.joitex-lh-header-main {
+    display: flex;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 12px;
+}
+
+/* Left Brand Lockup */
+.joitex-lh-brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.joitex-lh-emblem {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.joitex-lh-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.joitex-lh-brand-title {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.joitex-lh-brand-title .red {
+    color: #fc012e;
+}
+
+.joitex-lh-tagline {
+    font-size: 0.54rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+/* Vertical Divider */
+.joitex-lh-header-divider {
+    width: 1px;
+    height: 56px;
+    background-color: #cbd5e1;
+    margin: 0 18px;
+    flex-shrink: 0;
+}
+
+/* Right Company Block */
+.joitex-lh-company-block {
+    flex: 1;
+    min-width: 0;
+    padding-right: 60px; /* Clearance from top-right corner polygon */
+}
+
+.joitex-lh-company-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.joitex-lh-reg-numbers {
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 2px;
+}
+
+.joitex-lh-cin-number,
+.joitex-lh-gst-number {
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 1px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
+}
+
+.joitex-lh-office-address {
+    font-size: 0.63rem;
+    line-height: 1.35;
+    color: #334155;
+    margin-top: 3px;
+    display: flex;
+    align-items: flex-start;
+}
+
+/* Contact Strip below Header Main */
+.joitex-lh-contact-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+    padding-bottom: 14px;
+    position: relative;
+    z-index: 2;
+}
+
+.joitex-lh-contact-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.joitex-lh-contact-items .contact-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.joitex-lh-contact-items .icon-circle {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fc012e;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.58rem;
+    flex-shrink: 0;
+}
+
+.joitex-lh-contact-items .contact-text {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.joitex-lh-contact-items .contact-divider {
+    color: #cbd5e1;
+    font-size: 0.72rem;
+}
+
+/* Red Underline Accent Bar extending to the right */
+.joitex-lh-contact-accent-line {
+    flex: 1;
+    height: 3px;
+    background-color: #fc012e;
+    border-radius: 2px;
+    margin-left: 6px;
+}
+
+/* ========================================================================= */
+/* CENTER WATERMARK: PURE SVG VECTOR                                         */
+/* ========================================================================= */
+.joitex-lh-watermark-vector {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 360px;
+    height: 360px;
+    pointer-events: none;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.joitex-lh-watermark-circle {
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+}
+
+.joitex-lh-watermark-img {
+    width: 240px;
+    height: 240px;
+    object-fit: contain;
+    opacity: 0.08;
+    filter: none;
+    pointer-events: none;
+}
+
+.joitex-lh-watermark-vector svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ========================================================================= */
+/* DOCUMENT BODY AREA (Generous, Balanced Breathing Room)                    */
+/* ========================================================================= */
+.joitex-lh-body-area {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 52px 54px 52px;
+    box-sizing: border-box;
+}
+
+.joitex-letterhead-sheet.landscape .joitex-lh-body-area {
+    padding: 26px 44px 28px 44px;
+}
+
+/* Pre-printed stationery mode */
+.joitex-letterhead-sheet.pre-printed-paper {
+    border: 1px dashed #94a3b8;
+}
+
+.joitex-letterhead-sheet.pre-printed-paper .joitex-lh-header-block,
+.joitex-letterhead-sheet.pre-printed-paper .joitex-lh-footer-block,
+.joitex-letterhead-sheet.pre-printed-paper .joitex-lh-watermark-vector {
+    display: none !important;
+}
+
+.joitex-letterhead-sheet.pre-printed-paper .joitex-lh-body-area {
+    padding-top: 185px !important;
+    padding-bottom: 170px !important;
+    padding-left: 52px !important;
+    padding-right: 52px !important;
+}
+
+/* ========================================================================= */
+/* METADATA STRIP: Reference, Date, Classification                          */
+/* ========================================================================= */
+.joitex-lh-meta-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    margin-bottom: 16px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.joitex-lh-meta-strip .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.joitex-lh-meta-strip .meta-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+
+.joitex-lh-meta-strip .meta-val {
+    font-weight: 800;
+    color: #0f172a;
+}
+
+/* ========================================================================= */
+/* RECIPIENT BLOCK: Classic Executive Letter Format                          */
+/* ========================================================================= */
+.joitex-lh-recipient {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #334155;
+    margin-bottom: 16px;
+}
+
+.joitex-lh-recipient .rec-salutation {
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-recipient .rec-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.joitex-lh-recipient .rec-address {
+    color: #475569;
+    font-size: 0.74rem;
+}
+
+/* ========================================================================= */
+/* MINIMAL EXECUTIVE DOCUMENT HEADER & TITLE (No Email Format / No Subject)  */
+/* ========================================================================= */
+.joitex-lh-doc-header,
+.joitex-lh-doc-title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #0f172a;
+}
+
+.joitex-lh-doc-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    line-height: 1.25;
+}
+
+.joitex-lh-doc-subtitle {
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+/* Operational Voucher & Challan Minimal Banner */
+.joitex-lh-voucher-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #fc012e;
+    border-radius: 6px;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+}
+
+.joitex-lh-voucher-banner .voucher-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+}
+
+/* Minimal Party Particulars Grid (Origin vs Destination) */
+.joitex-lh-party-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.joitex-lh-party-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.73rem;
+}
+
+.joitex-lh-party-card .party-role {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-party-card .party-name {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-party-card .party-meta {
+    font-size: 0.70rem;
+    color: #475569;
+    line-height: 1.35;
+}
+
+/* Suppress legacy email subject line & prefix */
+.joitex-lh-subject {
+    display: none !important;
+}
+
+.joitex-lh-subject span.sub-prefix {
+    display: none !important;
+}
+
+/* ========================================================================= */
+/* BODY TYPOGRAPHY: Clean & Comfortable                                      */
+/* ========================================================================= */
+.joitex-lh-body {
+    font-size: 0.80rem;
+    line-height: 1.65;
+    color: #1e293b;
+    margin-bottom: 18px;
+    flex: 1 1 auto;
+}
+
+.joitex-lh-paragraph {
+    margin-bottom: 12px;
+    text-align: justify;
+}
+
+.joitex-lh-paragraph:last-child {
+    margin-bottom: 0;
+}
+
+.joitex-lh-list {
+    margin: 8px 0 12px 0;
+    padding-left: 20px;
+}
+
+.joitex-lh-list li {
+    margin-bottom: 4px;
+    line-height: 1.55;
+}
+
+/* ========================================================================= */
+/* DATA TABLES (Invoices, Challans, Rosters)                                 */
+/* ========================================================================= */
+.joitex-lh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.73rem;
+    margin: 14px 0 16px 0;
+}
+
+.joitex-lh-table th {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    font-weight: 700;
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 7px 8px;
+    border-top: 1.5px solid #0f172a !important;
+    border-bottom: 1.5px solid #cbd5e1 !important;
+    border-left: none !important;
+    border-right: none !important;
+    text-align: left;
+}
+
+.joitex-lh-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.joitex-lh-table tr:last-child td {
+    border-bottom: 1.5px solid #0f172a !important;
+}
+
+.joitex-lh-table th.col-num,
+.joitex-lh-table td.col-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.joitex-lh-table th.col-center,
+.joitex-lh-table td.col-center {
+    text-align: center;
+}
+
+/* Totals Strip */
+.joitex-lh-totals-deck {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 10px;
+    margin-bottom: 16px;
+    font-size: 0.73rem;
+}
+
+.joitex-lh-bank-card {
+    flex: 1;
+    border-left: 2px solid #cbd5e1;
+    padding-left: 10px;
+    color: #475569;
+    line-height: 1.45;
+}
+
+.joitex-lh-bank-card .bank-heading {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f172a;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-totals-table {
+    width: 240px;
+    border-collapse: collapse;
+}
+
+.joitex-lh-totals-table td {
+    padding: 3px 0;
+    border: none !important;
+    font-size: 0.73rem;
+}
+
+.joitex-lh-totals-table .totals-label {
+    color: #64748b;
+    text-align: right;
+    padding-right: 10px;
+}
+
+.joitex-lh-totals-table .totals-num {
+    text-align: right;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.joitex-lh-totals-table tr.total-row td {
+    border-top: 1.5px solid #0f172a !important;
+    border-bottom: 1.5px solid #0f172a !important;
+    font-weight: 800;
+    font-size: 0.80rem;
+    color: #fc012e;
+    padding: 5px 0;
+}
+
+/* ========================================================================= */
+/* PAYMENT RECEIPT VOUCHER STYLES                                            */
+/* ========================================================================= */
+.joitex-lh-receipt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #fc012e;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+}
+
+.joitex-lh-receipt-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.joitex-lh-receipt-badge {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+}
+
+.joitex-lh-amount-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin: 14px 0;
+}
+
+.joitex-lh-amount-banner .amount-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #15803d;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-amount-banner .amount-val {
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: #166534;
+    line-height: 1;
+}
+
+.joitex-lh-amount-banner .badge-status-confirmed {
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    letter-spacing: 0.04em;
+}
+
+.joitex-lh-amount-banner .amount-cleared-date {
+    font-size: 0.68rem;
+    color: #15803d;
+    margin-top: 4px;
+    text-align: right;
+    font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+}
+
+.joitex-lh-receipt-meta-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.73rem;
+    color: #334155;
+    margin-bottom: 12px;
+}
+
+.joitex-lh-receipt-meta-box .meta-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.joitex-lh-receipt-meta-box .meta-row:last-child {
+    margin-bottom: 0;
+}
+
+.joitex-lh-receipt-meta-box .meta-field-label {
+    font-weight: 700;
+    color: #64748b;
+    min-width: 140px;
+    flex-shrink: 0;
+}
+
+.joitex-lh-receipt-meta-box .meta-field-val {
+    color: #0f172a;
+}
+
+/* ========================================================================= */
+/* WAREHOUSE DELIVERY CHALLAN, GRN & RETURNS VOUCHER STYLES                  */
+/* ========================================================================= */
+.joitex-lh-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.74rem;
+}
+
+.joitex-lh-meta-grid .meta-grid-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.joitex-lh-meta-grid .meta-grid-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-meta-grid .meta-grid-val {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.joitex-lh-serials-plain {
+    margin-top: 3px;
+    font-size: 0.70rem;
+    line-height: 1.35;
+    color: #334155;
+    word-break: break-word;
+}
+
+.joitex-lh-serials-plain .serials-lbl {
+    font-weight: 700;
+    color: #64748b;
+    margin-right: 3px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.joitex-lh-serials-plain .serials-val {
+    font-family: 'Geist Mono', 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+    color: #0f172a;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.joitex-lh-serials-list {
+    display: inline;
+    margin-top: 2px;
+}
+
+.joitex-lh-serial-chip {
+    display: inline;
+    background: transparent;
+    color: #0f172a;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    font-size: 0.70rem;
+    font-family: 'Geist Mono', 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-weight: 500;
+}
+
+.joitex-lh-verification-deck {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.joitex-lh-verify-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.73rem;
+}
+
+.joitex-lh-verify-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #0f172a;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.joitex-lh-condition-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.joitex-lh-condition-badge.cond-good {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.joitex-lh-condition-badge.cond-faulty {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.joitex-lh-condition-badge.cond-damaged {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.joitex-lh-dual-signatory {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.joitex-lh-sign-box {
+    width: 220px;
+    text-align: center;
+    font-size: 0.72rem;
+}
+
+.joitex-lh-sign-box .sign-line {
+    border-bottom: 1.5px solid #0f172a;
+    height: 36px;
+    margin-bottom: 6px;
+}
+
+.joitex-lh-sign-box .sign-name {
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.joitex-lh-sign-box .sign-title {
+    color: #64748b;
+    font-size: 0.68rem;
+}
+
+/* ========================================================================= */
+/* PHASE 3: COMMERCIAL PROPOSAL & EXECUTIVE REPORT STYLES                    */
+/* ========================================================================= */
+.joitex-lh-proposal-deck {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+}
+
+.joitex-lh-proposal-deck .deck-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.joitex-lh-proposal-deck .deck-heading {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.joitex-lh-proposal-deck .deck-item {
+    font-size: 0.72rem;
+    color: #334155;
+    line-height: 1.45;
+}
+
+.joitex-lh-proposal-deck .deck-item strong {
+    color: #0f172a;
+}
+
+.joitex-lh-proposal-spec {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.joitex-lh-proposal-spec:last-child {
+    border-bottom: none;
+}
+
+.joitex-lh-proposal-spec .spec-k {
+    color: #64748b;
+}
+
+.joitex-lh-proposal-spec .spec-v {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.joitex-lh-sla-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 12px 0;
+}
+
+.joitex-lh-sla-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.joitex-lh-sla-item .sla-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: #fee2e2;
+    color: #fc012e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+
+.joitex-lh-sla-item .sla-text {
+    line-height: 1.25;
+}
+
+.joitex-lh-sla-item .sla-title {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: block;
+}
+
+.joitex-lh-sla-item .sla-sub {
+    font-size: 0.62rem;
+    color: #64748b;
+    display: block;
+}
+
+.joitex-lh-proposal-total-card {
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 6px;
+    padding: 12px 18px;
+    text-align: right;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.joitex-lh-proposal-total-card .total-label {
+    font-size: 0.64rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
+    margin-bottom: 2px;
+}
+
+.joitex-lh-proposal-total-card .total-val {
+    font-size: 1.85rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1;
+    font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+}
+
+.joitex-lh-proposal-total-card .total-val .curr {
+    color: #fc012e;
+    font-size: 1.2rem;
+}
+
+.joitex-lh-proposal-total-card .total-sub {
+    font-size: 0.64rem;
+    color: #cbd5e1;
+    margin-top: 4px;
+}
+
+.joitex-lh-report-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #fc012e;
+    border-radius: 4px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+}
+
+.joitex-lh-report-banner .rep-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.joitex-lh-report-banner .rep-meta {
+    font-size: 0.70rem;
+    color: #475569;
+}
+
+/* ========================================================================= */
+/* SIGNATORY BLOCK                                                           */
+/* ========================================================================= */
+.joitex-lh-signatory-deck {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: auto;
+    padding-top: 38px;
+    padding-bottom: 12px;
+    page-break-inside: avoid;
+}
+
+.joitex-letterhead-sheet.landscape .joitex-lh-signatory-deck {
+    padding-top: 18px;
+    padding-bottom: 6px;
+}
+
+.joitex-lh-directives-block {
+    max-width: 55%;
+    font-size: 0.68rem;
+    color: #64748b;
+    line-height: 1.45;
+}
+
+.joitex-lh-directives-block .dir-heading {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f172a;
+    margin-bottom: 3px;
+}
+
+.joitex-lh-sign-block {
+    text-align: right;
+    min-width: 200px;
+}
+
+.joitex-lh-sign-block .sign-for {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 38px; /* Generous space for physical ink signature & official seal */
+}
+
+.joitex-letterhead-sheet.landscape .joitex-lh-sign-block .sign-for {
+    margin-bottom: 26px;
+}
+
+.joitex-lh-sign-block .sign-name,
+.joitex-lh-sign-name {
+    font-size: 0.80rem;
+    font-weight: 800;
+    color: #0f172a;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 5px;
+    display: inline-block;
+    min-width: 160px;
+}
+
+.joitex-lh-sign-block .sign-title {
+    font-size: 0.67rem;
+    color: #64748b;
+    margin-top: 1px;
+}
+
+/* ========================================================================= */
+/* FOOTER: 100% PURE HTML + CSS + SVG VECTOR CODE                            */
+/* ========================================================================= */
+.joitex-lh-footer-block {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
+    flex-shrink: 0;
+    background: #ffffff;
+    z-index: 2;
+}
+
+.joitex-lh-footer-content {
+    padding: 24px 52px 14px 52px;
+}
+
+.joitex-letterhead-sheet.landscape .joitex-lh-footer-content {
+    padding: 14px 44px 10px 44px;
+}
+
+.joitex-lh-footer-dash {
+    width: 44px;
+    height: 3.5px;
+    background: #fc012e;
+    border-radius: 2px;
+    margin-bottom: 10px;
+}
+
+.joitex-lh-footer-col1 .company-heading {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.joitex-lh-footer-col1 .company-sub {
+    font-size: 0.68rem;
+    color: #64748b;
+    line-height: 1.35;
+}
+
+.joitex-lh-footer-divider {
+    width: 1px;
+    height: 42px;
+    background: #cbd5e1;
+    margin: 0 20px;
+    flex-shrink: 0;
+}
+
+.joitex-lh-footer-col2 .office-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.joitex-lh-footer-col2 .office-desc {
+    font-size: 0.63rem;
+    line-height: 1.35;
+    color: #334155;
+}
+
+/* Bottom Angled Vector Banner */
+.joitex-lh-bottom-banner {
+    position: relative;
+    width: 100%;
+    height: 34px;
+    overflow: hidden;
+}
+
+.joitex-lh-bottom-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.joitex-lh-banner-text {
+    position: absolute;
+    left: 52px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    z-index: 2;
+}
+
+.joitex-letterhead-sheet.landscape .joitex-lh-banner-text {
+    left: 44px;
+}
+
+/* ========================================================================= */
+/* UNIVERSAL PLATFORM MODAL STYLING                                          */
+/* ========================================================================= */
+#joitexUniversalLetterheadModal .modal-dialog {
+    max-width: 900px;
+    margin: 1.5rem auto;
+}
+
+#joitexUniversalLetterheadModal.modal-landscape .modal-dialog {
+    max-width: 1200px !important;
+}
+
+#joitexUniversalLetterheadModal .modal-content {
+    border: none;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+}
+
+#joitexUniversalLetterheadModal .modal-header {
+    background: #0f172a;
+    color: #ffffff;
+    border-bottom: 2px solid #fc012e;
+    padding: 10px 18px;
+}
+
+#joitexUniversalLetterheadModal .modal-body {
+    background: #e2e8f0;
+    padding: 24px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+}
+
+[data-theme="dark"] #joitexUniversalLetterheadModal .modal-body {
+    background: #0b1329;
+}
+
+/* ========================================================================= */
+/* EXACT A4 PRINT FIDELITY (@media print)                                   */
+/* ========================================================================= */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 0 !important;
+    }
+
+    html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        font-size: 8.5pt !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .joitex-letterhead-sheet {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 auto !important;
+        page-break-after: avoid;
+        page-break-inside: avoid;
+    }
+
+    .joitex-letterhead-sheet.landscape {
+        width: 297mm !important;
+        min-height: 210mm !important;
+        max-height: none !important;
+    }
+
+    /* Print Isolation for Universal Modal */
+    body.joitex-letterhead-printing * {
+        visibility: hidden !important;
+    }
+
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-dialog,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-content,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-body,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .joitex-letterhead-sheet,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .joitex-letterhead-sheet * {
+        visibility: visible !important;
+    }
+
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-header,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-footer {
+        display: none !important;
+    }
+
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-dialog,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-content,
+    body.joitex-letterhead-printing #joitexUniversalLetterheadModal .modal-body {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+}

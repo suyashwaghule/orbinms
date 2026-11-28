@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikroTik CCR Management - Joitex Fiber</title>
+    <!-- Joitex Fiber Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <style>
+        .ccr-card {
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #0284c7;
+            padding: 1.1rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .ccr-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+        .ccr-card.status-online { border-left-color: #10b981; }
+        .ccr-card.status-offline { border-left-color: #ef4444; }
+        .ccr-card.status-maintenance { border-left-color: #f59e0b; }
+        [data-theme="dark"] .ccr-card {
+            background: #0f172a;
+            border-color: #1e293b;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        [data-theme="dark"] .ccr-card:hover {
+            border-color: #334155;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        .status-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .status-pulse-online {
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+        .status-pulse-offline {
+            background: #ef4444;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            animation: pulse-red 1.5s infinite;
+        }
+        .status-pulse-maint {
+            background: #f59e0b;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .status-beacon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .status-beacon-pill .beacon-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+            animation: pulse-green 1.8s infinite;
+        }
+        .status-beacon-pill.active {
+            background: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        [data-theme="dark"] .status-beacon-pill.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #4ade80;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .noc-hud-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 992px) {
+            .noc-hud-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 576px) {
+            .noc-hud-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .noc-hud-cell {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.65rem 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .noc-hud-cell:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+        [data-theme="dark"] .noc-hud-cell {
+            background: #0f172a;
+            border-color: #1e293b;
+        }
+        .noc-hud-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .noc-hud-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        .noc-hud-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .network-filter-toolbar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        [data-theme="dark"] .network-filter-toolbar {
+            background: #0f172a;
+            border-color: #1e293b;
+        }
+
+        .ccr-spec-console {
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 8px;
+            padding: 0.65rem 0.85rem;
+            margin: 0.75rem 0;
+        }
+        [data-theme="dark"] .ccr-spec-console {
+            background: #111e36;
+            border-color: #1e293b;
+        }
+
+        .role-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+        [data-theme="dark"] .role-pill {
+            background: rgba(3, 105, 161, 0.2);
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .port-badge {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+        [data-theme="dark"] .port-badge {
+            background: #1e293b;
+            color: #cbd5e1;
+            border-color: #334155;
+        }
+
+        .routeros-badge {
+            background: #fdf2f8;
+            color: #be185d;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #fbcfe8;
+        }
+        [data-theme="dark"] .routeros-badge {
+            background: rgba(190, 24, 93, 0.2);
+            color: #f472b6;
+            border-color: rgba(244, 114, 182, 0.3);
+        }
+
+        .network-tech-table thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .network-tech-table tbody td {
+            padding: 0.60rem 0.85rem;
+            font-size: 0.77rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        [data-theme="dark"] .network-tech-table thead th {
+            background: #111e36;
+            color: #94a3b8;
+            border-bottom-color: #1e293b;
+        }
+        [data-theme="dark"] .network-tech-table tbody tr:hover {
+            background: #152238;
+        }
+        [data-theme="dark"] .network-tech-table tbody td {
+            border-bottom-color: #1e293b;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Network Monitoring</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>NOC Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="olt-details.html" class="nav-link">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>OLT & ONU Diagnostics</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="switches.html" class="nav-link">
+                            <i class="bi bi-hdd-stack"></i>
+                            <span>Switches</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mikrotik-ccr.html" class="nav-link active">
+                            <i class="bi bi-router"></i>
+                            <span>MikroTik CCR</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="servers.html" class="nav-link">
+                            <i class="bi bi-server"></i>
+                            <span>Servers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="leased-lines.html" class="nav-link">
+                            <i class="bi bi-broadcast-pin"></i>
+                            <span>Leased Lines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ip-management.html" class="nav-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>IPAM & Subnets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gis-map.html" class="nav-link">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>GIS &amp; Fiber Map</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="downtime.html" class="nav-link">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime & Incidents</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Services</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="services.html" class="nav-link">
+                            <i class="bi bi-cloud-check"></i>
+                            <span>External Services</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="notifications.html" class="nav-link">
+                            <i class="bi bi-sliders text-danger"></i>
+                            <span>Notification Policy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item active">MikroTik CCR</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">NA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">Network Admin</div>
+                            <div class="user-role">Network Admin</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="content-header mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h1 class="content-title mb-0">MikroTik CCR Routers</h1>
+                            <span class="status-beacon-pill active"><span class="beacon-dot"></span> BNG &amp; Core Fabric</span>
+                        </div>
+                        <p class="content-subtitle mb-0">Carrier Core Routing, BNG Concentrators, BGP Peering, and Live Ping Health Diagnostics</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllCCRs" onclick="pingAllCCRs()">
+                            <i class="bi bi-broadcast"></i><span>Ping All CCRs</span>
+                        </button>
+                        <a href="ip-management.html" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5">
+                            <i class="bi bi-diagram-3"></i><span>IP Management</span>
+                        </a>
+                        <button class="btn btn-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="openAddCCRModal()">
+                            <i class="bi bi-plus-circle"></i><span>Add MikroTik CCR</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time CCR Down Alert Banner -->
+            <div id="ccrDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-center justify-content-between shadow-sm" style="display: none;">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                    <div>
+                        <strong>Router Alert:</strong> <span id="ccrDownCountText">1 MikroTik CCR router is currently DOWN / OFFLINE</span>!
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineCCRs()">
+                    <i class="bi bi-funnel me-1"></i>View Down Routers
+                </button>
+            </div>
+
+            <!-- Standardized 4-Cell Telemetry HUD Grid -->
+            <div class="noc-hud-grid">
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label">Total MikroTik CCRs</div>
+                        <div class="noc-hud-value text-dark" id="statTotalCCRs">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-slate-100 text-slate-700">
+                        <i class="bi bi-router"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-success">Online / Reachable</div>
+                        <div class="noc-hud-value text-success" id="statOnlineCCRs">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-success-subtle text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-danger">Offline / Degraded</div>
+                        <div class="noc-hud-value text-danger" id="statOfflineCCRs">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-danger-subtle text-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                </div>
+                <div class="noc-hud-cell">
+                    <div>
+                        <div class="noc-hud-label text-primary">Core Ports Capacity</div>
+                        <div class="noc-hud-value text-primary" id="statTotalPorts">0</div>
+                    </div>
+                    <div class="noc-hud-icon-box bg-primary-subtle text-primary">
+                        <i class="bi bi-ethernet"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Single-Line Filter & Control Toolbar -->
+            <div class="network-filter-toolbar">
+                <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
+                    <div class="input-group input-group-sm" style="max-width: 280px; min-width: 200px;">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="ccrSearchInput" placeholder="Search CCR name, IP, model, site..." onkeyup="filterCCRs()">
+                    </div>
+                    <select class="form-select form-select-sm" id="ccrModelFilter" onchange="filterCCRs()" style="width: auto; min-width: 140px;">
+                        <option value="">All Models</option>
+                        <option value="CCR2004">CCR2004 Series</option>
+                        <option value="CCR2116">CCR2116 Series</option>
+                        <option value="CCR2216">CCR2216 (100G)</option>
+                        <option value="CCR1036">CCR1036 Series</option>
+                        <option value="CCR1072">CCR1072 (8x 10G)</option>
+                        <option value="CCR1009">CCR1009 Series</option>
+                    </select>
+                    <select class="form-select form-select-sm" id="ccrRoleFilter" onchange="filterCCRs()" style="width: auto; min-width: 150px;">
+                        <option value="">All Roles</option>
+                        <option value="Core BGP">Core BGP / Peering</option>
+                        <option value="BNG">BNG / PPPoE</option>
+                        <option value="Border">Border Gateway</option>
+                        <option value="NAT">NAT / CGNAT</option>
+                        <option value="Distribution">Distribution</option>
+                        <option value="MPLS">MPLS PE</option>
+                    </select>
+                    <select class="form-select form-select-sm" id="ccrStatusFilter" onchange="filterCCRs()" style="width: auto; min-width: 130px;">
+                        <option value="">All Statuses</option>
+                        <option value="ONLINE">ONLINE</option>
+                        <option value="OFFLINE">OFFLINE</option>
+                        <option value="MAINTENANCE">MAINTENANCE</option>
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="resetCCRFilters()" title="Reset Filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" id="btnCCRGrid" onclick="setCCRView('grid')" title="Grid View">
+                            <i class="bi bi-grid-fill"></i>
+                        </button>
+                        <button class="btn btn-outline-primary" id="btnCCRTable" onclick="setCCRView('table')" title="Table View">
+                            <i class="bi bi-table"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Cards Grid -->
+            <div id="ccrGridWrap">
+                <div class="row g-3" id="ccrGridContainer">
+                    <div class="col-12 text-center p-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="text-muted mt-2">Loading MikroTik CCR devices...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View: Compact Carrier-Grade Table -->
+            <div id="ccrTableWrap" style="display: none;">
+                <div class="card border shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table network-tech-table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Router Identity</th>
+                                    <th>Management IP</th>
+                                    <th>Hardware &amp; OS</th>
+                                    <th>Role &amp; Topology</th>
+                                    <th>Ports &amp; Winbox</th>
+                                    <th>Location / Site</th>
+                                    <th>Live Status &amp; Ping</th>
+                                    <th>Next Ping</th>
+                                    <th class="text-end pe-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccrTableBody">
+                                <tr>
+                                    <td colspan="9" class="text-center p-4">Loading table data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Add/Edit MikroTik CCR -->
+    <div class="modal fade" id="ccrModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="ccrModalTitle"><i class="bi bi-router me-2 text-primary"></i>Add MikroTik CCR</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="ccrForm" onsubmit="saveCCR(event)">
+                    <input type="hidden" id="ccrModalId">
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Router Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" id="ccrName" placeholder="e.g. CCR-Core-Border-01" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Management IP Address <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm font-monospace" id="ccrIp" placeholder="e.g. 10.250.0.1" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Model</label>
+                                <select class="form-select form-select-sm" id="ccrModelSelect" onchange="onModelSelectChanged()">
+                                    <option value="CCR2116-12G-4S+">CCR2116-12G-4S+ (16 Cores, 4x 10G)</option>
+                                    <option value="CCR2004-16G-2S+">CCR2004-16G-2S+ (4 Cores, 2x 10G)</option>
+                                    <option value="CCR2004-1G-12S+2XS">CCR2004-1G-12S+2XS (12x 10G, 2x 25G)</option>
+                                    <option value="CCR2216-1G-12XS-2XQ">CCR2216-1G-12XS-2XQ (100G Ready)</option>
+                                    <option value="CCR1036-8G-2S+">CCR1036-8G-2S+ (36 Cores)</option>
+                                    <option value="CCR1036-12G-4S+">CCR1036-12G-4S+ (36 Cores, 4x 10G)</option>
+                                    <option value="CCR1072-1G-8S+">CCR1072-1G-8S+ (72 Cores, 8x 10G)</option>
+                                    <option value="CCR1009-7G-1C-1S+">CCR1009-7G-1C-1S+ (9 Cores)</option>
+                                    <option value="CUSTOM">Custom Model...</option>
+                                </select>
+                                <input type="text" class="form-control form-control-sm mt-1" id="ccrModelCustom" placeholder="Enter custom model" style="display: none;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Router Role</label>
+                                <select class="form-select form-select-sm" id="ccrRole">
+                                    <option value="Core BGP / Border Gateway">Core BGP / Border Gateway</option>
+                                    <option value="BNG / PPPoE Concentrator">BNG / PPPoE Concentrator</option>
+                                    <option value="Border Peering Gateway">Border Peering Gateway</option>
+                                    <option value="NAT / CGNAT Gateway">NAT / CGNAT Gateway</option>
+                                    <option value="Distribution Router">Distribution Router</option>
+                                    <option value="MPLS PE Router">MPLS PE Router</option>
+                                    <option value="Data Center Gateway">Data Center Gateway</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Total Ports</label>
+                                <input type="number" class="form-control form-control-sm" id="ccrTotalPorts" value="16" min="1" max="64">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">RouterOS Version</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrOsPlatform" value="RouterOS v7.14.3" placeholder="e.g. RouterOS v7.14.3">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Management Port (Winbox / SSH)</label>
+                                <input type="number" class="form-control form-control-sm" id="ccrMgmtPort" value="8291" placeholder="8291 (Winbox) or 22 (SSH)">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">SNMP Community</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrSnmpCommunity" value="public">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">CPU Specs</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrCpuSpecs" placeholder="e.g. ARM64 16 Cores @ 2.0GHz">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">RAM Memory</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrRamSpecs" placeholder="e.g. 16GB DDR4">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Serial Number</label>
+                                <input type="text" class="form-control form-control-sm font-monospace" id="ccrSerial" placeholder="e.g. MK-CCR2116-8942">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Location / Data Center Rack</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrLocation" placeholder="e.g. Rack A-04, Main NOC DC">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Site / PoP Zone</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrSite" placeholder="e.g. Central NOC, East Zone PoP">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Initial Status</label>
+                                <select class="form-select form-select-sm" id="ccrStatus">
+                                    <option value="ONLINE">ONLINE</option>
+                                    <option value="OFFLINE">OFFLINE</option>
+                                    <option value="MAINTENANCE">MAINTENANCE</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Description / Primary Function</label>
+                                <input type="text" class="form-control form-control-sm" id="ccrDescription" placeholder="e.g. Primary BGP peering, subscriber PPPoE">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary px-3 fw-semibold" id="btnSaveCCR">
+                            <i class="bi bi-save me-1"></i>Save MikroTik CCR
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        let allCCRs = [];
+        let currentCCRView = localStorage.getItem('ccr_view') || 'grid';
+
+        function getAuthToken() {
+            if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
+            return localStorage.getItem('token') || '';
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${getAuthToken()}`
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && typeof auth.protectPage === 'function') {
+                auth.protectPage(['network', 'admin']);
+            }
+            const user = (typeof auth !== 'undefined' && typeof auth.getCurrentUser === 'function') ? auth.getCurrentUser() : null;
+            if (user && document.getElementById('userName')) {
+                document.getElementById('userName').textContent = user.username || 'Network Admin';
+            }
+
+            setCCRView(currentCCRView);
+            await loadMikrotikCCRs();
+
+            // Automatic live ICMP status: trigger immediate check on load and every 15 seconds
+            triggerAutoPingCCRs(true);
+            if (!autoPingCcrInterval) {
+                autoPingCcrInterval = setInterval(() => {
+                    triggerAutoPingCCRs(true);
+                }, 15000);
+            }
+        });
+
+        let autoPingCcrInterval = null;
+        let isAutoPingingCcr = false;
+
+        async function triggerAutoPingCCRs(silent = true) {
+            if (isAutoPingingCcr || !allCCRs || allCCRs.length === 0) return;
+            isAutoPingingCcr = true;
+            try {
+                const res = await fetch('/api/network/mikrotik-ccr/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    await loadMikrotikCCRs(true);
+                }
+            } catch (err) {
+                console.debug('[CCR Auto-Ping] tick deferred:', err);
+            } finally {
+                isAutoPingingCcr = false;
+            }
+        }
+
+        async function loadMikrotikCCRs(silent = false) {
+            try {
+                const res = await fetch('/api/network/mikrotik-ccr', {
+                    headers: getAuthHeaders()
+                });
+                if (!res.ok) throw new Error('Failed to load MikroTik CCR devices');
+                allCCRs = await res.json();
+                updateCCRStats(allCCRs);
+                filterCCRs();
+            } catch (err) {
+                console.error(err);
+                if (!silent && typeof Toast !== 'undefined') Toast.error('Could not load MikroTik CCR devices');
+                const container = document.getElementById('ccrGridContainer');
+                if (container && (!allCCRs || allCCRs.length === 0)) {
+                    container.innerHTML = `<div class="col-12 text-center p-5 text-danger"><i class="bi bi-exclamation-octagon fs-2 d-block mb-2"></i>Failed to load devices. Please check backend connection.</div>`;
+                }
+            }
+        }
+
+        function updateCCRStats(list) {
+            const total = list.length;
+            const online = list.filter(c => (c.status || '').toUpperCase() === 'ONLINE').length;
+            const offline = list.filter(c => (c.status || '').toUpperCase() === 'OFFLINE' || (c.status || '').toUpperCase() === 'MAINTENANCE').length;
+            const totalPorts = list.reduce((sum, c) => sum + (parseInt(c.total_ports, 10) || 16), 0);
+
+            if (document.getElementById('statTotalCCRs')) document.getElementById('statTotalCCRs').textContent = total;
+            if (document.getElementById('statOnlineCCRs')) document.getElementById('statOnlineCCRs').textContent = online;
+            if (document.getElementById('statOfflineCCRs')) document.getElementById('statOfflineCCRs').textContent = offline;
+            if (document.getElementById('statTotalPorts')) document.getElementById('statTotalPorts').textContent = totalPorts;
+
+            const alertBanner = document.getElementById('ccrDownAlert');
+            const alertText = document.getElementById('ccrDownCountText');
+            if (alertBanner && alertText) {
+                if (offline > 0) {
+                    alertText.textContent = `${offline} ${offline === 1 ? 'MikroTik CCR router is' : 'MikroTik CCR routers are'} currently DOWN / OFFLINE`;
+                    alertBanner.style.display = 'flex';
+                } else {
+                    alertBanner.style.display = 'none';
+                }
+            }
+        }
+
+        function filterOnlyOfflineCCRs() {
+            const statusSelect = document.getElementById('ccrStatusFilter');
+            if (statusSelect) {
+                statusSelect.value = 'OFFLINE';
+                filterCCRs();
+            }
+        }
+
+        function setCCRView(view) {
+            currentCCRView = view;
+            localStorage.setItem('ccr_view', view);
+            const btnGrid = document.getElementById('btnCCRGrid');
+            const btnTable = document.getElementById('btnCCRTable');
+            const gridWrap = document.getElementById('ccrGridWrap');
+            const tableWrap = document.getElementById('ccrTableWrap');
+
+            if (view === 'grid') {
+                btnGrid.classList.add('active');
+                btnTable.classList.remove('active');
+                gridWrap.style.display = 'block';
+                tableWrap.style.display = 'none';
+            } else {
+                btnTable.classList.add('active');
+                btnGrid.classList.remove('active');
+                gridWrap.style.display = 'none';
+                tableWrap.style.display = 'block';
+            }
+        }
+
+        function filterCCRs() {
+            const query = (document.getElementById('ccrSearchInput')?.value || '').trim().toLowerCase();
+            const modelFilter = document.getElementById('ccrModelFilter')?.value;
+            const roleFilter = document.getElementById('ccrRoleFilter')?.value;
+            const statusFilter = document.getElementById('ccrStatusFilter')?.value;
+
+            let filtered = allCCRs.filter(c => {
+                const matchModel = !modelFilter || (c.model && c.model.toLowerCase().includes(modelFilter.toLowerCase()));
+                const matchRole = !roleFilter || (c.role && c.role.toLowerCase().includes(roleFilter.toLowerCase()));
+                const matchStatus = !statusFilter || (c.status && c.status.toUpperCase() === statusFilter.toUpperCase());
+                const matchQuery = !query ||
+                    (c.name && c.name.toLowerCase().includes(query)) ||
+                    (c.ip_address && c.ip_address.toLowerCase().includes(query)) ||
+                    (c.model && c.model.toLowerCase().includes(query)) ||
+                    (c.role && c.role.toLowerCase().includes(query)) ||
+                    (c.location && c.location.toLowerCase().includes(query)) ||
+                    (c.site && c.site.toLowerCase().includes(query)) ||
+                    (c.os_platform && c.os_platform.toLowerCase().includes(query));
+
+                return matchModel && matchRole && matchStatus && matchQuery;
+            });
+
+            renderCCRs(filtered);
+        }
+
+        function resetCCRFilters() {
+            if (document.getElementById('ccrSearchInput')) document.getElementById('ccrSearchInput').value = '';
+            if (document.getElementById('ccrModelFilter')) document.getElementById('ccrModelFilter').value = '';
+            if (document.getElementById('ccrRoleFilter')) document.getElementById('ccrRoleFilter').value = '';
+            if (document.getElementById('ccrStatusFilter')) document.getElementById('ccrStatusFilter').value = '';
+            filterCCRs();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function copyTextToClipboard(text, btn) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                if (btn) {
+                    const originalHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check2 text-success" style="font-size: 0.75rem;"></i>';
+                    setTimeout(() => { btn.innerHTML = originalHtml; }, 1200);
+                }
+            }).catch(err => {
+                console.error('Clipboard copy failed:', err);
+            });
+        }
+
+        function renderCCRs(list) {
+            const gridContainer = document.getElementById('ccrGridContainer');
+            const tableBody = document.getElementById('ccrTableBody');
+
+            if (!list.length) {
+                const emptyHtml = `
+                    <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
+                        <i class="bi bi-router fs-1 text-muted d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No MikroTik CCRs Found</h5>
+                        <p class="text-muted small">Register your first Cloud Core Router to monitor live ping reachability, latency, and allocate static management IPs.</p>
+                        <button class="btn btn-sm btn-primary mt-2" onclick="openAddCCRModal()">
+                            <i class="bi bi-plus-circle me-1"></i>Add MikroTik CCR
+                        </button>
+                    </div>`;
+                if (gridContainer) gridContainer.innerHTML = emptyHtml;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No MikroTik CCRs found matching criteria.</td></tr>`;
+                return;
+            }
+
+            // Render Grid
+            if (gridContainer) {
+                gridContainer.innerHTML = list.map(c => {
+                    const isOnline = (c.status || '').toUpperCase() === 'ONLINE';
+                    const isMaint = (c.status || '').toUpperCase() === 'MAINTENANCE';
+                    const statusCls = isOnline ? 'status-online' : (isMaint ? 'status-maintenance' : 'status-offline');
+                    const badgeCls = isOnline ? 'bg-success-subtle text-success border border-success' : (isMaint ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                    const pulseCls = isOnline ? 'status-pulse-online' : (isMaint ? 'status-pulse-maint' : 'status-pulse-offline');
+                    const pingMs = (c.last_response_time_ms !== null && c.last_response_time_ms !== undefined && c.last_response_time_ms > 0) ? `${c.last_response_time_ms} ms` : null;
+
+                    return `
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="ccr-card ${statusCls} h-100">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="overflow-hidden me-2">
+                                    <div class="d-flex align-items-center gap-1.5 mb-0.5">
+                                        <i class="bi bi-router text-primary fs-5"></i>
+                                        <h6 class="fw-bold text-dark mb-0 text-truncate" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</h6>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                        <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">${escapeHtml(c.model || 'CCR2004')}</span>
+                                        ${c.serial_number ? `<span class="text-muted font-monospace" style="font-size: 0.68rem;">SN: ${escapeHtml(c.serial_number)}</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="text-end flex-shrink-0">
+                                    <span class="badge ${badgeCls} px-2 py-1 d-inline-flex align-items-center">
+                                        <span class="status-pulse ${pulseCls}"></span>${escapeHtml(c.status || 'OFFLINE')}
+                                    </span>
+                                    ${pingMs ? `<div class="mt-1"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                                </div>
+                            </div>
+
+                            <div class="ccr-spec-console">
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Management IP:</span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <code class="fw-bold text-primary font-monospace" style="font-size: 0.82rem;">${escapeHtml(c.ip_address)}</code>
+                                        <button class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="copyTextToClipboard('${escapeHtml(c.ip_address)}', this)" title="Copy IP">
+                                            <i class="bi bi-clipboard" style="font-size: 0.75rem;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Router Role:</span>
+                                    <span class="role-pill">${escapeHtml(c.role || 'Core BGP Router')}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">OS / Platform:</span>
+                                    <span class="routeros-badge">${escapeHtml(c.os_platform || 'RouterOS v7')}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted fw-semibold" style="font-size: 0.72rem;">Interfaces &amp; Winbox:</span>
+                                    <span class="port-badge"><i class="bi bi-ethernet me-1"></i>${c.total_ports || 16} Ports (Port: ${c.management_port || 8291})</span>
+                                </div>
+                            </div>
+
+                            ${c.cpu_specs || c.ram_specs ? `
+                            <div class="d-flex align-items-center gap-2 mb-2 px-1 text-muted" style="font-size: 0.72rem;">
+                                <i class="bi bi-cpu text-secondary"></i>
+                                <span class="font-monospace">${escapeHtml(c.cpu_specs || 'ARM64')}</span>
+                                <span class="text-muted">&bull;</span>
+                                <i class="bi bi-memory text-secondary"></i>
+                                <span class="font-monospace">${escapeHtml(c.ram_specs || '4GB')}</span>
+                            </div>` : ''}
+
+                            <!-- Next Ping Countdown -->
+                            <div class="d-flex justify-content-between align-items-center py-1 px-2 mb-2 rounded bg-light border schedule-row"
+                                 data-next-poll="${c.next_ping_poll || c.next_health_poll || ''}"
+                                 data-last-poll="${c.last_ping_poll || c.last_polled_at || ''}"
+                                 style="font-size: 0.72rem;">
+                                <span class="text-secondary fw-semibold"><i class="bi bi-broadcast me-1"></i>Live Polling (15s):</span>
+                                <div>
+                                    <span class="text-muted me-1">Last: <span class="last-poll-text">-</span></span>
+                                    <span class="badge bg-primary-subtle text-primary border font-monospace"><span class="countdown-sec">--</span>s</span>
+                                </div>
+                            </div>
+
+                            <div class="small text-muted mb-2 px-1 d-flex align-items-center gap-1 text-truncate" title="${escapeHtml(c.location || c.site || 'Main NOC Data Center')}">
+                                <i class="bi bi-geo-alt text-danger"></i>
+                                <span class="text-truncate">${escapeHtml(c.location || c.site || 'Main NOC Data Center')}</span>
+                            </div>
+
+                            ${c.description ? `<p class="small text-muted mb-2.5 px-1 text-truncate" title="${escapeHtml(c.description)}">${escapeHtml(c.description)}</p>` : ''}
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 mt-auto border-top">
+                                <div class="d-flex gap-1 align-items-center">
+                                    <button class="btn btn-sm btn-outline-primary py-0.5 px-2.5 d-flex align-items-center gap-1" id="btnPingCCR_${c.id}" onclick="pingSingleCCR(${c.id})" title="Check Online/Offline Status via Ping">
+                                        <i class="bi bi-activity"></i><span>Ping</span>
+                                    </button>
+                                    <a href="ip-management.html" class="btn btn-sm btn-light border py-0.5 px-2" title="View &amp; Allocate in IPAM">
+                                        <i class="bi bi-diagram-3"></i>
+                                    </a>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="editCCR(${c.id})" title="Edit CCR"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteCCR(${c.id}, '${escapeHtml(c.name)}')" title="Delete CCR"><i class="bi bi-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Render Carrier-Grade Table
+            if (tableBody) {
+                tableBody.innerHTML = list.map(c => {
+                    const isOnline = (c.status || '').toUpperCase() === 'ONLINE';
+                    const isMaint = (c.status || '').toUpperCase() === 'MAINTENANCE';
+                    const badgeCls = isOnline ? 'bg-success-subtle text-success border border-success' : (isMaint ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                    const pulseCls = isOnline ? 'status-pulse-online' : (isMaint ? 'status-pulse-maint' : 'status-pulse-offline');
+                    const pingMs = (c.last_response_time_ms !== null && c.last_response_time_ms !== undefined && c.last_response_time_ms > 0) ? `${c.last_response_time_ms} ms` : null;
+
+                    return `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-router text-primary fs-5"></i>
+                                <div>
+                                    <div class="fw-bold text-dark">${escapeHtml(c.name)}</div>
+                                    ${c.serial_number ? `<small class="text-muted font-monospace" style="font-size: 0.7rem;">SN: ${escapeHtml(c.serial_number)}</small>` : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <code class="font-monospace text-primary fw-bold">${escapeHtml(c.ip_address)}</code>
+                                <button class="btn btn-sm btn-link text-muted p-0 ms-1" onclick="copyTextToClipboard('${escapeHtml(c.ip_address)}', this)" title="Copy IP">
+                                    <i class="bi bi-clipboard" style="font-size: 0.72rem;"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-dark">${escapeHtml(c.model || 'CCR2004')}</span><br>
+                            <span class="routeros-badge">${escapeHtml(c.os_platform || 'RouterOS v7')}</span>
+                        </td>
+                        <td><span class="role-pill">${escapeHtml(c.role || 'Core BGP')}</span></td>
+                        <td>
+                            <span class="port-badge">${c.total_ports || 16} Ports</span><br>
+                            <small class="text-muted font-monospace" style="font-size: 0.7rem;">Winbox: ${c.management_port || 8291}</small>
+                        </td>
+                        <td>
+                            <div class="text-truncate" style="max-width: 160px;" title="${escapeHtml(c.location || c.site || '-')}">
+                                <i class="bi bi-geo-alt text-danger me-1"></i>${escapeHtml(c.location || c.site || '-')}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge ${badgeCls} d-inline-flex align-items-center">
+                                <span class="status-pulse ${pulseCls}"></span>${escapeHtml(c.status || 'OFFLINE')}
+                            </span>
+                            ${pingMs ? `<div class="mt-0.5"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                        </td>
+                        <td>
+                            <div class="schedule-row" data-next-poll="${c.next_ping_poll || c.next_health_poll || ''}" data-last-poll="${c.last_ping_poll || c.last_polled_at || ''}">
+                                <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.72rem;">
+                                    <i class="bi bi-clock me-1 text-secondary"></i><span class="countdown-sec">--</span>s
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="d-inline-flex gap-1">
+                                <button class="btn btn-sm btn-outline-primary py-0.5 px-2" id="btnPingCCRTable_${c.id}" onclick="pingSingleCCR(${c.id})" title="Ping Router">
+                                    <i class="bi bi-activity"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary py-0.5 px-2" onclick="editCCR(${c.id})" title="Edit"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger py-0.5 px-2" onclick="deleteCCR(${c.id}, '${escapeHtml(c.name)}')" title="Delete"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+            tickCCRCountdowns();
+        }
+
+        function tickCCRCountdowns() {
+            const now = Date.now();
+            document.querySelectorAll('.schedule-row').forEach(el => {
+                const nextIso = el.getAttribute('data-next-poll');
+                const lastIso = el.getAttribute('data-last-poll');
+                const secEl = el.querySelector('.countdown-sec');
+                const lastEl = el.querySelector('.last-poll-text');
+
+                if (secEl) {
+                    if (!nextIso) {
+                        secEl.textContent = '--';
+                    } else {
+                        const target = new Date(nextIso.endsWith('Z') ? nextIso : nextIso + 'Z').getTime();
+                        const diffSec = Math.max(0, Math.round((target - now) / 1000));
+                        secEl.textContent = diffSec > 0 ? diffSec : 'Due';
+                        if (diffSec === 0) {
+                            secEl.className = 'countdown-sec fw-bold text-warning';
+                        }
+                    }
+                }
+                if (lastEl && lastIso) {
+                    const diffAgo = Math.max(0, Math.round((now - new Date(lastIso).getTime()) / 1000));
+                    lastEl.textContent = diffAgo < 60 ? `${diffAgo}s ago` : `${Math.floor(diffAgo / 60)}m ago`;
+                }
+            });
+        }
+        setInterval(tickCCRCountdowns, 1000);
+
+        async function pingSingleCCR(id) {
+            const btn = document.getElementById(`btnPingCCR_${id}`);
+            const btnTable = document.getElementById(`btnPingCCRTable_${id}`);
+            const setBtnLoading = (loading) => {
+                if (btn) {
+                    btn.disabled = loading;
+                    btn.innerHTML = loading ? '<span class="spinner-border spinner-border-sm"></span>' : '<i class="bi bi-activity me-1"></i>Ping';
+                }
+                if (btnTable) {
+                    btnTable.disabled = loading;
+                    btnTable.innerHTML = loading ? '<span class="spinner-border spinner-border-sm"></span>' : '<i class="bi bi-activity me-1"></i>Ping';
+                }
+            };
+            setBtnLoading(true);
+
+            try {
+                const res = await fetch(`/api/network/mikrotik-ccr/${id}/ping`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    const idx = allCCRs.findIndex(c => c.id === id);
+                    if (idx !== -1) {
+                        allCCRs[idx].status = data.status;
+                        allCCRs[idx].last_response_time_ms = data.latency_ms;
+                    }
+                    updateCCRStats(allCCRs);
+                    filterCCRs();
+
+                    if (data.status === 'ONLINE') {
+                        if (typeof Toast !== 'undefined') Toast.success(`${data.name} is ONLINE (${data.latency_ms} ms)`);
+                    } else {
+                        if (typeof Toast !== 'undefined') Toast.error(`${data.name} is DOWN / OFFLINE (${data.message || 'No response'})`);
+                    }
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error(data.error || 'Failed to ping MikroTik CCR');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Network error executing ping');
+            } finally {
+                setBtnLoading(false);
+            }
+        }
+
+        async function pingAllCCRs() {
+            const btn = document.getElementById('btnPingAllCCRs');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+            }
+
+            try {
+                const res = await fetch('/api/network/mikrotik-ccr/ping-all', {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (typeof Toast !== 'undefined') Toast.success(`Ping Complete: ${data.online} Online, ${data.offline} Offline (Total: ${data.total})`);
+                    await loadMikrotikCCRs();
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error(data.error || 'Failed to ping all MikroTik CCRs');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Network error during ping-all');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            }
+        }
+
+        function onModelSelectChanged() {
+            const sel = document.getElementById('ccrModelSelect');
+            const customInput = document.getElementById('ccrModelCustom');
+            if (sel.value === 'CUSTOM') {
+                customInput.style.display = 'block';
+                customInput.required = true;
+            } else {
+                customInput.style.display = 'none';
+                customInput.required = false;
+            }
+        }
+
+        function openAddCCRModal() {
+            document.getElementById('ccrModalId').value = '';
+            document.getElementById('ccrModalTitle').innerHTML = '<i class="bi bi-router me-2 text-primary"></i>Add MikroTik CCR';
+            document.getElementById('ccrName').value = '';
+            document.getElementById('ccrIp').value = '';
+            document.getElementById('ccrModelSelect').value = 'CCR2116-12G-4S+';
+            onModelSelectChanged();
+            document.getElementById('ccrModelCustom').value = '';
+            document.getElementById('ccrRole').value = 'Core BGP / Border Gateway';
+            document.getElementById('ccrTotalPorts').value = '16';
+            document.getElementById('ccrOsPlatform').value = 'RouterOS v7.14.3';
+            document.getElementById('ccrMgmtPort').value = '8291';
+            document.getElementById('ccrSnmpCommunity').value = 'public';
+            document.getElementById('ccrCpuSpecs').value = 'ARM64 16 Cores @ 2.0GHz';
+            document.getElementById('ccrRamSpecs').value = '16GB DDR4';
+            document.getElementById('ccrSerial').value = '';
+            document.getElementById('ccrLocation').value = '';
+            document.getElementById('ccrSite').value = '';
+            document.getElementById('ccrStatus').value = 'ONLINE';
+            document.getElementById('ccrDescription').value = '';
+
+            const modal = new bootstrap.Modal(document.getElementById('ccrModal'));
+            modal.show();
+        }
+
+        function editCCR(id) {
+            const ccr = allCCRs.find(c => c.id === id);
+            if (!ccr) return;
+
+            document.getElementById('ccrModalId').value = ccr.id;
+            document.getElementById('ccrModalTitle').innerHTML = '<i class="bi bi-pencil-square me-2 text-primary"></i>Edit MikroTik CCR';
+            document.getElementById('ccrName').value = ccr.name || '';
+            document.getElementById('ccrIp').value = ccr.ip_address || '';
+
+            const sel = document.getElementById('ccrModelSelect');
+            const customInput = document.getElementById('ccrModelCustom');
+            const matchOption = Array.from(sel.options).find(o => o.value === ccr.model);
+            if (matchOption) {
+                sel.value = ccr.model;
+                customInput.style.display = 'none';
+            } else {
+                sel.value = 'CUSTOM';
+                customInput.style.display = 'block';
+                customInput.value = ccr.model || '';
+            }
+
+            document.getElementById('ccrRole').value = ccr.role || 'Core BGP / Border Gateway';
+            document.getElementById('ccrTotalPorts').value = ccr.total_ports || 16;
+            document.getElementById('ccrOsPlatform').value = ccr.os_platform || 'RouterOS v7.14';
+            document.getElementById('ccrMgmtPort').value = ccr.management_port || 8291;
+            document.getElementById('ccrSnmpCommunity').value = ccr.snmp_community || 'public';
+            document.getElementById('ccrCpuSpecs').value = ccr.cpu_specs || '';
+            document.getElementById('ccrRamSpecs').value = ccr.ram_specs || '';
+            document.getElementById('ccrSerial').value = ccr.serial_number || '';
+            document.getElementById('ccrLocation').value = ccr.location || '';
+            document.getElementById('ccrSite').value = ccr.site || '';
+            document.getElementById('ccrStatus').value = ccr.status || 'ONLINE';
+            document.getElementById('ccrDescription').value = ccr.description || '';
+
+            const modal = new bootstrap.Modal(document.getElementById('ccrModal'));
+            modal.show();
+        }
+
+        async function saveCCR(e) {
+            e.preventDefault();
+            const id = document.getElementById('ccrModalId').value;
+            const selModel = document.getElementById('ccrModelSelect').value;
+            const model = (selModel === 'CUSTOM') ? document.getElementById('ccrModelCustom').value.trim() : selModel;
+
+            const payload = {
+                name: document.getElementById('ccrName').value.trim(),
+                ip_address: document.getElementById('ccrIp').value.trim(),
+                model: model,
+                role: document.getElementById('ccrRole').value.trim(),
+                total_ports: parseInt(document.getElementById('ccrTotalPorts').value, 10) || 16,
+                os_platform: document.getElementById('ccrOsPlatform').value.trim(),
+                management_port: parseInt(document.getElementById('ccrMgmtPort').value, 10) || 8291,
+                snmp_community: document.getElementById('ccrSnmpCommunity').value.trim(),
+                cpu_specs: document.getElementById('ccrCpuSpecs').value.trim(),
+                ram_specs: document.getElementById('ccrRamSpecs').value.trim(),
+                serial_number: document.getElementById('ccrSerial').value.trim(),
+                location: document.getElementById('ccrLocation').value.trim(),
+                site: document.getElementById('ccrSite').value.trim(),
+                status: document.getElementById('ccrStatus').value,
+                description: document.getElementById('ccrDescription').value.trim()
+            };
+
+            const btnSave = document.getElementById('btnSaveCCR');
+            const orig = btnSave.innerHTML;
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+            try {
+                const url = id ? `/api/network/mikrotik-ccr/${id}` : '/api/network/mikrotik-ccr';
+                const method = id ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (typeof Toast !== 'undefined') Toast.success(`MikroTik CCR ${id ? 'updated' : 'registered'} successfully`);
+                    const modalEl = document.getElementById('ccrModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+                    await loadMikrotikCCRs();
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error(data.error || 'Failed to save MikroTik CCR');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Network error saving MikroTik CCR');
+            } finally {
+                btnSave.disabled = false;
+                btnSave.innerHTML = orig;
+            }
+        }
+
+        async function deleteCCR(id, name) {
+            if (!confirm(`Are you sure you want to delete MikroTik CCR "${name}"?\nThis action cannot be undone.`)) return;
+
+            try {
+                const res = await fetch(`/api/network/mikrotik-ccr/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (typeof Toast !== 'undefined') Toast.success(data.message || 'MikroTik CCR deleted successfully');
+                    await loadMikrotikCCRs();
+                } else {
+                    if (typeof Toast !== 'undefined') Toast.error(data.error || 'Failed to delete MikroTik CCR');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof Toast !== 'undefined') Toast.error('Error deleting MikroTik CCR');
+            }
+        }
+    </script>
+</body>
+
+</html>

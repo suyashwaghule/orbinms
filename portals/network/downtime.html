@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Downtime Logs - Joitex Fiber</title>
+    <!-- Joitex Fiber Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -1.5rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #e5e7eb;
+        }
+
+        .timeline-marker.critical {
+            background: #ef4444;
+            box-shadow: 0 0 0 2px #ef4444;
+        }
+
+        .timeline-marker.major {
+            background: #f59e0b;
+            box-shadow: 0 0 0 2px #f59e0b;
+        }
+
+        .timeline-marker.minor {
+            background: #3b82f6;
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+
+        .timeline-marker.resolved {
+            background: #22c55e;
+            box-shadow: 0 0 0 2px #22c55e;
+        }
+
+        .downtime-card {
+            border-left: 4px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+        .downtime-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .downtime-card.critical {
+            border-left-color: #ef4444;
+            background: linear-gradient(90deg, #fef2f2 0%, white 100%);
+        }
+
+        .downtime-card.major {
+            border-left-color: #f59e0b;
+            background: linear-gradient(90deg, #fffbeb 0%, white 100%);
+        }
+
+        .downtime-card.minor {
+            border-left-color: #3b82f6;
+            background: linear-gradient(90deg, #eff6ff 0%, white 100%);
+        }
+    </style>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
+                <span>Joitex Fiber</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Network</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i
+                                class="bi bi-speedometer2"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i
+                                class="bi bi-hdd-network"></i><span>OLT Details</span></a></li>
+
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i
+                                class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i
+                                class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i
+                                class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i
+                                class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i
+                                class="bi bi-diagram-3"></i><span>IP Management</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i
+                                class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link active"><i
+                                class="bi bi-exclamation-triangle"></i><span>Downtime Logs</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Services</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i
+                                class="bi bi-cloud-check"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i
+                                class="bi bi-sliders text-danger"></i><span>Notification Policy</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item active">Downtime Logs</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">
+                            NA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">Network Admin</div>
+                            <div class="user-role">Network Admin</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i
+                                    class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="content-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="content-title">Downtime & Outage Logs</h1>
+                        <p class="content-subtitle">Track network incidents and service disruptions</p>
+                    </div>
+                    <button class="btn btn-network" data-bs-toggle="modal" data-bs-target="#logDowntimeModal">
+                        <i class="bi bi-plus-circle me-2"></i>Log Downtime
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Active Incidents</p>
+                                    <h3 class="mb-0 text-danger" id="activeIncidentsCount">0</h3>
+                                </div>
+                                <div class="stat-icon bg-danger">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Total Incidents</p>
+                                    <h3 class="mb-0" id="totalIncidentsCount">0</h3>
+                                    <small class="text-muted">all time</small>
+                                </div>
+                                <div class="stat-icon bg-warning">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Uptime (Realtime)</p>
+                                    <h3 class="mb-0 text-success">-</h3>
+                                </div>
+                                <div class="stat-icon bg-success">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p class="text-muted mb-1">Reports Today</p>
+                                    <h3 class="mb-0 text-info" id="alertsTodayCount">0</h3>
+                                </div>
+                                <div class="stat-icon bg-info">
+                                    <i class="bi bi-bell"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Incidents -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0" id="activeIncidentsHeader"><i class="bi bi-exclamation-triangle me-2"></i>Active
+                        Incidents</h5>
+                </div>
+                <div class="card-body" id="activeIncidentsList">
+                    <div class="text-center p-4 text-muted">Loading active incidents...</div>
+                </div>
+            </div>
+
+            <!-- Recent Incidents -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">All Incident History</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Incident ID</th>
+                                    <th>Severity</th>
+                                    <th>Title/Description</th>
+                                    <th>Device</th>
+                                    <th>Started</th>
+                                    <th>Resolved</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incidentsTbody">
+                                <tr>
+                                    <td colspan="9" class="text-center p-4">Loading history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p class="mb-0">&copy; 2025 Joitex Fiber. All rights reserved. | Version 1.0.0</p>
+        </footer>
+    </div>
+
+    <!-- Log Downtime Modal -->
+    <div class="modal fade" id="logDowntimeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form id="logDowntimeForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Log Downtime Incident</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Incident Title</label>
+                                <input type="text" class="form-control" name="title"
+                                    placeholder="e.g., OLT-MH-003 Complete Outage" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Severity</label>
+                                <select class="form-select" name="severity" required>
+                                    <option value="minor">Minor</option>
+                                    <option value="major">Major</option>
+                                    <option value="critical">Critical</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Affected Device/OLT</label>
+                                <select class="form-select" name="device_name" id="deviceSelector" required>
+                                    <option value="">Select Device</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Affected Customers</label>
+                                <input type="number" class="form-control" name="affected_count" value="0">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" rows="3" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-network">Log Incident</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        auth.protectPage(['network']);
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const user = auth.getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.name;
+                const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.querySelector('.user-avatar').textContent = initials;
+            }
+
+            await loadStats();
+            await loadIncidents();
+            await loadDevices();
+
+            document.getElementById('logDowntimeForm').addEventListener('submit', handleLogIncident);
+        });
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/network/stats', {
+                    headers: { 'Authorization': `Bearer ${auth.token}` }
+                });
+                const data = await res.json();
+                const activeCount = data?.kpi?.active_incidents ?? 0;
+                const alertsCount = data?.kpi?.alerts_today ?? 0;
+                const elActive = document.getElementById('activeIncidentsCount');
+                const elAlerts = document.getElementById('alertsTodayCount');
+                if (elActive) elActive.textContent = activeCount;
+                if (elAlerts) elAlerts.textContent = alertsCount;
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadDevices() {
+            try {
+                const res = await fetch('/api/network/olts', {
+                    headers: { 'Authorization': `Bearer ${auth.token}` }
+                });
+                const data = await res.json();
+                const olts = Array.isArray(data) ? data : (data.items || data.olts || []);
+                const select = document.getElementById('deviceSelector');
+                if (select) {
+                    select.innerHTML = '<option value="">Select Device</option>' +
+                        olts.map(o => `<option value="${o.name || o.ip_address}">${o.name || o.ip_address} (${o.location || 'Core'})</option>`).join('');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        let incidentsCache = [];
+        let socket = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Real-time WebSockets
+            try {
+                if (typeof initSocketIO === 'function') {
+                    socket = initSocketIO(() => console.log('Downtime WebSockets Connected'));
+                } else if (typeof io !== 'undefined') {
+                    socket = io(window.location.origin, {
+                        transports: ['polling', 'websocket'],
+                        reconnection: true,
+                        reconnectionAttempts: 5,
+                        reconnectionDelay: 3000,
+                        timeout: 10000
+                    });
+                }
+                if (socket) {
+                    socket.on('connect', () => console.log('Downtime WebSockets Connected'));
+                    socket.on('connect_error', (err) => console.warn('Downtime Socket.IO notice (will retry):', err && err.message ? err.message : err));
+                    socket.on('new_alarm', (alarm) => {
+                        console.log('Live Incident Ingested:', alarm);
+                        if (typeof Toast !== 'undefined' && Toast.warning) {
+                            Toast.warning(`[INCIDENT ALERT] ${alarm.message || 'New network incident'}`);
+                        }
+                        loadIncidents();
+                        loadStats();
+                    });
+                    socket.on('alarm_resolved', () => {
+                        loadIncidents();
+                        loadStats();
+                    });
+                }
+            } catch (sockErr) {
+                console.warn('SocketIO warning:', sockErr);
+            }
+        });
+
+        async function loadIncidents() {
+            try {
+                const token = auth.token;
+                const res = await fetch('/api/network/incidents', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const incidents = Array.isArray(data) ? data : (data.items || data.incidents || []);
+                incidentsCache = incidents;
+
+                const elTotal = document.getElementById('totalIncidentsCount');
+                if (elTotal) elTotal.textContent = incidents.length;
+
+                // Active Incidents Render
+                const activeContainer = document.getElementById('activeIncidentsList');
+                const activeHeader = document.getElementById('activeIncidentsHeader');
+
+                const activeOnes = incidents.filter(i => i.status !== 'resolved');
+                activeHeader.innerHTML = `<i class="bi bi-shield-exclamation me-2 text-danger"></i>Active Incidents (${activeOnes.length})`;
+
+                if (activeOnes.length === 0) {
+                    activeContainer.innerHTML = '<div class="alert alert-success mb-0 text-center py-3 border-slate-200"><i class="bi bi-check2-circle me-1 text-success"></i>No active incidents. Network infrastructure is operating normally.</div>';
+                } else {
+                    activeContainer.innerHTML = activeOnes.map(i => {
+                        const sev = (i.severity || 'minor').toLowerCase();
+                        let pillClass = 'status-pill-neutral';
+                        if (sev === 'critical') pillClass = 'status-pill-danger';
+                        else if (sev === 'major') pillClass = 'status-pill-warning';
+
+                        return `
+                        <div class="card mb-3 border border-slate-200 shadow-sm bg-white p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap gap-2">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="status-pill ${pillClass}">
+                                            <span class="status-dot"></span>${sev.toUpperCase()}
+                                        </span>
+                                        <h5 class="mb-0 fw-bold text-slate-900">${i.title}</h5>
+                                    </div>
+                                    <span class="text-xs text-muted font-monospace">${i.incident_number}</span>
+                                </div>
+                                <span class="status-pill status-pill-danger">
+                                    <span class="status-dot"></span>ACTIVE
+                                </span>
+                            </div>
+                            <div class="row g-2 mb-2 small text-muted">
+                                <div class="col-md-4">
+                                    <span>Started:</span> <strong class="text-slate-900 font-monospace">${formatDateTime(i.started_at)}</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <span>Device:</span> <strong class="text-slate-900">${i.device_name || 'N/A'}</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <span>Affected Subscribers:</span> <strong class="text-slate-900 font-monospace">${i.affected_count || 0}</strong>
+                                </div>
+                            </div>
+                            <p class="mb-3 text-slate-600 small">${i.description}</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-corporate" onclick="viewIncident(${i.id})">
+                                    <i class="bi bi-eye me-1"></i>Inspect Details
+                                </button>
+                                <button class="btn btn-sm btn-corporate" onclick="resolveIncident(${i.id})">
+                                    <i class="bi bi-check2-circle me-1 text-success"></i>Mark Resolved
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    }).join('');
+                }
+
+                // Recent Table
+                const tbody = document.getElementById('incidentsTbody');
+                if (tbody) {
+                    tbody.innerHTML = incidents.map(i => {
+                        const sev = (i.severity || 'minor').toLowerCase();
+                        let pillClass = 'status-pill-neutral';
+                        if (sev === 'critical') pillClass = 'status-pill-danger';
+                        else if (sev === 'major') pillClass = 'status-pill-warning';
+
+                        const isResolved = i.status === 'resolved';
+
+                        return `
+                        <tr>
+                            <td><code class="font-mono text-slate-900">${i.incident_number}</code></td>
+                            <td><span class="status-pill ${pillClass}"><span class="status-dot"></span>${sev.toUpperCase()}</span></td>
+                            <td>
+                                <strong class="text-slate-900">${i.title}</strong>
+                                <small class="text-muted d-block text-truncate" style="max-width: 250px;">${i.description}</small>
+                            </td>
+                            <td><strong>${i.device_name || '-'}</strong></td>
+                            <td class="font-monospace small">${formatDate(i.started_at)}</td>
+                            <td class="font-monospace small">${i.resolved_at ? formatDate(i.resolved_at) : '-'}</td>
+                            <td class="font-monospace small">${i.duration || '-'}</td>
+                            <td>
+                                <span class="status-pill ${isResolved ? 'status-pill-success' : 'status-pill-danger'}">
+                                    <span class="status-dot"></span>${isResolved ? 'Resolved' : 'Active'}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-corporate" title="Inspect Details" onclick="viewIncident(${i.id})">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    ${!isResolved ? `
+                                    <button class="btn btn-sm btn-outline-success" title="Resolve" onclick="resolveIncident(${i.id})">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                     `;
+                    }).join('');
+                }
+
+            } catch (e) { console.error(e); }
+        }
+
+        async function handleLogIncident(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            data.affected_count = parseInt(data.affected_count) || 0;
+
+            try {
+                const res = await fetch('/api/network/incidents', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${auth.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    Toast.success('Incident logged successfully');
+                    bootstrap.Modal.getInstance(document.getElementById('logDowntimeModal')).hide();
+                    e.target.reset();
+                    loadIncidents();
+                    loadStats();
+                } else {
+                    const err = await res.json();
+                    Toast.error(err.message || 'Failed to log incident');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function resolveIncident(id) {
+            if (confirm('Mark this incident as resolved?')) {
+                try {
+                    const res = await fetch(`/api/network/incidents/${id}/resolve`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${auth.token}` }
+                    });
+                    if (res.ok) {
+                        Toast.success('Incident resolved successfully');
+                        loadIncidents();
+                        loadStats();
+                    } else {
+                        Toast.error('Failed to resolve incident');
+                    }
+                } catch (e) { console.error(e); }
+            }
+        }
+
+        function viewIncident(id) {
+            const inc = incidentsCache.find(i => String(i.id) === String(id));
+            if (!inc) {
+                Toast.error('Incident details not found');
+                return;
+            }
+
+            document.getElementById('vIncNumber').textContent = inc.incident_number;
+            document.getElementById('vIncTitle').textContent = inc.title;
+            document.getElementById('vIncDevice').textContent = inc.device_name || 'Core Network';
+            document.getElementById('vIncSeverity').textContent = (inc.severity || 'minor').toUpperCase();
+            document.getElementById('vIncStatus').textContent = (inc.status || 'active').toUpperCase();
+            document.getElementById('vIncAffected').textContent = inc.affected_count || 0;
+            document.getElementById('vIncStarted').textContent = formatDateTime(inc.started_at);
+            document.getElementById('vIncResolved').textContent = inc.resolved_at ? formatDateTime(inc.resolved_at) : 'Pending Resolution';
+            document.getElementById('vIncDesc').textContent = inc.description || 'No description provided';
+            document.getElementById('vIncRootCause').textContent = inc.root_cause || 'Root cause investigation ongoing';
+
+            const modal = new bootstrap.Modal(document.getElementById('viewIncidentModal'));
+            modal.show();
+        }
+    </script>
+
+    <!-- Modal: View Incident Details -->
+    <div class="modal fade" id="viewIncidentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-shield-exclamation me-2 text-slate-900"></i>Incident Technical Diagnostics</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Incident Reference</label>
+                            <div class="fw-bold font-monospace text-slate-900 fs-6" id="vIncNumber">-</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Affected Device / Segment</label>
+                            <div class="fw-bold text-slate-900" id="vIncDevice">-</div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Incident Summary</label>
+                            <div class="fw-semibold text-slate-900 fs-6" id="vIncTitle">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Severity Level</label>
+                            <div class="fw-bold text-danger font-monospace" id="vIncSeverity">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Operational Status</label>
+                            <div class="fw-bold font-monospace" id="vIncStatus">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Affected Subscribers</label>
+                            <div class="fw-bold font-monospace text-slate-900" id="vIncAffected">0</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Started At</label>
+                            <div class="small font-monospace text-slate-600" id="vIncStarted">-</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Resolved At</label>
+                            <div class="small font-monospace text-slate-600" id="vIncResolved">-</div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Incident Narrative & Impact</label>
+                            <div class="p-2.5 bg-light rounded border small text-slate-700 font-monospace" id="vIncDesc">-</div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="text-xs text-muted text-uppercase fw-bold">Root Cause Analysis</label>
+                            <div class="p-2.5 bg-light rounded border small text-slate-700" id="vIncRootCause">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

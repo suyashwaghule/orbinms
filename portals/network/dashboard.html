@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOC Command Center | Joitex Fiber IVM</title>
+    <!-- Modern Tech Fonts: Plus Jakarta Sans, Geist, Geist Mono, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Socket.IO Client -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <!-- Base Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    
+    <style>
+        /* ==========================================================================
+           NOC COMMAND CENTER — MINIMALIST NON-TRADITIONAL HUD STYLES
+           ========================================================================== */
+        :root {
+            --noc-bg-base: #f8fafc;
+            --noc-card-bg: #ffffff;
+            --noc-card-border: #e2e8f0;
+            --noc-card-hover: #f1f5f9;
+            --noc-text-primary: #0f172a;
+            --noc-text-secondary: #64748b;
+            --noc-text-muted: #94a3b8;
+            --noc-accent-red: #fc012e;
+            --noc-accent-emerald: #10b981;
+            --noc-accent-amber: #f59e0b;
+            --noc-accent-blue: #3b82f6;
+            --noc-hud-glow: rgba(252, 1, 46, 0.08);
+            --noc-radius: 10px;
+        }
+
+        [data-theme="dark"] {
+            --noc-bg-base: #0a122c;
+            --noc-card-bg: #111d44;
+            --noc-card-border: rgba(147, 197, 253, 0.14);
+            --noc-card-hover: #162557;
+            --noc-text-primary: #f8fafc;
+            --noc-text-secondary: #93c5fd;
+            --noc-text-muted: #7998c4;
+            --noc-hud-glow: rgba(56, 189, 248, 0.15);
+        }
+
+        body[data-portal="network"] {
+            background-color: var(--noc-bg-base) !important;
+            font-family: 'Geist', 'Inter', -apple-system, sans-serif;
+            color: var(--noc-text-primary);
+            overflow-x: hidden;
+        }
+
+        .font-mono-tech {
+            font-family: 'Geist Mono', 'JetBrains Mono', monospace !important;
+        }
+
+        /* --------------------------------------------------------------------------
+           Modern Minimal Sidebar
+           -------------------------------------------------------------------------- */
+        .sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+            width: 240px;
+            z-index: 1020;
+        }
+        [data-theme="dark"] .sidebar {
+            background: linear-gradient(180deg, #0d193d 0%, #09122a 100%) !important;
+            border-right: 1px solid rgba(147, 197, 253, 0.14) !important;
+        }
+        .sidebar .brand {
+            padding: 1rem 1.15rem !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+        [data-theme="dark"] .sidebar .brand {
+            border-bottom-color: rgba(147, 197, 253, 0.14) !important;
+        }
+        .sidebar-brand-emblem {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #fc012e, #b91c1c);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px rgba(252, 1, 46, 0.3);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+        }
+        [data-theme="dark"] .sidebar-brand-title {
+            color: #f8fafc;
+        }
+        .sidebar-brand-sub {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+        }
+        .sidebar .nav-section-title {
+            font-size: 0.62rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1px !important;
+            color: #94a3b8 !important;
+            padding: 0.75rem 1rem 0.2rem 1rem !important;
+        }
+        .sidebar .nav-link {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.7rem !important;
+            padding: 0.45rem 0.8rem !important;
+            margin: 2px 8px !important;
+            border-radius: 6px !important;
+            font-size: 0.82rem !important;
+            font-weight: 500 !important;
+            color: #475569 !important;
+            transition: all 0.15s ease !important;
+        }
+        [data-theme="dark"] .sidebar .nav-link {
+            color: #94a3b8 !important;
+        }
+        .sidebar .nav-link i {
+            font-size: 0.95rem !important;
+            color: #64748b !important;
+        }
+        .sidebar .nav-link:hover {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+        [data-theme="dark"] .sidebar .nav-link:hover {
+            background: #172338 !important;
+            color: #f8fafc !important;
+        }
+        .sidebar .nav-link.active {
+            background: #0f172a !important;
+            color: #ffffff !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="dark"] .sidebar .nav-link.active {
+            background: #fc012e !important;
+            color: #ffffff !important;
+        }
+        .sidebar .nav-link.active i {
+            color: #ffffff !important;
+        }
+
+        /* --------------------------------------------------------------------------
+           Main Content & Command Header
+           -------------------------------------------------------------------------- */
+        .main-content {
+            margin-left: 240px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--noc-bg-base);
+        }
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); position: fixed; }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        .noc-topbar {
+            height: 56px;
+            background: var(--noc-card-bg);
+            border-bottom: 1px solid var(--noc-card-border);
+            padding: 0 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1010;
+        }
+
+        /* Dynamic Status Beacon */
+        .status-beacon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+        .status-beacon-pill.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.25);
+        }
+        .status-beacon-pill.danger {
+            background: rgba(252, 1, 46, 0.1);
+            color: #fc012e;
+            border-color: rgba(252, 1, 46, 0.25);
+        }
+        .status-beacon-pill.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.25);
+        }
+
+        .status-dot-pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+            box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+            animation: beacon-pulse 2s infinite;
+        }
+        @keyframes beacon-pulse {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+            70% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Omnibar Spotlight Search Input */
+        .noc-omnibar-box {
+            position: relative;
+            flex: 1;
+            max-width: 520px;
+        }
+        .noc-omnibar-input {
+            width: 100%;
+            height: 36px;
+            background: var(--noc-bg-base);
+            border: 1px solid var(--noc-card-border);
+            border-radius: 8px;
+            padding: 0 2.2rem 0 2.2rem;
+            font-size: 0.8rem;
+            font-family: 'Geist Mono', monospace;
+            color: var(--noc-text-primary);
+            transition: all 0.18s ease;
+        }
+        .noc-omnibar-input:focus {
+            outline: none;
+            border-color: var(--noc-accent-red);
+            background: var(--noc-card-bg);
+            box-shadow: 0 0 0 3px rgba(252, 1, 46, 0.12);
+        }
+        .noc-omnibar-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--noc-text-muted);
+            font-size: 0.82rem;
+            pointer-events: none;
+        }
+        .noc-omnibar-shortcut {
+            position: absolute;
+            right: 0.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.65rem;
+            color: var(--noc-text-muted);
+            border: 1px solid var(--noc-card-border);
+            padding: 1px 4px;
+            border-radius: 4px;
+            background: var(--noc-card-bg);
+            pointer-events: none;
+        }
+
+        /* Live Spotlight Results Dropdown */
+        .noc-spotlight-results {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: var(--noc-card-bg);
+            border: 1px solid var(--noc-card-border);
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+            z-index: 1060;
+            max-height: 440px;
+            overflow-y: auto;
+            display: none;
+            padding: 0.5rem;
+        }
+
+        /* Action Buttons */
+        .noc-action-btn {
+            height: 34px;
+            padding: 0 0.75rem;
+            border-radius: 7px;
+            border: 1px solid var(--noc-card-border);
+            background: var(--noc-card-bg);
+            color: var(--noc-text-secondary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .noc-action-btn:hover {
+            background: var(--noc-card-hover);
+            color: var(--noc-text-primary);
+            border-color: #cbd5e1;
+        }
+        [data-theme="dark"] .noc-action-btn:hover {
+            border-color: #334155;
+        }
+
+        /* --------------------------------------------------------------------------
+           HUD METRICS STRIP (Minimalist Non-Traditional Bento Bar)
+           -------------------------------------------------------------------------- */
+        .noc-hud-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+        }
+        @media (max-width: 991.98px) {
+            .noc-hud-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 575.98px) {
+            .noc-hud-grid { grid-template-columns: 1fr; }
+        }
+
+        .noc-hud-cell {
+            background: var(--noc-card-bg);
+            border: 1px solid var(--noc-card-border);
+            border-radius: var(--noc-radius);
+            padding: 0.65rem 0.9rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .noc-hud-cell:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+        }
+        .noc-hud-cell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.25rem;
+        }
+        .noc-hud-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--noc-text-muted);
+        }
+        .noc-hud-val {
+            font-size: 1.45rem;
+            font-weight: 800;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--noc-text-primary);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        .noc-hud-val small {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--noc-text-muted);
+            margin-left: 2px;
+        }
+        .noc-hud-meta {
+            font-size: 0.68rem;
+            color: var(--noc-text-secondary);
+            margin-top: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Micro Progress Line */
+        .noc-micro-track {
+            height: 4px;
+            border-radius: 9999px;
+            background: var(--noc-card-border);
+            overflow: hidden;
+            display: flex;
+            margin-top: 0.35rem;
+        }
+        .noc-micro-seg-green { background: #10b981; }
+        .noc-micro-seg-red { background: #ef4444; }
+        .noc-micro-seg-amber { background: #f59e0b; }
+
+        /* --------------------------------------------------------------------------
+           ASYMMETRIC COMMAND MATRIX (Bento Operations Deck)
+           -------------------------------------------------------------------------- */
+        .noc-ops-matrix {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 0.75rem;
+            align-items: start;
+        }
+        @media (max-width: 1199.98px) {
+            .noc-ops-matrix { grid-template-columns: 1fr; }
+        }
+
+        .noc-panel {
+            background: var(--noc-card-bg);
+            border: 1px solid var(--noc-card-border);
+            border-radius: var(--noc-radius);
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .noc-panel-head {
+            padding: 0.55rem 0.85rem;
+            border-bottom: 1px solid var(--noc-card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.4);
+        }
+        [data-theme="dark"] .noc-panel-head {
+            background: rgba(22, 37, 87, 0.7);
+        }
+        .noc-panel-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--noc-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* --------------------------------------------------------------------------
+           INCIDENT RADAR STREAM (Zero Text Clutter, High Signal)
+           -------------------------------------------------------------------------- */
+        .incident-stream-wrap {
+            max-height: 190px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+        .incident-chip-row {
+            padding: 0.4rem 0.75rem;
+            border-bottom: 1px solid var(--noc-card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+            transition: background 0.12s ease;
+        }
+        .incident-chip-row:last-child {
+            border-bottom: none;
+        }
+        .incident-chip-row:hover {
+            background: var(--noc-card-hover);
+        }
+        .incident-tag-pwr {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: 'Geist Mono', monospace;
+            flex-shrink: 0;
+        }
+        .incident-tag-outage {
+            background: rgba(245, 158, 11, 0.12);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: 'Geist Mono', monospace;
+            flex-shrink: 0;
+        }
+
+        /* --------------------------------------------------------------------------
+           ATTENTION DEVICE MATRIX (Nodes Needing Triage)
+           -------------------------------------------------------------------------- */
+        .device-filter-pill {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            border: 1px solid var(--noc-card-border);
+            background: transparent;
+            color: var(--noc-text-secondary);
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .device-filter-pill:hover,
+        .device-filter-pill.active {
+            background: var(--noc-text-primary);
+            color: #ffffff;
+            border-color: var(--noc-text-primary);
+        }
+        [data-theme="dark"] .device-filter-pill:hover,
+        [data-theme="dark"] .device-filter-pill.active {
+            background: #fc012e;
+            border-color: #fc012e;
+            color: #ffffff;
+        }
+
+        /* Hardware Matrix Grid (Non-Traditional Card Tiles) */
+        .hardware-node-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 0.55rem;
+            padding: 0.65rem;
+        }
+        .hardware-node-card {
+            background: var(--noc-card-bg);
+            border: 1px solid var(--noc-card-border);
+            border-radius: 8px;
+            padding: 0.65rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+        .hardware-node-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        [data-theme="dark"] .hardware-node-card:hover {
+            border-color: #334155;
+            background: var(--noc-card-hover);
+        }
+        .hardware-node-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            margin-bottom: 0.35rem;
+        }
+        .hardware-node-title {
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: var(--noc-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hardware-node-ip {
+            font-size: 0.72rem;
+            font-family: 'Geist Mono', monospace;
+            color: var(--noc-text-secondary);
+        }
+        .hardware-node-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            padding-top: 0.4rem;
+            border-top: 1px solid var(--noc-card-border);
+            font-size: 0.7rem;
+        }
+
+        /* --------------------------------------------------------------------------
+           OPTICAL SENTINEL & TELEMETRY LISTS
+           -------------------------------------------------------------------------- */
+        .sentinel-row {
+            padding: 0.45rem 0.75rem;
+            border-bottom: 1px solid var(--noc-card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.74rem;
+        }
+        .sentinel-row:last-child {
+            border-bottom: none;
+        }
+        .sentinel-row:hover {
+            background: var(--noc-card-hover);
+        }
+        .opt-dbm-pill {
+            font-family: 'Geist Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .opt-dbm-pill.danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+        .opt-dbm-pill.warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        /* --------------------------------------------------------------------------
+           IPAM CAPACITY MINI TRACKS
+           -------------------------------------------------------------------------- */
+        .ipam-track-row {
+            padding: 0.45rem 0.75rem;
+            border-bottom: 1px solid var(--noc-card-border);
+        }
+        .ipam-track-row:last-child {
+            border-bottom: none;
+        }
+
+        /* --------------------------------------------------------------------------
+           COMPACT FOOTER
+           -------------------------------------------------------------------------- */
+        .noc-footer {
+            height: 38px;
+            background: var(--noc-card-bg);
+            border-top: 1px solid var(--noc-card-border);
+            padding: 0 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: var(--noc-text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body data-theme="light" data-portal="network">
+
+    <!-- Minimalist Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="sidebar-brand-emblem">
+                <i class="bi bi-broadcast"></i>
+            </div>
+            <div class="brand-text">
+                <div class="sidebar-brand-title">Joitex Fiber</div>
+                <div class="sidebar-brand-sub">NOC OPERATIONS</div>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Operations</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link active">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>NOC Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="olt-details.html" class="nav-link">
+                            <i class="bi bi-hdd-network"></i>
+                            <span>OLT Management</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="switches.html" class="nav-link">
+                            <i class="bi bi-hdd-stack"></i>
+                            <span>Switches</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="mikrotik-ccr.html" class="nav-link">
+                            <i class="bi bi-router"></i>
+                            <span>MikroTik CCR</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="servers.html" class="nav-link">
+                            <i class="bi bi-server"></i>
+                            <span>Servers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="leased-lines.html" class="nav-link">
+                            <i class="bi bi-broadcast-pin"></i>
+                            <span>Leased Lines</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="ip-management.html" class="nav-link">
+                            <i class="bi bi-diagram-3"></i>
+                            <span>IPAM &amp; Subnets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gis-map.html" class="nav-link">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>GIS &amp; Fiber Map</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="downtime.html" class="nav-link">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>Downtime &amp; Logs</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a href="services.html" class="nav-link">
+                            <i class="bi bi-cpu"></i>
+                            <span>External Services</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="notifications.html" class="nav-link">
+                            <i class="bi bi-sliders text-danger"></i>
+                            <span>Notification Policy</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Command Deck -->
+    <div class="main-content">
+        <!-- Minimal Command Topbar -->
+        <header class="noc-topbar">
+            <!-- Left: Beacon Status & Mobile Menu Toggle -->
+            <div class="d-flex align-items-center gap-2.5">
+                <button class="btn btn-sm d-lg-none p-1 text-muted" onclick="document.querySelector('.sidebar').classList.toggle('show')">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div class="status-beacon-pill active" id="nocEngineBeacon">
+                    <span class="status-dot-pulse"></span>
+                    <span id="nocEngineText">NOC LIVE</span>
+                </div>
+                <span class="text-muted d-none d-md-inline" style="font-size: 0.75rem;">/</span>
+                <span class="fw-bold d-none d-md-inline text-truncate" style="font-size: 0.82rem; letter-spacing: -0.01em;">Operations Command</span>
+            </div>
+
+            <!-- Center: Omnibar Spotlight Search (No fluff, clean instant hardware search) -->
+            <div class="noc-omnibar-box">
+                <i class="bi bi-search noc-omnibar-icon"></i>
+                <input type="text" id="dashboardMacSearchInput" class="noc-omnibar-input" placeholder="Search MAC, Serial, ONU ID, IP, or Port..." oninput="handleDashboardMacSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerImmediateDashboardMacSearch();} else if(event.key==='Escape'){clearDashboardMacSearch();}" autocomplete="off">
+                <span class="noc-omnibar-shortcut d-none d-sm-inline">Esc</span>
+                
+                <!-- Live Spotlight Results Floating Overlay -->
+                <div id="dashboardMacSearchResults" class="noc-spotlight-results"></div>
+            </div>
+
+            <!-- Right: Actions & Profile -->
+            <div class="d-flex align-items-center gap-2">
+                <div id="liveIstClock" class="d-none d-xl-flex align-items-center gap-1.5 px-2 py-1 rounded-2 border" style="font-size: 0.72rem; font-family: 'Geist Mono', monospace; color: var(--noc-text-secondary); background: var(--noc-bg-base);">
+                    <i class="bi bi-clock text-muted"></i>
+                    <span id="liveIstClockText">IST ...</span>
+                </div>
+                
+                <button class="noc-action-btn" onclick="triggerParallelPing()" title="Sweep Ping All Nodes">
+                    <i class="bi bi-broadcast text-danger"></i>
+                    <span class="d-none d-md-inline">Ping All</span>
+                </button>
+
+                <a href="olt-details.html" class="noc-action-btn" title="Open OLT Fleet">
+                    <i class="bi bi-hdd-network"></i>
+                    <span class="d-none d-sm-inline">Fleet</span>
+                </a>
+
+                <button class="noc-action-btn px-2" onclick="refreshDashboard()" title="Instant Sync">
+                    <i class="bi bi-arrow-repeat" id="refreshSpinIcon"></i>
+                </button>
+
+                <button class="noc-action-btn px-2" id="themeToggle" onclick="ThemeManager.toggle()" title="Toggle Theme">
+                    <i class="bi bi-moon"></i>
+                </button>
+
+                <!-- Profile Dropdown -->
+                <div class="dropdown">
+                    <div class="d-flex align-items-center gap-1.5 ps-1 cursor-pointer" data-bs-toggle="dropdown" style="cursor: pointer;">
+                        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.72rem;">NA</div>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1" style="font-size: 0.8rem;">
+                        <li><span class="dropdown-item-text fw-bold" id="userName">System Admin</span></li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li><a class="dropdown-item py-1.5" href="../../select-portal.html"><i class="bi bi-grid me-2"></i>Switch Portal</a></li>
+                        <li><a class="dropdown-item py-1.5 text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Command Dashboard Viewport -->
+        <main class="p-3" style="flex: 1;">
+            
+            <!-- ----------------------------------------------------------------
+                 1. MINIMAL TELEMETRY HUD STRIP (High Signal, Less Text)
+                 ---------------------------------------------------------------- -->
+            <div class="noc-hud-grid">
+                <!-- Fleet Nodes -->
+                <div class="noc-hud-cell">
+                    <div class="noc-hud-cell-top">
+                        <span class="noc-hud-label">Fleet Reachability</span>
+                        <i class="bi bi-hdd-rack text-muted" style="font-size: 0.85rem;"></i>
+                    </div>
+                    <div class="noc-hud-val" id="kpiFleetVal">0 <small>/ 0</small></div>
+                    <div class="noc-micro-track" id="trackFleet">
+                        <div class="noc-micro-seg-green" style="width: 100%;"></div>
+                    </div>
+                    <div class="noc-hud-meta" id="kpiFleetSub">0 OLT · 0 Switch · 0 Router</div>
+                </div>
+
+                <!-- Subscribers (ONUs) -->
+                <div class="noc-hud-cell">
+                    <div class="noc-hud-cell-top">
+                        <span class="noc-hud-label">Subscriber ONUs</span>
+                        <i class="bi bi-router text-muted" style="font-size: 0.85rem;"></i>
+                    </div>
+                    <div class="noc-hud-val" id="kpiOnuVal">0</div>
+                    <div class="noc-micro-track">
+                        <div class="noc-micro-seg-green" id="trackOnuUp" style="width: 80%;"></div>
+                        <div class="noc-micro-seg-red" id="trackOnuDown" style="width: 20%;"></div>
+                    </div>
+                    <div class="noc-hud-meta" id="kpiOnuSub">0 Online · 0 Offline</div>
+                </div>
+
+                <!-- Optical Power Sentinel -->
+                <div class="noc-hud-cell">
+                    <div class="noc-hud-cell-top">
+                        <span class="noc-hud-label">Optical Health</span>
+                        <i class="bi bi-activity text-muted" style="font-size: 0.85rem;"></i>
+                    </div>
+                    <div class="noc-hud-val text-success" id="kpiOptVal">0 <small>NORM</small></div>
+                    <div class="noc-micro-track">
+                        <div class="noc-micro-seg-green" id="trackOptNorm" style="width: 70%;"></div>
+                        <div class="noc-micro-seg-amber" id="trackOptWarn" style="width: 15%;"></div>
+                        <div class="noc-micro-seg-red" id="trackOptCrit" style="width: 15%;"></div>
+                    </div>
+                    <div class="noc-hud-meta" id="kpiOptSub">0 Warn · 0 Critical</div>
+                </div>
+
+                <!-- Critical Incidents & Alarms -->
+                <div class="noc-hud-cell">
+                    <div class="noc-hud-cell-top">
+                        <span class="noc-hud-label">Active Incidents</span>
+                        <i class="bi bi-shield-check text-muted" id="iconAlarmShield" style="font-size: 0.85rem;"></i>
+                    </div>
+                    <div class="noc-hud-val text-danger" id="kpiAlarmVal">0</div>
+                    <div class="noc-micro-track">
+                        <div class="noc-micro-seg-red" id="trackAlarmBar" style="width: 0%;"></div>
+                    </div>
+                    <div class="noc-hud-meta" id="kpiAlarmSub">All Systems Clear</div>
+                </div>
+            </div>
+
+            <!-- ----------------------------------------------------------------
+                 2. ASYMMETRIC COMMAND MATRIX (Bento Operations Deck)
+                 ---------------------------------------------------------------- -->
+            <div class="noc-ops-matrix">
+                
+                <!-- LEFT COLUMN (Primary Triage & Attention Deck) -->
+                <div>
+                    <!-- Active Incident Stream (Shown only when incidents exist, ultra-clean chips) -->
+                    <div class="noc-panel" id="incidentStreamPanel" style="display: none; border-color: rgba(239, 68, 68, 0.4);">
+                        <div class="noc-panel-head" style="background: rgba(239, 68, 68, 0.06);">
+                            <div class="noc-panel-title text-danger">
+                                <span class="status-dot-pulse danger"></span>
+                                <span>Active Incidents (<span id="incidentStreamCount">0</span>)</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1.5">
+                                <button class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;" onclick="filterIncidentStream('ALL')" id="fltIncAll">All</button>
+                                <button class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;" onclick="filterIncidentStream('POWER')" id="fltIncPwr">Power Cuts</button>
+                                <button class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;" onclick="filterIncidentStream('OUTAGE')" id="fltIncOut">Outages</button>
+                                <a href="alerts.html" class="btn btn-xs py-0 px-1.5 btn-danger text-white fw-semibold" style="font-size: 0.65rem;">Alerts Hub</a>
+                            </div>
+                        </div>
+                        <div class="incident-stream-wrap" id="incidentStreamList">
+                            <!-- Populated dynamically with high-density 1-line incident chips -->
+                        </div>
+                    </div>
+
+                    <!-- Attention Nodes Matrix (Down / Degraded Devices) -->
+                    <div class="noc-panel">
+                        <div class="noc-panel-head">
+                            <div class="noc-panel-title">
+                                <i class="bi bi-exclamation-octagon text-danger"></i>
+                                <span>Attention Nodes</span>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-tech px-1.5 py-0.5" id="badgeAttentionCount" style="font-size: 0.65rem;">0</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                <!-- Filter Pills -->
+                                <button class="device-filter-pill active" onclick="setDeviceTypeFilter('ALL', this)">All</button>
+                                <button class="device-filter-pill" onclick="setDeviceTypeFilter('OLT', this)">OLT</button>
+                                <button class="device-filter-pill" onclick="setDeviceTypeFilter('SWITCH', this)">Switch</button>
+                                <button class="device-filter-pill" onclick="setDeviceTypeFilter('ROUTER', this)">Router</button>
+                                <button class="device-filter-pill" onclick="setDeviceTypeFilter('LEASED', this)">Leased</button>
+                                
+                                <!-- View Toggle (Grid / List) -->
+                                <div class="btn-group btn-group-sm ms-1" role="group">
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-1.5 active" id="btnViewGrid" onclick="setAttentionViewMode('GRID')" title="Matrix Grid"><i class="bi bi-grid-fill" style="font-size: 0.68rem;"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary py-0 px-1.5" id="btnViewList" onclick="setAttentionViewMode('LIST')" title="Linear List"><i class="bi bi-list-ul" style="font-size: 0.68rem;"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Search Filter -->
+                        <div class="p-2 border-bottom bg-light-subtle d-flex align-items-center justify-content-between gap-2">
+                            <div class="input-group input-group-sm" style="max-width: 260px;">
+                                <span class="input-group-text bg-transparent border-end-0 py-0 text-muted"><i class="bi bi-search" style="font-size: 0.72rem;"></i></span>
+                                <input type="text" id="attentionSearchInput" class="form-control form-control-sm border-start-0 py-0 font-mono-tech" placeholder="Filter node name, IP..." oninput="renderAttentionNodes()">
+                            </div>
+                            <span class="text-muted font-mono-tech" id="attentionFilteredMeta" style="font-size: 0.68rem;">Showing all nodes</span>
+                        </div>
+
+                        <!-- Node Matrix Container -->
+                        <div id="attentionNodesContainer">
+                            <div class="p-4 text-center text-muted small">
+                                <span class="spinner-border spinner-border-sm text-secondary me-1"></span>
+                                Evaluating hardware reachability...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN (Optical Sentinel, IPAM, Alarms Stream) -->
+                <div>
+                    <!-- Optical Watchdog (Top Problem ONUs & PONs) -->
+                    <div class="noc-panel">
+                        <div class="noc-panel-head">
+                            <div class="noc-panel-title">
+                                <i class="bi bi-reception-4 text-primary"></i>
+                                <span>Optical Watchdog</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <button class="btn btn-xs py-0 px-1.5 btn-outline-secondary fw-semibold active" id="btnOptSubTab" onclick="setOpticalTab('ONUS', this)" style="font-size: 0.65rem;">Problem ONUs</button>
+                                <button class="btn btn-xs py-0 px-1.5 btn-outline-secondary fw-semibold" id="btnOptPonTab" onclick="setOpticalTab('PONS', this)" style="font-size: 0.65rem;">Problem PONs</button>
+                            </div>
+                        </div>
+
+                        <!-- ONUs Sub-deck -->
+                        <div id="opticalOnuList" style="max-height: 220px; overflow-y: auto;">
+                            <div class="p-3 text-center text-muted small">Loading optical telemetry...</div>
+                        </div>
+
+                        <!-- PONs Sub-deck -->
+                        <div id="opticalPonList" style="max-height: 220px; overflow-y: auto; display: none;">
+                            <div class="p-3 text-center text-muted small">Loading PON status...</div>
+                        </div>
+                    </div>
+
+                    <!-- IPAM Subnet Saturation Matrix -->
+                    <div class="noc-panel">
+                        <div class="noc-panel-head">
+                            <div class="noc-panel-title">
+                                <i class="bi bi-diagram-3 text-info"></i>
+                                <span>IPAM Subnets</span>
+                                <span class="badge bg-light text-muted border font-mono-tech px-1.5 py-0.5" id="ipamPoolCount" style="font-size: 0.65rem;">0</span>
+                            </div>
+                            <a href="ip-management.html" class="text-decoration-none text-muted" style="font-size: 0.68rem;">Manage →</a>
+                        </div>
+                        <div id="ipamPoolsList" style="max-height: 180px; overflow-y: auto;">
+                            <div class="p-3 text-center text-muted small">Loading IP pools...</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Event / Alarm Feed -->
+                    <div class="noc-panel">
+                        <div class="noc-panel-head">
+                            <div class="noc-panel-title">
+                                <i class="bi bi-bell text-warning"></i>
+                                <span>Event Feed</span>
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-mono-tech px-1.5 py-0.5" id="alarmEventCount" style="font-size: 0.65rem;">0</span>
+                            </div>
+                        </div>
+                        <div id="alarmsFeedList" style="max-height: 210px; overflow-y: auto;">
+                            <div class="p-3 text-center text-muted small">Loading alarms...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Minimal NOC Footer -->
+        <footer class="noc-footer">
+            <div>&copy; 2026 Joitex Fiber IVM · NOC Command Core v2.4</div>
+            <div class="font-mono-tech">POLL CYCLE: 30s · SNMP ENGINE ONLINE</div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/portal-switcher.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        auth.protectPage(['network', 'admin']);
+
+        let autoRefreshTimer = null;
+        let loadedDevices = [];
+        let loadedLeasedLines = [];
+        let currentAttentionTab = 'ALL';
+        let currentAttentionView = 'GRID'; // 'GRID' or 'LIST'
+        let currentOpticalSubTab = 'ONUS'; // 'ONUS' or 'PONS'
+        let currentIncidentFilter = 'ALL';
+        let rawIncidentsCache = [];
+        let rawOnusCache = [];
+        let rawPonsCache = [];
+        let rawAlarmsCache = [];
+        let rawPoolsCache = [];
+        let socket = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = auth.getCurrentUser();
+            if (user) {
+                const nameEl = document.getElementById('userName');
+                if (nameEl) nameEl.textContent = user.name || 'System Admin';
+            }
+
+            // Keyboard shortcut: Ctrl + K focuses omnibar search
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    const input = document.getElementById('dashboardMacSearchInput');
+                    if (input) { input.focus(); input.select(); }
+                }
+            });
+
+            // Close spotlight on outside click
+            document.addEventListener('click', (e) => {
+                const results = document.getElementById('dashboardMacSearchResults');
+                const input = document.getElementById('dashboardMacSearchInput');
+                if (results && input && !results.contains(e.target) && !input.contains(e.target)) {
+                    results.style.display = 'none';
+                }
+            });
+
+            // Initialize WebSockets
+            initDashboardSockets();
+
+            // Initial Refresh
+            await refreshDashboard();
+
+            // Run initial fleet ping sweep in background so all device statuses are fresh
+            setTimeout(() => { triggerParallelPing(true); }, 800);
+
+            // Periodic sync (30s)
+            autoRefreshTimer = setInterval(refreshDashboard, 30000);
+        });
+
+        function initDashboardSockets() {
+            try {
+                socket = (typeof initSocketIO === 'function')
+                    ? initSocketIO(() => console.log('NOC Sockets Online'))
+                    : (typeof io !== 'undefined' ? io(window.location.origin, {
+                        transports: ['polling', 'websocket'],
+                        reconnection: true,
+                        reconnectionAttempts: 5,
+                        reconnectionDelay: 3000,
+                        timeout: 10000
+                    }) : null);
+
+                if (socket) {
+                    socket.on('mass_outage_alert', () => refreshDashboard());
+                    socket.on('mass_outage_resolved', () => refreshDashboard());
+                    socket.on('olt_down_alert', () => refreshDashboard());
+                    socket.on('device_status_changed', (data) => updateDeviceInMemory(data));
+                    socket.on('device_health_updated', (data) => updateDeviceInMemory(data));
+                    socket.on('new_alarm', () => refreshDashboard());
+                    socket.on('alarm_resolved', () => refreshDashboard());
+                }
+            } catch (err) {
+                console.warn('Socket warning:', err);
+            }
+        }
+
+        function updateDeviceInMemory(data) {
+            if (!data) return;
+            const devId = data.device_id || data.olt_id;
+            const dev = loadedDevices.find(d => d.id === devId);
+            if (dev) {
+                if (data.status) dev.status = data.status;
+                if (data.latency_ms !== undefined) dev.last_response_time_ms = data.latency_ms;
+                renderAttentionNodes();
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // MAIN REFRESH DISPATCHER
+        // ----------------------------------------------------------------------
+        async function refreshDashboard() {
+            const spin = document.getElementById('refreshSpinIcon');
+            if (spin) spin.classList.add('spin-animation');
+
+            try {
+                const headers = {};
+                if (auth && auth.token && auth.token !== 'null') {
+                    headers['Authorization'] = `Bearer ${auth.token}`;
+                }
+                const fetchOpts = { headers, credentials: 'include' };
+
+                const [
+                    sumRes, devRes, leasedRes, servRes, probOnuRes, probPonRes, alarmsRes, ipRes, outagesRes
+                ] = await Promise.allSettled([
+                    fetch('/api/network/summary', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/monitoring/devices?auto_ping=true', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/leased-lines?auto_ping=true', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/monitoring/service-status', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/onus/top-problems', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/pons/top-problems', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/alarms?status=active', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/ipam/pools', fetchOpts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/active-outages', fetchOpts).then(r => r.ok ? r.json() : null)
+                ]);
+
+                // 1. Process Genuine Fleet Summary
+                if (sumRes.status === 'fulfilled' && sumRes.value) {
+                    const s = sumRes.value;
+                    const onlineNodes = s.online_devices !== undefined ? s.online_devices : s.online_olts || 0;
+                    const totalNodes = s.total_devices !== undefined ? s.total_devices : s.total_olts || 0;
+                    
+                    document.getElementById('kpiFleetVal').innerHTML = `${onlineNodes} <small>/ ${totalNodes}</small>`;
+                    document.getElementById('kpiFleetSub').textContent = `${s.total_olts || 0} OLT · ${s.total_switches || 0} Switch · ${s.total_routers || 0} Router`;
+
+                    // Subscribers
+                    const totalOnus = s.total_onus || 0;
+                    const onlineOnus = s.online_onus || 0;
+                    const offlineOnus = s.offline_onus || 0;
+                    document.getElementById('kpiOnuVal').textContent = totalOnus.toLocaleString();
+                    document.getElementById('kpiOnuSub').textContent = `${onlineOnus} Online · ${offlineOnus} Offline`;
+                    if (totalOnus > 0) {
+                        const upPct = Math.round((onlineOnus / totalOnus) * 100);
+                        const downPct = 100 - upPct;
+                        document.getElementById('trackOnuUp').style.width = `${upPct}%`;
+                        document.getElementById('trackOnuDown').style.width = `${downPct}%`;
+                    }
+
+                    // Optical Health
+                    const opt = s.optical_health || { normal: 0, warning: 0, critical: 0 };
+                    document.getElementById('kpiOptVal').innerHTML = `${opt.normal} <small>NORM</small>`;
+                    document.getElementById('kpiOptSub').textContent = `${opt.warning} Warn · ${opt.critical} Crit`;
+                    const totalOpt = (opt.normal + opt.warning + opt.critical) || 1;
+                    document.getElementById('trackOptNorm').style.width = `${Math.round((opt.normal / totalOpt) * 100)}%`;
+                    document.getElementById('trackOptWarn').style.width = `${Math.round((opt.warning / totalOpt) * 100)}%`;
+                    document.getElementById('trackOptCrit').style.width = `${Math.round((opt.critical / totalOpt) * 100)}%`;
+
+                    // Alarms & Incidents
+                    const alarms = s.active_alarms || 0;
+                    document.getElementById('kpiAlarmVal').textContent = alarms;
+                    const alarmSub = document.getElementById('kpiAlarmSub');
+                    const alarmShield = document.getElementById('iconAlarmShield');
+                    const alarmBar = document.getElementById('trackAlarmBar');
+
+                    if (alarms === 0) {
+                        alarmSub.textContent = 'All Systems Clear';
+                        alarmSub.className = 'noc-hud-meta text-success';
+                        if (alarmShield) alarmShield.className = 'bi bi-shield-check text-success';
+                        if (alarmBar) alarmBar.style.width = '0%';
+                    } else {
+                        alarmSub.textContent = `${alarms} Unresolved Events`;
+                        alarmSub.className = 'noc-hud-meta text-danger fw-semibold';
+                        if (alarmShield) alarmShield.className = 'bi bi-exclamation-diamond text-danger';
+                        if (alarmBar) alarmBar.style.width = '100%';
+                    }
+                }
+
+                // 2. Monitoring Engine Status
+                if (servRes.status === 'fulfilled' && servRes.value) {
+                    const st = servRes.value;
+                    const isAct = st.engine_status === 'ACTIVE' || st.scheduler_status === 'RUNNING' || st.service_status === 'RUNNING';
+                    const beaconEl = document.getElementById('nocEngineBeacon');
+                    const textEl = document.getElementById('nocEngineText');
+                    if (beaconEl && textEl) {
+                        beaconEl.className = `status-beacon-pill ${isAct ? 'active' : 'warning'}`;
+                        textEl.textContent = isAct ? 'NOC LIVE' : 'SCHEDULER IDLE';
+                    }
+                }
+
+                // 3. Devices & Leased Lines
+                if (devRes.status === 'fulfilled' && devRes.value) {
+                    loadedDevices = devRes.value.items || [];
+                }
+                if (leasedRes.status === 'fulfilled' && leasedRes.value) {
+                    loadedLeasedLines = leasedRes.value.items || [];
+                }
+
+                // Keep Fleet Reachability KPI in sync with verified hardware endpoints
+                if (loadedDevices.length || loadedLeasedLines.length) {
+                    const totalManaged = loadedDevices.length + loadedLeasedLines.length;
+                    const onlineManaged = loadedDevices.filter(d => (d.status || '').toUpperCase() === 'ONLINE').length +
+                                         loadedLeasedLines.filter(l => (l.status || '').toUpperCase() === 'ONLINE').length;
+                    const fleetValEl = document.getElementById('kpiFleetVal');
+                    if (fleetValEl) {
+                        fleetValEl.innerHTML = `${onlineManaged} <small>/ ${totalManaged}</small>`;
+                    }
+                }
+
+                renderAttentionNodes();
+
+                // 4. Incident Stream
+                if (outagesRes.status === 'fulfilled' && outagesRes.value) {
+                    rawIncidentsCache = outagesRes.value.active_outages || [];
+                    renderIncidentStream();
+                }
+
+                // 5. Optical Watchdog
+                if (probOnuRes.status === 'fulfilled' && probOnuRes.value) {
+                    rawOnusCache = probOnuRes.value || [];
+                    renderOpticalOnus();
+                }
+                if (probPonRes.status === 'fulfilled' && probPonRes.value) {
+                    rawPonsCache = probPonRes.value || [];
+                    renderOpticalPons();
+                }
+
+                // 6. IPAM Pools
+                if (ipRes.status === 'fulfilled' && ipRes.value) {
+                    rawPoolsCache = ipRes.value || [];
+                    renderIpamPools();
+                }
+
+                // 7. Event Alarms Stream
+                if (alarmsRes.status === 'fulfilled' && alarmsRes.value) {
+                    rawAlarmsCache = alarmsRes.value || [];
+                    renderAlarmsFeed();
+                }
+
+            } catch (err) {
+                console.error('NOC Refresh Error:', err);
+            } finally {
+                if (spin) spin.classList.remove('spin-animation');
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // INCIDENT RADAR STREAM (Zero Fluff, Ultra-Clean Chips)
+        // ----------------------------------------------------------------------
+        function filterIncidentStream(type) {
+            currentIncidentFilter = type;
+            ['fltIncAll', 'fltIncPwr', 'fltIncOut'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.classList.remove('btn-danger', 'text-white');
+            });
+            if (type === 'ALL') document.getElementById('fltIncAll')?.classList.add('btn-danger', 'text-white');
+            if (type === 'POWER') document.getElementById('fltIncPwr')?.classList.add('btn-danger', 'text-white');
+            if (type === 'OUTAGE') document.getElementById('fltIncOut')?.classList.add('btn-danger', 'text-white');
+            renderIncidentStream();
+        }
+
+        function renderIncidentStream() {
+            const panel = document.getElementById('incidentStreamPanel');
+            const list = document.getElementById('incidentStreamList');
+            const countEl = document.getElementById('incidentStreamCount');
+
+            if (!panel || !list) return;
+
+            if (!rawIncidentsCache.length) {
+                panel.style.display = 'none';
+                return;
+            }
+            panel.style.display = 'block';
+            if (countEl) countEl.textContent = rawIncidentsCache.length;
+
+            let filtered = rawIncidentsCache;
+            if (currentIncidentFilter === 'POWER') {
+                filtered = rawIncidentsCache.filter(i => i.incident_type === 'MASS_POWER_OUTAGE' || (i.title && i.title.toLowerCase().includes('power')));
+            } else if (currentIncidentFilter === 'OUTAGE') {
+                filtered = rawIncidentsCache.filter(i => i.incident_type !== 'MASS_POWER_OUTAGE' && (!i.title || !i.title.toLowerCase().includes('power')));
+            }
+
+            if (!filtered.length) {
+                list.innerHTML = `<div class="p-3 text-center text-muted small">No incidents matching filter.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(inc => {
+                const isPower = inc.incident_type === 'MASS_POWER_OUTAGE' || (inc.title && inc.title.toLowerCase().includes('power'));
+                const tagClass = isPower ? 'incident-tag-pwr' : 'incident-tag-outage';
+                const tagLabel = isPower ? 'POWER CUT' : 'OUTAGE';
+                const timeStr = inc.started_at ? new Date(inc.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+                return `
+                <div class="incident-chip-row">
+                    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+                        <span class="${tagClass}">${tagLabel}</span>
+                        <strong class="text-dark text-truncate" style="max-width: 280px;" title="${escapeHtml(inc.title || '')}">
+                            ${escapeHtml(inc.title || 'Incident')}
+                        </strong>
+                        ${inc.affected_count ? `
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-tech px-1" style="font-size: 0.65rem;">
+                            ${inc.affected_count} ONUs
+                        </span>` : ''}
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0 font-mono-tech text-muted" style="font-size: 0.7rem;">
+                        <span class="d-none d-sm-inline">${escapeHtml(inc.device_name || 'Core')}</span>
+                        ${timeStr ? `<span><i class="bi bi-clock me-0.5"></i>${timeStr}</span>` : ''}
+                        <a href="alerts.html" class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;">View</a>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ----------------------------------------------------------------------
+        // ATTENTION NODES RADAR (The Down & Degraded Hardware)
+        // ----------------------------------------------------------------------
+        function isAttentionWorthy(item) {
+            const st = (item.status || '').toUpperCase();
+            if (['OFFLINE', 'DOWN', 'LOS', 'CRITICAL', 'UNREACHABLE', 'TIMEOUT'].includes(st)) return true;
+            if (st === 'DEGRADED') return true;
+            const loss = (item.packet_loss !== null && item.packet_loss !== undefined) ? item.packet_loss : item.last_packet_loss;
+            if (loss !== null && loss !== undefined && loss >= 10) return true;
+            return false;
+        }
+
+        function getAttentionItems() {
+            const list = [];
+            loadedDevices.forEach(d => {
+                if (isAttentionWorthy(d)) {
+                    const lossVal = (d.packet_loss !== null && d.packet_loss !== undefined) ? d.packet_loss : d.last_packet_loss;
+                    list.push({
+                        id: d.id,
+                        name: d.name || 'Device',
+                        type: (d.device_type || 'DEVICE').toUpperCase(),
+                        ip: d.ip_address || 'N/A',
+                        status: (d.status || 'OFFLINE').toUpperCase(),
+                        packet_loss: lossVal,
+                        latency_ms: d.last_response_time_ms,
+                        location: d.location || 'Core POP',
+                        raw_type: (d.device_type || '').toLowerCase(),
+                        detail_url: getDeviceDetailLink(d),
+                        is_leased: false
+                    });
+                }
+            });
+            loadedLeasedLines.forEach(l => {
+                if (isAttentionWorthy(l)) {
+                    const lossVal = (l.packet_loss !== null && l.packet_loss !== undefined) ? l.packet_loss : l.last_packet_loss;
+                    list.push({
+                        id: l.id,
+                        name: l.name || l.circuit_id || 'Leased Circuit',
+                        type: 'LEASED',
+                        ip: l.ip_address || 'N/A',
+                        status: (l.status || 'OFFLINE').toUpperCase(),
+                        packet_loss: lossVal,
+                        latency_ms: l.latency_ms,
+                        location: l.provider || 'Transit',
+                        raw_type: 'leased_line',
+                        detail_url: 'leased-lines.html',
+                        is_leased: true
+                    });
+                }
+            });
+            return list;
+        }
+
+        function setDeviceTypeFilter(type, btn) {
+            currentAttentionTab = type;
+            document.querySelectorAll('.device-filter-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderAttentionNodes();
+        }
+
+        function setAttentionViewMode(mode) {
+            currentAttentionView = mode;
+            document.getElementById('btnViewGrid')?.classList.toggle('active', mode === 'GRID');
+            document.getElementById('btnViewList')?.classList.toggle('active', mode === 'LIST');
+            renderAttentionNodes();
+        }
+
+        function renderAttentionNodes() {
+            const container = document.getElementById('attentionNodesContainer');
+            const badgeCount = document.getElementById('badgeAttentionCount');
+            const metaEl = document.getElementById('attentionFilteredMeta');
+            const searchVal = (document.getElementById('attentionSearchInput')?.value || '').trim().toLowerCase();
+
+            if (!container) return;
+
+            const allAttention = getAttentionItems();
+            if (badgeCount) badgeCount.textContent = allAttention.length;
+
+            // Zero Attention / All Healthy State
+            if (!allAttention.length) {
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success mb-2" style="width: 44px; height: 44px;">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1" style="font-size: 0.88rem;">All Monitored Infrastructure Is Fully Operational</h6>
+                        <span class="text-muted font-mono-tech" style="font-size: 0.72rem;">0 down nodes across ${loadedDevices.length + loadedLeasedLines.length} managed endpoints</span>
+                    </div>
+                `;
+                if (metaEl) metaEl.textContent = 'All nodes healthy';
+                return;
+            }
+
+            // Filter by type & search text
+            let filtered = allAttention;
+            if (currentAttentionTab !== 'ALL') {
+                filtered = filtered.filter(item => item.type.includes(currentAttentionTab));
+            }
+            if (searchVal) {
+                filtered = filtered.filter(item => 
+                    item.name.toLowerCase().includes(searchVal) ||
+                    item.ip.toLowerCase().includes(searchVal) ||
+                    item.location.toLowerCase().includes(searchVal)
+                );
+            }
+
+            if (metaEl) metaEl.textContent = `Showing ${filtered.length} of ${allAttention.length}`;
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="p-4 text-center text-muted small">No nodes match filter.</div>`;
+                return;
+            }
+
+            // RENDER MODE: MATRIX GRID
+            if (currentAttentionView === 'GRID') {
+                container.innerHTML = `
+                <div class="hardware-node-grid">
+                    ${filtered.map(item => {
+                        const isOff = item.status === 'OFFLINE' || item.status === 'DOWN' || item.status === 'LOS';
+                        const badgeColor = isOff ? 'danger' : 'warning';
+                        const lossText = (item.packet_loss !== null && item.packet_loss !== undefined) ? `${item.packet_loss}% Loss` : (isOff ? '100% Loss' : '--');
+                        const latText = (item.latency_ms !== null && item.latency_ms !== undefined && item.latency_ms > 0) ? `${item.latency_ms}ms` : '--';
+
+                        let iconClass = 'bi-hdd-network';
+                        if (item.type.includes('SWITCH')) iconClass = 'bi-hdd-stack';
+                        if (item.type.includes('ROUTER')) iconClass = 'bi-router';
+                        if (item.type.includes('LEASED')) iconClass = 'bi-broadcast-pin';
+
+                        return `
+                        <div class="hardware-node-card">
+                            <div>
+                                <div class="hardware-node-head">
+                                    <span class="badge bg-${badgeColor}-subtle text-${badgeColor} border border-${badgeColor}-subtle font-mono-tech" style="font-size: 0.65rem;">
+                                        <span class="status-dot-pulse ${badgeColor}" style="width: 5px; height: 5px;"></span>
+                                        ${item.status}
+                                    </span>
+                                    <span class="badge bg-light text-muted border font-mono-tech" style="font-size: 0.62rem;">${item.type}</span>
+                                </div>
+                                <div class="hardware-node-title" title="${escapeHtml(item.name)}">
+                                    <i class="bi ${iconClass} me-1 text-muted"></i>${escapeHtml(item.name)}
+                                </div>
+                                <div class="hardware-node-ip">${escapeHtml(item.ip)}</div>
+                                <div class="text-muted mt-1" style="font-size: 0.68rem;">
+                                    <i class="bi bi-geo-alt me-0.5"></i>${escapeHtml(item.location)}
+                                </div>
+                            </div>
+
+                            <div class="hardware-node-foot">
+                                <div class="font-mono-tech text-${badgeColor} fw-semibold">
+                                    ${lossText} <span class="text-muted">(${latText})</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-1">
+                                    <button class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="pingAttentionDevice(${item.id}, '${escapeForAttr(item.raw_type)}', ${item.is_leased}, this)" title="Probe ICMP">
+                                        <i class="bi bi-broadcast"></i>
+                                    </button>
+                                    <a href="${item.detail_url}" class="btn btn-xs btn-dark py-0 px-1.5" title="Inspect">
+                                        <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+                `;
+            } else {
+                // RENDER MODE: LINEAR LIST
+                container.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.74rem;">
+                        <thead class="table-light font-mono-tech" style="font-size: 0.65rem;">
+                            <tr>
+                                <th>STATUS</th>
+                                <th>NODE NAME</th>
+                                <th>IP ADDRESS</th>
+                                <th>LOSS / LAT</th>
+                                <th>LOCATION</th>
+                                <th class="text-end">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filtered.map(item => {
+                                const isOff = item.status === 'OFFLINE' || item.status === 'DOWN' || item.status === 'LOS';
+                                const badgeColor = isOff ? 'danger' : 'warning';
+                                const lossText = (item.packet_loss !== null && item.packet_loss !== undefined) ? `${item.packet_loss}% Loss` : (isOff ? '100% Loss' : '--');
+
+                                return `
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-${badgeColor}-subtle text-${badgeColor} border border-${badgeColor}-subtle font-mono-tech" style="font-size: 0.62rem;">
+                                            ${item.status}
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-dark text-truncate" style="max-width: 180px;">${escapeHtml(item.name)}</td>
+                                    <td><code class="text-dark">${escapeHtml(item.ip)}</code></td>
+                                    <td class="font-mono-tech text-${badgeColor}">${lossText}</td>
+                                    <td class="text-muted">${escapeHtml(item.location)}</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="pingAttentionDevice(${item.id}, '${escapeForAttr(item.raw_type)}', ${item.is_leased}, this)">Ping</button>
+                                        <a href="${item.detail_url}" class="btn btn-xs btn-dark py-0 px-1.5">Inspect</a>
+                                    </td>
+                                </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                `;
+            }
+        }
+
+        async function pingAttentionDevice(devId, rawType, isLeased, btn) {
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width: 10px; height: 10px;"></span>';
+            }
+            try {
+                const url = isLeased ? `/api/network/leased-lines/${devId}/poll` : `/api/network/monitoring/devices/${devId}/test`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${auth.token}` },
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (res.ok && (data.success || isLeased)) {
+                    Toast.success(`Ping: ${data.latency_ms || 0}ms (${data.packet_loss || 0}% Loss)`);
+                } else {
+                    Toast.warning(data.message || data.error || 'Host unreachable');
+                }
+                await refreshDashboard();
+            } catch (err) {
+                Toast.error('Ping check error: ' + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        }
+
+        function getDeviceDetailLink(dev) {
+            const dt = (dev.device_type || '').toLowerCase();
+            if (dt === 'olt') return `olt-details.html?id=${dev.id}`;
+            if (dt === 'switch') return `switches.html`;
+            if (dt === 'router' || dt.includes('mikrotik') || dt === 'ccr') return `mikrotik-ccr.html`;
+            if (dt === 'server') return `servers.html`;
+            return `olt-details.html?id=${dev.id}`;
+        }
+
+        // ----------------------------------------------------------------------
+        // OPTICAL SENTINEL (Top Problem ONUs & PONs)
+        // ----------------------------------------------------------------------
+        function setOpticalTab(tab, btn) {
+            currentOpticalSubTab = tab;
+            document.getElementById('btnOptSubTab')?.classList.toggle('active', tab === 'ONUS');
+            document.getElementById('btnOptPonTab')?.classList.toggle('active', tab === 'PONS');
+            document.getElementById('opticalOnuList').style.display = tab === 'ONUS' ? 'block' : 'none';
+            document.getElementById('opticalPonList').style.display = tab === 'PONS' ? 'block' : 'none';
+        }
+
+        function renderOpticalOnus() {
+            const container = document.getElementById('opticalOnuList');
+            if (!container) return;
+
+            if (!rawOnusCache.length) {
+                container.innerHTML = '<div class="p-3 text-center text-muted small">All registered ONUs in optimal optical range.</div>';
+                return;
+            }
+
+            container.innerHTML = rawOnusCache.map(o => {
+                const rxDbm = o.rx_power_dbm !== null && o.rx_power_dbm !== undefined ? `${o.rx_power_dbm} dBm` : '--';
+                const isCrit = o.rx_power_dbm !== null && o.rx_power_dbm < -27.0;
+                const pillClass = isCrit ? 'danger' : 'warning';
+
+                return `
+                <div class="sentinel-row">
+                    <div class="min-w-0">
+                        <div class="fw-bold text-dark text-truncate" style="max-width: 170px;">
+                            ${escapeHtml(o.name || o.serial_number || 'ONU')}
+                        </div>
+                        <div class="text-muted font-mono-tech" style="font-size: 0.68rem;">
+                            ${escapeHtml(o.olt_name)} · ${escapeHtml(o.pon_port_name)}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                        <span class="opt-dbm-pill ${pillClass}">${rxDbm}</span>
+                        <a href="olt-details.html?id=${o.olt_id}&onu_id=${o.id}" class="btn btn-xs btn-outline-secondary py-0 px-1.5" title="Inspect">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                        </a>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function renderOpticalPons() {
+            const container = document.getElementById('opticalPonList');
+            if (!container) return;
+
+            if (!rawPonsCache.length) {
+                container.innerHTML = '<div class="p-3 text-center text-muted small">All PON ports healthy.</div>';
+                return;
+            }
+
+            container.innerHTML = rawPonsCache.map(p => `
+                <div class="sentinel-row">
+                    <div class="min-w-0">
+                        <div class="fw-bold text-dark text-truncate">${escapeHtml(p.name)}</div>
+                        <div class="text-muted font-mono-tech" style="font-size: 0.68rem;">
+                            ${p.online_onus}/${p.registered_onus} Online
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-tech">
+                            ${p.offline_percentage}% Off
+                        </span>
+                        <a href="olt-details.html?id=${p.olt_id}&tab=pons" class="btn btn-xs btn-outline-secondary py-0 px-1.5">
+                            View
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ----------------------------------------------------------------------
+        // IPAM CAPACITY MATRIX
+        // ----------------------------------------------------------------------
+        function renderIpamPools() {
+            const container = document.getElementById('ipamPoolsList');
+            const countEl = document.getElementById('ipamPoolCount');
+            if (!container) return;
+
+            if (countEl) countEl.textContent = rawPoolsCache.length;
+
+            if (!rawPoolsCache.length) {
+                container.innerHTML = '<div class="p-3 text-center text-muted small">No IP pools configured.</div>';
+                return;
+            }
+
+            container.innerHTML = rawPoolsCache.map(p => {
+                const util = p.utilization || 0;
+                let colorClass = 'bg-success';
+                if (util > 85) colorClass = 'bg-danger';
+                else if (util > 65) colorClass = 'bg-warning';
+
+                return `
+                <div class="ipam-track-row">
+                    <div class="d-flex justify-content-between align-items-center mb-1 font-mono-tech" style="font-size: 0.72rem;">
+                        <strong class="text-dark">${escapeHtml(p.name)}</strong>
+                        <span class="text-muted">${p.used_ips}/${p.total_ips} (${util}%)</span>
+                    </div>
+                    <div class="progress" style="height: 5px; border-radius: 9999px;">
+                        <div class="progress-bar ${colorClass}" style="width: ${util}%;"></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ----------------------------------------------------------------------
+        // LIVE ALARMS EVENT FEED
+        // ----------------------------------------------------------------------
+        function renderAlarmsFeed() {
+            const container = document.getElementById('alarmsFeedList');
+            const countEl = document.getElementById('alarmEventCount');
+            if (!container) return;
+
+            if (countEl) countEl.textContent = rawAlarmsCache.length;
+
+            if (!rawAlarmsCache.length) {
+                container.innerHTML = '<div class="p-3 text-center text-muted small"><i class="bi bi-check-circle text-success me-1"></i>All clear. No unresolved alarms.</div>';
+                return;
+            }
+
+            container.innerHTML = rawAlarmsCache.map(a => {
+                const isCrit = a.severity === 'critical';
+                const badgeColor = isCrit ? 'danger' : 'warning';
+                const timeStr = a.created_at ? formatTime(a.created_at) : '';
+
+                return `
+                <div class="sentinel-row">
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="d-flex align-items-center gap-1.5 mb-0.5">
+                            <span class="badge bg-${badgeColor}-subtle text-${badgeColor} font-mono-tech px-1" style="font-size: 0.62rem;">${a.severity}</span>
+                            <span class="fw-bold text-dark text-truncate" style="max-width: 170px;">${escapeHtml(a.olt_name)}</span>
+                        </div>
+                        <div class="text-muted text-truncate" style="font-size: 0.68rem;" title="${escapeHtml(a.message)}">
+                            ${escapeHtml(a.message)}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <span class="text-muted font-mono-tech" style="font-size: 0.65rem;">${timeStr}</span>
+                        <button class="btn btn-xs btn-outline-success py-0 px-1.5" onclick="acknowledgeAlarm(${a.id})" title="Acknowledge">
+                            <i class="bi bi-check2"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        async function acknowledgeAlarm(alarmId) {
+            try {
+                const res = await fetch(`/api/network/alarms/${alarmId}/ack`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${auth.token}` },
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    Toast.success('Alarm acknowledged');
+                    refreshDashboard();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        let isSweepingFleet = false;
+        async function triggerParallelPing(silent = false) {
+            if (isSweepingFleet) return;
+            isSweepingFleet = true;
+            if (!silent && typeof Toast !== 'undefined') Toast.info('Sweeping entire network fleet in parallel...', 2000);
+            try {
+                const res = await fetch('/api/network/fleet/ping-all', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${auth.token}` },
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (!silent && typeof Toast !== 'undefined') {
+                        Toast.success(`Fleet ping complete (${data.online || 0} online, ${data.offline || 0} offline)`);
+                    }
+                    await refreshDashboard();
+                }
+            } catch (err) {
+                console.error('Fleet ping error:', err);
+            } finally {
+                isSweepingFleet = false;
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // OMNIBAR SPOTLIGHT SEARCH (Instant Fast Hardware Lookup)
+        // ----------------------------------------------------------------------
+        let macSearchDebounce = null;
+
+        function handleDashboardMacSearch(val) {
+            const query = (val || '').trim();
+            const container = document.getElementById('dashboardMacSearchResults');
+            if (!container) return;
+
+            if (macSearchDebounce) clearTimeout(macSearchDebounce);
+
+            if (!query) {
+                container.style.display = 'none';
+                container.innerHTML = '';
+                return;
+            }
+
+            container.style.display = 'block';
+            container.innerHTML = `
+                <div class="text-center py-2 text-muted small font-mono-tech">
+                    <span class="spinner-border spinner-border-sm text-danger me-1"></span>
+                    Searching network topology...
+                </div>
+            `;
+
+            macSearchDebounce = setTimeout(() => {
+                executeDashboardMacSearch(query);
+            }, 250);
+        }
+
+        function triggerImmediateDashboardMacSearch() {
+            const input = document.getElementById('dashboardMacSearchInput');
+            if (!input) return;
+            const query = (input.value || '').trim();
+            if (query) executeDashboardMacSearch(query);
+        }
+
+        async function executeDashboardMacSearch(query) {
+            const container = document.getElementById('dashboardMacSearchResults');
+            if (!container) return;
+
+            try {
+                const headers = {};
+                if (window.auth && window.auth.token) {
+                    headers['Authorization'] = `Bearer ${window.auth.token}`;
+                }
+                const res = await fetch(`/api/network/olts/search-subscriber?q=${encodeURIComponent(query)}`, {
+                    headers,
+                    credentials: 'include'
+                });
+                if (!res.ok) {
+                    container.innerHTML = '<div class="text-danger p-2 small">Error searching network database.</div>';
+                    return;
+                }
+                const data = await res.json();
+                const results = data.results || [];
+
+                if (!results.length) {
+                    container.innerHTML = `
+                        <div class="p-3 text-center text-muted small">
+                            <i class="bi bi-search d-block mb-1 fs-5 text-muted"></i>
+                            <div>No hardware or subscriber found for <strong class="font-mono-tech text-dark">"${escapeHtml(query)}"</strong></div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom font-mono-tech" style="font-size: 0.68rem;">
+                        <span class="badge bg-danger text-white">${results.length} MATCH${results.length > 1 ? 'ES' : ''}</span>
+                        <button type="button" class="btn btn-link btn-xs text-muted p-0 text-decoration-none" onclick="clearDashboardMacSearch()">Close</button>
+                    </div>
+                    <div class="d-flex flex-column gap-1">
+                        ${results.map(r => {
+                            const rxText = r.rx_power_display || (r.rx_power_dbm !== null && r.rx_power_dbm !== undefined ? `${r.rx_power_dbm.toFixed(2)} dBm` : '-- dBm');
+                            const isOnline = (r.status || '').toUpperCase() === 'ONLINE';
+                            const oltLink = `olt-details.html?id=${r.olt_id}${r.onu_id ? '&onu_id=' + r.onu_id : ''}`;
+
+                            return `
+                            <div class="p-2 border rounded-2 bg-light-subtle d-flex align-items-center justify-content-between gap-2" style="font-size: 0.76rem;">
+                                <div class="min-w-0">
+                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                        <span class="badge ${isOnline ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'} font-mono-tech px-1" style="font-size: 0.62rem;">
+                                            ${r.status || 'ONLINE'}
+                                        </span>
+                                        <strong class="text-dark text-truncate">${escapeHtml(r.customer_name || 'Learned Hardware')}</strong>
+                                        ${r.mac_address ? `<code class="font-mono-tech text-dark">${escapeHtml(r.mac_address)}</code>` : ''}
+                                    </div>
+                                    <div class="text-muted font-mono-tech mt-0.5" style="font-size: 0.68rem;">
+                                        ${escapeHtml(r.olt_name)} · ${escapeHtml(r.pon_name || `PON ${r.pon_num}`)} · Port ${r.pon_num}:${r.onu_index}
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                                    <span class="opt-dbm-pill ${isOnline ? 'warning' : 'danger'}">${rxText}</span>
+                                    <a href="${oltLink}" class="btn btn-xs btn-danger text-white py-0.5 px-2 fw-semibold" style="font-size: 0.68rem;">
+                                        Inspect
+                                    </a>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } catch (err) {
+                console.error('Omnibar search error:', err);
+                container.innerHTML = '<div class="text-danger p-2 small">Network error during search.</div>';
+            }
+        }
+
+        function clearDashboardMacSearch() {
+            const input = document.getElementById('dashboardMacSearchInput');
+            if (input) input.value = '';
+            const container = document.getElementById('dashboardMacSearchResults');
+            if (container) {
+                container.style.display = 'none';
+                container.innerHTML = '';
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeForAttr(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

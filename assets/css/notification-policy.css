@@ -1,0 +1,658 @@
+/* ===================================================================
+   Joitex Fiber IVM - Notification Policy Management Design System
+   Strict Golden Rules Compliance:
+   - Rule 1: Zero Emojis Policy (Bootstrap Icons only)
+   - Rule 3: Minimal, Clean, Space-Efficient Forms & Compact KPI Cards
+   - Rule 8: Uniform IST Timezone
+   =================================================================== */
+
+/* Compact KPI Metric Cards (Strict Rule 3) */
+.metric-card-compact {
+    padding: 0.55rem 0.8rem;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    height: 100%;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.metric-card-compact:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.metric-card-compact .metric-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+    margin-bottom: 2px;
+}
+
+.metric-card-compact .metric-val {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-dark, #0f172a);
+    line-height: 1.1;
+    font-family: var(--font-mono, monospace);
+}
+
+.metric-icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* Minimal Bento Scope Track for Fast Filtering */
+.scope-track {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.25rem 0.35rem;
+    background: #f1f5f9;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    white-space: nowrap;
+    scrollbar-width: thin;
+}
+
+.scope-pill {
+    background: transparent;
+    border: none;
+    color: #475569;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    line-height: 1.2;
+}
+
+.scope-pill:hover {
+    color: #0f172a;
+    background: #e2e8f0;
+}
+
+.scope-pill.active {
+    background: #fc012e;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(252, 1, 46, 0.25);
+}
+
+.scope-pill-count {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.08);
+    font-family: monospace;
+}
+
+.scope-pill.active .scope-pill-count {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+/* Enforced Rule 3: Space-Efficient Minimal Table Headers */
+.table thead th {
+    padding: 0.38rem 0.65rem !important;
+    font-size: 0.68rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.table tbody td {
+    padding: 0.42rem 0.65rem !important;
+    font-size: 0.78rem;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(241, 245, 249, 0.7);
+}
+
+/* Single-Row Compact Toolbars */
+.card-header.compact-toolbar {
+    padding: 0.42rem 0.85rem !important;
+    min-height: 38px;
+    background: var(--card-bg, #ffffff);
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+/* Channel Status Pills & Interactive Modals */
+.channel-icon-pill,
+button.channel-icon-pill {
+    font-size: 0.70rem;
+    font-weight: 600;
+    padding: 0.18rem 0.45rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+    text-decoration: none;
+    line-height: 1.2;
+    background: transparent;
+}
+
+.channel-icon-pill:hover,
+button.channel-icon-pill:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.channel-icon-pill.channel-active-wa {
+    background: rgba(22, 163, 74, 0.12);
+    color: #16a34a;
+    border-color: rgba(22, 163, 74, 0.25);
+}
+
+.channel-icon-pill.channel-active-tg {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0284c7;
+    border-color: rgba(14, 165, 233, 0.25);
+}
+
+.channel-icon-pill.channel-active-email {
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563eb;
+    border-color: rgba(59, 130, 246, 0.25);
+}
+
+.channel-icon-pill.channel-active-inapp {
+    background: rgba(245, 158, 11, 0.12);
+    color: #d97706;
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.channel-icon-pill.channel-disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+    opacity: 0.6;
+}
+
+.channel-icon-pill.channel-disabled:hover {
+    opacity: 0.95;
+    background: #e2e8f0;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+[data-theme="dark"] .channel-icon-pill.channel-disabled {
+    background: #1e293b;
+    border-color: #334155;
+    color: #64748b;
+}
+
+[data-theme="dark"] .channel-icon-pill.channel-disabled:hover {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+/* Dispatch Mode Pill */
+.mode-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.mode-badge.mode-auto {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803d;
+}
+
+.mode-badge.mode-scheduled {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0369a1;
+}
+
+.mode-badge.mode-manual {
+    background: rgba(99, 102, 241, 0.12);
+    color: #4338ca;
+}
+
+.mode-badge.mode-disabled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* Tag Insertion Pills */
+.tag-pill {
+    cursor: pointer;
+    font-size: 0.68rem;
+    font-family: var(--font-mono, monospace);
+    padding: 0.18rem 0.45rem;
+    border-radius: 4px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    transition: all 0.12s ease;
+    user-select: none;
+    display: inline-block;
+    margin-right: 4px;
+    margin-bottom: 4px;
+}
+
+.tag-pill:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+    transform: translateY(-1px);
+}
+
+/* ===================================================================
+   Channel-Specific Sub-Form Cards & Expandable Previews (Traditional Spacious)
+   =================================================================== */
+
+.channel-subform-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.25rem;
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.channel-subform-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.channel-subform-card.channel-whatsapp {
+    border-left: 6px solid #25d366 !important;
+}
+
+.channel-subform-card.channel-telegram {
+    border-left: 6px solid #229ed9 !important;
+}
+
+.channel-subform-card.channel-email {
+    border-left: 6px solid #2563eb !important;
+}
+
+.channel-subform-card.channel-inapp {
+    border-left: 6px solid #f59e0b !important;
+}
+
+.channel-subform-card.channel-off {
+    background: #fbfcfe;
+    opacity: 0.85;
+}
+
+.channel-subform-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 1rem;
+}
+
+.channel-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.channel-icon-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.channel-help-btn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    color: #64748b;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    transition: all 0.18s ease-in-out;
+    cursor: pointer;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.channel-help-btn:hover {
+    color: #0284c7;
+    border-color: #0284c7;
+    background: #f0f9ff;
+    transform: scale(1.12);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
+}
+
+.channel-help-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+}
+
+.channel-guide-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.15rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    animation: fadeInGuide 0.2s ease-in-out;
+}
+
+@keyframes fadeInGuide {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.channel-guide-box .guide-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.45rem;
+    display: flex;
+    align-items: center;
+}
+
+.channel-guide-box ul {
+    margin-bottom: 0;
+    padding-left: 1.15rem;
+}
+
+.channel-guide-box li {
+    margin-bottom: 0.3rem;
+}
+
+.channel-guide-box code {
+    font-size: 0.74rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    background: #eef2f6;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+}
+
+.channel-expandable-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-top: 1.15rem;
+    animation: fadeInPanel 0.2s ease-in-out;
+}
+
+@keyframes fadeInPanel {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Realistic Channel Previews */
+.preview-whatsapp-bubble {
+    background: #dcf8c6;
+    color: #111b21;
+    border-radius: 8px 8px 2px 8px;
+    padding: 0.75rem 0.95rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.48;
+    position: relative;
+    max-width: 95%;
+    margin-left: auto;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.preview-whatsapp-bubble .msg-time {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 0.68rem;
+    color: #667781;
+    margin-top: 5px;
+}
+
+.preview-telegram-bubble {
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 10px 10px 10px 2px;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.preview-telegram-bubble .tg-sender {
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: #229ed9;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.preview-email-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    font-size: 0.78rem;
+}
+
+.preview-email-card .email-top-bar {
+    background: #fc012e;
+    height: 4px;
+}
+
+.preview-email-card .email-header-meta {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.72rem;
+}
+
+.preview-email-card .email-body {
+    padding: 0.85rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #ffffff;
+}
+
+.preview-inapp-card {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid #1e293b;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.preview-inapp-card .inapp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+/* Dark Theme Overrides */
+[data-theme="dark"] .metric-card-compact {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .metric-card-compact .metric-val {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .scope-track {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .scope-pill {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .scope-pill:hover {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .table thead th {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .table tbody td {
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .table-hover tbody tr:hover {
+    background-color: #273549 !important;
+}
+
+[data-theme="dark"] .card-header.compact-toolbar {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .channel-icon-pill.channel-disabled {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .mode-badge.mode-disabled {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .tag-pill {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .tag-pill:hover {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
+}
+
+[data-theme="dark"] .channel-subform-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .channel-subform-card.channel-off {
+    background: #151f2e !important;
+}
+
+[data-theme="dark"] .channel-subform-header {
+    border-bottom-color: #334155 !important;
+}
+
+[data-theme="dark"] .channel-help-btn {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .channel-help-btn:hover {
+    background: #1e293b !important;
+    color: #38bdf8 !important;
+    border-color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .channel-guide-box {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .channel-expandable-panel {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .preview-whatsapp-bubble {
+    background: #005c4b !important;
+    color: #e9edef !important;
+}
+
+[data-theme="dark"] .preview-whatsapp-bubble .msg-time {
+    color: #8696a0 !important;
+}
+
+[data-theme="dark"] .preview-telegram-bubble {
+    background: #242f3d !important;
+    color: #e4ecf2 !important;
+    border-color: #17212b !important;
+}
+
+[data-theme="dark"] .preview-email-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .preview-email-card .email-header-meta {
+    background: #0f172a !important;
+    border-bottom-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .preview-email-card .email-body {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+}

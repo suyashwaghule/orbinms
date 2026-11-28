@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Joitex Fiber IVM - Design System Tokens & Rule 3 Compact Layout Standards
+   Global CSS Token Definitions for Enterprise ISP Monolith
+   Strict Enforcement: Golden Rule 1 (Zero Emojis), Golden Rule 3 (Compact Layouts)
+   ========================================================================== */
+
+:root {
+    --table-header-padding: 0.38rem 0.65rem;
+    --table-header-font-size: 0.68rem;
+    --table-header-font-weight: 700;
+    --table-header-letter-spacing: 0.05em;
+    --table-header-line-height: 1.2;
+    --table-header-bg: #f8fafc;
+    --table-header-bg-dark: #0f172a;
+    --table-header-color: #64748b;
+    --table-header-color-dark: #94a3b8;
+    --table-cell-padding: 0.42rem 0.65rem;
+    --table-cell-font-size: 0.81rem;
+    --table-cell-line-height: 1.35;
+    --toolbar-compact-min-height: 38px;
+    --card-header-padding: 0.42rem 0.85rem;
+    --kpi-card-padding: 0.55rem 0.8rem;
+    --kpi-value-font-size: 1.3rem;
+    --kpi-label-font-size: 0.68rem;
+    --kpi-icon-size: 28px;
+}
+
+/* ==========================================================================
+   1. Globally Enforced Compact Table Column Headers (Golden Rule 3)
+   ========================================================================== */
+.table thead th,
+.table th,
+.table thead.table-light th,
+.table-light th,
+.table thead th[class*="py-"],
+.table th[class*="py-"],
+.table thead th[class*="px-"],
+.table th[class*="px-"],
+.leads-table th,
+.leads-table thead th,
+.network-tech-table thead th,
+.network-tech-table th,
+.expense-table th,
+.expense-table thead th,
+.collections-table th,
+.collections-table thead th,
+.compact-table thead th,
+.compact-table th,
+.table-compact thead th,
+.table-compact th {
+    padding: 0.38rem 0.65rem !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    line-height: 1.2 !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+    border-bottom: 1px solid var(--border-color, rgba(226, 232, 240, 0.9)) !important;
+    background-color: var(--table-header-bg, #f8fafc) !important;
+    color: var(--table-header-color, #64748b) !important;
+}
+
+[data-theme="dark"] .table thead th,
+[data-theme="dark"] .table th,
+[data-theme="dark"] .leads-table th,
+[data-theme="dark"] .network-tech-table thead th,
+[data-theme="dark"] .expense-table th,
+[data-theme="dark"] .collections-table th,
+[data-theme="dark"] .compact-table thead th,
+[data-theme="dark"] .table-compact thead th {
+    background-color: var(--table-header-bg-dark, #0f172a) !important;
+    border-bottom: 1px solid var(--border-color-dark, #1e293b) !important;
+    color: var(--table-header-color-dark, #94a3b8) !important;
+}
+
+/* ==========================================================================
+   2. Compact Table Row Cells (Data Density)
+   ========================================================================== */
+.table tbody td,
+.leads-table td,
+.leads-table tbody td,
+.network-tech-table tbody td,
+.expense-table td,
+.expense-table tbody td,
+.collections-table td,
+.collections-table tbody td,
+.compact-table tbody td,
+.table-compact tbody td {
+    padding: 0.42rem 0.65rem !important;
+    font-size: 0.81rem !important;
+    vertical-align: middle !important;
+    line-height: 1.35 !important;
+}
+
+/* ==========================================================================
+   3. Compact Card Headers & Single-Row Table Toolbars (Golden Rule 3)
+   ========================================================================== */
+.card-header,
+.table-card-header {
+    padding: 0.42rem 0.85rem !important;
+    min-height: 38px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-header h5, 
+.card-header h6,
+.card-header .card-title {
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+.table-toolbar-compact,
+.network-filter-toolbar,
+.olt-fleet-toolbar {
+    min-height: 38px !important;
+    padding: 0.35rem 0.75rem !important;
+    border-radius: 8px !important;
+}
+
+/* ==========================================================================
+   4. Compact KPI Metric Cards (Golden Rule 3)
+   ========================================================================== */
+.kpi-deck,
+.kpi-metric-deck {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem !important;
+}
+
+.kpi-metric-card,
+.kpi-compact-card,
+.stat-card-compact {
+    padding: 0.55rem 0.8rem !important;
+    border-radius: 0.5rem !important;
+    border: 1px solid var(--border-color, #e2e8f0) !important;
+    background: #ffffff !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-theme="dark"] .kpi-metric-card,
+[data-theme="dark"] .kpi-compact-card,
+[data-theme="dark"] .stat-card-compact {
+    background: #0f172a !important;
+    border-color: #1e293b !important;
+}
+
+.kpi-metric-card .kpi-value,
+.kpi-compact-val,
+.stat-card-compact .stat-value {
+    font-size: 1.3rem !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+}
+
+.kpi-metric-card .kpi-label,
+.kpi-micro-label,
+.stat-card-compact .stat-label {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--text-muted, #94a3b8) !important;
+    margin-bottom: 2px !important;
+}
+
+.kpi-icon-badge,
+.stat-icon-compact {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.95rem !important;
+}

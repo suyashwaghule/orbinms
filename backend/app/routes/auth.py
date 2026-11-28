@@ -1,0 +1,430 @@
+from flask import Blueprint, request, jsonify
+from flask_jwt_extended import (
+    create_access_token,
+    create_refresh_token,
+    jwt_required,
+    get_jwt_identity,
+    set_access_cookies,
+    set_refresh_cookies,
+    unset_jwt_cookies
+)
+from .. import db, limiter
+from ..models import User, SystemSetting
+from ..services_notification import send_telegram_message, process_telegram_updates, ensure_telegram_schema
+from ..utils_time import now_ist, format_iso_ist
+from .auth_utils import admin_required, is_user_active
+import bcrypt
+import time
+import secrets
+import hashlib
+import pyotp
+import logging
+from datetime import datetime, timedelta
+
+bp = Blueprint('auth', __name__)
+logger = logging.getLogger('auth')
+
+RESET_TOKENS = {}  # In-memory password reset token storage: token_hash -> {user_id, expires_at}
+
+@bp.route('/login', methods=['POST'])
+@limiter.limit("5 per minute")
+def login():
+    try:
+        data = request.get_json() or {}
+        email = str(data.get('email', '')).strip().lower()
+        password = str(data.get('password', '')).strip()
+
+        if not email or not password:
+            return jsonify({"success": False, "message": "Email and password required"}), 400
+
+        user = User.query.filter(User.email.ilike(email)).first()
+
+        if user and bcrypt.checkpw(password.encode('utf-8'), user.password_hash.encode('utf-8')):
+            if not is_user_active(user):
+                return jsonify({
+                    "success": False,
+                    "error": "Account deactivated",
+                    "message": "Your account has been deactivated. Please contact an administrator."
+                }), 403
+
+            access_token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
+            refresh_token = create_refresh_token(identity=str(user.id))
+            resp = jsonify({
+                "success": True,
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "user": user.to_dict(),
+                "redirectUrl": "select-portal.html"
+            })
+            set_access_cookies(resp, access_token)
+            set_refresh_cookies(resp, refresh_token)
+            return resp, 200
+
+        return jsonify({"success": False, "message": "Invalid email or password"}), 401
+    except Exception as e:
+        logger.error(f"[Auth Error] Server error during authentication: {e}", exc_info=True)
+        return jsonify({"success": False, "message": "An internal server error occurred during authentication."}), 500
+
+@bp.route('/refresh', methods=['POST'])
+@jwt_required(refresh=True)
+def refresh_token():
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else User.query.get(user_id)
+    if not is_user_active(user):
+        return jsonify({
+            "success": False,
+            "error": "Account deactivated or not found",
+            "message": "The user account associated with this token is deactivated, deleted, or does not exist."
+        }), 403
+        
+    access_token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
+    resp = jsonify({
+        "success": True,
+        "access_token": access_token
+    })
+    set_access_cookies(resp, access_token)
+    return resp, 200
+
+@bp.route('/logout', methods=['POST', 'GET'])
+def logout():
+    resp = jsonify({
+        "success": True,
+        "message": "Logged out successfully"
+    })
+    unset_jwt_cookies(resp)
+    # Extra defensive deletion of access and refresh cookies across root and refresh paths
+    resp.delete_cookie('access_token_cookie', path='/')
+    resp.delete_cookie('refresh_token_cookie', path='/api/auth/refresh')
+    resp.delete_cookie('access_token_cookie')
+    resp.delete_cookie('refresh_token_cookie')
+    return resp, 200
+
+@bp.route('/me', methods=['GET'])
+@jwt_required()
+def get_me():
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else User.query.get(user_id)
+    if not is_user_active(user):
+        return jsonify({
+            "success": False,
+            "error": "Account deactivated or not found",
+            "message": "The user account associated with this token is deactivated, deleted, or does not exist."
+        }), 403
+    return jsonify({
+        "success": True,
+        "user": user.to_dict()
+    }), 200
+
+@bp.route('/forgot-password', methods=['POST'])
+@limiter.limit("5 per minute")
+def forgot_password():
+    data = request.get_json() or {}
+    email = str(data.get('email', '')).strip().lower()
+    
+    # Generic timing-safe response to prevent user account enumeration
+    user = User.query.filter(User.email.ilike(email)).first()
+    
+    if user:
+        raw_reset_token = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(raw_reset_token.encode('utf-8')).hexdigest()
+        RESET_TOKENS[token_hash] = {
+            'user_id': user.id,
+            'expires_at': datetime.utcnow() + timedelta(minutes=15)
+        }
+        
+        # In production, dispatch via secure outbound SMTP email.
+        # In development console log only - NEVER expose in HTTP response payload.
+        logger.info(f"[Auth Security] Password reset initiated for {user.email}. Development token: {raw_reset_token}")
+        
+    return jsonify({
+        "success": True,
+        "message": "If an account associated with that email exists, password reset instructions have been generated."
+    }), 200
+
+@bp.route('/reset-password', methods=['POST'])
+@limiter.limit("5 per minute")
+def reset_password():
+    data = request.get_json() or {}
+    reset_token = str(data.get('reset_token', '')).strip()
+    new_password = str(data.get('new_password', '')).strip()
+    
+    if not reset_token or not new_password:
+        return jsonify({"success": False, "message": "Reset token and new password required"}), 400
+        
+    if len(new_password) < 8:
+        return jsonify({"success": False, "message": "Password must be at least 8 characters long"}), 400
+        
+    token_hash = hashlib.sha256(reset_token.encode('utf-8')).hexdigest()
+    token_data = RESET_TOKENS.get(token_hash)
+    
+    if not token_data or token_data['expires_at'] < datetime.utcnow():
+        return jsonify({"success": False, "message": "Invalid or expired reset token"}), 400
+        
+    user = db.session.get(User, token_data['user_id'])
+    if not user:
+        return jsonify({"success": False, "message": "User not found"}), 404
+        
+    hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    user.password_hash = hashed
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"success": False, "message": "Failed to update password"}), 500
+    
+    del RESET_TOKENS[token_hash]
+    return jsonify({"success": True, "message": "Password reset successfully"}), 200
+
+@bp.route('/2fa/setup', methods=['POST'])
+@jwt_required()
+def setup_2fa():
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else User.query.get(user_id)
+    if not user:
+        return jsonify({"success": False, "message": "User not found"}), 404
+        
+    # Generate cryptographic Base32 TOTP secret (RFC 6238)
+    secret = pyotp.random_base32()
+    user.totp_secret = secret
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"success": False, "message": "Failed to save 2FA secret"}), 500
+    
+    qr_uri = pyotp.totp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="Joitex Fiber IVM")
+    return jsonify({
+        "success": True,
+        "user_email": user.email,
+        "totp_secret": secret,
+        "qr_uri": qr_uri
+    }), 200
+
+@bp.route('/2fa/verify', methods=['POST'])
+@jwt_required()
+def verify_2fa():
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else User.query.get(user_id)
+    if not user or not user.totp_secret:
+        return jsonify({"success": False, "message": "2FA TOTP setup has not been initialized for this account"}), 400
+        
+    data = request.get_json() or {}
+    code = str(data.get('code', '')).strip()
+    
+    if not code:
+        return jsonify({"success": False, "message": "Verification code is required"}), 400
+        
+    totp = pyotp.TOTP(user.totp_secret)
+    if totp.verify(code, valid_window=1):
+        user.is_totp_enabled = True
+        try:
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({"success": False, "message": "Failed to enable 2FA"}), 500
+        return jsonify({"success": True, "message": "2FA TOTP verified and activated successfully"}), 200
+        
+    return jsonify({"success": False, "message": "Invalid 2FA TOTP verification code"}), 400
+
+@bp.route('/register', methods=['POST'])
+@admin_required()
+def register():
+    """Administrative user registration endpoint guarded strictly by server-side RBAC."""
+    data = request.get_json() or {}
+    email = (data.get('email') or '').strip().lower()
+    password = str(data.get('password') or '').strip()
+    name = (data.get('name') or '').strip()
+    role = (data.get('role') or 'user').strip().lower()
+    
+    if not email or not password or not name:
+        return jsonify({"message": "Email, password, and name are required"}), 400
+        
+    if User.query.filter_by(email=email).first():
+        return jsonify({"message": "User already exists"}), 400
+        
+    hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
+    new_user = User(
+        email=email,
+        password_hash=hashed,
+        name=name,
+        role=role,
+        permissions=data.get('permissions', []),
+        portals=data.get('portals', [role])
+    )
+    
+    db.session.add(new_user)
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"message": "Failed to create user"}), 500
+    
+    return jsonify({"message": "User created successfully", "user": new_user.to_dict()}), 201
+
+
+# --- Employee Telegram Alerts Self-Service Linking ---
+
+@bp.route('/profile', methods=['GET'])
+@jwt_required()
+def get_user_profile():
+    """Retrieve authenticated employee profile with Telegram linking status."""
+    ensure_telegram_schema()
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user or not is_user_active(user):
+        return jsonify({"success": False, "message": "User account inactive or not found"}), 403
+
+    bot_username = str(SystemSetting.get_value("telegramBotUsername", "") or "").strip()
+    return jsonify({
+        "success": True,
+        "user": user.to_dict(),
+        "telegram": {
+            "linked": bool(user.telegram_chat_id),
+            "chat_id": user.telegram_chat_id or "",
+            "username": user.telegram_username or "",
+            "bot_username": bot_username,
+            "bot_configured": bool(SystemSetting.get_value("telegramBotToken", ""))
+        }
+    }), 200
+
+
+@bp.route('/telegram/generate-link', methods=['POST'])
+@jwt_required()
+def generate_telegram_link():
+    """Generate secure deep-link and token for 1-click employee Telegram binding."""
+    ensure_telegram_schema()
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user:
+        return jsonify({"success": False, "message": "User not found"}), 404
+
+    token = secrets.token_hex(6)
+    user.telegram_link_token = token
+    db.session.commit()
+
+    bot_username = str(SystemSetting.get_value("telegramBotUsername", "") or "").strip().lstrip('@')
+    deep_link = f"https://t.me/{bot_username}?start=link_{token}" if bot_username else ""
+
+    return jsonify({
+        "success": True,
+        "token": token,
+        "bot_username": bot_username,
+        "deep_link": deep_link
+    }), 200
+
+
+@bp.route('/telegram/manual-link', methods=['POST'])
+@jwt_required()
+def manual_telegram_link():
+    """Link employee Telegram using explicit chat ID and username."""
+    ensure_telegram_schema()
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user:
+        return jsonify({"success": False, "message": "User not found"}), 404
+
+    data = request.get_json() or {}
+    chat_id = str(data.get("chat_id", "") or "").strip()
+    username = str(data.get("username", "") or "").strip().lstrip('@')
+
+    if not chat_id:
+        return jsonify({"success": False, "message": "Telegram Chat ID is required"}), 400
+
+    user.telegram_chat_id = chat_id
+    if username:
+        user.telegram_username = username
+    user.telegram_link_token = None
+    db.session.commit()
+
+    # Dispatch welcome message to confirm connection
+    welcome_text = (
+        f"<b>Joitex Fiber IVM - Account Linked</b>\n"
+        f"----------------------------------------\n"
+        f"Hello <b>{user.name}</b>,\n"
+        f"Your personal Telegram account has been linked to Joitex IVM.\n"
+        f"You will receive your direct operational task notifications and escalations here.\n"
+        f"----------------------------------------\n"
+        f"<i>Joitex Fiber IVM Operations Platform</i>"
+    )
+    send_telegram_message(chat_id, welcome_text)
+
+    return jsonify({
+        "success": True,
+        "message": f"Telegram account linked successfully to Chat ID: {chat_id}",
+        "telegram_chat_id": chat_id,
+        "telegram_username": user.telegram_username
+    }), 200
+
+
+@bp.route('/telegram/unlink', methods=['POST'])
+@jwt_required()
+def unlink_telegram():
+    """Unlink Telegram from authenticated employee profile."""
+    ensure_telegram_schema()
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user:
+        return jsonify({"success": False, "message": "User not found"}), 404
+
+    user.telegram_chat_id = None
+    user.telegram_username = None
+    user.telegram_link_token = None
+    db.session.commit()
+
+    return jsonify({"success": True, "message": "Telegram account unlinked successfully"}), 200
+
+
+@bp.route('/telegram/test', methods=['POST'])
+@jwt_required()
+def test_user_telegram():
+    """Send personal test alert to employee's linked Telegram."""
+    ensure_telegram_schema()
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user or not user.telegram_chat_id:
+        return jsonify({"success": False, "message": "No linked Telegram account found for your profile"}), 400
+
+    test_msg = (
+        f"<b>[PERSONAL TEST] Joitex Fiber IVM Alert</b>\n"
+        f"----------------------------------------\n"
+        f"Hello <b>{user.name}</b>,\n"
+        f"This is a test notification confirming that direct personal alerts are active.\n"
+        f"<b>Role:</b> {user.role or 'Staff'}\n"
+        f"<b>Email:</b> <code>{user.email}</code>\n"
+        f"<b>Timestamp:</b> <code>{now_ist().strftime('%d-%b-%Y %I:%M:%S %p IST')}</code>\n"
+        f"----------------------------------------\n"
+        f"<i>Joitex Fiber IVM Operations Platform</i>"
+    )
+    res = send_telegram_message(user.telegram_chat_id, test_msg)
+    if res.success:
+        return jsonify({"success": True, "message": f"Test alert delivered to Telegram ({user.telegram_chat_id})"}), 200
+    else:
+        return jsonify({"success": False, "error": res.message}), 400
+
+
+@bp.route('/telegram/status', methods=['GET'])
+@jwt_required()
+def get_user_telegram_status():
+    """Check live status of Telegram linking, polling pending updates if waiting."""
+    ensure_telegram_schema()
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user:
+        return jsonify({"success": False, "message": "User not found"}), 404
+
+    if not user.telegram_chat_id and user.telegram_link_token:
+        # Check if the user clicked /start link_... recently
+        try:
+            process_telegram_updates()
+            db.session.refresh(user)
+        except Exception:
+            pass
+
+    return jsonify({
+        "success": True,
+        "linked": bool(user.telegram_chat_id),
+        "chat_id": user.telegram_chat_id or "",
+        "username": user.telegram_username or ""
+    }), 200
+
