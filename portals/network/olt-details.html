@@ -766,7 +766,8 @@
             background-color: #ffffff !important;
             z-index: 5 !important;
             box-shadow: -6px 0 12px -4px rgba(15, 23, 42, 0.06) !important;
-            min-width: 112px !important;
+            width: 72px !important;
+            min-width: 72px !important;
             text-align: right !important;
         }
 
@@ -1440,6 +1441,12 @@
             color: #334155 !important;
             background-color: #ffffff !important;
             border-radius: 6px !important;
+            line-height: 28px !important;
+        }
+
+        select.onu-toolbar-control {
+            padding: 0 26px 0 9px !important;
+            line-height: normal !important;
         }
 
         .onu-toolbar-control:focus {
@@ -1516,30 +1523,30 @@
             top: 0;
             z-index: 10;
             font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif) !important;
-            font-size: 0.69rem !important;
+            font-size: 0.67rem !important;
             font-weight: 600 !important;
             text-transform: uppercase !important;
-            letter-spacing: 0.045em !important;
+            letter-spacing: 0.04em !important;
             color: #64748b !important;
             background-color: #f8fafc !important;
             border-top: none !important;
             border-bottom: 1px solid #e2e8f0 !important;
-            padding: 10px 12px !important;
-            line-height: 1.25 !important;
-            white-space: nowrap !important;
+            padding: 8px 8px !important;
+            line-height: 1.2 !important;
+            white-space: normal !important;
             vertical-align: middle !important;
         }
 
         #onuMainTable tbody tr {
-            height: 51px;
+            height: 50px;
             transition: background-color 0.12s ease;
         }
 
         #onuMainTable tbody td {
-            height: 51px;
-            padding: 8px 12px !important;
+            height: 50px;
+            padding: 6px 8px !important;
             vertical-align: middle !important;
-            font-size: 0.79rem !important;
+            font-size: 0.77rem !important;
             color: #0f172a;
             background-color: #ffffff;
             border-top: none !important;
@@ -1560,7 +1567,7 @@
             font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Monaco, Consolas, monospace) !important;
             font-feature-settings: "tnum" 1 !important;
             font-variant-numeric: tabular-nums !important;
-            font-size: 0.76rem !important;
+            font-size: 0.74rem !important;
             color: inherit;
         }
 
@@ -1570,44 +1577,51 @@
             letter-spacing: -0.01em;
         }
 
-        .onu-status-indicator {
+        .onu-status-badge {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            line-height: 1.2;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.70rem;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
         }
 
         .onu-status-dot {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             flex-shrink: 0;
             display: inline-block;
         }
 
-        .onu-status-indicator.is-online {
-            color: #0f172a;
+        .onu-status-badge.is-online {
+            background-color: #ecfdf5;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
         }
 
-        .onu-status-indicator.is-online .onu-status-dot {
-            background-color: #10b981;
+        .onu-status-badge.is-online .onu-status-dot {
+            background-color: #16a34a;
         }
 
-        .onu-status-indicator.is-offline {
-            color: #991b1b;
+        .onu-status-badge.is-offline {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
         }
 
-        .onu-status-indicator.is-offline .onu-status-dot {
+        .onu-status-badge.is-offline .onu-status-dot {
             background-color: #ef4444;
         }
 
         .onu-subscriber-name {
-            font-size: 0.80rem;
+            font-size: 0.77rem;
             font-weight: 500;
             color: #0f172a;
-            max-width: 170px;
+            max-width: 118px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -1616,24 +1630,24 @@
         }
 
         .onu-sub-meta {
-            font-size: 0.70rem;
+            font-size: 0.68rem;
             color: #64748b;
-            line-height: 1.2;
+            line-height: 1.15;
             margin-top: 2px;
         }
 
         .onu-chip {
             display: inline-flex;
             align-items: center;
-            padding: 2px 7px;
+            padding: 1px 6px;
             border-radius: 4px;
-            font-size: 0.71rem;
+            font-size: 0.69rem;
             font-weight: 500;
             color: #475569;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             line-height: 1.3;
-            max-width: 110px;
+            max-width: 82px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -1716,9 +1730,10 @@
         }
 
         .onu-action-btn {
-            height: 28px;
-            padding: 0 9px;
-            font-size: 0.73rem;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            font-size: 0.76rem;
             font-weight: 500;
             border-radius: 6px;
             border: 1px solid #e2e8f0;
@@ -1726,7 +1741,7 @@
             color: #334155;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            justify-content: center;
             cursor: pointer;
             transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
         }
@@ -1738,10 +1753,6 @@
         }
 
         .onu-action-icon {
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            justify-content: center;
             color: #64748b;
         }
 
@@ -1758,7 +1769,7 @@
         .onu-pagination-bar {
             background: #ffffff;
             border-top: 1px solid #e2e8f0;
-            padding: 8px 16px;
+            padding: 8px 56px 8px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1817,9 +1828,22 @@
         [data-theme="dark"] .onu-fleet-title,
         [data-bs-theme="dark"] .onu-fleet-title,
         [data-theme="dark"] .onu-id-text,
-        [data-bs-theme="dark"] .onu-subscriber-name,
-        [data-bs-theme="dark"] .onu-status-indicator.is-online {
+        [data-bs-theme="dark"] .onu-subscriber-name {
             color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .onu-status-badge.is-online,
+        [data-bs-theme="dark"] .onu-status-badge.is-online {
+            background-color: rgba(16, 185, 129, 0.15) !important;
+            color: #6ee7b7 !important;
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+
+        [data-theme="dark"] .onu-status-badge.is-offline,
+        [data-bs-theme="dark"] .onu-status-badge.is-offline {
+            background-color: rgba(239, 68, 68, 0.15) !important;
+            color: #fca5a5 !important;
+            border-color: rgba(239, 68, 68, 0.35) !important;
         }
 
         [data-theme="dark"] #onuMainTable,
@@ -3611,26 +3635,25 @@
                                             id="onuMainTable">
                                             <thead>
                                                 <tr>
-                                                    <th data-col="onu" style="min-width: 108px;">ONU</th>
-                                                    <th data-col="status" style="min-width: 96px;">Status</th>
-                                                    <th data-col="subscriber" style="min-width: 165px;">Subscriber</th>
-                                                    <th data-col="circuit" style="min-width: 105px;">Circuit ID</th>
-                                                    <th data-col="model" style="min-width: 92px;">Model</th>
-                                                    <th data-col="pon" style="min-width: 72px;">PON</th>
-                                                    <th data-col="serial" style="min-width: 145px;">Serial</th>
-                                                    <th data-col="mac" style="min-width: 175px;">MAC Address</th>
-                                                    <th data-col="vlan" style="min-width: 82px;">VLAN</th>
-                                                    <th data-col="rx" class="text-end" style="min-width: 112px;">Rx (dBm)</th>
-                                                    <th data-col="tx" class="text-end" style="min-width: 96px;">Tx (dBm)</th>
-                                                    <th data-col="state_change" style="min-width: 138px;">State Change</th>
-                                                    <th data-col="last_seen" style="min-width: 122px;">Last Seen</th>
+                                                    <th data-col="onu" style="width: 82px;">ONU</th>
+                                                    <th data-col="status" style="width: 78px;">Status</th>
+                                                    <th data-col="subscriber" style="min-width: 105px;">Subscriber</th>
+                                                    <th data-col="model" style="width: 74px;">Model</th>
+                                                    <th data-col="pon" style="width: 52px;">PON</th>
+                                                    <th data-col="serial" style="min-width: 112px;">Serial</th>
+                                                    <th data-col="mac" style="min-width: 138px;">MAC<br>Address</th>
+                                                    <th data-col="vlan" style="width: 52px;">VLAN</th>
+                                                    <th data-col="rx" class="text-end" style="width: 72px;">Rx<br>(dBm)</th>
+                                                    <th data-col="tx" class="text-end" style="width: 64px;">Tx<br>(dBm)</th>
+                                                    <th data-col="state_change" style="width: 104px;">State<br>Change</th>
+                                                    <th data-col="last_seen" style="width: 88px;">Last<br>Seen</th>
                                                     <th data-col="actions" class="text-end sticky-actions-col"
-                                                        style="min-width: 112px;">Actions</th>
+                                                        style="width: 72px;">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="onusTbody">
                                                 <tr>
-                                                    <td colspan="14" class="text-center p-4 text-muted">Loading ONUs
+                                                    <td colspan="13" class="text-center p-4 text-muted">Loading ONUs
                                                         directly from OLT...</td>
                                                 </tr>
                                             </tbody>
@@ -8671,11 +8694,32 @@
             return `${m}m`;
         }
 
+        function formatOnuTwoLineDateTime(isoStr) {
+            if (!isoStr) return { date: '-', time: '' };
+            try {
+                const d = new Date(isoStr);
+                if (isNaN(d.getTime())) return { date: '-', time: '' };
+                const datePart = d.toLocaleDateString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    day: '2-digit',
+                    month: 'short'
+                });
+                const timePart = d.toLocaleTimeString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+                return { date: datePart, time: timePart };
+            } catch {
+                return { date: '-', time: '' };
+            }
+        }
+
         const ONU_TABLE_COLUMNS = [
             { key: 'onu', label: 'ONU', locked: true },
             { key: 'status', label: 'Status', locked: true },
             { key: 'subscriber', label: 'Subscriber', locked: false },
-            { key: 'circuit', label: 'Circuit ID', locked: false },
             { key: 'model', label: 'Model', locked: false },
             { key: 'pon', label: 'PON', locked: false },
             { key: 'serial', label: 'Serial', locked: false },
@@ -8795,31 +8839,32 @@
             if (rxVal <= -45.0 || rxVal >= 0.0) {
                 return { cls: 'onu-opt-muted', text: 'No DDM', title: 'No valid optical DDM telemetry' };
             }
+            const valStr = rxVal.toFixed(2);
             if (rxVal > thresholds.critHigh) {
-                return { cls: 'onu-opt-critical', text: `${rxVal.toFixed(2)} dBm`, title: `${thresholds.label} | Overload (> ${thresholds.critHigh} dBm)` };
+                return { cls: 'onu-opt-critical', text: valStr, title: `${thresholds.label} | Overload (${valStr} dBm > ${thresholds.critHigh} dBm)` };
             }
             if (rxVal > thresholds.warnHigh) {
-                return { cls: 'onu-opt-high', text: `${rxVal.toFixed(2)} dBm`, title: `${thresholds.label} | High Light (> ${thresholds.warnHigh} dBm)` };
+                return { cls: 'onu-opt-high', text: valStr, title: `${thresholds.label} | High Light (${valStr} dBm > ${thresholds.warnHigh} dBm)` };
             }
             if (rxVal < thresholds.critLow) {
-                return { cls: 'onu-opt-critical', text: `${rxVal.toFixed(2)} dBm`, title: `${thresholds.label} | Critical Low (< ${thresholds.critLow} dBm)` };
+                return { cls: 'onu-opt-critical', text: valStr, title: `${thresholds.label} | Critical Low (${valStr} dBm < ${thresholds.critLow} dBm)` };
             }
             if (rxVal < thresholds.warnLow) {
-                return { cls: 'onu-opt-warning', text: `${rxVal.toFixed(2)} dBm`, title: `${thresholds.label} | Marginal (${thresholds.critLow} to ${thresholds.warnLow} dBm)` };
+                return { cls: 'onu-opt-warning', text: valStr, title: `${thresholds.label} | Marginal (${valStr} dBm, ${thresholds.critLow} to ${thresholds.warnLow} dBm)` };
             }
-            return { cls: 'onu-opt-optimal', text: `${rxVal.toFixed(2)} dBm`, title: `${thresholds.label} | Optimal (${thresholds.warnLow} to ${thresholds.warnHigh} dBm)` };
+            return { cls: 'onu-opt-optimal', text: valStr, title: `${thresholds.label} | Optimal (${valStr} dBm, ${thresholds.warnLow} to ${thresholds.warnHigh} dBm)` };
         }
 
         function classifyOnuTxPower(txVal, thresholds) {
             const sign = txVal > 0 ? '+' : '';
-            const formatted = `${sign}${txVal.toFixed(2)} dBm`;
+            const valStr = `${sign}${txVal.toFixed(2)}`;
             if (txVal < thresholds.txCritLow || txVal > thresholds.txCritHigh) {
-                return { cls: 'onu-opt-critical', text: formatted, title: `${thresholds.label} | Critical TX (${formatted})` };
+                return { cls: 'onu-opt-critical', text: valStr, title: `${thresholds.label} | Critical TX (${valStr} dBm)` };
             }
             if (txVal < thresholds.txWarnLow || txVal > thresholds.txWarnHigh) {
-                return { cls: 'onu-opt-warning', text: formatted, title: `${thresholds.label} | Marginal TX (${formatted})` };
+                return { cls: 'onu-opt-warning', text: valStr, title: `${thresholds.label} | Marginal TX (${valStr} dBm)` };
             }
-            return { cls: 'onu-opt-optimal', text: formatted, title: `${thresholds.label} | Optimal TX (${thresholds.txWarnLow} to +${thresholds.txWarnHigh} dBm)` };
+            return { cls: 'onu-opt-optimal', text: valStr, title: `${thresholds.label} | Optimal TX (${valStr} dBm)` };
         }
 
         function initOnuTableEnhancements() {
@@ -9041,13 +9086,10 @@
                     ? `<div class="onu-sub-meta onu-mono" title="Optical Distance">${escapeHtml(String(o.distance_m))} m</div>`
                     : '';
 
+                const subTitle = circuitId !== '-' ? `${subscriberName} (${circuitId})` : subscriberName;
                 const descHtml = customDesc
-                    ? `<span class="onu-subscriber-name" title="${escapeForAttr(subscriberName)}">${escapeHtml(subscriberName)}</span>${distHtml}`
-                    : `<span class="onu-mono text-muted">${escapeHtml(subscriberName)}</span>${distHtml}`;
-
-                const circuitHtml = circuitId !== '-'
-                    ? `<span class="onu-mono text-secondary d-inline-block text-truncate" style="max-width: 115px;" title="${escapeForAttr(circuitId)}">${escapeHtml(circuitId)}</span>`
-                    : '<span class="onu-mono text-muted">-</span>';
+                    ? `<span class="onu-subscriber-name" title="${escapeForAttr(subTitle)}">${escapeHtml(subscriberName)}</span>${distHtml}`
+                    : `<span class="onu-mono text-muted" title="${escapeForAttr(subTitle)}">${escapeHtml(subscriberName)}</span>${distHtml}`;
 
                 const rawModel = (o.model || '').trim();
                 const isGenericModel = !rawModel || ['unknown', 'UNKNOWN', 'GPON-ONU', 'EPON-ONU', '-', '--', 'null', 'none'].includes(rawModel);
@@ -9088,7 +9130,7 @@
                 }
 
                 const vlanHtml = (primaryVlan !== null && primaryVlan !== undefined)
-                    ? `<span class="onu-chip onu-mono">VLAN ${escapeHtml(String(primaryVlan))}</span>`
+                    ? `<span class="onu-chip onu-mono" title="VLAN ${escapeForAttr(String(primaryVlan))}">${escapeHtml(String(primaryVlan))}</span>`
                     : '<span class="onu-mono text-muted">-</span>';
 
                 // Vendor-configurable optical power thresholds
@@ -9125,7 +9167,7 @@
 
                 const statusHtml = `
                     <div>
-                        <span class="onu-status-indicator ${isOnline ? 'is-online' : 'is-offline'}">
+                        <span class="onu-status-badge ${isOnline ? 'is-online' : 'is-offline'}">
                             <span class="onu-status-dot"></span>${escapeHtml(stateLabel)}
                         </span>
                         ${rawStatusHtml}
@@ -9158,15 +9200,16 @@
                         </div>`;
                 }
 
-                const seenStr = formatTechCompactDateTime(o.last_seen_at || o.updated_at);
-                const seenHtml = `<span class="onu-mono text-muted" title="Last Polled / Telemetry Verified (IST)">${escapeHtml(seenStr)}</span>`;
+                const seenParts = formatOnuTwoLineDateTime(o.last_seen_at || o.updated_at);
+                const seenHtml = seenParts.time
+                    ? `<div class="d-flex flex-column" title="Last Polled / Telemetry Verified (IST)"><span class="onu-mono text-muted">${escapeHtml(seenParts.date)}</span><span class="onu-sub-meta onu-mono">${escapeHtml(seenParts.time)}</span></div>`
+                    : `<span class="onu-mono text-muted">${escapeHtml(seenParts.date)}</span>`;
 
                 return `
                 <tr class="onu-row-click" onclick="openOnuModal(${o.id || o.onu_index})">
                     <td data-col="onu"><span class="onu-mono onu-id-text">${escapeHtml(onuId)}</span></td>
                     <td data-col="status">${statusHtml}</td>
                     <td data-col="subscriber">${descHtml}</td>
-                    <td data-col="circuit">${circuitHtml}</td>
                     <td data-col="model">${modelHtml}</td>
                     <td data-col="pon">${ponHtml}</td>
                     <td data-col="serial">${serialHtml}</td>
@@ -9178,8 +9221,8 @@
                     <td data-col="last_seen">${seenHtml}</td>
                     <td data-col="actions" class="text-end sticky-actions-col">
                         <div class="d-inline-flex align-items-center justify-content-end gap-1">
-                            <button type="button" class="onu-action-btn" onclick="event.stopPropagation(); openOnuModal(${o.id || o.onu_index})" title="View Details &amp; Configuration">
-                                <span>Details</span>
+                            <button type="button" class="onu-action-btn" onclick="event.stopPropagation(); openOnuModal(${o.id || o.onu_index})" title="View Details &amp; Configuration" aria-label="View Details">
+                                <i class="bi bi-sliders"></i>
                             </button>
                             <button type="button" class="onu-action-btn onu-action-icon" onclick="event.stopPropagation(); openOnuDowntimeModal(${o.id || o.onu_index}, '${escapeForAttr(info)}', '${escapeForAttr(descriptions)}')" title="Historical Downtime Log" aria-label="Historical Downtime Log">
                                 <i class="bi bi-clock-history"></i>
