@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Administration &amp; Settings - OrbiNMS</title>
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Operations</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
+                </ul>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">System &amp; Policy</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link active"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="header-action d-lg-none me-2" id="mobileMenuToggle"><i class="bi bi-list"></i></button>
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item">System</li>
+                        <li class="breadcrumb-item active">Settings</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor: pointer;">
+                        <div class="user-avatar bg-primary text-white" id="userAvatar">AD</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">System Admin</div>
+                            <div class="user-role" id="userRoleBadge">Administrator</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="AdminConsole.open2FAModal()"><i class="bi bi-shield-check me-2 text-primary"></i>Setup / Verify 2FA</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div>
+                    <h1 class="content-title mb-0">System Administration &amp; Settings</h1>
+                    <p class="content-subtitle mb-0">Alerting, thresholds, SSO, RBAC &amp; policy</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="AdminConsole.open2FAModal()">
+                        <i class="bi bi-shield-lock me-1"></i>2FA
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="AdminConsole.refreshActiveTab()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div id="adminAlertBanner" class="alert d-none mb-2" role="alert"></div>
+
+            <ul class="nav nav-tabs mb-2" id="adminTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="tab-alerting-btn" data-bs-toggle="tab" data-bs-target="#tab-alerting" type="button" role="tab">Alerting (Telegram / WhatsApp)</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-thresholds-btn" data-bs-toggle="tab" data-bs-target="#tab-thresholds" type="button" role="tab">Thresholds</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-sso-btn" data-bs-toggle="tab" data-bs-target="#tab-sso" type="button" role="tab">SSO API Integration</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-colors-btn" data-bs-toggle="tab" data-bs-target="#tab-colors" type="button" role="tab">Module Colours</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-gateways-btn" data-bs-toggle="tab" data-bs-target="#tab-gateways" type="button" role="tab">General &amp; SMTP</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-users-btn" data-bs-toggle="tab" data-bs-target="#tab-users" type="button" role="tab">Operators</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-roles-btn" data-bs-toggle="tab" data-bs-target="#tab-roles" type="button" role="tab">Roles &amp; RBAC</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-backups-btn" data-bs-toggle="tab" data-bs-target="#tab-backups" type="button" role="tab">Backups</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-audit-btn" data-bs-toggle="tab" data-bs-target="#tab-audit" type="button" role="tab">Audit Logs</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="adminTabContent">
+                <!-- 1. Alerting (Telegram / WhatsApp & Routing) -->
+                <div class="tab-pane fade show active" id="tab-alerting" role="tabpanel">
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body small">
+                            <h6 class="fw-bold mb-2">Telegram</h6>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold">Enabled</label>
+                                    <select class="form-select form-select-sm" id="altTgEnabled">
+                                        <option value="false">No</option>
+                                        <option value="true">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Bot Token</label>
+                                    <input type="text" class="form-control form-control-sm" id="altTgBotToken" placeholder="123456:ABC-...">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Chat ID (default group)</label>
+                                    <input type="text" class="form-control form-control-sm" id="altTgDefaultChatId" placeholder="-1001234567890">
+                                    <div class="form-text">Used by any alert group with no group of its own. Multiple IDs may be separated by commas.</div>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+                            <h6 class="fw-bold mb-2">WhatsApp (Twilio / Cloud API)</h6>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Enabled</label>
+                                    <select class="form-select form-select-sm" id="altWaEnabled">
+                                        <option value="false">No</option>
+                                        <option value="true">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Provider</label>
+                                    <select class="form-select form-select-sm" id="waProvider">
+                                        <option value="twilio">Twilio WhatsApp</option>
+                                        <option value="meta">Meta Cloud API</option>
+                                        <option value="TTBS_SMARTFLO">Tata Tele Business (TTBS)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Account SID / Phone ID</label>
+                                    <input type="text" class="form-control form-control-sm" id="altWaSid" placeholder="AC... or Phone ID">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Auth Token / API Token</label>
+                                    <input type="password" class="form-control form-control-sm" id="altWaToken" placeholder="Leave blank to keep stored token">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">From (whatsapp:)</label>
+                                    <input type="text" class="form-control form-control-sm" id="altWaFrom" placeholder="whatsapp:+14155238886">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">To (whatsapp:)</label>
+                                    <input type="text" class="form-control form-control-sm" id="altWaTo" placeholder="whatsapp:+910000000000">
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+                            <h6 class="fw-bold mb-1">Alert Routing &amp; Repeat Interval</h6>
+                            <p class="text-muted mb-2">Route each alarm category to its own Telegram group and set repeat cadence while unresolved (<code>0</code> = notify once on open/clear).</p>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Alert Group</th>
+                                            <th style="width: 110px;">Send</th>
+                                            <th style="width: 240px;">Chat ID Override</th>
+                                            <th style="width: 240px;">Repeat Interval</th>
+                                            <th class="text-end" style="width: 80px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="badge bg-danger-subtle text-danger">Critical Faults</span>
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Wire/Fiber Cut, PON Port Down/LOS, OLT Uplink Down/Up</div>
+                                            </td>
+                                            <td><select class="form-select form-select-sm" id="rtCritSend"><option value="true">Yes</option><option value="false">No</option></select></td>
+                                            <td><input type="text" class="form-control form-control-sm" id="rtCritChat" placeholder="Default group"></td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" class="form-control" id="rtCritVal" min="0" value="10">
+                                                    <select class="form-select" id="rtCritUnit"><option value="minutes">Minutes</option><option value="hours">Hours</option></select>
+                                                </div>
+                                            </td>
+                                            <td class="text-end"><button class="btn btn-xs btn-outline-primary" title="Test Critical Faults Alert" onclick="AdminConsole.testAlertGroup('critical_faults')"><i class="bi bi-send"></i></button></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-warning-subtle text-warning-emphasis">Optical / PON</span>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Low/Critical Optical Loss, Rx/Tx Power, PON Temp High, ONU LOS / Dying Gasp</div>
+                                            </td>
+                                            <td><select class="form-select form-select-sm" id="rtOptSend"><option value="true">Yes</option><option value="false">No</option></select></td>
+                                            <td><input type="text" class="form-control form-control-sm" id="rtOptChat" placeholder="Default group"></td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" class="form-control" id="rtOptVal" min="0" value="4">
+                                                    <select class="form-select" id="rtOptUnit"><option value="minutes">Minutes</option><option value="hours" selected>Hours</option></select>
+                                                </div>
+                                            </td>
+                                            <td class="text-end"><button class="btn btn-xs btn-outline-primary" title="Test Optical / PON Alert" onclick="AdminConsole.testAlertGroup('optical_pon')"><i class="bi bi-send"></i></button></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-info-subtle text-info">Device Health</span>
+                                                <div class="text-muted" style="font-size: 0.72rem;">OLT / Switch Down, High CPU, High Memory, High Temperature</div>
+                                            </td>
+                                            <td><select class="form-select form-select-sm" id="rtHealthSend"><option value="true">Yes</option><option value="false">No</option></select></td>
+                                            <td><input type="text" class="form-control form-control-sm" id="rtHealthChat" placeholder="Default group"></td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" class="form-control" id="rtHealthVal" min="0" value="0">
+                                                    <select class="form-select" id="rtHealthUnit"><option value="minutes">Minutes</option><option value="hours">Hours</option></select>
+                                                </div>
+                                            </td>
+                                            <td class="text-end"><button class="btn btn-xs btn-outline-primary" title="Test Device Health Alert" onclick="AdminConsole.testAlertGroup('device_health')"><i class="bi bi-send"></i></button></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-secondary-subtle text-secondary">Everything Else</span>
+                                                <div class="text-muted" style="font-size: 0.72rem;">Any alarm category not covered above</div>
+                                            </td>
+                                            <td><select class="form-select form-select-sm" id="rtOtherSend"><option value="true">Yes</option><option value="false">No</option></select></td>
+                                            <td><input type="text" class="form-control form-control-sm" id="rtOtherChat" placeholder="Default group"></td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" class="form-control" id="rtOtherVal" min="0" value="0">
+                                                    <select class="form-select" id="rtOtherUnit"><option value="minutes">Minutes</option><option value="hours">Hours</option></select>
+                                                </div>
+                                            </td>
+                                            <td class="text-end"><button class="btn btn-xs btn-outline-primary" title="Test General Alert" onclick="AdminConsole.testAlertGroup('everything_else')"><i class="bi bi-send"></i></button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-3 d-flex gap-2">
+                                <button class="btn btn-sm btn-primary" onclick="AdminConsole.saveAlertingSettings()">
+                                    <i class="bi bi-check2-circle me-1"></i>Save Alerting
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="AdminConsole.testAlertGroup('all')">
+                                    <i class="bi bi-send me-1"></i>Send Test Alert
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Thresholds -->
+                <div class="tab-pane fade" id="tab-thresholds" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body small">
+                            <h6 class="fw-bold mb-2">Device &amp; Optical Thresholds</h6>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">CPU High (%)</label>
+                                    <input type="number" class="form-control form-control-sm" id="thrCpuHigh" value="85">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Memory High (%)</label>
+                                    <input type="number" class="form-control form-control-sm" id="thrMemHigh" value="85">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Temperature High (&deg;C)</label>
+                                    <input type="number" class="form-control form-control-sm" id="thrTempHigh" value="65">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Rx Power Low (dBm)</label>
+                                    <input type="number" step="0.5" class="form-control form-control-sm" id="thrRxLow" value="-27">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Rx Power Critical (dBm)</label>
+                                    <input type="number" step="0.5" class="form-control form-control-sm" id="thrRxCritical" value="-30">
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+                            <h6 class="fw-bold mb-1">ONU Offline Alarms</h6>
+                            <p class="text-muted mb-2">Configure alarm triggers for Fiber Cut, LOS, Dying Gasp, Power Off, and OMCI Timeout events.</p>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Alarm on ONU offline</label>
+                                    <select class="form-select form-select-sm" id="thrOnuOffline">
+                                        <option value="true">Yes</option>
+                                        <option value="false">No — only signal faults (LOS / dying gasp) raise alarms</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Power off severity</label>
+                                    <select class="form-select form-select-sm" id="thrPowerOffSev">
+                                        <option value="warning">warning</option>
+                                        <option value="info">info</option>
+                                        <option value="critical">critical</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Confirm offline over N polls</label>
+                                    <input type="number" min="1" max="10" class="form-control form-control-sm" id="thrConfirmPolls" value="2">
+                                    <div class="form-text">Hysteresis threshold so a single missed SNMP reply does not raise a false alarm.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Alarm administratively disabled ONUs</label>
+                                    <select class="form-select form-select-sm" id="thrAdminDisabled">
+                                        <option value="true">Yes</option>
+                                        <option value="false">No</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Notify when an alarm clears</label>
+                                    <select class="form-select form-select-sm" id="thrNotifyClears">
+                                        <option value="false">No</option>
+                                        <option value="true">Yes — send RESOLVED notice</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-primary" onclick="AdminConsole.saveThresholds()">
+                                    <i class="bi bi-check2-circle me-1"></i>Save Thresholds
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SSO API Integration -->
+                <div class="tab-pane fade" id="tab-sso" role="tabpanel">
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body small">
+                            <p class="text-muted mb-2">Let operators sign in via your organization's SSO validation endpoint. Configure the verification URL, method, and API key header.</p>
+                            <div class="row g-2 mb-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Enabled</label>
+                                    <select class="form-select form-select-sm" id="ssoEnabled">
+                                        <option value="false">No</option>
+                                        <option value="true">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">SSO API URL</label>
+                                    <input type="url" class="form-control form-control-sm" id="ssoApiUrl" placeholder="https://sso.example.com/api/auth/validate">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Request method</label>
+                                    <select class="form-select form-select-sm" id="ssoMethod">
+                                        <option value="POST_JSON">POST — JSON body {"token": "..."}</option>
+                                        <option value="GET_QUERY">GET — Query parameter (?token=...)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Send API key as</label>
+                                    <select class="form-select form-select-sm" id="ssoSendKeyAs">
+                                        <option value="bearer">Authorization: Bearer &lt;key&gt;</option>
+                                        <option value="x_api_key">X-API-Key: &lt;key&gt;</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Token reuse</label>
+                                    <select class="form-select form-select-sm" id="ssoTokenReuse">
+                                        <option value="reject">Reject — each token signs in once (recommended)</option>
+                                        <option value="allow">Allow — permit token reuse within TTL</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">API Key</label>
+                                    <input type="password" class="form-control form-control-sm" id="ssoApiKey" placeholder="Optional API secret key">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Test with a real token (optional)</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control" id="ssoTestToken" placeholder="Paste a token your SSO system issued">
+                                        <button class="btn btn-outline-primary" type="button" onclick="AdminConsole.testSsoApi()">
+                                            <i class="bi bi-lightning me-1"></i>Test
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-sm btn-primary" onclick="AdminConsole.saveSsoSettings()">
+                                <i class="bi bi-check2-circle me-1"></i>Save SSO Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 flex-wrap gap-2">
+                            <h6 class="mb-0 fw-bold">SSO API Log</h6>
+                            <div class="d-flex gap-2 align-items-center">
+                                <select class="form-select form-select-sm" id="ssoLogFilter" style="width:auto;" onchange="AdminConsole.loadSsoLogs()">
+                                    <option value="ALL">All outcomes</option>
+                                    <option value="OK">OK</option>
+                                    <option value="REJECTED">REJECTED</option>
+                                    <option value="FAILED">FAILED</option>
+                                </select>
+                                <button class="btn btn-xs btn-outline-secondary" onclick="AdminConsole.loadSsoLogs()" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button class="btn btn-xs btn-outline-danger" onclick="AdminConsole.clearSsoLogs()" title="Clear Log"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Source</th>
+                                            <th>Client IP</th>
+                                            <th>Outcome</th>
+                                            <th>HTTP</th>
+                                            <th>Latency</th>
+                                            <th>Detail</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ssoLogsBody">
+                                        <tr><td colspan="7" class="text-center py-3 text-muted">No SSO API activity yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Module Colours -->
+                <div class="tab-pane fade" id="tab-colors" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body small">
+                            <h6 class="fw-bold mb-1">Module &amp; Status Indication Colours</h6>
+                            <p class="text-muted mb-3">Customize accent colors for OrbiNMS modules and table status indications.</p>
+                            <div class="row g-3">
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Brand Primary</label><input type="color" class="form-control form-control-color w-100" id="colPrimary" value="#fc012e"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Dashboard</label><input type="color" class="form-control form-control-color w-100" id="colDashboard" value="#8b5cf6"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">OLT Management</label><input type="color" class="form-control form-control-color w-100" id="colOlt" value="#fc012e"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Switches</label><input type="color" class="form-control form-control-color w-100" id="colSwitches" value="#3b82f6"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">MikroTik CCR</label><input type="color" class="form-control form-control-color w-100" id="colMikrotik" value="#10b981"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Servers</label><input type="color" class="form-control form-control-color w-100" id="colServers" value="#f59e0b"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Leased Lines</label><input type="color" class="form-control form-control-color w-100" id="colLeased" value="#f97316"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">IPAM &amp; GIS</label><input type="color" class="form-control form-control-color w-100" id="colIpam" value="#0ea5e9"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Status Online</label><input type="color" class="form-control form-control-color w-100" id="colStOnline" value="#10b981"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Status Warning</label><input type="color" class="form-control form-control-color w-100" id="colStWarn" value="#f59e0b"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Status Critical / LOS</label><input type="color" class="form-control form-control-color w-100" id="colStCrit" value="#ef4444"></div>
+                            </div>
+                            <div class="mt-3 d-flex gap-2">
+                                <button class="btn btn-sm btn-primary" onclick="AdminConsole.saveModuleColors()">Save Module Colours</button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="AdminConsole.resetModuleColors()">Reset Defaults</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. General & SMTP -->
+                <div class="tab-pane fade" id="tab-gateways" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent fw-bold py-2">General &amp; Security Policy</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><label class="form-label fw-semibold">System Name</label><input type="text" class="form-control form-control-sm" id="setSystemName"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">Time Zone</label><input type="text" class="form-control form-control-sm" id="setTimeZone"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">Organization Name</label><input type="text" class="form-control form-control-sm" id="setCompanyName"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">NOC Contact Email</label><input type="email" class="form-control form-control-sm" id="setCompanyEmail"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">Session Timeout (min)</label><input type="number" class="form-control form-control-sm" id="setSessionTimeout" min="5" max="1440"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">Backup Time (HH:MM)</label><input type="text" class="form-control form-control-sm" id="setBackupTime" placeholder="02:00"></div>
+                                        <div class="col-12 mt-2 d-flex gap-3 flex-wrap">
+                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="setMaintenanceMode"><label class="form-check-label" for="setMaintenanceMode">Maintenance Mode</label></div>
+                                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="setAutoBackup"><label class="form-check-label" for="setAutoBackup">Auto Midnight Backup</label></div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 text-end"><button class="btn btn-sm btn-primary" onclick="AdminConsole.saveGeneralSettings()">Save General Settings</button></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent fw-bold py-2">SMTP Email Gateway</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-8"><label class="form-label fw-semibold">SMTP Host</label><input type="text" class="form-control form-control-sm" id="setSmtpHost"></div>
+                                        <div class="col-md-4"><label class="form-label fw-semibold">Port</label><input type="number" class="form-control form-control-sm" id="setSmtpPort"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">Username</label><input type="text" class="form-control form-control-sm" id="setSmtpUser"></div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">Password / App Password</label><input type="password" class="form-control form-control-sm" id="setSmtpPass" placeholder="Leave blank to keep stored password"></div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Encryption</label>
+                                            <select class="form-select form-select-sm" id="setSmtpEnc"><option value="tls">STARTTLS (tls)</option><option value="ssl">SSL/TLS (ssl)</option><option value="none">None</option></select>
+                                        </div>
+                                        <div class="col-md-6"><label class="form-label fw-semibold">From Display Name</label><input type="text" class="form-control form-control-sm" id="setSmtpFromName"></div>
+                                        <div class="col-12 mt-2">
+                                            <div class="input-group input-group-sm">
+                                                <input type="email" class="form-control" id="testEmailRecipient" placeholder="Test recipient email (optional)">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="AdminConsole.testEmailGateway()">Test SMTP</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 text-end"><button class="btn btn-sm btn-primary" onclick="AdminConsole.saveEmailSettings()">Save Email Settings</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Operators -->
+                <div class="tab-pane fade" id="tab-users" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2">
+                            <h6 class="mb-0 fw-bold">NOC &amp; System Operators</h6>
+                            <button class="btn btn-sm btn-primary" onclick="AdminConsole.openUserModal()"><i class="bi bi-person-plus me-1"></i>Add Operator</button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Tenant / Sites</th>
+                                            <th>Permissions</th>
+                                            <th>2FA</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <tr><td colspan="8" class="text-center py-4 text-muted">Loading operators...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. Roles & RBAC -->
+                <div class="tab-pane fade" id="tab-roles" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2">
+                            <h6 class="mb-0 fw-bold">RBAC Role Definitions</h6>
+                            <button class="btn btn-sm btn-primary" onclick="AdminConsole.openRoleModal()"><i class="bi bi-plus-circle me-1"></i>Add Role</button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Role</th>
+                                            <th>Description</th>
+                                            <th>Permissions</th>
+                                            <th>Type</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rolesTableBody">
+                                        <tr><td colspan="5" class="text-center py-4 text-muted">Loading roles...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. Backups -->
+                <div class="tab-pane fade" id="tab-backups" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 flex-wrap gap-2">
+                            <h6 class="mb-0 fw-bold">Database Snapshots</h6>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-warning" onclick="AdminConsole.pruneBackups()"><i class="bi bi-scissors me-1"></i>Prune Expired</button>
+                                <button class="btn btn-sm btn-primary" onclick="AdminConsole.createBackup()"><i class="bi bi-cloud-arrow-up me-1"></i>Create Snapshot</button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Filename</th>
+                                            <th>Tier</th>
+                                            <th>Size</th>
+                                            <th>Created</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="backupsTableBody">
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading snapshots...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. Audit Logs -->
+                <div class="tab-pane fade" id="tab-audit" role="tabpanel">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 flex-wrap gap-2">
+                            <h6 class="mb-0 fw-bold">Immutable Audit Trail</h6>
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control form-control-sm" id="auditSearchInput" placeholder="Search actor, action, IP..." style="width: 240px;">
+                                <button class="btn btn-sm btn-outline-primary" onclick="AdminConsole.loadAuditLogs()">Filter</button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Actor</th>
+                                            <th>Module</th>
+                                            <th>Action</th>
+                                            <th>Record</th>
+                                            <th>IP</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="auditTableBody">
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading audit logs...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Operator Create/Edit Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold" id="userModalTitle">Add Operator</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body small">
+                    <input type="hidden" id="editUserId">
+                    <div class="mb-2"><label class="form-label fw-semibold">Full Name</label><input type="text" class="form-control form-control-sm" id="userNameInput" required></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Email</label><input type="email" class="form-control form-control-sm" id="userEmailInput" required></div>
+                    <div class="mb-2" id="userPasswordGroup"><label class="form-label fw-semibold">Initial Password</label><input type="password" class="form-control form-control-sm" id="userPasswordInput"></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Role</label>
+                            <select class="form-select form-select-sm" id="userRoleSelect"><option value="admin">admin</option><option value="network">network</option><option value="operator">operator</option><option value="viewer">viewer</option></select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label fw-semibold">Tenant ID</label><input type="text" class="form-control form-control-sm" id="userTenantInput" placeholder="global"></div>
+                    </div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Allowed Sites (comma-separated)</label><input type="text" class="form-control form-control-sm" id="userSitesInput" placeholder="POP-1, POP-2"></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Permissions (comma-separated)</label><input type="text" class="form-control form-control-sm" id="userPermsInput" placeholder="network:read, network:write"></div>
+                    <div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="userActiveCheck" checked><label class="form-check-label" for="userActiveCheck">Account Active</label></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="AdminConsole.saveUser()">Save Operator</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Modal -->
+    <div class="modal fade" id="roleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h6 class="modal-title fw-bold" id="roleModalTitle">Add Role</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body small">
+                    <input type="hidden" id="editRoleId">
+                    <div class="mb-2"><label class="form-label fw-semibold">Role Name</label><input type="text" class="form-control form-control-sm" id="roleNameInput" required></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Description</label><input type="text" class="form-control form-control-sm" id="roleDescInput"></div>
+                    <div class="mb-2"><label class="form-label fw-semibold">Permissions (comma-separated)</label><textarea class="form-control form-control-sm" id="rolePermsInput" rows="3" placeholder="network:read, network:olt:write"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="AdminConsole.saveRole()">Save Role</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2FA TOTP Modal -->
+    <div class="modal fade" id="totpModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h6 class="modal-title fw-bold">Two-Factor Authentication (TOTP)</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body small">
+                    <p class="text-muted">Initialize a Base32 TOTP secret and verify with Google Authenticator, Authy, or 1Password.</p>
+                    <button class="btn btn-sm btn-outline-primary mb-3" onclick="AdminConsole.init2FA()">Generate TOTP Secret</button>
+                    <div id="totpSetupBox" class="d-none border rounded p-2 mb-3 bg-light">
+                        <div class="mb-1"><strong>Secret:</strong> <code id="totpSecretVal"></code></div>
+                        <div class="text-break"><strong>URI:</strong> <code id="totpUriVal"></code></div>
+                    </div>
+                    <label class="form-label fw-semibold">6-Digit Verification Code</label>
+                    <input type="text" class="form-control form-control-sm" id="totpVerifyCode" maxlength="8" placeholder="123456">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="AdminConsole.verify2FA()">Activate 2FA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        const AdminConsole = {
+            users: [],
+            roles: [],
+            backups: [],
+            userModal: null,
+            roleModal: null,
+            totpModal: null,
+
+            init() {
+                if (typeof auth !== 'undefined' && auth.protectPage) {
+                    auth.protectPage(['admin']);
+                }
+                this.userModal = new bootstrap.Modal(document.getElementById('userModal'));
+                this.roleModal = new bootstrap.Modal(document.getElementById('roleModal'));
+                this.totpModal = new bootstrap.Modal(document.getElementById('totpModal'));
+
+                document.getElementById('tab-users-btn').addEventListener('shown.bs.tab', () => this.loadUsers());
+                document.getElementById('tab-roles-btn').addEventListener('shown.bs.tab', () => this.loadRoles());
+                document.getElementById('tab-sso-btn').addEventListener('shown.bs.tab', () => this.loadSsoLogs());
+                document.getElementById('tab-backups-btn').addEventListener('shown.bs.tab', () => this.loadBackups());
+                document.getElementById('tab-audit-btn').addEventListener('shown.bs.tab', () => this.loadAuditLogs());
+
+                this.loadSettings();
+            },
+
+            showBanner(msg, type = 'success') {
+                const el = document.getElementById('adminAlertBanner');
+                el.className = `alert alert-${type} mb-3`;
+                el.textContent = msg;
+                el.classList.remove('d-none');
+                setTimeout(() => el.classList.add('d-none'), 5000);
+            },
+
+            esc(str) {
+                return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+            },
+
+            async api(url, opts = {}) {
+                const headers = { ...(opts.headers || {}) };
+                if (typeof auth !== 'undefined' && auth.token) {
+                    headers['Authorization'] = `Bearer ${auth.token}`;
+                }
+                if (opts.body && !headers['Content-Type']) {
+                    headers['Content-Type'] = 'application/json';
+                }
+                const resp = await fetch(url, { credentials: 'include', ...opts, headers });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                    throw new Error(data.error || data.message || `Request failed (${resp.status})`);
+                }
+                return data;
+            },
+
+            refreshActiveTab() {
+                const active = document.querySelector('#adminTabs .nav-link.active')?.id;
+                if (active === 'tab-users-btn') return this.loadUsers();
+                if (active === 'tab-roles-btn') return this.loadRoles();
+                if (active === 'tab-sso-btn') return this.loadSsoLogs();
+                if (active === 'tab-backups-btn') return this.loadBackups();
+                if (active === 'tab-audit-btn') return this.loadAuditLogs();
+                return this.loadSettings();
+            },
+
+            async loadSettings() {
+                try {
+                    const [sys, tg] = await Promise.all([
+                        this.api('/api/admin/settings'),
+                        this.api('/api/admin/settings/telegram')
+                    ]);
+                    const s = sys.settings || {};
+                    const alt = s.alerting || {};
+                    const rt = alt.routing || {};
+                    const thr = s.thresholds || {};
+                    const sso = s.sso || {};
+                    const col = s.module_colors || {};
+                    const gen = s.general || {};
+                    const comp = s.company || {};
+                    const sec = s.security || {};
+                    const bkp = s.backup || {};
+                    const email = s.email || {};
+                    const wa = s.whatsapp || {};
+
+                    // Alerting (Telegram & WhatsApp)
+                    const tgEnabled = Boolean(alt.telegramEnabled ?? tg.telegramEnabled);
+                    document.getElementById('altTgEnabled').value = tgEnabled ? 'true' : 'false';
+                    document.getElementById('altTgBotToken').value = alt.telegramBotToken || tg.telegramBotToken || '';
+                    document.getElementById('altTgDefaultChatId').value = alt.telegramDefaultChatId || tg.telegramGroupNoc || '';
+
+                    const waEnabled = Boolean(alt.whatsappTwilioEnabled ?? wa.enableWhatsApp);
+                    document.getElementById('altWaEnabled').value = waEnabled ? 'true' : 'false';
+                    document.getElementById('waProvider').value = wa.whatsappProvider || 'twilio';
+                    document.getElementById('altWaSid').value = alt.whatsappTwilioSid || wa.whatsappPhoneId || '';
+                    document.getElementById('altWaFrom').value = alt.whatsappTwilioFrom || 'whatsapp:+14155238886';
+                    document.getElementById('altWaTo').value = alt.whatsappTwilioTo || wa.whatsappPhoneTo || '';
+
+                    const setRow = (g, sId, cId, vId, uId) => {
+                        const row = rt[g] || {};
+                        document.getElementById(sId).value = row.send === false ? 'false' : 'true';
+                        document.getElementById(cId).value = row.chat_id || '';
+                        document.getElementById(vId).value = row.repeat_value ?? 0;
+                        document.getElementById(uId).value = row.repeat_unit || 'minutes';
+                    };
+                    setRow('critical_faults', 'rtCritSend', 'rtCritChat', 'rtCritVal', 'rtCritUnit');
+                    setRow('optical_pon', 'rtOptSend', 'rtOptChat', 'rtOptVal', 'rtOptUnit');
+                    setRow('device_health', 'rtHealthSend', 'rtHealthChat', 'rtHealthVal', 'rtHealthUnit');
+                    setRow('everything_else', 'rtOtherSend', 'rtOtherChat', 'rtOtherVal', 'rtOtherUnit');
+
+                    // Thresholds
+                    document.getElementById('thrCpuHigh').value = thr.cpuHighPct ?? 85;
+                    document.getElementById('thrMemHigh').value = thr.memoryHighPct ?? 85;
+                    document.getElementById('thrTempHigh').value = thr.tempHighC ?? 65;
+                    document.getElementById('thrRxLow').value = thr.rxPowerLowDbm ?? -27;
+                    document.getElementById('thrRxCritical').value = thr.rxPowerCriticalDbm ?? -30;
+                    document.getElementById('thrOnuOffline').value = (thr.alarmOnOnuOffline === false) ? 'false' : 'true';
+                    document.getElementById('thrPowerOffSev').value = thr.powerOffSeverity || 'warning';
+                    document.getElementById('thrConfirmPolls').value = thr.confirmOfflinePolls ?? 2;
+                    document.getElementById('thrAdminDisabled').value = (thr.alarmAdminDisabledOnus === false) ? 'false' : 'true';
+                    document.getElementById('thrNotifyClears').value = thr.notifyWhenAlarmClears ? 'true' : 'false';
+
+                    // SSO API
+                    document.getElementById('ssoEnabled').value = sso.enabled ? 'true' : 'false';
+                    document.getElementById('ssoApiUrl').value = sso.ssoApiUrl || '';
+                    document.getElementById('ssoMethod').value = sso.requestMethod || 'POST_JSON';
+                    document.getElementById('ssoSendKeyAs').value = sso.sendApiKeyAs || 'bearer';
+                    document.getElementById('ssoTokenReuse').value = sso.tokenReuse || 'reject';
+                    document.getElementById('ssoApiKey').value = sso.apiKey || '';
+
+                    // Module Colours
+                    document.getElementById('colPrimary').value = col.primary || '#fc012e';
+                    document.getElementById('colDashboard').value = col.dashboard || '#8b5cf6';
+                    document.getElementById('colOlt').value = col.olt || '#fc012e';
+                    document.getElementById('colSwitches').value = col.switches || '#3b82f6';
+                    document.getElementById('colMikrotik').value = col.mikrotik || '#10b981';
+                    document.getElementById('colServers').value = col.servers || '#f59e0b';
+                    document.getElementById('colLeased').value = col.leased_lines || '#f97316';
+                    document.getElementById('colIpam').value = col.ipam || '#0ea5e9';
+                    document.getElementById('colStOnline').value = col.status_online || '#10b981';
+                    document.getElementById('colStWarn').value = col.status_warning || '#f59e0b';
+                    document.getElementById('colStCrit').value = col.status_critical || '#ef4444';
+
+                    // General & SMTP
+                    document.getElementById('setSystemName').value = gen.systemName || 'OrbiNMS';
+                    document.getElementById('setTimeZone').value = gen.timeZone || 'IST';
+                    document.getElementById('setCompanyName').value = comp.companyName || '';
+                    document.getElementById('setCompanyEmail').value = comp.companyEmail || '';
+                    document.getElementById('setSessionTimeout').value = sec.sessionTimeout || 30;
+                    document.getElementById('setBackupTime').value = bkp.backupTime || '02:00';
+                    document.getElementById('setMaintenanceMode').checked = Boolean(gen.maintenanceMode);
+                    document.getElementById('setAutoBackup').checked = Boolean(bkp.autoBackup);
+
+                    document.getElementById('setSmtpHost').value = email.smtpHost || '';
+                    document.getElementById('setSmtpPort').value = email.smtpPort || 587;
+                    document.getElementById('setSmtpUser').value = email.smtpUsername || '';
+                    document.getElementById('setSmtpEnc').value = email.smtpEncryption || 'tls';
+                    document.getElementById('setSmtpFromName').value = email.smtpFromName || 'OrbiNMS NOC';
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async saveAlertingSettings() {
+                try {
+                    const tgEnabled = document.getElementById('altTgEnabled').value === 'true';
+                    const tgToken = document.getElementById('altTgBotToken').value.trim();
+                    const tgDefaultChat = document.getElementById('altTgDefaultChatId').value.trim();
+                    const waEnabled = document.getElementById('altWaEnabled').value === 'true';
+                    const waSid = document.getElementById('altWaSid').value.trim();
+                    const waToken = document.getElementById('altWaToken').value.trim();
+                    const waFrom = document.getElementById('altWaFrom').value.trim();
+                    const waTo = document.getElementById('altWaTo').value.trim();
+
+                    const readRow = (sId, cId, vId, uId) => ({
+                        send: document.getElementById(sId).value === 'true',
+                        chat_id: document.getElementById(cId).value.trim(),
+                        repeat_value: Number(document.getElementById(vId).value || 0),
+                        repeat_unit: document.getElementById(uId).value,
+                    });
+
+                    const settings = {
+                        telegramEnabled: tgEnabled,
+                        telegramBotToken: tgToken,
+                        telegramDefaultChatId: tgDefaultChat,
+                        whatsappTwilioEnabled: waEnabled,
+                        whatsappTwilioSid: waSid,
+                        whatsappTwilioFrom: waFrom,
+                        whatsappTwilioTo: waTo,
+                        routing: {
+                            critical_faults: readRow('rtCritSend', 'rtCritChat', 'rtCritVal', 'rtCritUnit'),
+                            optical_pon: readRow('rtOptSend', 'rtOptChat', 'rtOptVal', 'rtOptUnit'),
+                            device_health: readRow('rtHealthSend', 'rtHealthChat', 'rtHealthVal', 'rtHealthUnit'),
+                            everything_else: readRow('rtOtherSend', 'rtOtherChat', 'rtOtherVal', 'rtOtherUnit'),
+                        }
+                    };
+                    if (waToken) settings.whatsappTwilioToken = waToken;
+
+                    await Promise.all([
+                        this.api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ category: 'alerting', settings }) }),
+                        this.api('/api/admin/settings/telegram', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                telegramEnabled: tgEnabled,
+                                telegramBotToken: tgToken,
+                                telegramGroupNoc: tgDefaultChat,
+                            })
+                        }),
+                        this.api('/api/admin/settings', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                category: 'whatsapp',
+                                settings: {
+                                    enableWhatsApp: waEnabled,
+                                    whatsappProvider: document.getElementById('waProvider').value,
+                                    whatsappPhoneId: waSid,
+                                    whatsappPhoneTo: waTo,
+                                    ...(waToken ? { whatsappApiToken: waToken } : {}),
+                                }
+                            })
+                        }),
+                    ]);
+                    this.showBanner('Alerting channels & routing intervals saved');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async testAlertGroup(group) {
+                try {
+                    const res = await this.api('/api/admin/settings/alerting/test', {
+                        method: 'POST',
+                        body: JSON.stringify({ group })
+                    });
+                    this.showBanner(res.message || `Test alert dispatched (${group})`);
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async saveThresholds() {
+                try {
+                    const settings = {
+                        cpuHighPct: Number(document.getElementById('thrCpuHigh').value || 85),
+                        memoryHighPct: Number(document.getElementById('thrMemHigh').value || 85),
+                        tempHighC: Number(document.getElementById('thrTempHigh').value || 65),
+                        rxPowerLowDbm: Number(document.getElementById('thrRxLow').value || -27),
+                        rxPowerCriticalDbm: Number(document.getElementById('thrRxCritical').value || -30),
+                        alarmOnOnuOffline: document.getElementById('thrOnuOffline').value === 'true',
+                        powerOffSeverity: document.getElementById('thrPowerOffSev').value,
+                        confirmOfflinePolls: Number(document.getElementById('thrConfirmPolls').value || 2),
+                        alarmAdminDisabledOnus: document.getElementById('thrAdminDisabled').value === 'true',
+                        notifyWhenAlarmClears: document.getElementById('thrNotifyClears').value === 'true',
+                    };
+                    await this.api('/api/admin/settings', {
+                        method: 'PUT',
+                        body: JSON.stringify({ category: 'thresholds', settings })
+                    });
+                    this.showBanner('Monitoring & ONU offline thresholds saved');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async saveSsoSettings() {
+                try {
+                    const settings = {
+                        enabled: document.getElementById('ssoEnabled').value === 'true',
+                        ssoApiUrl: document.getElementById('ssoApiUrl').value.trim(),
+                        requestMethod: document.getElementById('ssoMethod').value,
+                        sendApiKeyAs: document.getElementById('ssoSendKeyAs').value,
+                        tokenReuse: document.getElementById('ssoTokenReuse').value,
+                    };
+                    const key = document.getElementById('ssoApiKey').value.trim();
+                    if (key) settings.apiKey = key;
+                    await this.api('/api/admin/settings', {
+                        method: 'PUT',
+                        body: JSON.stringify({ category: 'sso', settings })
+                    });
+                    this.showBanner('SSO API integration settings saved');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async testSsoApi() {
+                try {
+                    const res = await this.api('/api/admin/settings/sso/test', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            ssoApiUrl: document.getElementById('ssoApiUrl').value.trim(),
+                            requestMethod: document.getElementById('ssoMethod').value,
+                            sendApiKeyAs: document.getElementById('ssoSendKeyAs').value,
+                            apiKey: document.getElementById('ssoApiKey').value.trim(),
+                            token: document.getElementById('ssoTestToken').value.trim(),
+                        })
+                    });
+                    this.showBanner(`SSO API probe ${res.outcome} (HTTP ${res.http_status}, ${res.elapsed_ms} ms)`);
+                    this.loadSsoLogs();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                    this.loadSsoLogs();
+                }
+            },
+
+            async loadSsoLogs() {
+                try {
+                    const outcome = document.getElementById('ssoLogFilter')?.value || 'ALL';
+                    const data = await this.api(`/api/admin/settings/sso/logs?outcome=${encodeURIComponent(outcome)}`);
+                    const rows = data.logs || [];
+                    document.getElementById('ssoLogsBody').innerHTML = rows.map(r => {
+                        const cls = r.outcome === 'OK' ? 'online' : (r.outcome === 'REJECTED' ? 'warning' : 'offline');
+                        return `
+                            <tr>
+                                <td class="text-nowrap">${this.esc(r.time)}</td>
+                                <td>${this.esc(r.source)}</td>
+                                <td><code>${this.esc(r.client_ip)}</code></td>
+                                <td><span class="status-pill status-pill-${cls}"><span class="status-dot"></span>${this.esc(r.outcome)}</span></td>
+                                <td><code>${this.esc(r.http_status)}</code></td>
+                                <td>${this.esc(r.elapsed)}</td>
+                                <td class="small text-muted text-truncate" style="max-width: 280px;">${this.esc(r.detail)}</td>
+                            </tr>
+                        `;
+                    }).join('') || '<tr><td colspan="7" class="text-center py-3 text-muted">No SSO API activity yet.</td></tr>';
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async clearSsoLogs() {
+                try {
+                    await this.api('/api/admin/settings/sso/logs', { method: 'DELETE' });
+                    this.showBanner('SSO API logs cleared');
+                    this.loadSsoLogs();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async saveModuleColors() {
+                try {
+                    const settings = {
+                        primary: document.getElementById('colPrimary').value,
+                        dashboard: document.getElementById('colDashboard').value,
+                        olt: document.getElementById('colOlt').value,
+                        switches: document.getElementById('colSwitches').value,
+                        mikrotik: document.getElementById('colMikrotik').value,
+                        servers: document.getElementById('colServers').value,
+                        leased_lines: document.getElementById('colLeased').value,
+                        ipam: document.getElementById('colIpam').value,
+                        status_online: document.getElementById('colStOnline').value,
+                        status_warning: document.getElementById('colStWarn').value,
+                        status_critical: document.getElementById('colStCrit').value,
+                    };
+                    await this.api('/api/admin/settings', {
+                        method: 'PUT',
+                        body: JSON.stringify({ category: 'module_colors', settings })
+                    });
+                    this.showBanner('Module & status colours saved');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            resetModuleColors() {
+                document.getElementById('colPrimary').value = '#fc012e';
+                document.getElementById('colDashboard').value = '#8b5cf6';
+                document.getElementById('colOlt').value = '#fc012e';
+                document.getElementById('colSwitches').value = '#3b82f6';
+                document.getElementById('colMikrotik').value = '#10b981';
+                document.getElementById('colServers').value = '#f59e0b';
+                document.getElementById('colLeased').value = '#f97316';
+                document.getElementById('colIpam').value = '#0ea5e9';
+                document.getElementById('colStOnline').value = '#10b981';
+                document.getElementById('colStWarn').value = '#f59e0b';
+                document.getElementById('colStCrit').value = '#ef4444';
+                this.saveModuleColors();
+            },
+
+            async saveGeneralSettings() {
+                try {
+                    await Promise.all([
+                        this.api('/api/admin/settings', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                category: 'general',
+                                settings: {
+                                    systemName: document.getElementById('setSystemName').value.trim(),
+                                    timeZone: document.getElementById('setTimeZone').value.trim(),
+                                    maintenanceMode: document.getElementById('setMaintenanceMode').checked
+                                }
+                            })
+                        }),
+                        this.api('/api/admin/settings', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                category: 'company',
+                                settings: {
+                                    companyName: document.getElementById('setCompanyName').value.trim(),
+                                    companyEmail: document.getElementById('setCompanyEmail').value.trim()
+                                }
+                            })
+                        }),
+                        this.api('/api/admin/settings', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                category: 'backup',
+                                settings: {
+                                    autoBackup: document.getElementById('setAutoBackup').checked,
+                                    backupTime: document.getElementById('setBackupTime').value.trim()
+                                }
+                            })
+                        })
+                    ]);
+                    this.showBanner('General & backup schedule settings saved');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async saveEmailSettings() {
+                try {
+                    const settings = {
+                        smtpHost: document.getElementById('setSmtpHost').value.trim(),
+                        smtpPort: Number(document.getElementById('setSmtpPort').value) || 587,
+                        smtpUsername: document.getElementById('setSmtpUser').value.trim(),
+                        smtpEncryption: document.getElementById('setSmtpEnc').value,
+                        smtpFromName: document.getElementById('setSmtpFromName').value.trim()
+                    };
+                    const pw = document.getElementById('setSmtpPass').value;
+                    if (pw) settings.smtpPassword = pw;
+                    await this.api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ category: 'email', settings }) });
+                    this.showBanner('SMTP email settings saved');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async testEmailGateway() {
+                try {
+                    const payload = {
+                        smtpHost: document.getElementById('setSmtpHost').value.trim(),
+                        smtpPort: Number(document.getElementById('setSmtpPort').value) || 587,
+                        smtpUsername: document.getElementById('setSmtpUser').value.trim(),
+                        smtpEncryption: document.getElementById('setSmtpEnc').value,
+                        smtpFromName: document.getElementById('setSmtpFromName').value.trim(),
+                        testRecipient: document.getElementById('testEmailRecipient').value.trim()
+                    };
+                    const pw = document.getElementById('setSmtpPass').value;
+                    if (pw) payload.smtpPassword = pw;
+                    const res = await this.api('/api/admin/settings/test-email', { method: 'POST', body: JSON.stringify(payload) });
+                    this.showBanner(res.message || 'SMTP test passed');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async loadUsers() {
+                try {
+                    const data = await this.api('/api/admin/users');
+                    this.users = Array.isArray(data) ? data : [];
+                    const tbody = document.getElementById('usersTableBody');
+                    if (!this.users.length) {
+                        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No operators found.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = this.users.map(u => `
+                        <tr>
+                            <td class="fw-semibold">${this.esc(u.name)}</td>
+                            <td>${this.esc(u.email)}</td>
+                            <td><span class="badge bg-primary-subtle text-primary">${this.esc(u.role)}</span></td>
+                            <td>${this.esc(u.tenant_id || 'global')}${(u.allowed_sites && u.allowed_sites.length) ? ' / ' + this.esc(u.allowed_sites.join(', ')) : ''}</td>
+                            <td><code class="small">${this.esc((u.permissions || []).join(', '))}</code></td>
+                            <td>${u.is_totp_enabled ? '<span class="badge bg-success-subtle text-success">Enabled</span>' : '<span class="badge bg-secondary-subtle text-secondary">Off</span>'}</td>
+                            <td>${u.is_active ? '<span class="status-pill status-pill-online"><span class="status-dot"></span>Active</span>' : '<span class="status-pill status-pill-offline"><span class="status-dot"></span>Inactive</span>'}</td>
+                            <td class="text-end">
+                                <button class="btn btn-xs btn-outline-primary me-1" title="Edit Operator" onclick="AdminConsole.openUserModal(${u.id})"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-xs btn-outline-warning me-1" title="Reset Password" onclick="AdminConsole.resetUserPassword(${u.id})"><i class="bi bi-key"></i></button>
+                                <button class="btn btn-xs btn-outline-danger" title="Delete Operator" onclick="AdminConsole.deleteUser(${u.id})"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            openUserModal(userId = null) {
+                const user = userId ? this.users.find(u => u.id === userId) : null;
+                document.getElementById('userModalTitle').textContent = user ? `Edit ${user.name}` : 'Add Operator';
+                document.getElementById('editUserId').value = user ? user.id : '';
+                document.getElementById('userNameInput').value = user ? user.name : '';
+                document.getElementById('userEmailInput').value = user ? user.email : '';
+                document.getElementById('userPasswordInput').value = '';
+                document.getElementById('userPasswordGroup').style.display = user ? 'none' : 'block';
+                document.getElementById('userRoleSelect').value = user ? (user.role || 'network') : 'network';
+                document.getElementById('userTenantInput').value = user ? (user.tenant_id || '') : '';
+                document.getElementById('userSitesInput').value = user && user.allowed_sites ? user.allowed_sites.join(', ') : '';
+                document.getElementById('userPermsInput').value = user ? (user.permissions || []).join(', ') : 'network:read, network:write';
+                document.getElementById('userActiveCheck').checked = user ? Boolean(user.is_active) : true;
+                this.userModal.show();
+            },
+
+            async saveUser() {
+                const id = document.getElementById('editUserId').value;
+                const payload = {
+                    name: document.getElementById('userNameInput').value.trim(),
+                    email: document.getElementById('userEmailInput').value.trim(),
+                    role: document.getElementById('userRoleSelect').value,
+                    tenant_id: document.getElementById('userTenantInput').value.trim() || null,
+                    allowed_sites: document.getElementById('userSitesInput').value.split(',').map(s => s.trim()).filter(Boolean),
+                    permissions: document.getElementById('userPermsInput').value.split(',').map(s => s.trim()).filter(Boolean),
+                    portals: ['network'],
+                    is_active: document.getElementById('userActiveCheck').checked
+                };
+                if (!id) payload.password = document.getElementById('userPasswordInput').value;
+                try {
+                    await this.api(id ? `/api/admin/users/${id}` : '/api/admin/users', {
+                        method: id ? 'PUT' : 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    this.userModal.hide();
+                    this.showBanner(id ? 'Operator updated' : 'Operator created');
+                    this.loadUsers();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async resetUserPassword(id) {
+                const pw = window.prompt('Enter new password for operator:');
+                if (!pw) return;
+                try {
+                    const res = await this.api(`/api/admin/users/${id}/reset-password`, { method: 'POST', body: JSON.stringify({ password: pw }) });
+                    this.showBanner(res.message || 'Password reset');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async deleteUser(id) {
+                if (!window.confirm('Deactivate and remove this operator account?')) return;
+                try {
+                    await this.api(`/api/admin/users/${id}`, { method: 'DELETE' });
+                    this.showBanner('Operator removed');
+                    this.loadUsers();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async loadRoles() {
+                try {
+                    const data = await this.api('/api/admin/roles');
+                    this.roles = Array.isArray(data) ? data : [];
+                    document.getElementById('rolesTableBody').innerHTML = this.roles.map(r => `
+                        <tr>
+                            <td class="fw-semibold">${this.esc(r.name)}</td>
+                            <td>${this.esc(r.description || '')}</td>
+                            <td><code>${this.esc((r.permissions || []).join(', '))}</code></td>
+                            <td>${r.is_system ? '<span class="badge bg-info-subtle text-info">System</span>' : '<span class="badge bg-secondary-subtle text-secondary">Custom</span>'}</td>
+                            <td class="text-end">
+                                <button class="btn btn-xs btn-outline-primary me-1" title="Edit Role" onclick="AdminConsole.openRoleModal(${r.id})"><i class="bi bi-pencil"></i></button>
+                                ${r.is_system ? '' : `<button class="btn btn-xs btn-outline-danger" title="Delete Role" onclick="AdminConsole.deleteRole(${r.id})"><i class="bi bi-trash"></i></button>`}
+                            </td>
+                        </tr>
+                    `).join('') || '<tr><td colspan="5" class="text-center py-4 text-muted">No roles defined.</td></tr>';
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            openRoleModal(roleId = null) {
+                const role = roleId ? this.roles.find(r => r.id === roleId) : null;
+                document.getElementById('roleModalTitle').textContent = role ? `Edit Role: ${role.name}` : 'Add Role';
+                document.getElementById('editRoleId').value = role ? role.id : '';
+                document.getElementById('roleNameInput').value = role ? role.name : '';
+                document.getElementById('roleDescInput').value = role ? (role.description || '') : '';
+                document.getElementById('rolePermsInput').value = role ? (role.permissions || []).join(', ') : '';
+                this.roleModal.show();
+            },
+
+            async saveRole() {
+                const id = document.getElementById('editRoleId').value;
+                const payload = {
+                    name: document.getElementById('roleNameInput').value.trim(),
+                    description: document.getElementById('roleDescInput').value.trim(),
+                    permissions: document.getElementById('rolePermsInput').value.split(',').map(s => s.trim()).filter(Boolean)
+                };
+                try {
+                    await this.api(id ? `/api/admin/roles/${id}` : '/api/admin/roles', {
+                        method: id ? 'PUT' : 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    this.roleModal.hide();
+                    this.showBanner(id ? 'Role updated' : 'Role created');
+                    this.loadRoles();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async deleteRole(id) {
+                if (!window.confirm('Delete this role?')) return;
+                try {
+                    await this.api(`/api/admin/roles/${id}`, { method: 'DELETE' });
+                    this.showBanner('Role deleted');
+                    this.loadRoles();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async loadBackups() {
+                try {
+                    const data = await this.api('/api/admin/database/backups');
+                    this.backups = data.backups || [];
+                    document.getElementById('backupsTableBody').innerHTML = this.backups.map(b => `
+                        <tr>
+                            <td class="fw-semibold"><code>${this.esc(b.filename)}</code></td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">${this.esc(b.tier || 'manual')}</span></td>
+                            <td>${this.esc(b.size_human || b.size || '')}</td>
+                            <td>${this.esc(b.created_at || b.modified || '')}</td>
+                            <td>${this.esc(b.retention_status || 'ACTIVE')}</td>
+                            <td class="text-end">
+                                <a class="btn btn-xs btn-outline-primary me-1" title="Download Snapshot" href="/api/admin/database/backups/${encodeURIComponent(b.filename)}/download"><i class="bi bi-download"></i></a>
+                                <button class="btn btn-xs btn-outline-danger" title="Delete Snapshot" onclick="AdminConsole.deleteBackup('${this.esc(b.filename)}')"><i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('') || '<tr><td colspan="6" class="text-center py-4 text-muted">No snapshots created yet.</td></tr>';
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async createBackup() {
+                try {
+                    const res = await this.api('/api/admin/database/backup', { method: 'POST', body: JSON.stringify({ tier: 'manual' }) });
+                    this.showBanner(res.message || 'Database snapshot created');
+                    this.loadBackups();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async pruneBackups() {
+                try {
+                    const res = await this.api('/api/admin/database/backups/prune', { method: 'POST' });
+                    this.showBanner(res.message || 'Expired backups pruned');
+                    this.loadBackups();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async deleteBackup(filename) {
+                if (!window.confirm(`Delete backup snapshot ${filename}?`)) return;
+                try {
+                    await this.api(`/api/admin/database/backups/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+                    this.showBanner('Snapshot deleted');
+                    this.loadBackups();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async loadAuditLogs() {
+                try {
+                    const search = document.getElementById('auditSearchInput').value.trim();
+                    const qs = new URLSearchParams({ limit: '100', ...(search ? { search } : {}) });
+                    const data = await this.api(`/api/admin/audit-logs?${qs.toString()}`);
+                    document.getElementById('auditTableBody').innerHTML = (data.logs || []).map(l => `
+                        <tr>
+                            <td class="text-nowrap">${this.esc(l.timestamp)}</td>
+                            <td class="fw-semibold">${this.esc(l.user_name || 'System')}</td>
+                            <td>${this.esc(l.module)}</td>
+                            <td><span class="badge bg-info-subtle text-info">${this.esc(l.action)}</span></td>
+                            <td><code>${this.esc(l.record_id || '')}</code></td>
+                            <td><code>${this.esc(l.ip_address || '')}</code></td>
+                        </tr>
+                    `).join('') || '<tr><td colspan="6" class="text-center py-4 text-muted">No audit events recorded.</td></tr>';
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            open2FAModal() {
+                document.getElementById('totpSetupBox').classList.add('d-none');
+                document.getElementById('totpVerifyCode').value = '';
+                this.totpModal.show();
+            },
+
+            async init2FA() {
+                try {
+                    const res = await this.api('/api/auth/2fa/setup', { method: 'POST' });
+                    document.getElementById('totpSecretVal').textContent = res.totp_secret || '';
+                    document.getElementById('totpUriVal').textContent = res.qr_uri || '';
+                    document.getElementById('totpSetupBox').classList.remove('d-none');
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            },
+
+            async verify2FA() {
+                try {
+                    const code = document.getElementById('totpVerifyCode').value.trim();
+                    const res = await this.api('/api/auth/2fa/verify', { method: 'POST', body: JSON.stringify({ code }) });
+                    this.totpModal.hide();
+                    this.showBanner(res.message || '2FA TOTP enabled');
+                    this.loadUsers();
+                } catch (e) {
+                    this.showBanner(e.message, 'danger');
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => AdminConsole.init());
+    </script>
+</body>
+
+</html>

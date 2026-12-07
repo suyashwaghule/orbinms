@@ -1,10 +1,16 @@
 /* ===========================================================================
-   Joitex Fiber IVM - Progressive Web App Service Worker
+   OrbiNMS - Progressive Web App Service Worker
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'joitex-ivm-v22';
+const CACHE_NAME = 'orbinms-v2';
 const STATIC_ASSETS = [
+  '/assets/vendor/bootstrap/css/bootstrap.min.css',
+  '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
+  '/assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
+  '/assets/vendor/fonts/fonts.css',
+  '/assets/vendor/chartjs/chart.min.js',
+  '/assets/vendor/socketio/socket.io.min.js',
   '/assets/css/style.css',
   '/assets/css/dashboard.css',
   '/assets/js/common.js',
@@ -88,7 +94,7 @@ self.addEventListener('fetch', (event) => {
             return caches.match(url.pathname).then((pageMatch) => {
               if (pageMatch) return pageMatch;
               return new Response(
-                '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Network Offline - Joitex Fiber IVM</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:40px 20px;text-align:center;background:#f8fafc;color:#1e293b;"><div style="max-width:520px;margin:40px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.06);border:1px solid #e2e8f0;"><h2 style="margin-top:0;color:#0f172a;">Backend Server Offline</h2><p style="color:#64748b;font-size:14px;line-height:1.6;">Could not connect to the Joitex IVM backend server. Please verify the Flask backend is actively running on port 5000 (<code>python run.py</code>) and reload.</p><button onclick="window.location.reload()" style="background:#000833;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Retry Connection</button></div></body></html>',
+                '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Network Offline - OrbiNMS</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:40px 20px;text-align:center;background:#f8fafc;color:#1e293b;"><div style="max-width:520px;margin:40px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.06);border:1px solid #e2e8f0;"><h2 style="margin-top:0;color:#0f172a;">Backend Server Offline</h2><p style="color:#64748b;font-size:14px;line-height:1.6;">Could not connect to the OrbiNMS backend server. Please verify the Flask backend is actively running on port 5000 (<code>python run.py</code>) and reload.</p><button onclick="window.location.reload()" style="background:#000833;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;">Retry Connection</button></div></body></html>',
                 {
                   status: 200,
                   headers: { 'Content-Type': 'text/html; charset=utf-8' }

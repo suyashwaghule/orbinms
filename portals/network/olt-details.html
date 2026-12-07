@@ -4,25 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OLT & ONU Diagnostics Suite - Joitex Fiber</title>
-    <!-- Joitex Fiber Favicon -->
+    <title>OLT & ONU Diagnostics Suite - OrbiNMS</title>
+    <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="/assets/vendor/chartjs/chart.min.js"></script>
     <!-- Google Fonts: Geist, Geist Mono, Inter for Modern Technical NOC Look -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
@@ -1752,7 +1748,8 @@
             }
         }
     </style>
-    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
+    <link rel="stylesheet" href="/assets/css/orbinms-clean.css">
 </head>
 
 <body data-theme="light" data-portal="network">
@@ -1762,92 +1759,34 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
-                <span>Joitex Fiber</span>
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
             </a>
-            <button class="sidebar-toggle" id="sidebarToggle">
-                <i class="bi bi-chevron-left"></i>
-            </button>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
         </div>
-
         <nav class="sidebar-nav">
             <div class="nav-section">
-                <div class="nav-section-title">Network Monitoring</div>
+                <div class="nav-section-title">Operations</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="dashboard.html" class="nav-link">
-                            <i class="bi bi-speedometer2"></i>
-                            <span>NOC Dashboard</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="olt-details.html" class="nav-link active"
-                            onclick="if (typeof showOltFleetView === 'function' && currentOltId) { showOltFleetView(); return false; }">
-                            <i class="bi bi-hdd-network"></i>
-                            <span>OLT &amp; ONU Diagnostics</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="switches.html" class="nav-link">
-                            <i class="bi bi-hdd-stack"></i>
-                            <span>Switches</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="mikrotik-ccr.html" class="nav-link">
-                            <i class="bi bi-router"></i>
-                            <span>MikroTik CCR</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="servers.html" class="nav-link">
-                            <i class="bi bi-server"></i>
-                            <span>Servers</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="leased-lines.html" class="nav-link">
-                            <i class="bi bi-broadcast-pin"></i>
-                            <span>Leased Lines</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="ip-management.html" class="nav-link">
-                            <i class="bi bi-diagram-3"></i>
-                            <span>IPAM & Subnets</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="gis-map.html" class="nav-link">
-                            <i class="bi bi-geo-alt"></i>
-                            <span>GIS &amp; Fiber Map</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="downtime.html" class="nav-link">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            <span>Downtime & Incidents</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link active"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
                 </ul>
             </div>
-
             <div class="nav-section">
-                <div class="nav-section-title">Services</div>
+                <div class="nav-section-title">System &amp; Policy</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="services.html" class="nav-link">
-                            <i class="bi bi-cloud-check"></i>
-                            <span>External Services</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="notifications.html" class="nav-link">
-                            <i class="bi bi-sliders text-danger"></i>
-                            <span>Notification Policy</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -2108,11 +2047,11 @@
                             <thead class="bg-light">
                                 <tr>
                                     <th>Status</th>
-                                    <th>Architecture</th>
-                                    <th>OLT Name & Location</th>
+                                    <th>Type</th>
+                                    <th>OLT Name</th>
                                     <th>IP Address</th>
-                                    <th>Vendor & Model</th>
-                                    <th>Subscribers (ONUs)</th>
+                                    <th>Vendor / Model</th>
+                                    <th>ONUs</th>
                                     <th>Next Poll</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
@@ -2985,13 +2924,13 @@
                                     <table class="table table-hover align-middle mb-0 network-tech-table" id="oltAlarmsTable">
                                         <thead class="table-light text-muted small text-uppercase" style="font-size: 0.72rem;">
                                             <tr>
-                                                <th style="width: 120px;">Alarm Code</th>
-                                                <th style="width: 95px;">Severity Level</th>
-                                                <th style="width: 110px;">Source Component</th>
-                                                <th>Message / Diagnostic Description</th>
+                                                <th style="width: 120px;">Code</th>
+                                                <th style="width: 95px;">Severity</th>
+                                                <th style="width: 110px;">Source</th>
+                                                <th>Message</th>
                                                 <th style="width: 70px;">Count</th>
-                                                <th style="width: 130px;">Raised At (IST)</th>
-                                                <th style="width: 130px;">Cleared At (IST)</th>
+                                                <th style="width: 130px;">Raised</th>
+                                                <th style="width: 130px;">Cleared</th>
                                                 <th style="width: 85px;" class="text-end">Actions</th>
                                             </tr>
                                         </thead>
@@ -3040,10 +2979,10 @@
                                             style="font-size: 0.72rem;">
                                             <tr>
                                                 <th style="width: 100px;">Status</th>
-                                                <th>Outage Started (IST)</th>
-                                                <th>Restored At (IST)</th>
+                                                <th>Started</th>
+                                                <th>Restored</th>
                                                 <th>Duration</th>
-                                                <th>Failure Trigger / Cause</th>
+                                                <th>Cause</th>
                                             </tr>
                                         </thead>
                                         <tbody id="oltDowntimeTbody">
@@ -3209,19 +3148,19 @@
                                             id="onuMainTable" style="min-width: 1240px;">
                                             <thead class="table-light">
                                                 <tr>
-                                                    <th style="min-width: 80px; width: 82px;">ONU ID</th>
+                                                    <th style="min-width: 80px; width: 82px;">ONU</th>
                                                     <th style="min-width: 90px; width: 96px;">Status</th>
-                                                    <th style="min-width: 120px; max-width: 145px;">Subscriber Name</th>
+                                                    <th style="min-width: 120px; max-width: 145px;">Subscriber</th>
                                                     <th style="min-width: 85px; width: 90px;">Circuit ID</th>
                                                     <th style="min-width: 62px; width: 68px;">Model</th>
-                                                    <th style="min-width: 50px; width: 55px;">PON ID</th>
-                                                    <th style="min-width: 105px; width: 112px;">Info (Serial)</th>
-                                                    <th style="min-width: 125px;">Learned MAC Address</th>
-                                                    <th style="min-width: 70px; width: 75px;">VLAN ID</th>
-                                                    <th style="min-width: 85px; width: 92px;">Rx Optical (dBm)</th>
-                                                    <th style="min-width: 75px; width: 80px;">Tx Optical (dBm)</th>
-                                                    <th style="min-width: 125px; width: 130px;">Last State Change (IST)</th>
-                                                    <th style="min-width: 110px; width: 115px;">Last Telemetry Seen (IST)</th>
+                                                    <th style="min-width: 50px; width: 55px;">PON</th>
+                                                    <th style="min-width: 105px; width: 112px;">Serial</th>
+                                                    <th style="min-width: 125px;">MAC Address</th>
+                                                    <th style="min-width: 70px; width: 75px;">VLAN</th>
+                                                    <th style="min-width: 85px; width: 92px;">Rx (dBm)</th>
+                                                    <th style="min-width: 75px; width: 80px;">Tx (dBm)</th>
+                                                    <th style="min-width: 125px; width: 130px;">State Change</th>
+                                                    <th style="min-width: 110px; width: 115px;">Last Seen</th>
                                                     <th class="text-end sticky-actions-col"
                                                         style="min-width: 80px; width: 85px;">Actions</th>
                                                 </tr>
@@ -3314,18 +3253,18 @@
                                             <thead class="table-light text-muted small text-uppercase"
                                                 style="font-size: 0.72rem;">
                                                 <tr>
-                                                    <th style="width: 55px;">Index</th>
-                                                    <th style="width: 80px;">VLAN ID</th>
-                                                    <th style="width: 125px;">Hardware MAC</th>
-                                                    <th style="width: 110px;">Vendor OUI Name</th>
+                                                    <th style="width: 55px;">#</th>
+                                                    <th style="width: 80px;">VLAN</th>
+                                                    <th style="width: 125px;">MAC Address</th>
+                                                    <th style="width: 110px;">Vendor</th>
                                                     <th style="width: 75px;">Type</th>
-                                                    <th style="width: 85px;">Chassis Slot</th>
-                                                    <th style="width: 95px;">Physical PON Port</th>
-                                                    <th style="width: 80px;">ONU Index</th>
-                                                    <th style="width: 110px;">Gemport Index:Id</th>
-                                                    <th>ONU Identifier / Hardware Name</th>
+                                                    <th style="width: 85px;">Slot</th>
+                                                    <th style="width: 95px;">PON Port</th>
+                                                    <th style="width: 80px;">ONU</th>
+                                                    <th style="width: 110px;">GEM Port</th>
+                                                    <th>Name</th>
                                                     <th style="width: 95px;">Status</th>
-                                                    <th style="width: 85px;" class="text-end">Action</th>
+                                                    <th style="width: 85px;" class="text-end">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="macTableBody">
@@ -3395,10 +3334,10 @@
                                             <thead class="table-light">
                                                 <tr>
                                                     <th style="width: 120px;">PON Port</th>
-                                                    <th>Serial Number / MAC</th>
-                                                    <th>LOID String</th>
-                                                    <th>Detected Model</th>
-                                                    <th>Provisioning State</th>
+                                                    <th>Serial / MAC</th>
+                                                    <th>LOID</th>
+                                                    <th>Model</th>
+                                                    <th>State</th>
                                                     <th class="text-end">Actions</th>
                                                 </tr>
                                             </thead>
@@ -3508,37 +3447,23 @@
                                         <thead>
                                             <tr>
                                                 <th style="width: 105px; cursor: pointer;"
-                                                    onclick="sortSfpTable('port')" title="Click to sort by port">Port <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-port"></i></th>
+                                                    onclick="sortSfpTable('port')" title="Sort by port">Port</th>
                                                 <th style="cursor: pointer;" onclick="sortSfpTable('vendor')"
-                                                    title="Click to sort by vendor">Vendor Name <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-vendor"></i></th>
-                                                <th>Part Number</th>
-                                                <th>Serial Number</th>
+                                                    title="Sort by vendor">Vendor</th>
+                                                <th>Part No</th>
+                                                <th>Serial</th>
                                                 <th>Wavelength</th>
                                                 <th style="cursor: pointer;" onclick="sortSfpTable('tx_power')"
-                                                    title="Click to sort by Tx power">Output Power (dBm) <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-tx_power"></i></th>
+                                                    title="Sort by Tx power">Tx (dBm)</th>
                                                 <th style="cursor: pointer;" onclick="sortSfpTable('temperature')"
-                                                    title="Click to sort by temperature">Module Temperature (°C) <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-temperature"></i></th>
+                                                    title="Sort by temperature">Temp (°C)</th>
                                                 <th style="cursor: pointer;" onclick="sortSfpTable('voltage')"
-                                                    title="Click to sort by voltage">Supply Voltage (V) <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-voltage"></i></th>
+                                                    title="Sort by voltage">Voltage (V)</th>
                                                 <th style="cursor: pointer;" onclick="sortSfpTable('bias')"
-                                                    title="Click to sort by laser bias">Bias Current (mA) <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-bias"></i></th>
+                                                    title="Sort by laser bias">Bias (mA)</th>
                                                 <th class="text-end" style="cursor: pointer;"
                                                     onclick="sortSfpTable('active_onus')"
-                                                    title="Click to sort by active ONUs">Active ONUs <i
-                                                        class="bi bi-chevron-expand small text-muted opacity-50 ms-1"
-                                                        id="sort-icon-active_onus"></i></th>
+                                                    title="Sort by active ONUs">ONUs</th>
                                             </tr>
                                         </thead>
                                         <tbody id="sfpTransceiverTbody">
@@ -3586,11 +3511,11 @@
                                         <thead>
                                             <tr>
                                                 <th style="width: 110px;">PON Port</th>
-                                                <th>Link Speed</th>
-                                                <th>Tx Throughput</th>
-                                                <th>Rx Throughput</th>
-                                                <th>Tx Packets</th>
-                                                <th>Rx Packets</th>
+                                                <th>Speed</th>
+                                                <th>Tx Rate</th>
+                                                <th>Rx Rate</th>
+                                                <th>Tx Pkts</th>
+                                                <th>Rx Pkts</th>
                                                 <th>Tx Drops</th>
                                                 <th>Rx Drops</th>
                                             </tr>
@@ -3639,16 +3564,16 @@
                                     <table class="table table-hover mb-0 align-middle network-tech-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 110px;">Uplink Port</th>
-                                                <th>Vendor Name</th>
-                                                <th>Serial Number</th>
+                                                <th style="width: 110px;">Uplink</th>
+                                                <th>Vendor</th>
+                                                <th>Serial</th>
                                                 <th>Wavelength</th>
-                                                <th>Output Power (dBm)</th>
-                                                <th>Rx Optical Power (Core)</th>
-                                                <th>Module Temperature (°C)</th>
-                                                <th>Supply Voltage (V)</th>
-                                                <th>Bias Current (mA)</th>
-                                                <th>Core Trunk Status</th>
+                                                <th>Tx (dBm)</th>
+                                                <th>Rx (dBm)</th>
+                                                <th>Temp (°C)</th>
+                                                <th>Voltage (V)</th>
+                                                <th>Bias (mA)</th>
+                                                <th>Status</th>
                                             </tr>
                                         </thead>
                                         <tbody id="uplinkSfpTransceiverTbody">
@@ -3695,13 +3620,13 @@
                                     <table class="table table-hover mb-0 align-middle network-tech-table">
                                         <thead>
                                             <tr>
-                                                <th style="width: 110px;">Uplink Port</th>
-                                                <th>Ingress Rate (Down)</th>
-                                                <th>Egress Rate (Up)</th>
+                                                <th style="width: 110px;">Uplink</th>
+                                                <th>Rx Rate</th>
+                                                <th>Tx Rate</th>
                                                 <th>CRC Errors</th>
-                                                <th>Dropped Packets</th>
+                                                <th>Drops</th>
                                                 <th>Collisions</th>
-                                                <th>Trunk Integrity</th>
+                                                <th>Status</th>
                                             </tr>
                                         </thead>
                                         <tbody id="uplinkPortPerfTbody">
@@ -3729,13 +3654,13 @@
                                     <table class="table table-hover mb-0 align-middle">
                                         <thead class="table-light">
                                             <tr>
-                                                <th>Interface Name</th>
+                                                <th>Interface</th>
                                                 <th>Type</th>
                                                 <th>Speed</th>
                                                 <th>Admin / Oper</th>
                                                 <th>Rx Traffic</th>
                                                 <th>Tx Traffic</th>
-                                                <th>Error Packets</th>
+                                                <th>Errors</th>
                                             </tr>
                                         </thead>
                                         <tbody id="interfacesTbody">
@@ -5165,11 +5090,11 @@
                             <thead class="table-light text-muted small text-uppercase" style="font-size: 0.72rem;">
                                 <tr>
                                     <th style="width: 100px;">Status</th>
-                                    <th>ONU Identifier / Serial</th>
-                                    <th>Offline Started (IST)</th>
-                                    <th>Restored At (IST)</th>
+                                    <th>ONU / Serial</th>
+                                    <th>Started</th>
+                                    <th>Restored</th>
                                     <th>Duration</th>
-                                    <th>Cause / Failure Trigger</th>
+                                    <th>Cause</th>
                                 </tr>
                             </thead>
                             <tbody id="onuDowntimeTbody">
@@ -5422,7 +5347,7 @@
 
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.6.0"></script>
@@ -6027,7 +5952,7 @@
             if (!tbody) return;
 
             if (!alarms || alarms.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted small"><i class="bi bi-shield-check text-success me-1"></i>No active alarms reported</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted small">No active alarms reported</td></tr>';
                 return;
             }
 
@@ -6037,8 +5962,8 @@
                 const sev = (a.severity || '').toLowerCase();
                 const isCritical = sev === 'critical' || sev === 'fatal';
                 const sevHtml = isCritical
-                    ? `<span class="status-pill status-pill-danger"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>Critical</span>`
-                    : `<span class="status-pill status-pill-warning"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>Warning</span>`;
+                    ? `<span class="status-pill status-pill-danger"><span class="status-dot"></span>Critical</span>`
+                    : `<span class="status-pill status-pill-warning"><span class="status-dot"></span>Warning</span>`;
 
                 let timeStr = a.created_at_ist || a.time;
                 if (!timeStr && a.created_at) {
@@ -7484,8 +7409,8 @@
                     tbody.innerHTML = items.map(item => {
                         const isOngoing = item.status === 'ongoing' || !item.resolved_at;
                         const statusBadge = isOngoing
-                            ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><span class="status-dot-pulse danger"></span>OFFLINE</span>'
-                            : '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>RESOLVED</span>';
+                            ? '<span class="status-pill status-pill-offline"><span class="status-dot"></span>OFFLINE</span>'
+                            : '<span class="status-pill status-pill-online"><span class="status-dot"></span>RESOLVED</span>';
 
                         const startDisplay = item.started_at_ist || (item.started_at ? new Date(item.started_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '-');
                         const endDisplay = isOngoing ? '<span class="text-danger fw-semibold">Ongoing Incident</span>' : (item.resolved_at_ist || (item.resolved_at ? new Date(item.resolved_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '-'));
@@ -7610,8 +7535,8 @@
                     tbody.innerHTML = items.map(item => {
                         const isOngoing = item.status === 'ongoing' || !item.resolved_at;
                         const statusBadge = isOngoing
-                            ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><span class="status-dot-pulse danger"></span>OFFLINE</span>'
-                            : '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>RESOLVED</span>';
+                            ? '<span class="status-pill status-pill-offline"><span class="status-dot"></span>OFFLINE</span>'
+                            : '<span class="status-pill status-pill-online"><span class="status-dot"></span>RESOLVED</span>';
 
                         const startDisplay = item.started_at_ist || (item.started_at ? new Date(item.started_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '-');
                         const endDisplay = isOngoing ? '<span class="text-danger fw-semibold">Ongoing Outage</span>' : (item.resolved_at_ist || (item.resolved_at ? new Date(item.resolved_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '-'));
@@ -7619,9 +7544,9 @@
 
                         let causeBadge = item.cause || 'Offline / Signal Loss';
                         if (causeBadge.toLowerCase().includes('dying gasp') || causeBadge.toLowerCase().includes('power')) {
-                            causeBadge = `<span class="badge bg-danger-subtle text-danger border border-danger"><i class="bi bi-lightning-fill me-1"></i>${escapeHtml(item.cause)}</span>`;
+                            causeBadge = `<span class="badge bg-danger-subtle text-danger border border-danger">${escapeHtml(item.cause)}</span>`;
                         } else if (causeBadge.toLowerCase().includes('los') || causeBadge.toLowerCase().includes('fiber')) {
-                            causeBadge = `<span class="badge bg-warning-subtle text-warning border border-warning"><i class="bi bi-slash-circle me-1"></i>${escapeHtml(item.cause)}</span>`;
+                            causeBadge = `<span class="badge bg-warning-subtle text-warning border border-warning">${escapeHtml(item.cause)}</span>`;
                         } else {
                             causeBadge = `<span class="text-secondary small">${escapeHtml(item.cause)}</span>`;
                         }
@@ -7737,8 +7662,8 @@
                     tbody.innerHTML = items.map((item, idx) => {
                         const isOffline = item.status === 'offline' || !item.restored_at;
                         const statusBadge = isOffline
-                            ? '<span class="badge bg-danger-subtle text-danger border border-danger"><i class="bi bi-dash-circle me-1"></i>OFFLINE</span>'
-                            : '<span class="badge bg-success-subtle text-success border border-success"><i class="bi bi-check-circle me-1"></i>RESTORED</span>';
+                            ? '<span class="status-pill status-pill-offline"><span class="status-dot"></span>OFFLINE</span>'
+                            : '<span class="status-pill status-pill-online"><span class="status-dot"></span>RESTORED</span>';
 
                         const offDisplay = item.offline_at_ist || (item.offline_at ? new Date(item.offline_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '-');
                         const resDisplay = isOffline ? '<span class="text-danger fw-semibold">Currently Offline</span>' : (item.restored_at_ist || (item.restored_at ? new Date(item.restored_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '-'));
@@ -8396,13 +8321,13 @@
                     if (rx <= -45.0 || rx >= 0.0) {
                         rxBadgeHtml = '<span class="badge bg-secondary-subtle text-secondary border font-monospace px-1.5 py-0.5" style="font-size: 0.70rem;">No DDM</span>';
                     } else if (rx >= -23.99 && rx <= -15.0) {
-                        rxBadgeHtml = `<span class="badge bg-success-subtle text-success border border-success font-monospace px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.70rem;" title="Optimal Signal: ${rx.toFixed(2)} dBm"><i class="bi bi-check2-circle"></i>${rx.toFixed(2)} dBm</span>`;
+                        rxBadgeHtml = `<span class="badge bg-success-subtle text-success border border-success font-monospace px-2 py-0.5 fw-bold" style="font-size: 0.70rem;" title="Optimal Signal: ${rx.toFixed(2)} dBm">${rx.toFixed(2)} dBm</span>`;
                     } else if ((rx < -23.99 && rx >= -26.99) || (rx > -15.0 && rx <= -8.0)) {
-                        rxBadgeHtml = `<span class="badge bg-warning-subtle text-warning border border-warning font-monospace px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.70rem;" title="Warning Marginal Signal: ${rx.toFixed(2)} dBm"><i class="bi bi-exclamation-triangle"></i>${rx.toFixed(2)} dBm</span>`;
+                        rxBadgeHtml = `<span class="badge bg-warning-subtle text-warning border border-warning font-monospace px-2 py-0.5 fw-bold" style="font-size: 0.70rem;" title="Warning Marginal Signal: ${rx.toFixed(2)} dBm">${rx.toFixed(2)} dBm</span>`;
                     } else if (rx < -26.99) {
-                        rxBadgeHtml = `<span class="badge bg-danger-subtle text-danger border border-danger font-monospace px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.70rem;" title="Critical Low Light: ${rx.toFixed(2)} dBm"><i class="bi bi-slash-circle"></i>${rx.toFixed(2)} dBm</span>`;
+                        rxBadgeHtml = `<span class="badge bg-danger-subtle text-danger border border-danger font-monospace px-2 py-0.5 fw-bold" style="font-size: 0.70rem;" title="Critical Low Light: ${rx.toFixed(2)} dBm">${rx.toFixed(2)} dBm</span>`;
                     } else if (rx > -8.0 && rx < 0.0) {
-                        rxBadgeHtml = `<span class="badge bg-primary-subtle text-primary border border-primary font-monospace px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.70rem;" title="High Light Saturation: ${rx.toFixed(2)} dBm"><i class="bi bi-lightning-fill"></i>${rx.toFixed(2)} dBm</span>`;
+                        rxBadgeHtml = `<span class="badge bg-primary-subtle text-primary border border-primary font-monospace px-2 py-0.5 fw-bold" style="font-size: 0.70rem;" title="High Light Saturation: ${rx.toFixed(2)} dBm">${rx.toFixed(2)} dBm</span>`;
                     } else {
                         rxBadgeHtml = `<span class="badge bg-light text-dark border font-monospace px-2 py-0.5" style="font-size: 0.70rem;">${rx.toFixed(2)} dBm</span>`;
                     }
@@ -8439,7 +8364,7 @@
                     const trCol = isCrit ? 'danger' : (isDeg ? 'warning' : 'info');
                     const trIcon = isCrit ? 'bi-arrow-down-circle-fill' : (isDeg ? 'bi-arrow-down-right' : 'bi-arrow-up-right');
                     const dSign = (o.rx_power_delta_db && o.rx_power_delta_db > 0) ? '+' : '';
-                    trendBadgeHtml = `<span class="badge bg-${trCol}-subtle text-${trCol} border border-${trCol} font-monospace ms-1 px-1 py-0.5" style="font-size: 0.64rem;" title="Optical Signal Trend: ${escapeForAttr(o.rx_power_trend)} (${dSign}${o.rx_power_delta_db || 0} dB)"><i class="bi ${trIcon} me-0.5"></i>${dSign}${o.rx_power_delta_db || 0}dB</span>`;
+                    trendBadgeHtml = `<span class="badge bg-${trCol}-subtle text-${trCol} border border-${trCol} font-monospace ms-1 px-1 py-0.5" style="font-size: 0.64rem;" title="Optical Signal Trend: ${escapeForAttr(o.rx_power_trend)} (${dSign}${o.rx_power_delta_db || 0} dB)">${dSign}${o.rx_power_delta_db || 0}dB</span>`;
                 }
 
                 // Flaw #172: Discrete Last State Change (IST) and Discrete Last Seen (IST)
@@ -10819,13 +10744,13 @@
                 const statusUpper = (e.onu_status || '').toUpperCase();
                 let statusBadge;
                 if (statusUpper === 'ONLINE') {
-                    statusBadge = '<span class="badge bg-success-subtle text-success border border-success"><i class="bi bi-check-circle me-1"></i>ONLINE</span>';
+                    statusBadge = '<span class="status-pill status-pill-online"><span class="status-dot"></span>ONLINE</span>';
                 } else if (statusUpper === 'OFFLINE') {
-                    statusBadge = '<span class="badge bg-danger-subtle text-danger border border-danger"><i class="bi bi-x-circle me-1"></i>OFFLINE</span>';
+                    statusBadge = '<span class="status-pill status-pill-offline"><span class="status-dot"></span>OFFLINE</span>';
                 } else if (statusUpper === 'STALE' || (e.status || '').toUpperCase() === 'STALE') {
-                    statusBadge = '<span class="badge bg-warning-subtle text-warning border border-warning"><i class="bi bi-clock-history me-1"></i>STALE</span>';
+                    statusBadge = '<span class="status-pill status-pill-warning"><span class="status-dot"></span>STALE</span>';
                 } else {
-                    statusBadge = '<span class="badge bg-primary-subtle text-primary border border-primary"><i class="bi bi-broadcast me-1"></i>ACTIVE</span>';
+                    statusBadge = '<span class="status-pill status-pill-online"><span class="status-dot"></span>ACTIVE</span>';
                 }
 
                 // Flaw #175 & #176: Separate Chassis Slot, Physical PON Port, and discrete ONU Index
@@ -11820,7 +11745,7 @@
             if (!tbody) return;
 
             if (!sfps.length) {
-                tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted font-monospace"><i class="bi bi-inbox me-2 opacity-50"></i>No SFP optical transceiver DDM records returned from OLT.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted font-monospace">No SFP optical transceiver DDM records returned from OLT.</td></tr>';
                 return;
             }
 
@@ -11836,14 +11761,12 @@
                 let txBadge = '<span class="badge bg-light text-muted border font-mono-num">-</span>';
                 if (txDbmNum !== null && !isNaN(txDbmNum)) {
                     let txColorClass = 'text-success border-success-subtle bg-success-subtle';
-                    let txIcon = 'bi-broadcast';
                     if (txDbmNum < 1.5 && txDbmNum >= 0) {
                         txColorClass = 'text-warning border-warning-subtle bg-warning-subtle';
                     } else if (txDbmNum < 0) {
                         txColorClass = 'text-danger border-danger-subtle bg-danger-subtle';
-                        txIcon = 'bi-exclamation-triangle';
                     }
-                    txBadge = `<span class="badge ${txColorClass} border font-mono-num fw-bold"><i class="bi ${txIcon} me-1"></i>${txDbmNum.toFixed(2)} dBm</span>`;
+                    txBadge = `<span class="badge ${txColorClass} border font-mono-num fw-bold">${txDbmNum.toFixed(2)} dBm</span>`;
                 }
 
                 // Temp styling
@@ -11851,15 +11774,12 @@
                 let tempBadge = '<span class="text-muted font-mono-num">-</span>';
                 if (tempNum !== null && !isNaN(tempNum)) {
                     let tempClass = 'text-success';
-                    let tempIcon = 'bi-thermometer-half';
                     if (tempNum >= 65) {
                         tempClass = 'text-danger fw-bold';
-                        tempIcon = 'bi-thermometer-high';
                     } else if (tempNum >= 55) {
                         tempClass = 'text-warning fw-semibold';
-                        tempIcon = 'bi-thermometer-high';
                     }
-                    tempBadge = `<span class="font-mono-num ${tempClass}"><i class="bi ${tempIcon} me-1"></i>${tempNum.toFixed(1)}°C</span>`;
+                    tempBadge = `<span class="font-mono-num ${tempClass}">${tempNum.toFixed(1)}°C</span>`;
                 }
 
                 // Voltage & Bias styling
@@ -11868,7 +11788,7 @@
 
                 // Active ONUs
                 const activeCount = s.active_onus !== undefined ? s.active_onus : '-';
-                const activeBadge = activeCount !== '-' ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono-num fw-bold px-2 py-1"><i class="bi bi-router me-1"></i>${activeCount}</span>` : '<span class="text-muted font-mono-num">-</span>';
+                const activeBadge = activeCount !== '-' ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono-num fw-bold px-2 py-1">${activeCount}</span>` : '<span class="text-muted font-mono-num">-</span>';
 
                 const vendorDisplay = s.vendor_name || s.vendor || (isEpon ? 'SyROtech SFP PX20+' : 'SyROtech GPON SFP C++');
                 const partDisplay = s.part_number || s.model || '-';
@@ -11877,9 +11797,7 @@
                 return `
                     <tr>
                         <td>
-                            <span class="badge bg-slate-100 text-slate-800 border font-mono-num fw-bold px-2 py-1" style="background:#f1f5f9; color:#0f172a;">
-                                <i class="bi bi-hdd-network text-muted me-1"></i>${escapeHtml(String(portDisplay))}
-                            </span>
+                            <span class="badge bg-light text-dark border font-mono-num fw-bold px-2 py-1">${escapeHtml(String(portDisplay))}</span>
                         </td>
                         <td class="fw-semibold text-dark">${escapeHtml(vendorDisplay)}</td>
                         <td class="font-mono-num text-muted small">${escapeHtml(partDisplay)}</td>
@@ -11922,10 +11840,10 @@
                 const rxDrops = Number(p.rx_drops || p.ponPerfRxDrop || 0);
 
                 const dropBadgeTx = txDrops > 0 ?
-                    `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-num fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>${txDrops.toLocaleString()}</span>` :
+                    `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-num fw-bold">${txDrops.toLocaleString()}</span>` :
                     `<span class="badge bg-light text-muted border font-mono-num">0</span>`;
                 const dropBadgeRx = rxDrops > 0 ?
-                    `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-num fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>${rxDrops.toLocaleString()}</span>` :
+                    `<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-num fw-bold">${rxDrops.toLocaleString()}</span>` :
                     `<span class="badge bg-light text-muted border font-mono-num">0</span>`;
 
                 const txPkts = Number(p.tx_packets || p.ponPerfTxPkts || 0);
@@ -11934,17 +11852,15 @@
                 return `
                     <tr>
                         <td>
-                            <span class="badge bg-slate-100 text-slate-800 border font-mono-num fw-bold px-2 py-1" style="background:#f1f5f9; color:#0f172a;">
-                                <i class="bi bi-hdd-network text-muted me-1"></i>${escapeHtml(String(portDisplay))}
-                            </span>
+                            <span class="badge bg-light text-dark border font-mono-num fw-bold px-2 py-1">${escapeHtml(String(portDisplay))}</span>
                         </td>
                         <td><span class="badge bg-light text-dark border font-mono-num">${escapeHtml(speedDisplay)}</span></td>
                         <td>
-                            <div class="font-mono-num fw-bold text-dark"><i class="bi bi-arrow-up text-primary me-1"></i>${_formatBytes(txOct)}</div>
+                            <div class="font-mono-num fw-bold text-primary">${_formatBytes(txOct)}</div>
                             <div class="text-muted font-mono-num" style="font-size: 0.65rem;" title="Raw Octets">${txOct.toLocaleString()} B</div>
                         </td>
                         <td>
-                            <div class="font-mono-num fw-bold text-dark"><i class="bi bi-arrow-down text-success me-1"></i>${_formatBytes(rxOct)}</div>
+                            <div class="font-mono-num fw-bold text-success">${_formatBytes(rxOct)}</div>
                             <div class="text-muted font-mono-num" style="font-size: 0.65rem;" title="Raw Octets">${rxOct.toLocaleString()} B</div>
                         </td>
                         <td class="font-mono-num text-muted small">${txPkts.toLocaleString()}</td>
@@ -11985,31 +11901,29 @@
                 const bias = (s.bias_current_ma !== null && s.bias_current_ma !== undefined) ? `${s.bias_current_ma} mA` : '-';
 
                 let rxBadge = '<span class="badge bg-light text-muted border font-mono-num">-</span>';
-                let trunkStatus = '<span class="badge bg-light text-muted border font-monospace"><i class="bi bi-dash-circle me-1"></i>No Link</span>';
+                let trunkStatus = '<span class="status-pill status-pill-neutral"><span class="status-dot"></span>No Link</span>';
 
                 if (rxPow !== null) {
                     let rxColor = 'success';
-                    let statusText = 'Optimal Trunk';
-                    let statusIcon = 'bi-shield-check';
+                    let pillCls = 'online';
+                    let statusText = 'Optimal';
                     if (rxPow < -20.0) {
                         rxColor = 'danger';
-                        statusText = 'Degraded Trunk';
-                        statusIcon = 'bi-shield-slash';
+                        pillCls = 'offline';
+                        statusText = 'Degraded';
                     } else if (rxPow < -15.0) {
                         rxColor = 'warning';
+                        pillCls = 'warning';
                         statusText = 'Marginal';
-                        statusIcon = 'bi-shield-exclamation';
                     }
                     rxBadge = `<span class="badge bg-${rxColor}-subtle text-${rxColor} border border-${rxColor}-subtle font-mono-num fw-bold">${rxPow} dBm</span>`;
-                    trunkStatus = `<span class="badge bg-${rxColor}-subtle text-${rxColor} border border-${rxColor}-subtle font-monospace fw-semibold"><i class="bi ${statusIcon} me-1"></i>${statusText}</span>`;
+                    trunkStatus = `<span class="status-pill status-pill-${pillCls}"><span class="status-dot"></span>${statusText}</span>`;
                 }
 
                 return `
                     <tr>
                         <td>
-                            <span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono-num fw-bold px-2 py-1" style="background:#eef2ff; color:#4338ca;">
-                                <i class="bi bi-broadcast-pin text-indigo-500 me-1"></i>${escapeHtml(String(portDisplay))}
-                            </span>
+                            <span class="badge bg-light text-primary border font-mono-num fw-bold px-2 py-1">${escapeHtml(String(portDisplay))}</span>
                         </td>
                         <td class="fw-semibold text-dark">${escapeHtml(vendorDisplay)}</td>
                         <td class="font-mono-num fw-bold text-dark">${escapeHtml(snDisplay)}</td>
@@ -12045,14 +11959,14 @@
                 const drops = Number(p.dropped_packets || 0);
                 const collisions = Number(p.collisions || 0);
 
-                let crcBadge = `<span class="badge bg-light text-muted border font-mono-num"><i class="bi bi-check-circle text-success me-1"></i>0 CRC</span>`;
-                let integrityBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle font-semibold"><i class="bi bi-shield-check me-1"></i>Clean Trunk</span>`;
+                let crcBadge = `<span class="badge bg-light text-muted border font-mono-num">0 CRC</span>`;
+                let integrityBadge = `<span class="status-pill status-pill-online"><span class="status-dot"></span>Clean</span>`;
 
                 if (crc > 0) {
-                    crcBadge = `<span class="badge bg-danger text-white font-mono-num fw-bold"><i class="bi bi-shield-x me-1"></i>${crc.toLocaleString()} CRC ERRORS</span>`;
-                    integrityBadge = `<span class="badge bg-danger text-white font-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Dirty Trunk / CRC</span>`;
+                    crcBadge = `<span class="badge bg-danger text-white font-mono-num fw-bold">${crc.toLocaleString()} CRC</span>`;
+                    integrityBadge = `<span class="status-pill status-pill-offline"><span class="status-dot"></span>CRC Errors</span>`;
                 } else if (drops > 0) {
-                    integrityBadge = `<span class="badge bg-warning text-dark font-semibold"><i class="bi bi-exclamation-circle me-1"></i>Frame Drops</span>`;
+                    integrityBadge = `<span class="status-pill status-pill-warning"><span class="status-dot"></span>Drops</span>`;
                 }
 
                 const dropClass = drops > 0 ? 'text-danger fw-bold' : 'text-muted';
@@ -12061,12 +11975,10 @@
                 return `
                     <tr>
                         <td>
-                            <span class="badge bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono-num fw-bold px-2 py-1" style="background:#eef2ff; color:#4338ca;">
-                                <i class="bi bi-broadcast-pin text-indigo-500 me-1"></i>${escapeHtml(String(portDisplay))}
-                            </span>
+                            <span class="badge bg-light text-primary border font-mono-num fw-bold px-2 py-1">${escapeHtml(String(portDisplay))}</span>
                         </td>
-                        <td class="font-mono-num text-dark fw-semibold"><i class="bi bi-arrow-down text-success me-1"></i>${downBytes}</td>
-                        <td class="font-mono-num text-dark fw-semibold"><i class="bi bi-arrow-up text-primary me-1"></i>${upBytes}</td>
+                        <td class="font-mono-num text-success fw-semibold">${downBytes}</td>
+                        <td class="font-mono-num text-primary fw-semibold">${upBytes}</td>
                         <td>${crcBadge}</td>
                         <td class="font-mono-num ${dropClass}">${drops.toLocaleString()}</td>
                         <td class="font-mono-num ${colClass}">${collisions.toLocaleString()}</td>
@@ -12169,7 +12081,7 @@
                         <td><span class="font-mono-num fw-bold text-dark">${escapeHtml(sn)}</span></td>
                         <td><span class="font-mono-num text-muted small">${escapeHtml(loid)}</span></td>
                         <td class="text-dark">${escapeHtml(model)}</td>
-                        <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle font-monospace"><i class="bi bi-clock me-1"></i>Pending Provision</span></td>
+                        <td><span class="status-pill status-pill-warning"><span class="status-dot"></span>Pending</span></td>
                         <td class="text-end">
                             <button class="btn btn-xs btn-outline-secondary me-1" onclick="copyTextToClipboard('${escapeHtml(sn)}')">
                                 <i class="bi bi-clipboard me-1"></i>Copy SN
@@ -12365,7 +12277,7 @@
                             const isUp = (lp.link_status || '').toLowerCase() === 'up';
                             const isLoop = Boolean(lp.loop_detected);
                             const linkBadge = `<span class="badge bg-${isUp ? 'success' : 'secondary'}-subtle text-${isUp ? 'success' : 'secondary'} border font-monospace">${isUp ? 'UP' : 'DOWN'}</span>`;
-                            const loopBadge = isLoop ? `<span class="badge bg-danger text-white"><i class="bi bi-arrow-repeat me-1"></i>LOOP DETECTED</span>` : `<span class="badge bg-success-subtle text-success border border-success-subtle">Normal</span>`;
+                            const loopBadge = isLoop ? `<span class="status-pill status-pill-offline"><span class="status-dot"></span>Loop</span>` : `<span class="status-pill status-pill-online"><span class="status-dot"></span>Normal</span>`;
                             return `
                                 <tr>
                                     <td><span class="badge bg-light text-primary border font-mono-num fw-bold">${escapeHtml(lp.name || `LAN${lp.port_id}`)}</span></td>
@@ -12438,6 +12350,7 @@
             }
         }
     </script>
+    <script src="/assets/js/components/ui-shell.js"></script>
 </body>
 
 </html>

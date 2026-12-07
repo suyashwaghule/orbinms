@@ -65,8 +65,12 @@ GENERIC_OIDS = {
     'huawei_temp': '1.3.6.1.4.1.2011.6.3.3.2.1.6',
     'huawei_sfp_rx': '1.3.6.1.4.1.2011.5.25.31.1.1.3.1.5',
     'huawei_sfp_tx': '1.3.6.1.4.1.2011.5.25.31.1.1.3.1.7',
-    'mikrotik_cpu': '1.3.6.1.4.1.14988.1.1.1.3.1.1',
-    'mikrotik_temp': '1.3.6.1.4.1.14988.1.1.3.10.0',
+    'mikrotik_cpu': '1.3.6.1.2.1.25.3.3.1.2',  # MikroTik uses HOST-RESOURCES-MIB hrProcessorLoad (not mtxrWlApIndex .14988.1.1.1.3.1.1)
+    'mikrotik_temp': '1.3.6.1.4.1.14988.1.1.3.10.0',  # mtxrHlTemperature (0.1 C)
+    'mikrotik_proc_temp': '1.3.6.1.4.1.14988.1.1.3.11.0',  # mtxrHlProcessorTemperature (0.1 C)
+    'mikrotik_cpu_temp': '1.3.6.1.4.1.14988.1.1.3.6.0',  # mtxrHlCpuTemperature (0.1 C)
+    'mikrotik_board_temp': '1.3.6.1.4.1.14988.1.1.3.7.0',  # mtxrHlBoardTemperature (0.1 C)
+    'mikrotik_voltage': '1.3.6.1.4.1.14988.1.1.3.8.0',  # mtxrHlVoltage (0.1 V)
     'zte_cpu': '1.3.6.1.4.1.3902.1082.500.1.2.1.1.1',
     'zte_mem': '1.3.6.1.4.1.3902.1082.500.1.2.1.1.2',
     'zte_temp': '1.3.6.1.4.1.3902.1082.500.1.2.1.1.3',
@@ -288,18 +292,25 @@ class GenericAdapter(BaseAdapter):
                 if t_vals:
                     temperature = round(sum(t_vals) / len(t_vals), 1)
 
-        # Probe MikroTik temp
+        # Probe MikroTik temp across mtxrHealth temperature scalars (mikrotik.mib)
         if temperature is None:
-            ok_m, _, mt_val, _ = self.snmp.get(self.ip_address, self.community, GENERIC_OIDS['mikrotik_temp'], port=self.port)
-            if ok_m and mt_val is not None:
-                try:
-                    t = float(mt_val)
-                    if t > 100:
-                        t = t / 10.0
-                    if 10 <= t <= 110:
-                        temperature = round(t, 1)
-                except Exception:
-                    pass
+            for mt_oid in (
+                GENERIC_OIDS['mikrotik_temp'],
+                GENERIC_OIDS['mikrotik_proc_temp'],
+                GENERIC_OIDS['mikrotik_cpu_temp'],
+                GENERIC_OIDS['mikrotik_board_temp'],
+            ):
+                ok_m, _, mt_val, _ = self.snmp.get(self.ip_address, self.community, mt_oid, port=self.port)
+                if ok_m and mt_val is not None:
+                    try:
+                        t = float(mt_val)
+                        if t > 100:
+                            t = t / 10.0
+                        if 10 <= t <= 110:
+                            temperature = round(t, 1)
+                            break
+                    except Exception:
+                        pass
 
         # Probe Entity Sensor MIB (type 8 = celsius)
         if temperature is None:

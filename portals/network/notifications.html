@@ -4,17 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Network Notification Policy - Joitex Fiber IVM</title>
+    <title>Network Notification Policy - OrbiNMS</title>
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
     <link rel="stylesheet" href="../../assets/css/notification-policy.css?v=2.6.0">
+    <link rel="stylesheet" href="/assets/css/orbinms-clean.css">
 </head>
 
 <body data-theme="light" data-portal="network">
@@ -23,93 +24,34 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
-                <span>Joitex Fiber</span>
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
             </a>
-            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
         </div>
-
         <nav class="sidebar-nav">
             <div class="nav-section">
                 <div class="nav-section-title">Operations</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="dashboard.html" class="nav-link">
-                            <i class="bi bi-speedometer2"></i>
-                            <span>NOC Dashboard</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="olt-details.html" class="nav-link">
-                            <i class="bi bi-hdd-network"></i>
-                            <span>OLT Management</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="switches.html" class="nav-link">
-                            <i class="bi bi-hdd-stack"></i>
-                            <span>Switches</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="mikrotik-ccr.html" class="nav-link">
-                            <i class="bi bi-router"></i>
-                            <span>MikroTik CCR</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="servers.html" class="nav-link">
-                            <i class="bi bi-server"></i>
-                            <span>Servers</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="leased-lines.html" class="nav-link">
-                            <i class="bi bi-broadcast-pin"></i>
-                            <span>Leased Lines</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="ip-management.html" class="nav-link">
-                            <i class="bi bi-diagram-3"></i>
-                            <span>IPAM &amp; Subnets</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="gis-map.html" class="nav-link">
-                            <i class="bi bi-geo-alt"></i>
-                            <span>GIS &amp; Fiber Map</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="downtime.html" class="nav-link">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            <span>Downtime &amp; Logs</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="alerts.html" class="nav-link">
-                            <i class="bi bi-bell"></i>
-                            <span>Active Alerts</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
                 </ul>
             </div>
             <div class="nav-section">
                 <div class="nav-section-title">System &amp; Policy</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="services.html" class="nav-link">
-                            <i class="bi bi-cpu"></i>
-                            <span>External Services</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="notifications.html" class="nav-link active">
-                            <i class="bi bi-sliders"></i>
-                            <span>Notification Policy</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link active"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -146,11 +88,10 @@
         </header>
 
         <main class="content">
-            <!-- Header Section -->
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                 <div>
-                    <h1 class="content-title mb-0 fs-5 fw-bold">NOC Incident Alert Policy</h1>
-                    <p class="content-subtitle mb-0 small text-muted">Manage automated fiber cut alarms, OLT &amp; switch reachability alerts, and Telegram broadcasts.</p>
+                    <h1 class="content-title mb-0 fs-5 fw-bold">Notification Policy</h1>
+                    <p class="content-subtitle mb-0 small text-muted">Incident rules &amp; alert routing</p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="NotificationPolicyManager.loadRules()">
@@ -246,7 +187,7 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th class="ps-3" style="min-width: 200px;">Event &amp; Scope</th>
+                                    <th class="ps-3" style="min-width: 200px;">Event</th>
                                     <th>Trigger</th>
                                     <th>Channels</th>
                                     <th style="min-width: 170px;">Recipients</th>
@@ -282,8 +223,8 @@
                             <table class="table table-hover align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th class="ps-3">Timestamp (IST)</th>
-                                        <th>Event Key</th>
+                                        <th class="ps-3">Time</th>
+                                        <th>Event</th>
                                         <th>Channel</th>
                                         <th>Recipient</th>
                                         <th>Status</th>
@@ -498,7 +439,7 @@
                                             <label class="form-label small fw-semibold text-dark mb-1"><i class="bi bi-phone text-success me-1"></i>WhatsApp Mobile Preview</label>
                                             <div class="p-2.5 rounded-3 bg-light border" style="background-color: #efeae2 !important; min-height: 180px;">
                                                 <div class="preview-whatsapp-bubble">
-                                                    <div class="fw-bold text-success mb-1" style="font-size: 0.72rem;">Joitex Fiber Operations</div>
+                                                    <div class="fw-bold text-success mb-1" style="font-size: 0.72rem;">OrbiNMS Operations</div>
                                                     <div id="previewTextWhatsApp">Loading preview...</div>
                                                     <div class="msg-time">
                                                         <span id="previewTimeWhatsApp">11:15 AM</span>
@@ -599,7 +540,7 @@
                                             <label class="form-label small fw-semibold text-dark mb-1"><i class="bi bi-telegram text-info me-1"></i>Telegram Message Preview</label>
                                             <div class="p-2.5 rounded-3 bg-light border" style="min-height: 180px;">
                                                 <div class="preview-telegram-bubble">
-                                                    <div class="tg-sender"><i class="bi bi-robot me-1"></i>Joitex IVM Bot <span class="badge bg-info-subtle text-info font-monospace py-0 px-1" style="font-size: 0.62rem;">BOT</span></div>
+                                                    <div class="tg-sender"><i class="bi bi-robot me-1"></i>OrbiNMS Bot <span class="badge bg-info-subtle text-info font-monospace py-0 px-1" style="font-size: 0.62rem;">BOT</span></div>
                                                     <div id="previewTextTelegram">Loading preview...</div>
                                                     <div class="text-end text-muted mt-1" style="font-size: 0.65rem;" id="previewTimeTelegram">11:15 AM</div>
                                                 </div>
@@ -664,7 +605,7 @@
                                 <div class="row g-2 mb-2">
                                     <div class="col-md-6">
                                         <label class="form-label small fw-semibold text-dark mb-1">Target Recipient Email(s)</label>
-                                        <input type="text" class="form-control form-control-sm font-monospace" id="formTargetEmails" placeholder="e.g. noc@joitex.com, ops@joitex.com">
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="formTargetEmails" placeholder="e.g. noc@orbinms.local, ops@orbinms.local">
                                         <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated destination email inboxes.</div>
                                     </div>
                                     <div class="col-md-6">
@@ -694,9 +635,9 @@
                                             <div class="preview-email-card">
                                                 <div class="email-top-bar"></div>
                                                 <div class="email-header-meta">
-                                                    <div><strong>From:</strong> Joitex Fiber NOC &lt;notifications@joitex.com&gt;</div>
-                                                    <div><strong>Subject:</strong> <span id="previewEmailSubject" class="text-danger fw-semibold">[JOITEX ALERT]</span></div>
-                                                    <div><strong>To:</strong> <span id="previewEmailTo" class="font-monospace text-muted">noc@joitex.com</span></div>
+                                                    <div><strong>From:</strong> OrbiNMS NOC &lt;notifications@orbinms.local&gt;</div>
+                                                    <div><strong>Subject:</strong> <span id="previewEmailSubject" class="text-danger fw-semibold">[ORBINMS ALERT]</span></div>
+                                                    <div><strong>To:</strong> <span id="previewEmailTo" class="font-monospace text-muted">noc@orbinms.local</span></div>
                                                 </div>
                                                 <div class="email-body" id="previewTextEmail">Loading preview...</div>
                                             </div>
@@ -997,7 +938,7 @@
                                 <div class="row g-2.5">
                                     <div class="col-md-6">
                                         <label class="form-label small fw-semibold text-dark mb-1">Target Recipient Email(s)</label>
-                                        <input type="text" class="form-control form-control-sm font-monospace" id="channelEmailRecipients" placeholder="e.g. admin@joitex.com, ops@joitex.com">
+                                        <input type="text" class="form-control form-control-sm font-monospace" id="channelEmailRecipients" placeholder="e.g. admin@orbinms.local, ops@orbinms.local">
                                         <div class="form-text text-muted" style="font-size: 0.68rem;">Comma-separated destination email inboxes.</div>
                                     </div>
                                     <div class="col-md-6">
@@ -1086,7 +1027,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/auth.js?v=4"></script>
     <script src="/assets/js/common.js?v=2.6.0"></script>
     <script src="/assets/js/notification-policy.js?v=2.6.3"></script>
@@ -1114,6 +1055,7 @@
             });
         });
     </script>
+    <script src="/assets/js/components/ui-shell.js"></script>
 </body>
 
 </html>

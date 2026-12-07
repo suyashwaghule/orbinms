@@ -11,8 +11,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db, limiter
-from app.models import User, Role, NotificationRule, NotificationLog, SystemSetting, UserNotificationSchedule
-from app.models_inventory import Store, Engineer
+from app.models import User, Role, NotificationRule, NotificationLog, SystemSetting, UserNotificationSchedule, AuditLog
 from app.utils_time import now_ist, format_iso_ist
 from app.services_notification import (
     dispatch_event_notification,
@@ -56,7 +55,6 @@ notifications_bp = Blueprint('notifications', __name__)
 def log_audit(user_id, user_name, action, module, record_id, old_val=None, new_val=None, ip=None):
     """Immutable audit logging utility for notification rule modifications."""
     try:
-        from app.models_inventory import AuditLog
         import json
         audit = AuditLog(
             user_id=user_id,
@@ -645,48 +643,9 @@ def test_notification_rule(id=None):
         if override_params:
             test_context['whatsapp_template_params'] = override_params
 
-        # If testing Weekly Duty Roster, compile current schedule and generate real PDF
+        # Optional PDF attachment (standalone NMS skips external CRM/roster PDFs)
         pdf_bytes = None
         pdf_filename = None
-        if rule.event_key == 'CC_ROSTER_DISPATCH':
-            try:
-                from app.routes.callcenter import _compile_weekly_roster_data, generate_weekly_roster_pdf
-                roster_data = _compile_weekly_roster_data()
-                pdf_bytes, pdf_filename, summary = generate_weekly_roster_pdf(roster_data)
-                test_context['week_period'] = f"{roster_data.get('week_start')} to {roster_data.get('week_end')}"
-                test_context['total_staff'] = str(summary.get('total_staff', 0))
-                test_context['office_shifts'] = str(summary.get('office_shifts', 0))
-                test_context['field_shifts'] = str(summary.get('field_shifts', 0))
-                test_context['off_shifts'] = str(summary.get('off_shifts', 0))
-                test_context['timestamp_ist'] = summary.get('timestamp_ist', now_ist().strftime("%d-%m-%Y %H:%M"))
-            except Exception as r_err:
-                logger.warning(f"[Test Notification Roster PDF Gen Exception] {r_err}")
-        elif rule.event_key in ('SALES_QUOTE_SHARE', 'SALES_QUOTE_SENT', 'SALES_QUOTATION_SHARE'):
-            try:
-                from app.models_sales import Quotation
-                from app.routes.sales import generate_quotation_pdf
-                quote_obj = Quotation.query.order_by(Quotation.id.desc()).first()
-                if not quote_obj:
-                    quote_obj = Quotation(
-                        quotation_number='JTPL/LL/2026-27/0007',
-                        customer_name=test_context.get('client_name') or 'Nilesh Dudhane',
-                        service_title='Internet Leased Line & IP Services',
-                        total_amount=48500.0,
-                        quarterly_amount=145500.0,
-                        billing_terms='Quarterly (Advance)',
-                        items_json='[{"particulars": "Enterprise Dedicated Internet Leased Line (1:1 CIR)", "hsn_code": "998422", "qty": 1, "unit": "Link", "rate": 48500, "amount": 48500}]'
-                    )
-                pdf_bytes, pdf_filename = generate_quotation_pdf(quote_obj)
-                test_context['quote_ref'] = quote_obj.quotation_number
-                test_context['client_name'] = quote_obj.customer_name
-                test_context['plan_speed'] = quote_obj.service_title
-                test_context['monthly_charge'] = f"{quote_obj.total_amount:,.2f}"
-                test_context['setup_charge'] = "0.00 (Waived)"
-                test_context['billing_terms'] = quote_obj.billing_terms or 'Quarterly (Advance)'
-                test_context['executive_name'] = user.name or 'System Admin'
-                test_context['executive_phone'] = user.phone or '+91 92843 66862'
-            except Exception as q_err:
-                logger.warning(f"[Test Notification Quotation PDF Gen Exception] {q_err}")
 
         # Render preview message
         rendered_preview = render_template(rule.template_body, test_context)
@@ -776,18 +735,16 @@ def get_available_tags():
 @jwt_required()
 def get_recipients_directory():
     """
-    Return active users, engineers, roles, and stores to populate recipient
+    Return active users and roles to populate recipient
     pickers, dropdowns, and autocompletes in notification settings.
     """
     try:
         users = User.query.filter_by(is_active=True).all()
-        engineers = Engineer.query.filter_by(is_active=True).all() if hasattr(Engineer, 'is_active') else Engineer.query.all()
-        stores = Store.query.all()
         roles = Role.query.all()
 
         user_list = [{'id': u.id, 'name': u.name, 'email': u.email, 'phone': getattr(u, 'phone', ''), 'role': u.role} for u in users]
-        engineer_list = [{'id': e.id, 'name': e.name, 'phone': e.phone, 'email': getattr(e, 'email', '')} for e in engineers]
-        store_list = [{'id': s.id, 'name': s.name, 'code': getattr(s, 'code', '')} for s in stores]
+        engineer_list = []
+        store_list = []
         role_list = [{'id': r.id, 'name': r.name} for r in roles]
 
         return jsonify({

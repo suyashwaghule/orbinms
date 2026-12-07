@@ -24,7 +24,7 @@
  * - Rule 1: Zero Emojis Policy (Bootstrap Icons / SVG only).
  * - Rule 8: Uniform IST Timezone.
  */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600;700&display=swap');
+@import url('/assets/vendor/fonts/fonts.css');
 
 /* Master Official Letterhead Sheet Container */
 .joitex-letterhead-sheet {

@@ -1065,11 +1065,13 @@ class Collector:
 
     @classmethod
     def is_in_maintenance_window(cls, device_id: int) -> bool:
-        """
-        Defect 259: Check whether the device is inside a scheduled maintenance window.
-        Returns False until a MaintenanceWindow model and REST API are implemented.
-        """
-        return False
+        """Check manual maintenance_mode or scheduled MaintenanceWindow records for a device."""
+        from ... import db
+        from ...models_network import NetworkDevice
+        from .state_engine import StateEngine
+        dev = db.session.get(NetworkDevice, device_id)
+        in_maint, _ = StateEngine.is_device_in_maintenance(dev, session=db.session)
+        return in_maint
 
     @classmethod
     def cross_reference_sfp_inventory(cls, app, device_id: int, sfp_serial: str) -> Optional[Dict[str, Any]]:

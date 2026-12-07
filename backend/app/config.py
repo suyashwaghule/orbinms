@@ -59,12 +59,14 @@ class Config:
     # Prevent static asset caching issues in development
     SEND_FILE_MAX_AGE_DEFAULT = 0
 
-    # JWT Cookie & Session Hardening
-    JWT_TOKEN_LOCATION = ['cookies', 'headers', 'query_string']
+    # JWT Cookie & Session Hardening (headers checked first so Bearer clients aren't treated as ambient cookies)
+    JWT_TOKEN_LOCATION = ['headers', 'cookies', 'query_string']
     JWT_QUERY_STRING_NAME = 'token'
     JWT_COOKIE_SECURE = IS_PRODUCTION
     JWT_COOKIE_SAMESITE = 'Strict'
-    JWT_COOKIE_CSRF_PROTECT = False
+    JWT_COOKIE_CSRF_PROTECT = os.environ.get('JWT_COOKIE_CSRF_PROTECT', 'true').lower() != 'false'
+    JWT_CSRF_IN_COOKIES = True
+    JWT_CSRF_CHECK_FORM = False
     JWT_ACCESS_COOKIE_NAME = 'access_token_cookie'
     JWT_REFRESH_COOKIE_NAME = 'refresh_token_cookie'
     JWT_ACCESS_COOKIE_PATH = '/'
@@ -75,7 +77,7 @@ class Config:
     # Strict CORS & Origin Policy
     _raw_origins = os.environ.get(
         'ALLOWED_ORIGINS',
-        'http://localhost:5000,http://127.0.0.1:5000,http://localhost:5002,http://127.0.0.1:5002,http://localhost:5003,http://127.0.0.1:5003,https://mgmt.joitex.com,http://mgmt.joitex.com,https://joitex.com,http://joitex.com,https://www.joitex.com,http://www.joitex.com'
+        'http://localhost:5000,http://127.0.0.1:5000,http://localhost:5002,http://127.0.0.1:5002,http://localhost:5003,http://127.0.0.1:5003'
     )
     ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(',') if o.strip()]
 

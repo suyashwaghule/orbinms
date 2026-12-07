@@ -95,30 +95,8 @@ def perform_universal_mac_search(
     results: List[Dict[str, Any]] = []
     seen_keys = set()
 
-    # Pre-fetch CRM CompanyCustomers for MAC cross-referencing
+    # Standalone NMS: CRM cross-reference map (kept empty without external finance CRM)
     crm_by_clean_mac: Dict[str, Any] = {}
-    try:
-        from app.models_finance import CompanyCustomer
-        if clean_hex and clean_mac_len >= 4:
-            clean_crm_mac = func.replace(func.replace(func.replace(func.replace(func.lower(CompanyCustomer.mac_id), ':', ''), '-', ''), '.', ''), ' ', '')
-            matched_crms = CompanyCustomer.query.filter(
-                and_(
-                    CompanyCustomer.is_deleted == False,
-                    CompanyCustomer.mac_id.isnot(None),
-                    or_(
-                        clean_crm_mac.contains(clean_hex),
-                        func.lower(CompanyCustomer.customer_name).contains(q_lower),
-                        func.lower(CompanyCustomer.username).contains(q_lower)
-                    )
-                )
-            ).limit(20).all()
-            for crm in matched_crms:
-                if crm.mac_id:
-                    c_clean = re.sub(r'[^0-9a-fA-F]', '', crm.mac_id).lower()
-                    if c_clean:
-                        crm_by_clean_mac[c_clean] = crm
-    except Exception as crm_err:
-        logger.debug(f"CRM customer lookup skipped: {crm_err}")
 
     # =========================================================================
     # 1. Search in OLTPonMacEntry (Learned Hardware Forwarding CAM Table)

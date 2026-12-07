@@ -30,113 +30,26 @@ from app.utils_time import now_ist, today_ist, format_iso_ist, IST
 
 logger = logging.getLogger(__name__)
 
-# Dynamic schema migration guard for NotificationLog retry columns across SQLite & PostgreSQL
-_notification_log_schema_ensured = False
-
+# Schema lifecycle is managed by Alembic migrations (backend/migrations/).
+# Legacy ensure_* helpers remain no-ops for import compatibility.
 def ensure_notification_log_schema():
-    """Ensure notification_logs table has retry and backoff columns across PostgreSQL and SQLite."""
-    global _notification_log_schema_ensured
-    if _notification_log_schema_ensured:
-        return
-    try:
-        from sqlalchemy import text, inspect
-        inspector = inspect(db.engine)
-        table_names = set(inspector.get_table_names())
-        if 'notification_logs' in table_names:
-            existing_cols = {c['name'] for c in inspector.get_columns('notification_logs')}
-            is_postgres = 'postgres' in str(db.engine.url).lower()
-            with db.engine.connect() as conn:
-                if 'retry_count' not in existing_cols:
-                    conn.execute(text("ALTER TABLE notification_logs ADD COLUMN retry_count INTEGER DEFAULT 0 NOT NULL"))
-                if 'next_retry_at' not in existing_cols:
-                    col_type = "TIMESTAMP" if is_postgres else "DATETIME"
-                    conn.execute(text(f"ALTER TABLE notification_logs ADD COLUMN next_retry_at {col_type}"))
-                conn.commit()
-        _notification_log_schema_ensured = True
-    except Exception as e:
-        logger.debug(f"[ensure_notification_log_schema] Notice: {e}")
+    """No-op compatibility stub; schema managed via Alembic migrations."""
+    return
 
-
-# Dynamic schema migration guard for InAppNotification across SQLite & PostgreSQL
-_in_app_notification_schema_ensured = False
 
 def ensure_in_app_notification_schema():
-    """Ensure in_app_notifications table exists across PostgreSQL and SQLite."""
-    global _in_app_notification_schema_ensured
-    if _in_app_notification_schema_ensured:
-        return
-    try:
-        from sqlalchemy import inspect
-        inspector = inspect(db.engine)
-        table_names = set(inspector.get_table_names())
-        if 'in_app_notifications' not in table_names:
-            try:
-                from app.models import InAppNotification
-                InAppNotification.__table__.create(db.engine, checkfirst=True)
-            except Exception as e:
-                logger.debug(f"[ensure_in_app_notification_schema] Create notice: {e}")
-        _in_app_notification_schema_ensured = True
-    except Exception as e:
-        logger.debug(f"[ensure_in_app_notification_schema] Notice: {e}")
+    """No-op compatibility stub; schema managed via Alembic migrations."""
+    return
 
-
-# Dynamic schema migration guard for Telegram columns across SQLite & PostgreSQL
-_telegram_schema_ensured = False
 
 def ensure_telegram_schema():
-    """Ensure user table and notification_rules table have Telegram columns across SQLite and PostgreSQL."""
-    global _telegram_schema_ensured
-    if _telegram_schema_ensured:
-        return
-    try:
-        from sqlalchemy import text, inspect
-        inspector = inspect(db.engine)
-        table_names = set(inspector.get_table_names())
-        with db.engine.connect() as conn:
-            if 'user' in table_names:
-                user_cols = {c['name'] for c in inspector.get_columns('user')}
-                if 'telegram_chat_id' not in user_cols:
-                    conn.execute(text("ALTER TABLE user ADD COLUMN telegram_chat_id VARCHAR(50)"))
-                if 'telegram_username' not in user_cols:
-                    conn.execute(text("ALTER TABLE user ADD COLUMN telegram_username VARCHAR(100)"))
-                if 'telegram_link_token' not in user_cols:
-                    conn.execute(text("ALTER TABLE user ADD COLUMN telegram_link_token VARCHAR(64)"))
-            if 'notification_rules' in table_names:
-                rule_cols = {c['name'] for c in inspector.get_columns('notification_rules')}
-                if 'enable_telegram' not in rule_cols:
-                    conn.execute(text("ALTER TABLE notification_rules ADD COLUMN enable_telegram BOOLEAN DEFAULT 1"))
-                if 'telegram_target' not in rule_cols:
-                    conn.execute(text("ALTER TABLE notification_rules ADD COLUMN telegram_target VARCHAR(30) DEFAULT 'GROUP'"))
-                if 'target_telegram_chats' not in rule_cols:
-                    conn.execute(text("ALTER TABLE notification_rules ADD COLUMN target_telegram_chats TEXT"))
-                if 'channel_schedules_json' not in rule_cols:
-                    conn.execute(text("ALTER TABLE notification_rules ADD COLUMN channel_schedules_json TEXT"))
-            conn.commit()
-        _telegram_schema_ensured = True
-    except Exception as e:
-        logger.debug(f"[ensure_telegram_schema] Notice: {e}")
+    """No-op compatibility stub; schema managed via Alembic migrations."""
+    return
 
-
-# Dynamic schema migration guard for UserNotificationSchedule across SQLite & PostgreSQL
-_user_notification_schedule_schema_ensured = False
 
 def ensure_user_notification_schedule_schema():
-    """Ensure user_notification_schedules table exists across PostgreSQL and SQLite."""
-    global _user_notification_schedule_schema_ensured
-    if _user_notification_schedule_schema_ensured:
-        return
-    try:
-        from sqlalchemy import inspect
-        inspector = inspect(db.engine)
-        table_names = set(inspector.get_table_names())
-        if 'user_notification_schedules' not in table_names:
-            try:
-                UserNotificationSchedule.__table__.create(db.engine, checkfirst=True)
-            except Exception as e:
-                logger.debug(f"[ensure_user_notification_schedule_schema] Create notice: {e}")
-        _user_notification_schedule_schema_ensured = True
-    except Exception as e:
-        logger.debug(f"[ensure_user_notification_schedule_schema] Notice: {e}")
+    """No-op compatibility stub; schema managed via Alembic migrations."""
+    return
 
 
 SUPPORTED_NOTIFICATION_CHANNELS = ['WHATSAPP', 'TELEGRAM', 'EMAIL', 'IN_APP']
@@ -5016,14 +4929,28 @@ def compile_and_dispatch_daily_digest(app=None, operator_name: str = "System Sch
     """
     from flask import has_app_context
     from app import db
-    from app.models import Lead, NotificationLog, NotificationRule, User
+    from app.models import NotificationLog, NotificationRule, User
     from app.models_network import NetworkDevice, OLTOnu
-    from app.models_inventory import MaterialIssue, MaterialIssueItem, Stock, Material
-    from app.models_finance import OperatorRemittance, Operator, CompanyCustomer, CompanyCustomerPayment, StaticIPPayment, Invoice
-    from app.models_inquiry import Inquiry, InquiryCallback
     from sqlalchemy import or_, and_, func
     from app.utils_time import today_ist, now_ist, IST
     from datetime import datetime, time, timezone, timedelta
+
+    try:
+        from app.models import Lead
+    except ImportError:
+        Lead = None
+    try:
+        from app.models_inventory import MaterialIssue, MaterialIssueItem, Stock, Material
+    except ImportError:
+        MaterialIssue = MaterialIssueItem = Stock = Material = None
+    try:
+        from app.models_finance import OperatorRemittance, Operator, CompanyCustomer, CompanyCustomerPayment, StaticIPPayment, Invoice
+    except ImportError:
+        OperatorRemittance = Operator = CompanyCustomer = CompanyCustomerPayment = StaticIPPayment = Invoice = None
+    try:
+        from app.models_inquiry import Inquiry, InquiryCallback
+    except ImportError:
+        Inquiry = InquiryCallback = None
 
     def _execute():
         current_ist_dt = now_ist()
@@ -5540,7 +5467,10 @@ def check_and_dispatch_due_callbacks(app=None) -> dict:
     from flask import has_app_context
 
     def _execute():
-        from app.models_inquiry import InquiryCallback
+        try:
+            from app.models_inquiry import InquiryCallback
+        except ImportError:
+            return {'processed': 0, 'dispatched': 0}
         from app.models import NotificationLog
         now_utc = datetime.utcnow()
         due_window_start = now_utc - timedelta(minutes=60)

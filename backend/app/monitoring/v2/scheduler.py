@@ -22,6 +22,7 @@ from ... import db
 from ...models_network import NetworkDevice, LeasedLine
 from ...utils_time import now_ist
 from .collector import Collector
+from .distributed_lock import DistributedCoordinator
 
 logger = logging.getLogger('joitex.monitoring.scheduler')
 
@@ -37,6 +38,8 @@ class Scheduler:
         self._device_locks_guard = threading.Lock()
         self._active_tasks: Set[Tuple[int, str]] = set()
         self._active_tasks_lock = threading.Lock()
+        self.coordinator = DistributedCoordinator()
+        self.use_distributed_leases = os.environ.get('DISTRIBUTED_POLLING', 'false').lower() == 'true'
 
         # Engine Metrics ("Monitor the monitor")
         self._stats = {
@@ -126,7 +129,10 @@ class Scheduler:
                 'last_successful_poll': self._stats['last_successful_poll'],
                 'last_failed_poll': self._stats['last_failed_poll'],
                 'database_connected': db_ok,
-                'monitored_devices_count': getattr(self, '_last_monitored_count', 0)
+                'monitored_devices_count': getattr(self, '_last_monitored_count', 0),
+                'poller_node_id': self.coordinator.node_id,
+                'lock_backend': self.coordinator.backend_name,
+                'distributed_leases_enabled': self.use_distributed_leases,
             }
 
     get_health_status = get_status
@@ -147,6 +153,15 @@ class Scheduler:
                 self._active_tasks.discard(task_key)
             return
 
+        dist_acquired = True
+        if self.use_distributed_leases and not task_name.startswith('leased_line'):
+            dist_acquired = self.coordinator.acquire_device_lease(app, device_id, ttl_seconds=90)
+            if not dist_acquired:
+                dev_lock.release()
+                with self._active_tasks_lock:
+                    self._active_tasks.discard(task_key)
+                return
+
         t_start = time.monotonic()
         success = True
         try:
@@ -157,6 +172,8 @@ class Scheduler:
         finally:
             elapsed_ms = round((time.monotonic() - t_start) * 1000, 1)
             self.record_stat(elapsed_ms, success)
+            if self.use_distributed_leases and dist_acquired and not task_name.startswith('leased_line'):
+                self.coordinator.release_device_lease(app, device_id)
             dev_lock.release()
             with self._active_tasks_lock:
                 self._active_tasks.discard(task_key)
@@ -231,6 +248,19 @@ class Scheduler:
                         self.executor.submit(_run_digest)
                     except RuntimeError:
                         pass
+
+                # Periodic multi-tier unacknowledged alarm escalation sweep
+                def _run_escalation_sweep():
+                    try:
+                        from .state_engine import StateEngine
+                        with app.app_context():
+                            StateEngine.check_alarm_escalations()
+                    except Exception as e:
+                        logger.debug(f"[Scheduler] Alarm escalation sweep notice: {e}")
+                try:
+                    self.executor.submit(_run_escalation_sweep)
+                except RuntimeError:
+                    pass
 
                 # Automated Midnight Tiered Database Backup & Retention Pruning (Daily, Weekly, Monthly)
                 def _run_backup_cycle():

@@ -27,7 +27,7 @@ from ... import db
 from ...models_network import (
     NetworkDevice, OLTAlarm, OLTEvent, ONUEvent, OLTDowntimeLog, OLTNotificationRule,
     ONUDowntimeLog, OLTMacOfflineLog, NetworkIncident, OLTPonPort, OLTOnu,
-    safe_isoformat
+    MaintenanceWindow, safe_isoformat
 )
 from ...utils_time import now_ist, format_iso_ist
 
@@ -228,6 +228,43 @@ class StateEngine:
     """State transition, health classification, and alarm management engine."""
 
     FAIL_THRESHOLD_OFFLINE = 3     # 3 consecutive failed polls mark device OFFLINE (Defect 356)
+    THRESHOLD_CACHE_TTL = 30.0
+    _cached_thresholds = None
+    _cached_thresholds_ts = 0.0
+
+    @classmethod
+    def get_runtime_thresholds(cls) -> Dict[str, Any]:
+        """Read NMS alerting & optical thresholds configured in Settings (fallback to defaults)."""
+        defaults = {
+            'cpuHighPct': 85,
+            'memoryHighPct': 85,
+            'tempHighC': 65,
+            'rxPowerLowDbm': -27.0,
+            'rxPowerCriticalDbm': -30.0,
+            'alarmOnOnuOffline': True,
+            'powerOffSeverity': 'warning',
+            'confirmOfflinePolls': 2,
+            'alarmAdminDisabledOnus': True,
+            'notifyWhenAlarmClears': False,
+        }
+        now_ts = time.monotonic()
+        if cls._cached_thresholds is not None and (now_ts - cls._cached_thresholds_ts) < cls.THRESHOLD_CACHE_TTL:
+            return dict(cls._cached_thresholds)
+        try:
+            from flask import has_app_context
+            if has_app_context():
+                from ...models import SystemSetting
+                merged = dict(defaults)
+                for k in defaults:
+                    v = SystemSetting.get_value(k, None)
+                    if v is not None:
+                        merged[k] = v
+                cls._cached_thresholds = merged
+                cls._cached_thresholds_ts = now_ts
+                return dict(merged)
+        except Exception:
+            pass
+        return defaults
     RECOVERY_THRESHOLD_ONLINE = 2  # 2 consecutive successful polls mark device ONLINE (Defect 356)
     OPTICAL_STABILIZATION_COUNT = 2 # 2 consecutive stable power readings before resolving LOS (Defect 411)
     ESCALATION_TIMEOUT_SECONDS = 1800 # 30 minutes unacknowledged triggers escalation (Defect 374)
@@ -263,6 +300,61 @@ class StateEngine:
     _channel_notified: Dict[str, float] = {} # multi-channel notification deduplication cache
 
     @classmethod
+    def is_device_in_maintenance(cls, device: Any, session=None) -> Tuple[bool, Optional[str]]:
+        """Check manual maintenance_mode, active MaintenanceWindow records, and device alert silencing."""
+        if device is None:
+            return False, None
+        if getattr(device, 'maintenance_mode', False):
+            return True, getattr(device, 'maintenance_reason', None) or 'Manual Maintenance Mode'
+
+        now = datetime.utcnow()
+        silenced_until = cls._normalize_dt(getattr(device, 'silenced_until', None))
+        if silenced_until and silenced_until > now:
+            return True, getattr(device, 'silenced_reason', None) or 'Silenced Window'
+
+        db_sess = session or db.session
+        try:
+            with db_sess.no_autoflush:
+                from sqlalchemy import or_, and_
+                win = db_sess.query(MaintenanceWindow).filter(
+                    MaintenanceWindow.is_deleted == False,
+                    MaintenanceWindow.is_active == True,
+                    MaintenanceWindow.suppress_alerts == True,
+                    MaintenanceWindow.start_time <= now,
+                    MaintenanceWindow.end_time >= now,
+                    or_(
+                        MaintenanceWindow.device_id == device.id,
+                        and_(MaintenanceWindow.device_id.is_(None), MaintenanceWindow.site == getattr(device, 'site', None)) if getattr(device, 'site', None) else MaintenanceWindow.device_id == -1,
+                        and_(MaintenanceWindow.device_id.is_(None), MaintenanceWindow.site.is_(None)),
+                    ),
+                ).first()
+            if win:
+                return True, f"Scheduled window: {win.title}"
+        except Exception as exc:
+            logger.debug(f"[StateEngine] MaintenanceWindow query skipped: {exc}")
+        return False, None
+
+    @classmethod
+    def get_offline_upstream_parent(cls, device: Any, session=None) -> Optional[NetworkDevice]:
+        """Walk parent_device_id ancestor chain (cycle-safe) returning the highest offline parent device."""
+        if device is None or not getattr(device, 'parent_device_id', None):
+            return None
+        db_sess = session or db.session
+        visited = {getattr(device, 'id', None)}
+        highest_offline = None
+        curr_parent_id = getattr(device, 'parent_device_id', None)
+        while curr_parent_id and curr_parent_id not in visited:
+            visited.add(curr_parent_id)
+            with db_sess.no_autoflush:
+                parent = db_sess.get(NetworkDevice, curr_parent_id) if hasattr(db_sess, 'get') else NetworkDevice.query.get(curr_parent_id)
+            if not parent or getattr(parent, 'is_deleted', False):
+                break
+            if (parent.status or '').upper() in ('OFFLINE', 'DOWN', 'MAINTENANCE'):
+                highest_offline = parent
+            curr_parent_id = getattr(parent, 'parent_device_id', None)
+        return highest_offline
+
+    @classmethod
     def evaluate_olt_state(cls, olt: NetworkDevice, reachability: Dict[str, Any], session=None) -> Tuple[str, bool]:
         """
         Evaluate reachability and transition OLT state (ONLINE, OFFLINE, DEGRADED, SNMP_UNAVAILABLE).
@@ -271,16 +363,13 @@ class StateEngine:
         db_sess = session or db.session
         old_status = olt.status or 'UNKNOWN'
 
-        # Maintenance mode suppression (Defect 376)
-        if getattr(olt, 'maintenance_mode', False):
+        # Maintenance mode & scheduled window suppression (Defect 376 / Phase 2)
+        in_maint, maint_reason = cls.is_device_in_maintenance(olt, session=db_sess)
+        if in_maint:
             if old_status != 'MAINTENANCE':
                 olt.status = 'MAINTENANCE'
-                cls.log_olt_event(olt, 'maintenance', 'warning', f"Device in Maintenance Mode: {olt.maintenance_reason or 'Scheduled'}", status_from=old_status, status_to='MAINTENANCE', session=db_sess)
+                cls.log_olt_event(olt, 'maintenance', 'warning', f"Device in Maintenance Mode: {maint_reason or 'Scheduled'}", status_from=old_status, status_to='MAINTENANCE', session=db_sess)
             return 'MAINTENANCE', False
-
-        # Alert silencing check (Defect 403)
-        if getattr(olt, 'is_silenced', False):
-            logger.debug(f"OLT '{olt.name}' is silenced until {olt.silenced_until}. Suppressing alert generation.")
 
         if not getattr(olt, 'is_monitored', True):
             olt.status = 'DISABLED'
@@ -331,10 +420,10 @@ class StateEngine:
             else:
                 new_status = old_status
         else:
-            if old_status in ('OFFLINE', 'DEGRADED', 'SNMP_UNAVAILABLE'):
-                # When SNMP or reachability succeeds on an SNMP_UNAVAILABLE or OFFLINE device,
-                # immediately transition to ONLINE after recovery threshold and auto-resolve both alarms (Defect 415)
-                if olt.consecutive_successes >= cls.RECOVERY_THRESHOLD_ONLINE:
+            if old_status in ('OFFLINE', 'DEGRADED', 'SNMP_UNAVAILABLE', 'MAINTENANCE'):
+                # When SNMP or reachability succeeds on an SNMP_UNAVAILABLE, OFFLINE, or ended MAINTENANCE device,
+                # immediately transition to ONLINE after recovery threshold and auto-resolve alarms (Defect 415)
+                if olt.consecutive_successes >= cls.RECOVERY_THRESHOLD_ONLINE or old_status == 'MAINTENANCE':
                     new_status = raw_state
                     state_changed = True
                     cls._close_downtime(olt, db_sess)
@@ -1193,12 +1282,31 @@ class StateEngine:
     def raise_alarm(cls, olt_id: int, alarm_type: str, severity: str, source: str, message: str, details: Optional[Dict[str, Any]] = None, session=None) -> Optional[OLTAlarm]:
         """
         Create or increment active alarm with fingerprint deduplication (Defect 361),
-        rate-limiting (Defect 369), deep-link URL (Defect 393), and non-blocking notification (Defect 364).
+        maintenance window suppression, parent-child RCA suppression, rate-limiting (Defect 369),
+        deep-link URL (Defect 393), and non-blocking notification (Defect 364).
         """
         db_sess = session or db.session
+        with db_sess.no_autoflush:
+            target_dev = db_sess.get(NetworkDevice, olt_id) if hasattr(db_sess, 'get') else NetworkDevice.query.get(olt_id)
+
+        # Scheduled Maintenance Window suppression
+        in_maint, maint_reason = cls.is_device_in_maintenance(target_dev, session=db_sess)
+        if in_maint:
+            logger.info(f"[StateEngine] Suppressed alarm {alarm_type} on device #{olt_id} during maintenance ({maint_reason}).")
+            return None
+
         # Canonical fingerprint without dynamic timestamps (Defect 361)
         fp_str = f"{olt_id}:{alarm_type}:{source}"
         fingerprint = hashlib.md5(fp_str.encode('utf-8')).hexdigest()
+
+        # Parent-child Root Cause Dependency suppression
+        upstream_parent = cls.get_offline_upstream_parent(target_dev, session=db_sess)
+        is_suppressed = upstream_parent is not None
+        suppressed_by_id = upstream_parent.id if upstream_parent else None
+        final_message = (
+            f"[SUPPRESSED BY UPSTREAM {upstream_parent.name} ({upstream_parent.ip_address})] {message}"
+            if upstream_parent else message
+        )
 
         # Check rate limit (Defect 369)
         allowed, suppressed = alert_rate_limiter.allow(f"{olt_id}:{alarm_type}")
@@ -1211,6 +1319,9 @@ class StateEngine:
         if existing:
             existing.count = (existing.count or 1) + 1
             existing.updated_at = datetime.utcnow()
+            if is_suppressed and not existing.is_suppressed:
+                existing.is_suppressed = True
+                existing.suppressed_by_device_id = suppressed_by_id
             return existing
 
         now = datetime.utcnow()
@@ -1219,30 +1330,40 @@ class StateEngine:
             alarm_type=alarm_type,
             severity=severity,
             source=source,
-            message=message,
+            message=final_message,
             fingerprint=fingerprint,
             count=1,
             is_acknowledged=False,
             is_resolved=False,
+            is_suppressed=is_suppressed,
+            suppressed_by_device_id=suppressed_by_id,
+            escalation_level=0,
             created_at=now,
             updated_at=now
         )
         db_sess.add(new_alarm)
+        try:
+            db_sess.flush()
+        except Exception:
+            pass
 
         # Invalidate alarm cache (Defect 371)
         telemetry_cache.invalidate(f"alarms:{olt_id}")
 
-        # Non-blocking async dispatch with DB transaction verification (Defects 364, 373, 406)
-        alarm_dict = {
-            'olt_id': olt_id,
-            'alarm_type': alarm_type,
-            'severity': severity,
-            'source': source,
-            'message': message,
-            'created_at': now.isoformat(),
-            'deep_link_url': f"/portals/network/olt-details.html?id={olt_id}" # Defect 393
-        }
-        cls._dispatch_notification_async('new_alarm', alarm_dict)
+        # Suppress notification fanout when alarm is caused by an offline upstream parent device
+        if not is_suppressed:
+            alarm_dict = {
+                'olt_id': olt_id,
+                'alarm_type': alarm_type,
+                'severity': severity,
+                'source': source,
+                'message': final_message,
+                'created_at': now.isoformat(),
+                'deep_link_url': f"/portals/network/olt-details.html?id={olt_id}" # Defect 393
+            }
+            cls._dispatch_notification_async('new_alarm', alarm_dict)
+        else:
+            logger.info(f"[RCA] Suppressed downstream notification for alarm {alarm_type} on device #{olt_id}; upstream device #{suppressed_by_id} is offline.")
 
         return new_alarm
 
@@ -1362,32 +1483,39 @@ class StateEngine:
 
     @classmethod
     def check_alarm_escalations(cls, session=None) -> int:
-        """Scan unacknowledged critical/major alarms exceeding escalation timeout (Defects 374, 409)."""
+        """Scan unacknowledged critical/major alarms for multi-tier escalation (L1 after 30m, L2 after 60m)."""
         db_sess = session or db.session
-        cutoff = datetime.utcnow() - timedelta(seconds=cls.ESCALATION_TIMEOUT_SECONDS)
+        now = datetime.utcnow()
+        tier1_cutoff = now - timedelta(seconds=cls.ESCALATION_TIMEOUT_SECONDS)
+        tier2_cutoff = now - timedelta(seconds=cls.ESCALATION_TIMEOUT_SECONDS * 2)
         escalated_count = 0
 
         with db_sess.no_autoflush:
             unack_alarms = OLTAlarm.query.filter(
                 OLTAlarm.is_resolved == False,
                 OLTAlarm.is_acknowledged == False,
-                OLTAlarm.is_escalated == False,
+                OLTAlarm.is_suppressed == False,
                 OLTAlarm.severity.in_(['critical', 'major']),
-                OLTAlarm.created_at <= cutoff
+                OLTAlarm.created_at <= tier1_cutoff
             ).all()
 
         for a in unack_alarms:
-            a.is_escalated = True
-            a.escalated_at = datetime.utcnow()
-            escalated_count += 1
-            cls._dispatch_notification_async('alarm_escalated', {
-                'alarm_id': a.id,
-                'olt_id': a.olt_id,
-                'alarm_type': a.alarm_type,
-                'severity': a.severity,
-                'message': f"ESCALATED: Alarm unacknowledged for > 30 minutes: {a.message}",
-                'deep_link_url': f"/portals/network/olt-details.html?id={a.olt_id}"
-            })
+            cur_lvl = int(getattr(a, 'escalation_level', 0) or 0)
+            target_lvl = 2 if a.created_at <= tier2_cutoff else 1
+            if cur_lvl < target_lvl:
+                a.escalation_level = target_lvl
+                a.is_escalated = True
+                a.escalated_at = now
+                escalated_count += 1
+                cls._dispatch_notification_async('alarm_escalated', {
+                    'alarm_id': a.id,
+                    'olt_id': a.olt_id,
+                    'alarm_type': a.alarm_type,
+                    'severity': a.severity,
+                    'escalation_level': target_lvl,
+                    'message': f"ESCALATED L{target_lvl}: Unacknowledged alarm ({a.severity.upper()}): {a.message}",
+                    'deep_link_url': f"/portals/network/olt-details.html?id={a.olt_id}"
+                })
 
         if escalated_count > 0:
             try:

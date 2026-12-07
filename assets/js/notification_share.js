@@ -622,41 +622,8 @@
     }
 
     async function downloadQuotationPdf() {
-        const refId = currentConfig?.reference_id;
-        if (!refId) {
-            if (typeof Toast !== 'undefined') Toast.warning('No quotation reference ID available for download.');
-            return;
-        }
-
-        try {
-            if (typeof Toast !== 'undefined') Toast.info('Downloading official quotation PDF...');
-            const token = (typeof auth !== 'undefined' && auth.token) ? auth.token : localStorage.getItem('token');
-            const headers = {};
-            if (token) headers['Authorization'] = `Bearer ${token}`;
-
-            const res = await fetch(`/api/sales/quotations/pdf?quotation_number=${encodeURIComponent(refId)}`, {
-                headers: headers
-            });
-            if (!res.ok) {
-                const errJson = await res.json().catch(() => ({}));
-                throw new Error(errJson.error || 'Failed to generate PDF');
-            }
-
-            const blob = await res.blob();
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            const qClean = String(refId).replace(/[\/\\]/g, '_').replace(/\s+/g, '_');
-            a.download = `Quotation_${qClean}_Joitex.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            if (typeof Toast !== 'undefined') Toast.success('Quotation PDF downloaded successfully.');
-        } catch (err) {
-            console.error('Error downloading quotation PDF from share modal:', err);
-            if (typeof Toast !== 'undefined') Toast.error(err.message || 'Error downloading quotation PDF');
+        if (typeof Toast !== 'undefined') {
+            Toast.warning('Quotation PDF export is disabled in standalone OrbiNMS.');
         }
     }
 

@@ -12,88 +12,16 @@
   */
   var PORTAL_METADATA = [
     {
-      key: 'admin',
-      role: 'admin',
-      label: 'Admin',
-      fullName: 'System Administration',
-      subtitle: 'RBAC & AUDIT POLICIES',
-      icon: 'bi-gear-fill',
-      color: '#fc012e',
-      glow: 'rgba(252, 1, 46, 0.45)',
-      angle: 0,
-      dashboard: 'portals/admin/dashboard.html'
-    },
-    {
-      key: 'callcenter',
-      role: 'callcenter',
-      label: 'Call Center',
-      fullName: 'Customer Support Desk',
-      subtitle: 'SUBSCRIBER CRM & TICKETS',
-      icon: 'bi-telephone-fill',
-      color: '#f97316',
-      glow: 'rgba(249, 115, 22, 0.45)',
-      angle: 50,
-      dashboard: 'portals/callcenter/dashboard.html'
-    },
-    {
-      key: 'salesexec',
-      role: 'salesexec',
-      label: 'Sales Executive',
-      fullName: 'Field Sales Operations',
-      subtitle: 'LEADS & FEASIBILITY',
-      icon: 'bi-people-fill',
-      color: '#10b981',
-      glow: 'rgba(16, 185, 129, 0.45)',
-      angle: 105,
-      dashboard: 'portals/salesexec/dashboard.html'
-    },
-    {
-      key: 'finance',
-      role: 'finance',
-      label: 'Finance',
-      fullName: 'Finance & Expenses',
-      subtitle: 'COMPANY EXPENSES & REVENUE',
-      icon: 'bi-currency-rupee',
-      color: '#0ea5e9',
-      glow: 'rgba(14, 165, 233, 0.45)',
-      angle: 155,
-      dashboard: 'portals/finance/dashboard.html'
-    },
-    {
-      key: 'inventory',
-      role: 'inventory',
-      label: 'Inventory',
-      fullName: 'Warehouse & Assets',
-      subtitle: 'SERIAL TRACKING & GRN',
-      icon: 'bi-box-seam-fill',
-      color: '#f59e0b',
-      glow: 'rgba(245, 158, 11, 0.45)',
-      angle: 205,
-      dashboard: 'portals/inventory/dashboard.html'
-    },
-    {
       key: 'network',
       role: 'network',
       label: 'Network',
-      fullName: 'Network & NOC Ops',
+      fullName: 'OrbiNMS NOC Command',
       subtitle: 'OLT TELEMETRY & SNMP',
       icon: 'bi-diagram-3-fill',
       color: '#8b5cf6',
       glow: 'rgba(139, 92, 246, 0.45)',
-      angle: 255,
+      angle: 0,
       dashboard: 'portals/network/dashboard.html'
-    },
-    {
-      key: 'sales',
-      role: 'sales',
-      label: 'Sales',
-      fullName: 'Sales Management',
-      subtitle: 'PIPELINE & ACTIVATIONS',
-      icon: 'bi-bar-chart-fill',
-      color: '#3b82f6',
-      glow: 'rgba(59, 130, 246, 0.45)',
-      angle: 310,
-      dashboard: 'portals/sales/dashboard.html'
     }
   ];
 
@@ -148,6 +76,10 @@
   /* ── Authentication & Profile Population ── */
   if (!window.auth) return;
   if (!auth.protectPage()) return;
+
+  // Direct standalone NMS landing: redirect straight to NOC dashboard
+  window.location.replace(typeof getNavigationPath === 'function' ? getNavigationPath('portals/network/dashboard.html') : '/portals/network/dashboard.html');
+  return;
 
   var currentUser = auth.currentUser || {};
   var userName = currentUser.name || 'System Admin';

@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const forceShow = urlParams.has('preview') || urlParams.has('logout') || urlParams.has('force');
     if (!forceShow && typeof auth !== 'undefined' && auth.isAuthenticated && auth.isAuthenticated()) {
         window.location.href = (typeof getNavigationPath === 'function')
-            ? getNavigationPath('select-portal.html')
-            : 'select-portal.html';
+            ? getNavigationPath('portals/network/dashboard.html')
+            : 'portals/network/dashboard.html';
         return;
     }
 
@@ -478,6 +478,8 @@ function initLoginForm() {
         const email = emailInput ? emailInput.value.trim() : '';
         const password = passwordInput ? passwordInput.value : '';
         const remember = rememberCheckbox ? rememberCheckbox.checked : true;
+        const totpInput = document.getElementById('totpCode');
+        const totpCode = totpInput ? totpInput.value.trim() : '';
 
         if (!email || !password) {
             triggerError('Please provide both your email address and password.');
@@ -494,7 +496,7 @@ function initLoginForm() {
                 throw new Error('Authentication service unavailable');
             }
 
-            const result = await auth.login(email, password, remember);
+            const result = await auth.login(email, password, remember, totpCode);
 
             if (result.success) {
                 // Success visual state
@@ -502,9 +504,23 @@ function initLoginForm() {
                 btnText.innerHTML = `<i class="bi bi-check-circle-fill me-2 fs-5"></i>Access Granted &bull; Redirecting...`;
 
                 setTimeout(() => {
-                    window.location.href = result.redirectUrl || (typeof getNavigationPath === 'function' ? getNavigationPath('select-portal.html') : 'select-portal.html');
+                    window.location.href = result.redirectUrl || (typeof getNavigationPath === 'function' ? getNavigationPath('portals/network/dashboard.html') : 'portals/network/dashboard.html');
                 }, 400);
             } else {
+                if (result.requires_totp && !document.getElementById('totpCode')) {
+                    const totpGroup = document.createElement('div');
+                    totpGroup.className = 'mb-3';
+                    totpGroup.id = 'totpGroup';
+                    totpGroup.innerHTML = `
+                        <label for="totpCode" class="form-label fw-semibold small text-uppercase text-muted">2FA Authenticator Code</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                            <input type="text" class="form-control" id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter 6-digit TOTP code" required>
+                        </div>
+                    `;
+                    btnSubmit.parentNode.insertBefore(totpGroup, btnSubmit);
+                    setTimeout(() => document.getElementById('totpCode')?.focus(), 50);
+                }
                 triggerError(result.message || 'Invalid email address or password.');
                 btnSubmit.disabled = false;
                 btnText.innerHTML = originalContent;

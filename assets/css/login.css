@@ -12,7 +12,7 @@
        - Studio Light / Pure White: #FCFCFC / #FFFFFF
        - Status Emerald: #10B981
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600;700&display=swap');
+@import url('/assets/vendor/fonts/fonts.css');
 
 /* --------------------------------------------------------------------------
    1. Theme Tokens & Corporate Color Variables

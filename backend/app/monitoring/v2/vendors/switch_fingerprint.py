@@ -166,15 +166,23 @@ VENDOR_PRIVATE_OIDS: Dict[str, Dict[str, Any]] = {
         'sfp_bias_current': '1.3.6.1.4.1.2011.5.25.31.1.1.3.1.3',
     },
     'mikrotik': {
-        # MikroTik RouterOS / SwitchOS Enterprise OIDs
-        'cpu_util': '1.3.6.1.4.1.14988.1.1.1.3.1.1',
-        'temp_sensor': '1.3.6.1.4.1.14988.1.1.3.10.0',
-        'temp_cpu': '1.3.6.1.4.1.14988.1.1.3.11.0',
-        'voltage': '1.3.6.1.4.1.14988.1.1.3.8.0',
-        # MikroTik Optical SFP DOM (mtxrOpticalTable)
-        'sfp_rx_power': '1.3.6.1.4.1.14988.1.1.19.1.1.9', # 0.001 dBm
-        'sfp_tx_power': '1.3.6.1.4.1.14988.1.1.19.1.1.10', # 0.001 dBm
-        'sfp_temp': '1.3.6.1.4.1.14988.1.1.19.1.1.6',
+        # MikroTik RouterOS / SwitchOS Enterprise OIDs (verified against mikrotik.mib)
+        'cpu_util': '1.3.6.1.2.1.25.3.3.1.2',          # HOST-RESOURCES-MIB hrProcessorLoad
+        'temp_sensor': '1.3.6.1.4.1.14988.1.1.3.10.0',  # mtxrHlTemperature (0.1 C)
+        'temp_cpu': '1.3.6.1.4.1.14988.1.1.3.11.0',     # mtxrHlProcessorTemperature (0.1 C)
+        'temp_board': '1.3.6.1.4.1.14988.1.1.3.7.0',    # mtxrHlBoardTemperature (0.1 C)
+        'voltage': '1.3.6.1.4.1.14988.1.1.3.8.0',       # mtxrHlVoltage (0.1 V)
+        'power': '1.3.6.1.4.1.14988.1.1.3.12.0',        # mtxrHlPower (0.1 W)
+        # MikroTik Optical SFP DOM (mtxrOpticalTable) - IDiv1000 (0.001 dBm)
+        'sfp_tx_power': '1.3.6.1.4.1.14988.1.1.19.1.1.9',   # mtxrOpticalTxPower
+        'sfp_rx_power': '1.3.6.1.4.1.14988.1.1.19.1.1.10',  # mtxrOpticalRxPower
+        'sfp_temp': '1.3.6.1.4.1.14988.1.1.19.1.1.6',       # mtxrOpticalTemperature (C)
+        'sfp_voltage': '1.3.6.1.4.1.14988.1.1.19.1.1.7',    # mtxrOpticalSupplyVoltage (0.001 V)
+        'sfp_bias_current': '1.3.6.1.4.1.14988.1.1.19.1.1.8',  # mtxrOpticalTxBiasCurrent (mA)
+        # MikroTik PoE Table (mtxrPOETable)
+        'poe_name': '1.3.6.1.4.1.14988.1.1.15.1.1.2',
+        'poe_status': '1.3.6.1.4.1.14988.1.1.15.1.1.3',
+        'poe_power': '1.3.6.1.4.1.14988.1.1.15.1.1.6',
     },
     'd_link': {
         # D-Link DGS / DES Enterprise OIDs

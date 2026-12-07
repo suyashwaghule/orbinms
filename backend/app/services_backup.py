@@ -25,10 +25,25 @@ import logging
 from typing import Dict, Any, List, Optional, Tuple
 
 from app import db
+from app.models import AuditLog
 from app.utils_time import now_ist, today_ist, format_iso_ist
-from app.services_inventory import log_audit
 
-logger = logging.getLogger('joitex.backup')
+logger = logging.getLogger('orbinms.backup')
+
+
+def log_audit(user_id, user_name, action, module, record_id, old_val=None, new_val=None, ip=None):
+    """Record a backup audit log entry."""
+    audit = AuditLog(
+        user_id=user_id,
+        user_name=user_name,
+        action=action,
+        module=module,
+        record_id=str(record_id),
+        old_value=json.dumps(old_val) if isinstance(old_val, (dict, list)) else (str(old_val) if old_val else None),
+        new_value=json.dumps(new_val) if isinstance(new_val, (dict, list)) else (str(new_val) if new_val else None),
+        ip_address=ip
+    )
+    db.session.add(audit)
 
 # Tier Identifiers
 TIER_DAILY = 'daily'

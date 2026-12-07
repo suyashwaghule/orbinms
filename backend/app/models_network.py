@@ -1,5 +1,6 @@
 from app import db
 from datetime import datetime, timezone, timedelta
+from typing import Optional
 import json
 import re
 from .crypto_utils import encrypt_credential, decrypt_credential
@@ -96,7 +97,9 @@ class NetworkDevice(BaseModel):
     management_port = db.Column(db.Integer, nullable=True, default=None)
     location = db.Column(db.String(100))
     site = db.Column(db.String(100))
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     description = db.Column(db.Text)
+    parent_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id'), nullable=True, index=True)
     device_type = db.Column(db.String(50), default='olt') # olt, switch, router, server
     role = db.Column(db.String(100)) # Switch role (Core, Distribution, Access) or Server role (RADIUS, DNS, Web, DB, etc.)
     total_ports = db.Column(db.Integer, default=24) # for switches
@@ -122,6 +125,7 @@ class NetworkDevice(BaseModel):
     # Monitoring controls
     is_monitored = db.Column(db.Boolean, default=True, nullable=False)
     is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
     monitoring_interval = db.Column(db.Integer, default=60) # in seconds
     maintenance_mode = db.Column(db.Boolean, default=False, nullable=False)
     discovery_protocol = db.Column(db.String(20), default='SNMP') # SNMP, Telnet, CLI, NETCONF
@@ -244,7 +248,7 @@ class NetworkDevice(BaseModel):
     pon_ports = db.relationship('OLTPonPort', backref='olt', cascade='all, delete-orphan', order_by='OLTPonPort.port_id.asc()', lazy=True)
     onus = db.relationship('OLTOnu', backref='olt', cascade='all, delete-orphan', lazy=True)
     interfaces = db.relationship('OLTInterface', backref='olt', cascade='all, delete-orphan', lazy=True)
-    alarms = db.relationship('OLTAlarm', backref='olt', cascade='all, delete-orphan', lazy=True)
+    alarms = db.relationship('OLTAlarm', foreign_keys='OLTAlarm.olt_id', backref='olt', cascade='all, delete-orphan', lazy=True)
     events = db.relationship('OLTEvent', backref='olt', cascade='all, delete-orphan', lazy=True)
     downtime_logs = db.relationship('OLTDowntimeLog', backref='olt', cascade='all, delete-orphan', lazy=True)
     onu_downtime_logs = db.relationship('ONUDowntimeLog', backref='olt', cascade='all, delete-orphan', lazy=True)
@@ -545,6 +549,8 @@ class NetworkDevice(BaseModel):
             'pon_interval': getattr(self, 'pon_interval', 60) or 60,
             'pon_traffic_interval': getattr(self, 'pon_traffic_interval', 60) or 60,
             'optical_interval': getattr(self, 'optical_interval', 120) or 120,
+            'parent_device_id': getattr(self, 'parent_device_id', None),
+            'tenant_id': getattr(self, 'tenant_id', None),
             'maintenance_mode': getattr(self, 'maintenance_mode', False),
             'maintenance_reason': getattr(self, 'maintenance_reason', '') or '',
             'tags': [t.strip() for t in (self.tags or '').split(',') if t.strip()],
@@ -743,6 +749,8 @@ class OLTPonPort(BaseModel):
     poll_status = db.Column(db.String(30), default='SUCCESS') # SUCCESS, FAILED, TIMEOUT, STALE, UNSUPPORTED
     updated_by = db.Column(db.String(50), default='collector')
     updated_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
 
     # Relationships
     onus = db.relationship('OLTOnu', backref='pon_port', cascade='all, delete-orphan', lazy=True)
@@ -862,6 +870,7 @@ class OLTOnu(BaseModel):
 
     # Operational & Audit Flags
     is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
     discovery_protocol = db.Column(db.String(20), default='SNMP')
     updated_by = db.Column(db.String(50), default='collector')
 
@@ -1504,6 +1513,9 @@ class OLTAlarm(BaseModel):
     resolved_at = db.Column(db.DateTime)
     is_escalated = db.Column(db.Boolean, default=False)
     escalated_at = db.Column(db.DateTime, nullable=True)
+    escalation_level = db.Column(db.Integer, default=0)
+    is_suppressed = db.Column(db.Boolean, default=False)
+    suppressed_by_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id'), nullable=True, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -1538,6 +1550,9 @@ class OLTAlarm(BaseModel):
             'resolved_at': safe_isoformat(self.resolved_at),
             'is_escalated': self.is_escalated,
             'escalated_at': safe_isoformat(self.escalated_at),
+            'escalation_level': getattr(self, 'escalation_level', 0) or 0,
+            'is_suppressed': bool(getattr(self, 'is_suppressed', False)),
+            'suppressed_by_device_id': getattr(self, 'suppressed_by_device_id', None),
             'created_at': safe_isoformat(self.created_at),
             'updated_at': safe_isoformat(self.updated_at)
         }
@@ -1825,6 +1840,7 @@ class IPPool(BaseModel):
     total_ips = db.Column(db.Integer, default=0)
     used_ips = db.Column(db.Integer, default=0)
     description = db.Column(db.Text)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     allocations = db.relationship('IPAllocation', backref='pool', lazy=True)
@@ -1950,6 +1966,8 @@ class IPAllocation(BaseModel):
     expiry_date = db.Column(db.DateTime, nullable=True) # validity / expiration date for static IP allocation
     assigned_at = db.Column(db.DateTime, default=datetime.utcnow)
     status = db.Column(db.String(20), default='active') # active, reserved, released
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
 
     def to_dict(self):
         assigned_val = getattr(self, 'assigned_to', None) or self.customer_name or ''
@@ -2099,6 +2117,8 @@ class LeasedLine(BaseModel):
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
 
     # Relationship
     endpoint_device = db.relationship('NetworkDevice', backref='terminated_leased_lines', foreign_keys=[endpoint_device_id])
@@ -2212,6 +2232,8 @@ class DeviceInterfaceState(BaseModel):
     tx_power = db.Column(db.Float, nullable=True)
 
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
 
     def to_dict(self):
         return {
@@ -2418,5 +2440,454 @@ class FiberRoute(BaseModel):
             'created_at': safe_isoformat(self.created_at),
             'updated_at': safe_isoformat(self.updated_at)
         }
+
+
+class MaintenanceWindow(BaseModel):
+    """Scheduled alert/monitoring maintenance windows (device-scoped, site-scoped, or global)."""
+    __tablename__ = 'maintenance_windows'
+    __table_args__ = (
+        db.Index('idx_maint_win_active_time', 'is_active', 'start_time', 'end_time'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=True, index=True)
+    site = db.Column(db.String(100), nullable=True, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    title = db.Column(db.String(150), nullable=False)
+    reason = db.Column(db.String(500))
+    start_time = db.Column(db.DateTime, nullable=False, index=True)
+    end_time = db.Column(db.DateTime, nullable=False, index=True)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    suppress_alerts = db.Column(db.Boolean, default=True, nullable=False)
+    created_by = db.Column(db.String(100))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    device = db.relationship('NetworkDevice', foreign_keys=[device_id])
+
+    def contains(self, when: Optional[datetime] = None) -> bool:
+        if not self.is_active or self.is_deleted:
+            return False
+        ts = when or datetime.utcnow()
+        return self.start_time <= ts <= self.end_time
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'device_id': self.device_id,
+            'device_name': self.device.name if self.device else None,
+            'site': self.site,
+            'title': self.title,
+            'reason': self.reason or '',
+            'start_time': safe_isoformat(self.start_time),
+            'end_time': safe_isoformat(self.end_time),
+            'is_active': bool(self.is_active),
+            'suppress_alerts': bool(self.suppress_alerts),
+            'is_currently_active': self.contains(),
+            'created_by': self.created_by,
+            'created_at': safe_isoformat(self.created_at),
+        }
+
+
+class DeviceConfigSnapshot(BaseModel):
+    """Live running-configuration snapshots pulled via SSH (Paramiko) with unified diff history."""
+    __tablename__ = 'device_config_snapshots'
+    __table_args__ = (
+        db.Index('idx_cfg_snap_dev_created', 'device_id', 'created_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=False, index=True)
+    vendor = db.Column(db.String(50))
+    transport = db.Column(db.String(20), default='ssh')
+    command_used = db.Column(db.String(200))
+    config_text = db.Column(db.Text, nullable=False)
+    sha256_hash = db.Column(db.String(64), nullable=False, index=True)
+    line_count = db.Column(db.Integer, default=0)
+    byte_size = db.Column(db.Integer, default=0)
+    diff_from_prev = db.Column(db.Text)
+    has_changes = db.Column(db.Boolean, default=True, nullable=False)
+    status = db.Column(db.String(30), default='SUCCESS')
+    error_message = db.Column(db.String(500))
+    captured_by = db.Column(db.String(100))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    device = db.relationship('NetworkDevice', foreign_keys=[device_id])
+
+    def to_dict(self, include_config: bool = False):
+        data = {
+            'id': self.id,
+            'device_id': self.device_id,
+            'device_name': self.device.name if self.device else None,
+            'vendor': self.vendor,
+            'transport': self.transport,
+            'command_used': self.command_used,
+            'sha256_hash': self.sha256_hash,
+            'short_rev': (self.sha256_hash or '')[:12],
+            'line_count': self.line_count,
+            'byte_size': self.byte_size,
+            'has_changes': bool(self.has_changes),
+            'status': self.status,
+            'error_message': self.error_message,
+            'captured_by': self.captured_by,
+            'created_at': safe_isoformat(self.created_at),
+        }
+        if include_config:
+            data['config_text'] = self.config_text
+            data['diff_from_prev'] = self.diff_from_prev or ''
+        return data
+
+
+class SNMPTrapEvent(BaseModel):
+    """Persisted SNMPv1/v2c traps received on UDP trap listener."""
+    __tablename__ = 'snmp_trap_events'
+    __table_args__ = (
+        db.Index('idx_trap_src_ts', 'source_ip', 'received_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    source_ip = db.Column(db.String(50), nullable=False, index=True)
+    snmp_version = db.Column(db.String(10), default='v2c')
+    community = db.Column(db.String(100))
+    trap_oid = db.Column(db.String(120), nullable=False, index=True)
+    trap_name = db.Column(db.String(120))
+    severity = db.Column(db.String(20), default='info')
+    varbinds_json = db.Column(db.Text)
+    summary = db.Column(db.String(500))
+    received_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    device = db.relationship('NetworkDevice', foreign_keys=[device_id])
+
+    def to_dict(self):
+        try:
+            varbinds = json.loads(self.varbinds_json or '[]')
+        except Exception:
+            varbinds = []
+        return {
+            'id': self.id,
+            'device_id': self.device_id,
+            'device_name': self.device.name if self.device else None,
+            'source_ip': self.source_ip,
+            'snmp_version': self.snmp_version,
+            'trap_oid': self.trap_oid,
+            'trap_name': self.trap_name or self.trap_oid,
+            'severity': self.severity,
+            'varbinds': varbinds,
+            'summary': self.summary or '',
+            'received_at': safe_isoformat(self.received_at),
+        }
+
+
+class SyslogMessage(BaseModel):
+    """Ingested RFC 3164 / RFC 5424 Syslog messages correlated to monitored devices."""
+    __tablename__ = 'syslog_messages'
+    __table_args__ = (
+        db.Index('idx_syslog_dev_ts', 'device_id', 'received_at'),
+        db.Index('idx_syslog_sev_ts', 'severity', 'received_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    source_ip = db.Column(db.String(50), nullable=False, index=True)
+    facility = db.Column(db.Integer, default=1)
+    severity = db.Column(db.Integer, default=6)
+    severity_label = db.Column(db.String(20), default='info')
+    hostname = db.Column(db.String(150))
+    app_name = db.Column(db.String(100))
+    message = db.Column(db.Text, nullable=False)
+    raw_packet = db.Column(db.Text)
+    received_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    device = db.relationship('NetworkDevice', foreign_keys=[device_id])
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'device_id': self.device_id,
+            'device_name': self.device.name if self.device else None,
+            'source_ip': self.source_ip,
+            'facility': self.facility,
+            'severity': self.severity,
+            'severity_label': self.severity_label,
+            'hostname': self.hostname or '',
+            'app_name': self.app_name or '',
+            'message': self.message,
+            'received_at': safe_isoformat(self.received_at),
+        }
+
+
+# ============================================================================
+# Phase 4 Enterprise Models: Distributed Pollers, API Keys, Webhooks, Probes, Topology & Branding
+# ============================================================================
+
+class PollerNode(BaseModel):
+    """Registered distributed poller worker node for multi-POP HA scheduling."""
+    __tablename__ = 'poller_nodes'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    node_id = db.Column(db.String(100), unique=True, nullable=False, index=True)
+    hostname = db.Column(db.String(120), nullable=False)
+    site_scope = db.Column(db.String(120), nullable=True)  # e.g. "POP-1,POP-2" or None = all
+    region = db.Column(db.String(64), default='default')
+    status = db.Column(db.String(20), default='ONLINE', index=True)
+    workers = db.Column(db.Integer, default=8)
+    lock_backend = db.Column(db.String(32), default='sql')  # 'redis' or 'sql'
+    version = db.Column(db.String(32), default='2.0')
+    metrics_json = db.Column(db.Text, nullable=True)
+    last_heartbeat = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        try:
+            metrics = json.loads(self.metrics_json or '{}')
+        except Exception:
+            metrics = {}
+        age_sec = (datetime.utcnow() - self.last_heartbeat).total_seconds() if self.last_heartbeat else 9999
+        eff_status = 'OFFLINE' if age_sec > 180 else (self.status or 'ONLINE')
+        return {
+            'id': self.id,
+            'node_id': self.node_id,
+            'hostname': self.hostname,
+            'site_scope': self.site_scope or 'ALL',
+            'region': self.region or 'default',
+            'status': eff_status,
+            'workers': self.workers or 8,
+            'lock_backend': self.lock_backend or 'sql',
+            'version': self.version or '2.0',
+            'metrics': metrics,
+            'heartbeat_age_sec': round(age_sec, 1),
+            'last_heartbeat': safe_isoformat(self.last_heartbeat),
+        }
+
+
+class PollerDeviceLease(BaseModel):
+    """Distributed lease table preventing duplicate polling across multiple poller processes when Redis is absent."""
+    __tablename__ = 'poller_device_leases'
+    __table_args__ = (
+        db.Index('idx_lease_expires', 'expires_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), unique=True, nullable=False)
+    owner_node_id = db.Column(db.String(100), nullable=False, index=True)
+    acquired_at = db.Column(db.DateTime, default=datetime.utcnow)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+
+class ApiKey(BaseModel):
+    """Scoped machine-to-machine API key for OSS/BSS billing webhooks and automation."""
+    __tablename__ = 'api_keys'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    key_prefix = db.Column(db.String(20), nullable=False, index=True)
+    key_hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    allowed_sites_json = db.Column(db.Text, nullable=True)
+    scopes_json = db.Column(db.Text, nullable=True)
+    created_by = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    is_active = db.Column(db.Boolean, default=True, index=True)
+    revoked = db.Column(db.Boolean, default=False)
+    last_used_at = db.Column(db.DateTime, nullable=True)
+    expires_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    @property
+    def scopes(self):
+        return json.loads(self.scopes_json) if self.scopes_json else ['network:read']
+
+    @scopes.setter
+    def scopes(self, value):
+        self.scopes_json = json.dumps([str(x).strip() for x in (value or []) if str(x).strip()])
+
+    @property
+    def allowed_sites(self):
+        return json.loads(self.allowed_sites_json) if self.allowed_sites_json else []
+
+    @allowed_sites.setter
+    def allowed_sites(self, value):
+        self.allowed_sites_json = json.dumps([str(x).strip() for x in (value or []) if str(x).strip()])
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'key_prefix': self.key_prefix,
+            'tenant_id': self.tenant_id,
+            'allowed_sites': self.allowed_sites,
+            'scopes': self.scopes,
+            'is_active': bool(self.is_active and not self.revoked),
+            'revoked': bool(self.revoked),
+            'last_used_at': safe_isoformat(self.last_used_at),
+            'expires_at': safe_isoformat(self.expires_at),
+            'created_at': safe_isoformat(self.created_at),
+        }
+
+
+class WebhookIntegration(BaseModel):
+    """Outbound signed webhook connectors for ITSM (Jira, ServiceNow, GLPI, PagerDuty, Slack) and Billing."""
+    __tablename__ = 'webhook_integrations'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    connector_type = db.Column(db.String(32), default='generic', index=True)  # generic|slack|pagerduty|jira|servicenow|glpi|billing
+    target_url = db.Column(db.String(500), nullable=False)
+    secret_token = db.Column(db.String(255), nullable=True)
+    events_json = db.Column(db.Text, nullable=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    is_active = db.Column(db.Boolean, default=True)
+    last_triggered_at = db.Column(db.DateTime, nullable=True)
+    last_status_code = db.Column(db.Integer, nullable=True)
+    last_error = db.Column(db.String(300), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    @property
+    def events(self):
+        return json.loads(self.events_json) if self.events_json else ['*']
+
+    @events.setter
+    def events(self, value):
+        self.events_json = json.dumps([str(x).strip() for x in (value or ['*']) if str(x).strip()])
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'connector_type': self.connector_type,
+            'target_url': self.target_url,
+            'has_secret': bool(self.secret_token),
+            'events': self.events,
+            'tenant_id': self.tenant_id,
+            'is_active': bool(self.is_active),
+            'last_triggered_at': safe_isoformat(self.last_triggered_at),
+            'last_status_code': self.last_status_code,
+            'last_error': self.last_error or '',
+            'created_at': safe_isoformat(self.created_at),
+        }
+
+
+class SyntheticProbe(BaseModel):
+    """Synthetic HTTP/TCP/DNS/TLS certificate expiry active probes."""
+    __tablename__ = 'synthetic_probes'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    probe_type = db.Column(db.String(16), nullable=False, default='http')  # http|tcp|dns|tls
+    target = db.Column(db.String(300), nullable=False)
+    expected_status = db.Column(db.Integer, default=200)
+    tls_warn_days = db.Column(db.Integer, default=14)
+    interval_seconds = db.Column(db.Integer, default=60)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    last_status = db.Column(db.String(20), default='PENDING')  # UP|WARNING|DOWN|PENDING
+    last_latency_ms = db.Column(db.Float, nullable=True)
+    tls_days_remaining = db.Column(db.Integer, nullable=True)
+    last_error = db.Column(db.String(300), nullable=True)
+    last_checked_at = db.Column(db.DateTime, nullable=True)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'probe_type': self.probe_type,
+            'target': self.target,
+            'expected_status': self.expected_status or 200,
+            'tls_warn_days': self.tls_warn_days or 14,
+            'interval_seconds': self.interval_seconds or 60,
+            'tenant_id': self.tenant_id,
+            'last_status': self.last_status or 'PENDING',
+            'last_latency_ms': safe_round(self.last_latency_ms, 2),
+            'tls_days_remaining': self.tls_days_remaining,
+            'last_error': self.last_error or '',
+            'last_checked_at': safe_isoformat(self.last_checked_at),
+            'is_active': bool(self.is_active),
+        }
+
+
+class TopologyLink(BaseModel):
+    """Discovered LLDP/CDP or manual L2/L3 adjacency links between network devices."""
+    __tablename__ = 'topology_links'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    source_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=False, index=True)
+    target_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    source_port = db.Column(db.String(100), nullable=True)
+    target_port = db.Column(db.String(100), nullable=True)
+    target_sysname = db.Column(db.String(150), nullable=False)
+    protocol = db.Column(db.String(16), default='LLDP')
+    discovered_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    source_device = db.relationship('NetworkDevice', foreign_keys=[source_device_id])
+    target_device = db.relationship('NetworkDevice', foreign_keys=[target_device_id])
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'source_device_id': self.source_device_id,
+            'source_device_name': self.source_device.name if self.source_device else None,
+            'target_device_id': self.target_device_id,
+            'target_device_name': self.target_device.name if self.target_device else self.target_sysname,
+            'source_port': self.source_port or '',
+            'target_port': self.target_port or '',
+            'target_sysname': self.target_sysname,
+            'protocol': self.protocol or 'LLDP',
+            'discovered_at': safe_isoformat(self.discovered_at),
+        }
+
+
+class TenantBranding(BaseModel):
+    """White-label branding settings for MSP / LCO multi-tenant portals and SLA PDF reports."""
+    __tablename__ = 'tenant_branding'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    tenant_key = db.Column(db.String(64), unique=True, nullable=False, default='default', index=True)
+    org_name = db.Column(db.String(120), default='OrbiNMS')
+    primary_color = db.Column(db.String(20), default='#fc012e')
+    logo_url = db.Column(db.String(300), default='/assets/images/joitex-icon.png')
+    support_email = db.Column(db.String(120), default='noc@orbinms.local')
+    footer_text = db.Column(db.String(200), default='Carrier Optical & IP Network Operations')
+    custom_domain = db.Column(db.String(150), nullable=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'tenant_key': self.tenant_key,
+            'org_name': self.org_name or 'OrbiNMS',
+            'primary_color': self.primary_color or '#fc012e',
+            'logo_url': self.logo_url or '/assets/images/joitex-icon.png',
+            'support_email': self.support_email or 'noc@orbinms.local',
+            'footer_text': self.footer_text or 'Carrier Optical & IP Network Operations',
+            'custom_domain': self.custom_domain or '',
+            'updated_at': safe_isoformat(self.updated_at),
+        }
+
 
 

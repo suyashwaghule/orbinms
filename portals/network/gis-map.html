@@ -4,19 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pune GIS Telecom &amp; Fiber Route Studio - Joitex Fiber IVM</title>
-    <!-- Joitex Fiber Favicon -->
+    <title>Pune GIS Telecom &amp; Fiber Route Studio - OrbiNMS</title>
+    <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css" />
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
@@ -896,100 +896,47 @@
             color: #f1f5f9;
         }
     </style>
+    <link rel="stylesheet" href="/assets/css/orbinms-clean.css">
 </head>
 
 <body>
     <div class="app-container">
         <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <a href="dashboard.html" class="sidebar-logo">
-                    <div class="logo-icon">J</div>
-                    <div class="logo-text">Joitex <span>Fiber</span></div>
-                </a>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Operations</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link active"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
+                </ul>
             </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-section">
-                    <div class="nav-section-title">Network Operations</div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="dashboard.html" class="nav-link">
-                                <i class="bi bi-speedometer2"></i>
-                                <span>NOC Dashboard</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="olt-details.html" class="nav-link" id="navLinkOltDetails">
-                                <i class="bi bi-hdd-network"></i>
-                                <span>OLT &amp; ONU Diagnostics</span>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="switches.html" class="nav-link">
-                                <i class="bi bi-hdd-stack"></i>
-                                <span>Switches</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="mikrotik-ccr.html" class="nav-link">
-                                <i class="bi bi-router"></i>
-                                <span>MikroTik CCR</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="servers.html" class="nav-link">
-                                <i class="bi bi-server"></i>
-                                <span>Servers</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="leased-lines.html" class="nav-link">
-                                <i class="bi bi-broadcast-pin"></i>
-                                <span>Leased Lines</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="ip-management.html" class="nav-link">
-                                <i class="bi bi-diagram-3"></i>
-                                <span>IPAM &amp; Subnets</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="gis-map.html" class="nav-link active" id="navLinkGisMap">
-                                <i class="bi bi-geo-alt"></i>
-                                <span>GIS &amp; Fiber Map</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="downtime.html" class="nav-link">
-                                <i class="bi bi-exclamation-triangle"></i>
-                                <span>Downtime &amp; Incidents</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="nav-section">
-                    <div class="nav-section-title">Services</div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="services.html" class="nav-link">
-                                <i class="bi bi-cloud-check"></i>
-                                <span>External Services</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="notifications.html" class="nav-link">
-                                <i class="bi bi-sliders text-danger"></i>
-                                <span>Notification Policy</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
-        </aside>
+            <div class="nav-section">
+                <div class="nav-section-title">System &amp; Policy</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
 
         <!-- Main Content Area -->
         <div class="main-content">
@@ -1897,9 +1844,9 @@
                             <table class="table table-sm table-bordered align-middle mb-0 font-monospace" style="font-size:0.75rem;">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 32%;">Ingress Feeder Core</th>
+                                        <th style="width: 32%;">Ingress</th>
                                         <th style="width: 20%; text-align: center;">Splice Joint</th>
-                                        <th style="width: 36%;">Egress Port / Drop Line</th>
+                                        <th style="width: 36%;">Egress Port</th>
                                         <th style="width: 12%; text-align: center;">Status</th>
                                     </tr>
                                 </thead>
@@ -2137,9 +2084,9 @@
     </div>
 
     <!-- Bootstrap Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/assets/vendor/leaflet/leaflet.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.6.0"></script>
@@ -4926,10 +4873,10 @@
 
                 const fc = { type: 'FeatureCollection', features };
                 const blob = new Blob([JSON.stringify(fc, null, 2)], { type: 'application/geo+json' });
-                downloadBlob(blob, 'joitex_gis_network_pune.geojson');
+                downloadBlob(blob, 'orbinms_gis_network.geojson');
             } else {
                 // KML Generation
-                let kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>Joitex Fiber GIS Network Pune</name>\n`;
+                let kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>OrbiNMS GIS Network Pune</name>\n`;
 
                 stateRoutes.forEach(r => {
                     if (r.path_coordinates && r.path_coordinates.length >= 2) {
@@ -4948,7 +4895,7 @@
 
                 kml += `</Document>\n</kml>`;
                 const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' });
-                downloadBlob(blob, 'joitex_gis_network_pune.kml');
+                downloadBlob(blob, 'orbinms_gis_network.kml');
             }
 
             bootstrap.Modal.getInstance(document.getElementById('modalGisExport'))?.hide();
@@ -5212,5 +5159,6 @@ REQUIRED REPAIR INVENTORY & SPLICING GEAR:
                 .replace(/'/g, '&#039;');
         }
     </script>
+    <script src="/assets/js/components/ui-shell.js"></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+@import "tokens.css";
+
 /* ========================================
    Dashboard Layout Styles
    ======================================== */
@@ -4319,5 +4321,88 @@ table th.text-end,
     border-right-color: #1d2943 !important;
 }
 
-/* Golden Rule 3 Tokens Integration */
-@import "tokens.css";
+/* ==========================================================================
+   Space-Efficient Full-Viewport Layout Standard (Network Portal)
+   ========================================================================== */
+[data-portal="network"] .content {
+    padding: 0.65rem 0.9rem !important;
+    max-width: 100%;
+}
+
+[data-portal="network"] .content-header {
+    margin-bottom: 0.55rem !important;
+}
+
+[data-portal="network"] .content-title {
+    font-size: 1.08rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    margin-bottom: 0 !important;
+}
+
+[data-portal="network"] .content-subtitle {
+    font-size: 0.75rem !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+}
+
+[data-portal="network"] .kpi-grid {
+    gap: 0.55rem !important;
+    margin-bottom: 0.65rem !important;
+}
+
+[data-portal="network"] .kpi-card {
+    padding: 0.65rem 0.85rem !important;
+}
+
+[data-portal="network"] .card {
+    margin-bottom: 0.65rem;
+}
+
+[data-portal="network"] .card-body:not(.p-0) {
+    padding: 0.7rem 0.85rem;
+}
+
+[data-portal="network"] .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: 2px;
+}
+
+[data-portal="network"] .nav-tabs .nav-link {
+    padding: 0.38rem 0.72rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+
+[data-portal="network"] .form-label {
+    font-size: 0.74rem;
+    margin-bottom: 0.2rem;
+}
+
+[data-portal="network"] .form-text {
+    font-size: 0.7rem;
+    margin-top: 0.15rem;
+}
+
+[data-portal="network"] .noc-hud-grid {
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
+}
+
+[data-portal="network"] .noc-hud-cell {
+    padding: 0.48rem 0.72rem;
+    border-radius: 7px;
+}
+
+[data-portal="network"] .noc-hud-value {
+    font-size: 1.15rem;
+}
+
+[data-portal="network"] .network-filter-toolbar {
+    padding: 0.42rem 0.72rem;
+    margin-bottom: 0.65rem;
+    border-radius: 7px;
+}
+

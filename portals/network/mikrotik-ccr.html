@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MikroTik CCR Management - Joitex Fiber</title>
-    <!-- Joitex Fiber Favicon -->
+    <title>MikroTik CCR Management - OrbiNMS</title>
+    <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
     <style>
@@ -288,89 +288,34 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
-                <span>Joitex Fiber</span>
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
             </a>
-            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
         </div>
-
         <nav class="sidebar-nav">
             <div class="nav-section">
-                <div class="nav-section-title">Network Monitoring</div>
+                <div class="nav-section-title">Operations</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="dashboard.html" class="nav-link">
-                            <i class="bi bi-speedometer2"></i>
-                            <span>NOC Dashboard</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="olt-details.html" class="nav-link">
-                            <i class="bi bi-hdd-network"></i>
-                            <span>OLT & ONU Diagnostics</span>
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="switches.html" class="nav-link">
-                            <i class="bi bi-hdd-stack"></i>
-                            <span>Switches</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="mikrotik-ccr.html" class="nav-link active">
-                            <i class="bi bi-router"></i>
-                            <span>MikroTik CCR</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="servers.html" class="nav-link">
-                            <i class="bi bi-server"></i>
-                            <span>Servers</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="leased-lines.html" class="nav-link">
-                            <i class="bi bi-broadcast-pin"></i>
-                            <span>Leased Lines</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="ip-management.html" class="nav-link">
-                            <i class="bi bi-diagram-3"></i>
-                            <span>IPAM & Subnets</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="gis-map.html" class="nav-link">
-                            <i class="bi bi-geo-alt"></i>
-                            <span>GIS &amp; Fiber Map</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="downtime.html" class="nav-link">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            <span>Downtime & Incidents</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link active"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
                 </ul>
             </div>
-
             <div class="nav-section">
-                <div class="nav-section-title">Services</div>
+                <div class="nav-section-title">System &amp; Policy</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="services.html" class="nav-link">
-                            <i class="bi bi-cloud-check"></i>
-                            <span>External Services</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="notifications.html" class="nav-link">
-                            <i class="bi bi-sliders text-danger"></i>
-                            <span>Notification Policy</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -407,24 +352,21 @@
         </header>
 
         <main class="content">
-            <div class="content-header mb-3">
+            <div class="content-header mb-2">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
-                        <div class="d-flex align-items-center gap-2 mb-1">
-                            <h1 class="content-title mb-0">MikroTik CCR Routers</h1>
-                            <span class="status-beacon-pill active"><span class="beacon-dot"></span> BNG &amp; Core Fabric</span>
-                        </div>
-                        <p class="content-subtitle mb-0">Carrier Core Routing, BNG Concentrators, BGP Peering, and Live Ping Health Diagnostics</p>
+                        <h1 class="content-title mb-0">MikroTik CCR</h1>
+                        <p class="content-subtitle mb-0">Core routing, BNG &amp; BGP telemetry</p>
                     </div>
                     <div class="d-flex gap-2 flex-wrap">
                         <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllCCRs" onclick="pingAllCCRs()">
-                            <i class="bi bi-broadcast"></i><span>Ping All CCRs</span>
+                            <i class="bi bi-broadcast"></i><span>Ping All</span>
                         </button>
                         <a href="ip-management.html" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5">
-                            <i class="bi bi-diagram-3"></i><span>IP Management</span>
+                            <i class="bi bi-diagram-3"></i><span>IPAM</span>
                         </a>
                         <button class="btn btn-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="openAddCCRModal()">
-                            <i class="bi bi-plus-circle"></i><span>Add MikroTik CCR</span>
+                            <i class="bi bi-plus-circle"></i><span>Add Router</span>
                         </button>
                     </div>
                 </div>
@@ -547,14 +489,14 @@
                         <table class="table network-tech-table table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Router Identity</th>
-                                    <th>Management IP</th>
-                                    <th>Hardware &amp; OS</th>
-                                    <th>Role &amp; Topology</th>
-                                    <th>Ports &amp; Winbox</th>
-                                    <th>Location / Site</th>
-                                    <th>Live Status &amp; Ping</th>
-                                    <th>Next Ping</th>
+                                    <th>Router</th>
+                                    <th>IP Address</th>
+                                    <th>Model / OS</th>
+                                    <th>Role</th>
+                                    <th>Ports</th>
+                                    <th>Site</th>
+                                    <th>Status</th>
+                                    <th>Next Poll</th>
                                     <th class="text-end pe-3">Actions</th>
                                 </tr>
                             </thead>
@@ -683,7 +625,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/common.js?v=2.6.0"></script>
     <script>
@@ -1039,7 +981,7 @@
                             <span class="badge ${badgeCls} d-inline-flex align-items-center">
                                 <span class="status-pulse ${pulseCls}"></span>${escapeHtml(c.status || 'OFFLINE')}
                             </span>
-                            ${pingMs ? `<div class="mt-0.5"><span class="badge bg-slate-100 text-slate-800 border font-monospace" style="font-size: 0.68rem;"><i class="bi bi-lightning-charge-fill text-warning me-0.5"></i>${pingMs}</span></div>` : ''}
+                            ${pingMs ? `<div class="mt-0.5"><span class="badge bg-light text-dark border font-monospace" style="font-size: 0.68rem;">${pingMs}</span></div>` : ''}
                         </td>
                         <td>
                             <div class="schedule-row" data-next-poll="${c.next_ping_poll || c.next_health_poll || ''}" data-last-poll="${c.last_ping_poll || c.last_polled_at || ''}">

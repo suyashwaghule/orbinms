@@ -1,0 +1,86 @@
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    container_name: orbinms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-orbinms}
+      POSTGRES_USER: ${POSTGRES_USER:-orbinms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orbinms_dev_change_me}
+    volumes:
+      - orbinms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-orbinms} -d ${POSTGRES_DB:-orbinms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: orbinms-redis
+    restart: unless-stopped
+    volumes:
+      - orbinms_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orbinms-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      FLASK_ENV: ${FLASK_ENV:-production}
+      PORT: 5000
+      SECRET_KEY: ${SECRET_KEY:-orbinms-replace-this-with-32-plus-char-secret-key}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-orbinms-replace-this-jwt-32-plus-char-secret-key}
+      SQLALCHEMY_DATABASE_URI: postgresql://${POSTGRES_USER:-orbinms}:${POSTGRES_PASSWORD:-orbinms_dev_change_me}@db:5432/${POSTGRES_DB:-orbinms}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5000,http://127.0.0.1:5000}
+      DISABLE_BACKGROUND_WORKERS: "true"
+      JWT_COOKIE_CSRF_PROTECT: "true"
+    ports:
+      - "${PORT:-5000}:5000"
+    volumes:
+      - orbinms_backups:/app/backend/backups
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5000/api/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orbinms-monitor
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    cap_add:
+      - NET_RAW
+    environment:
+      FLASK_ENV: ${FLASK_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:-orbinms-replace-this-with-32-plus-char-secret-key}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-orbinms-replace-this-jwt-32-plus-char-secret-key}
+      SQLALCHEMY_DATABASE_URI: postgresql://${POSTGRES_USER:-orbinms}:${POSTGRES_PASSWORD:-orbinms_dev_change_me}@db:5432/${POSTGRES_DB:-orbinms}
+      AUTO_RUN_MIGRATIONS: "false"
+      IS_STANDALONE_MONITOR: "true"
+      DISABLE_BACKGROUND_WORKERS: "true"
+    command: ["python", "monitor_service.py"]
+
+volumes:
+  orbinms_pgdata:
+  orbinms_redis:
+  orbinms_backups:

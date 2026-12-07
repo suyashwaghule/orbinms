@@ -36,13 +36,16 @@ class User(BaseModel):
     is_totp_enabled = db.Column(db.Boolean, default=False, nullable=False)
     permissions_json = db.Column(db.Text) 
     portals_json = db.Column(db.Text)
-    assigned_store_id = db.Column(db.Integer, db.ForeignKey('stores.id'), nullable=True)
+    assigned_store_id = db.Column(db.Integer, nullable=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    allowed_sites_json = db.Column(db.Text, nullable=True)
+    timezone = db.Column(db.String(64), nullable=True, default='UTC')
+    locale = db.Column(db.String(32), nullable=True, default='en-US')
     telegram_chat_id = db.Column(db.String(50), nullable=True, index=True)
     telegram_username = db.Column(db.String(100), nullable=True)
     telegram_link_token = db.Column(db.String(64), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    assigned_store = db.relationship('Store', foreign_keys=[assigned_store_id], lazy=True)
     notification_schedules = db.relationship('UserNotificationSchedule', foreign_keys='UserNotificationSchedule.user_id', lazy=True, cascade='all, delete-orphan', back_populates='user')
 
     @property
@@ -61,13 +64,22 @@ class User(BaseModel):
     def portals(self, value):
         self.portals_json = json.dumps(value)
 
+    @property
+    def allowed_sites(self):
+        return json.loads(self.allowed_sites_json) if self.allowed_sites_json else []
+
+    @allowed_sites.setter
+    def allowed_sites(self, value):
+        cleaned = [str(s).strip() for s in (value or []) if str(s).strip()]
+        self.allowed_sites_json = json.dumps(cleaned)
+
     def to_dict(self):
         perms = self.permissions
         ports = self.portals
         if (self.role or '').lower() in ['admin', 'system admin', 'administrator']:
             if not perms or 'all' not in perms:
                 perms = ['all']
-            ports = ['admin', 'callcenter', 'sales', 'salesexec', 'inventory', 'network', 'finance']
+            ports = ['network']
 
         scheds = [s.to_dict() for s in self.notification_schedules] if getattr(self, 'notification_schedules', None) else []
 
@@ -80,7 +92,11 @@ class User(BaseModel):
             'is_active': bool(self.is_active) if self.is_active is not None else True,
             'is_totp_enabled': bool(getattr(self, 'is_totp_enabled', False)),
             'assigned_store_id': self.assigned_store_id,
-            'assigned_store_name': self.assigned_store.name if self.assigned_store else 'All Stores (Global Access)',
+            'assigned_store_name': 'Global Access',
+            'tenant_id': getattr(self, 'tenant_id', None),
+            'allowed_sites': self.allowed_sites,
+            'timezone': getattr(self, 'timezone', None) or 'UTC',
+            'locale': getattr(self, 'locale', None) or 'en-US',
             'permissions': perms,
             'portals': ports,
             'telegram_chat_id': getattr(self, 'telegram_chat_id', '') or '',
@@ -117,133 +133,6 @@ class Role(BaseModel):
             'permissions': self.permissions,
             'is_system': self.is_system
         }
-
-class Lead(BaseModel):
-    __table_args__ = {'extend_existing': True}
-    id = db.Column(db.Integer, primary_key=True)
-    lead_number = db.Column(db.String(20), unique=True)
-    name = db.Column(db.String(100))
-    email = db.Column(db.String(120))
-    phone = db.Column(db.String(20))
-    address = db.Column(db.Text)
-    city = db.Column(db.String(50))
-    pincode = db.Column(db.String(10))
-    service_type = db.Column(db.String(50), default='broadband') # broadband, cctv_installation, cctv_maintenance, home, business
-    plan_interest = db.Column(db.String(150))
-    status = db.Column(db.String(50), default='new') # new, feasibility, feasibility_passed, quoted, in_progress, installed, converted, cancelled
-    source = db.Column(db.String(50), default='manual') # manual, website, referral, callcenter, sales_executive
-    assigned_to = db.Column(db.Integer, db.ForeignKey('user.id'))
-    follow_up_date = db.Column(db.DateTime)
-    notes = db.Column(db.Text)
-    is_urgent = db.Column(db.Boolean, default=False)
-    inquiry_id = db.Column(db.Integer, db.ForeignKey('inquiry.id'), nullable=True)
-    inquiry_number = db.Column(db.String(30), nullable=True)
-    callback_time = db.Column(db.DateTime, nullable=True)
-    callback_status = db.Column(db.String(20), default=None, nullable=True) # scheduled, completed, cancelled
-    callback_notes = db.Column(db.Text, nullable=True)
-    # CCTV Contextual Fields
-    cctv_camera_count = db.Column(db.Integer, nullable=True)
-    cctv_channel_count = db.Column(db.Integer, nullable=True)
-    cctv_premises_type = db.Column(db.String(50), nullable=True)
-    cctv_storage_days = db.Column(db.Integer, nullable=True)
-    cctv_issue_description = db.Column(db.Text, nullable=True)
-    cctv_brand = db.Column(db.String(100), nullable=True)
-    cctv_amc_status = db.Column(db.String(50), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    def to_dict(self):
-        cb_fmt = None
-        if self.callback_time:
-            try:
-                cb_val = self.callback_time
-                if isinstance(cb_val, str):
-                    from datetime import datetime as dt_cls
-                    cb_val = dt_cls.fromisoformat(cb_val.replace('Z', '+00:00'))
-                from datetime import timezone
-                from app.utils_time import IST
-                cb_utc = cb_val.replace(tzinfo=timezone.utc) if cb_val.tzinfo is None else cb_val
-                cb_ist = cb_utc.astimezone(IST)
-                cb_fmt = cb_ist.strftime('%d %b %Y, %I:%M %p')
-            except Exception:
-                cb_fmt = str(self.callback_time)
-
-        return {
-            'id': self.id,
-            'lead_number': self.lead_number,
-            'name': self.name,
-            'email': self.email,
-            'phone': self.phone,
-            'address': self.address,
-            'city': self.city,
-            'pincode': self.pincode,
-            'service_type': self.service_type or 'broadband',
-            'plan_interest': self.plan_interest,
-            'status': self.status,
-            'source': self.source,
-            'is_urgent': self.is_urgent,
-            'inquiry_id': self.inquiry_id,
-            'inquiry_number': self.inquiry_number,
-            'follow_up_date': format_iso_ist(self.follow_up_date),
-            'callback_time': format_iso_ist(self.callback_time),
-            'callback_formatted': cb_fmt,
-            'callback_status': self.callback_status,
-            'callback_notes': self.callback_notes,
-            'has_scheduled_callback': bool(self.callback_time and self.callback_status == 'scheduled'),
-            'notes': self.notes,
-            'cctv_camera_count': self.cctv_camera_count,
-            'cctv_channel_count': self.cctv_channel_count,
-            'cctv_premises_type': self.cctv_premises_type,
-            'cctv_storage_days': self.cctv_storage_days,
-            'cctv_issue_description': self.cctv_issue_description,
-            'cctv_brand': self.cctv_brand,
-            'cctv_amc_status': self.cctv_amc_status,
-            'created_at': format_iso_ist(self.created_at),
-            'updated_at': format_iso_ist(self.updated_at)
-        }
-
-class Customer(BaseModel):
-    __table_args__ = {'extend_existing': True}
-    id = db.Column(db.Integer, primary_key=True)
-    customer_id = db.Column(db.String(20), unique=True, nullable=False)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), unique=True)
-    phone = db.Column(db.String(20), nullable=False)
-    address = db.Column(db.Text)
-    plan_id = db.Column(db.Integer, db.ForeignKey('broadband_plans.id'))
-    status = db.Column(db.String(20), default='active') # active, suspended, terminated
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'customer_id': self.customer_id,
-            'name': self.name,
-            'email': self.email,
-            'phone': self.phone,
-            'address': self.address,
-            'status': self.status,
-            'created_at': self.created_at.isoformat()
-        }
-
-class OLT(BaseModel):
-    __table_args__ = {'extend_existing': True}
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100))
-    ip_address = db.Column(db.String(50))
-    status = db.Column(db.String(20)) # online, offline, maintenance
-    sectors = db.Column(db.Integer, default=0)
-    connected_users = db.Column(db.Integer, default=0)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-class Product(BaseModel):
-    __table_args__ = {'extend_existing': True}
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100))
-    category = db.Column(db.String(50))
-    stock_level = db.Column(db.Integer, default=0)
-    min_threshold = db.Column(db.Integer, default=10)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class SystemSetting(BaseModel):
     __tablename__ = 'system_settings'
@@ -610,173 +499,34 @@ class UserNotificationSchedule(BaseModel):
         }
 
 
-
-
-
-
-
-class AdminVaultItem(BaseModel):
-    """
-    Encrypted Credentials & Password Vault for individual admin users.
-    Passwords and configuration attachments are encrypted at rest via AES-128-CBC + HMAC-SHA256 (Fernet).
-    Viewing or editing decrypted passwords requires 2FA (Email OTP / TOTP / Recovery Code) verification.
-    """
-    __tablename__ = 'admin_vault_items'
+class AuditLog(BaseModel):
+    """System-wide immutable audit log."""
+    __tablename__ = 'audit_logs'
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
-    title = db.Column(db.String(150), nullable=False)
-    category = db.Column(db.String(50), default='GENERAL', nullable=False, index=True)
-    folder = db.Column(db.String(100), default='General', nullable=False, index=True)
-    tags = db.Column(db.String(255), nullable=True)
-    username = db.Column(db.String(150), nullable=True)
-    encrypted_password = db.Column(db.Text, nullable=False)
-    url = db.Column(db.String(500), nullable=True)
-    notes = db.Column(db.Text, nullable=True)
-    is_favorite = db.Column(db.Boolean, default=False, nullable=False, index=True)
-    expires_at = db.Column(db.DateTime, nullable=True, index=True)
-    config_filename = db.Column(db.String(150), nullable=True)
-    config_filesize = db.Column(db.Integer, default=0, nullable=False)
-    encrypted_config = db.Column(db.Text, nullable=True)
-    last_accessed_at = db.Column(db.DateTime, nullable=True)
-    created_by_name = db.Column(db.String(120), nullable=True)
-    last_modified_by_name = db.Column(db.String(120), nullable=True)
-    last_accessed_by_name = db.Column(db.String(120), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    user = db.relationship('User', foreign_keys=[user_id], lazy=True)
-
-    def to_dict(self, include_password=False, decrypted_password=None):
-        from datetime import datetime
-        now_utc = datetime.utcnow()
-        is_expired = bool(self.expires_at and self.expires_at < now_utc)
-        days_until_expiry = int((self.expires_at - now_utc).days) if self.expires_at else None
-        is_expiring_soon = bool(self.expires_at and not is_expired and days_until_expiry is not None and days_until_expiry <= 14)
-        tag_list = [t.strip() for t in (self.tags or '').split(',') if t.strip()]
-
-        return {
-            'id': self.id,
-            'user_id': self.user_id,
-            'title': self.title,
-            'category': self.category or 'GENERAL',
-            'folder': self.folder or 'General',
-            'tags': tag_list,
-            'tags_raw': self.tags or '',
-            'username': self.username or '',
-            'url': self.url or '',
-            'notes': self.notes or '',
-            'is_favorite': bool(self.is_favorite),
-            'has_password': bool(self.encrypted_password),
-            'password_masked': '••••••••••••' if self.encrypted_password else '',
-            'password': decrypted_password if include_password else None,
-            'expires_at': format_iso_ist(self.expires_at) if self.expires_at else None,
-            'expires_at_date': self.expires_at.strftime('%Y-%m-%d') if self.expires_at else None,
-            'is_expired': is_expired,
-            'is_expiring_soon': is_expiring_soon,
-            'days_until_expiry': days_until_expiry,
-            'has_config': bool(self.config_filename and self.encrypted_config),
-            'config_filename': self.config_filename or '',
-            'config_filesize': int(self.config_filesize or 0),
-            'last_accessed_at': format_iso_ist(self.last_accessed_at) if self.last_accessed_at else None,
-            'created_by_name': getattr(self, 'created_by_name', None) or (self.user.name if self.user else 'System Admin'),
-            'last_modified_by_name': getattr(self, 'last_modified_by_name', None) or (self.user.name if self.user else 'System Admin'),
-            'last_accessed_by_name': getattr(self, 'last_accessed_by_name', None) or ((self.user.name if self.user else 'System Admin') if self.last_accessed_at else None),
-            'created_at': format_iso_ist(self.created_at),
-            'updated_at': format_iso_ist(self.updated_at)
-        }
-
-
-class AdminVault2FA(BaseModel):
-    """
-    Active 2FA state, TOTP configuration, recovery codes, and unlock session tokens for Admin Vault.
-    Guarantees that viewing or editing sensitive credentials requires verified authentication.
-    """
-    __tablename__ = 'admin_vault_2fa'
-    __table_args__ = {'extend_existing': True}
-
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, unique=True, index=True)
-    otp_code = db.Column(db.String(64), nullable=True)
-    otp_expires_at = db.Column(db.DateTime, nullable=True)
-    failed_attempts = db.Column(db.Integer, default=0, nullable=False)
-    locked_until = db.Column(db.DateTime, nullable=True)
-    session_token = db.Column(db.String(64), nullable=True, index=True)
-    session_expires_at = db.Column(db.DateTime, nullable=True)
-    last_verified_at = db.Column(db.DateTime, nullable=True)
-
-    # Multi-factor security extensions
-    totp_secret = db.Column(db.String(64), nullable=True)
-    totp_enabled = db.Column(db.Boolean, default=False, nullable=False)
-    recovery_codes_hash = db.Column(db.Text, nullable=True)
-    master_password_hash = db.Column(db.String(255), nullable=True)
-    auto_lock_minutes = db.Column(db.Integer, default=15, nullable=False)
-
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-    user = db.relationship('User', foreign_keys=[user_id], lazy=True)
-
-    def to_dict(self):
-        import json
-        from datetime import datetime
-        now = datetime.utcnow()
-        is_locked = bool(self.locked_until and self.locked_until > now)
-        lock_remaining = int((self.locked_until - now).total_seconds()) if is_locked else 0
-        is_valid = bool(not is_locked and self.session_token and self.session_expires_at and self.session_expires_at > now)
-        seconds_remaining = int((self.session_expires_at - now).total_seconds()) if is_valid else 0
-
-        rc_count = 0
-        if self.recovery_codes_hash:
-            try:
-                rc_list = json.loads(self.recovery_codes_hash)
-                rc_count = len(rc_list) if isinstance(rc_list, list) else 0
-            except Exception:
-                rc_count = 0
-
-        return {
-            'user_id': self.user_id,
-            'is_unlocked': is_valid,
-            'is_locked': is_locked,
-            'lock_remaining': max(0, lock_remaining),
-            'failed_attempts': int(self.failed_attempts or 0),
-            'expires_in': max(0, seconds_remaining),
-            'last_verified_at': format_iso_ist(self.last_verified_at) if self.last_verified_at else None,
-            'totp_enabled': bool(self.totp_enabled),
-            'has_master_password': bool(self.master_password_hash),
-            'remaining_recovery_codes': rc_count,
-            'auto_lock_minutes': int(self.auto_lock_minutes or 15)
-        }
-
-class AdminVaultHistory(BaseModel):
-    """
-    Credential password rotation history and rollback ledger for Admin Vault.
-    Maintains previous encrypted password revisions so network engineers are never
-    locked out of physical equipment if a newly provisioned credential fails to apply.
-    """
-    __tablename__ = 'admin_vault_history'
-    __table_args__ = {'extend_existing': True}
-
-    id = db.Column(db.Integer, primary_key=True)
-    vault_item_id = db.Column(db.Integer, db.ForeignKey('admin_vault_items.id', ondelete='CASCADE'), nullable=False, index=True)
-    encrypted_password = db.Column(db.Text, nullable=False)
-    version = db.Column(db.Integer, default=1, nullable=False)
-    changed_by_user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
-    notes = db.Column(db.String(255), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-    vault_item = db.relationship('AdminVaultItem', foreign_keys=[vault_item_id], lazy=True)
-    changed_by = db.relationship('User', foreign_keys=[changed_by_user_id], lazy=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
+    user_name = db.Column(db.String(100))
+    action = db.Column(db.String(50), nullable=False)
+    module = db.Column(db.String(50), default='Network')
+    record_id = db.Column(db.String(50))
+    old_value = db.Column(db.Text)
+    new_value = db.Column(db.Text)
+    ip_address = db.Column(db.String(50))
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
         return {
             'id': self.id,
-            'vault_item_id': self.vault_item_id,
-            'version': self.version,
-            'changed_by_user_id': self.changed_by_user_id,
-            'changed_by_name': self.changed_by.name if self.changed_by else 'System Admin',
-            'notes': self.notes or '',
-            'created_at': format_iso_ist(self.created_at) if self.created_at else None
+            'user_id': self.user_id,
+            'user_name': self.user_name or 'System',
+            'action': self.action,
+            'module': self.module,
+            'record_id': self.record_id,
+            'old_value': self.old_value,
+            'new_value': self.new_value,
+            'ip_address': self.ip_address,
+            'timestamp': format_iso_ist(self.timestamp)
         }
+
 

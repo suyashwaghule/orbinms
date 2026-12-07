@@ -2,6 +2,57 @@
    Authentication & Authorization Module
    ======================================== */
 
+// Automatic Double-Submit CSRF Token Header Injection for Same-Origin Requests
+(function installOrbiNmsCsrfFetch() {
+    if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__orbinmsCsrfFetchPatched) {
+        return;
+    }
+    window.__orbinmsCsrfFetchPatched = true;
+    const origFetch = window.fetch.bind(window);
+
+    function getCookieValue(name) {
+        const prefix = name + '=';
+        const parts = (document.cookie || '').split(';');
+        for (let i = 0; i < parts.length; i++) {
+            const c = parts[i].trim();
+            if (c.startsWith(prefix)) {
+                return decodeURIComponent(c.slice(prefix.length));
+            }
+        }
+        return '';
+    }
+
+    window.getOrbiNmsCsrfToken = function (urlStr) {
+        if (String(urlStr || '').includes('/api/auth/refresh')) {
+            return getCookieValue('csrf_refresh_token') || getCookieValue('csrf_access_token');
+        }
+        return getCookieValue('csrf_access_token');
+    };
+
+    window.fetch = function (input, init = {}) {
+        try {
+            const url = typeof input === 'string' ? input : (input && input.url) || '';
+            const method = String(init.method || (input && input.method) || 'GET').toUpperCase();
+            const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+            const isSameOrigin = !/^https?:\/\//i.test(url) || url.startsWith(window.location.origin);
+
+            if (isMutating && isSameOrigin) {
+                const csrfToken = window.getOrbiNmsCsrfToken(url);
+                if (csrfToken) {
+                    const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined) || {});
+                    if (!headers.has('X-CSRF-TOKEN')) {
+                        headers.set('X-CSRF-TOKEN', csrfToken);
+                    }
+                    init = { ...init, headers };
+                }
+            }
+        } catch (e) {
+            // Fall back cleanly to original fetch arguments
+        }
+        return origFetch(input, init);
+    };
+})();
+
 // Demo user credentials with portal access
 window.DEMO_USERS = window.DEMO_USERS || {
     admin: {
@@ -10,7 +61,7 @@ window.DEMO_USERS = window.DEMO_USERS || {
         role: 'admin',
         name: 'System Admin',
         permissions: ['all'],
-        portals: ['admin', 'callcenter', 'sales', 'salesexec', 'inventory', 'network', 'finance']
+        portals: ['network']
     }
 };
 var DEMO_USERS = window.DEMO_USERS;
@@ -34,89 +85,14 @@ function getNavigationPath(relativePath) {
 
 // Role configurations with relative paths
 window.ROLE_CONFIG = window.ROLE_CONFIG || {
-    admin: { name: 'Admin', color: '#4f46e5', dashboard: 'portals/admin/dashboard.html' },
-    callcenter: { name: 'Call Center', color: '#0d9488', dashboard: 'portals/callcenter/dashboard.html' },
-    sales: { name: 'Sales Manager', color: '#2563eb', dashboard: 'portals/sales/dashboard.html' },
-    salesexec: { name: 'Sales Executive', color: '#2563eb', dashboard: 'portals/salesexec/dashboard.html' },
-    inventory: { name: 'Inventory Manager', color: '#7c3aed', dashboard: 'portals/inventory/dashboard.html' },
-    network: { name: 'Network Admin', color: '#059669', dashboard: 'portals/network/dashboard.html' },
-    finance: { name: 'Finance Manager', color: '#b45309', dashboard: 'portals/finance/dashboard.html' }
+    admin: { name: 'Admin', color: '#4f46e5', dashboard: 'portals/network/dashboard.html' },
+    network: { name: 'Network Admin', color: '#059669', dashboard: 'portals/network/dashboard.html' }
 };
 var ROLE_CONFIG = window.ROLE_CONFIG;
 
 // Authentication class
 // Canonical System Portals and Pages Registry for Strict Granular RBAC Enforcement
 window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
-    sales: [
-        { id: 'dashboard', file: 'dashboard.html', readKey: 'sales:dashboard:read', writeKey: 'sales:dashboard:write' },
-        { id: 'leased_lines', file: 'leased-lines.html', readKey: 'sales:leased_lines:read', writeKey: 'sales:leased_lines:write' },
-        { id: 'website_inquiries', file: 'website-inquiries.html', readKey: 'sales:website_inquiries:read', writeKey: 'sales:website_inquiries:write' },
-        { id: 'google_leads', file: 'google-leads.html', readKey: 'sales:google_leads:read', writeKey: 'sales:google_leads:write' },
-        { id: 'meta_leads', file: 'meta-leads.html', readKey: 'sales:meta_leads:read', writeKey: 'sales:meta_leads:write' },
-        { id: 'callbacks', file: 'callbacks.html', readKey: 'sales:callbacks:read', writeKey: 'sales:callbacks:write' },
-        { id: 'leads', file: 'leads.html', readKey: 'sales:leads:read', writeKey: 'sales:leads:write' },
-        { id: 'feasibility', file: 'feasibility.html', readKey: 'sales:feasibility:read', writeKey: 'sales:feasibility:write', extraKey: 'sales:approve' },
-        { id: 'commissions', file: 'commissions.html', readKey: 'sales:commissions:read', writeKey: 'sales:commissions:write' },
-        { id: 'reports', file: 'reports.html', readKey: 'sales:reports:read', writeKey: 'sales:reports:write' },
-        { id: 'meta_config', file: 'meta-config.html', readKey: 'sales:meta_config:read', writeKey: 'sales:meta_config:write' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'sales:notifications:read', writeKey: 'sales:notifications:write' }
-    ],
-    salesexec: [
-        { id: 'dashboard', file: 'dashboard.html', readKey: 'sales:dashboard:read', writeKey: 'sales:dashboard:write' },
-        { id: 'my_leads', file: 'my-leads.html', readKey: 'sales:leads:read', writeKey: 'sales:leads:write' },
-        { id: 'add_lead', file: 'add-lead.html', readKey: 'sales:leads:write', writeKey: 'sales:leads:write' },
-        { id: 'leads', file: 'leads.html', readKey: 'sales:leads:read', writeKey: 'sales:leads:write' },
-        { id: 'feasibility', file: 'feasibility.html', readKey: 'sales:feasibility:read', writeKey: 'sales:feasibility:write', extraKey: 'sales:approve' },
-        { id: 'commissions', file: 'commissions.html', readKey: 'sales:commissions:read', writeKey: 'sales:commissions:write' },
-        { id: 'callbacks', file: 'callbacks.html', readKey: 'sales:callbacks:read', writeKey: 'sales:callbacks:write' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'sales:notifications:read', writeKey: 'sales:notifications:write' }
-    ],
-    callcenter: [
-        { id: 'dashboard', file: 'dashboard.html', readKey: 'callcenter:dashboard:read', writeKey: 'callcenter:dashboard:write' },
-        { id: 'roster', file: 'roster.html', readKey: 'callcenter:roster:read', writeKey: 'callcenter:roster:write' },
-        { id: 'create_inquiry', file: 'create-inquiry.html', readKey: 'callcenter:create_inquiry:read', writeKey: 'callcenter:create_inquiry:write' },
-        { id: 'my_inquiries', file: 'my-inquiries.html', readKey: 'callcenter:my_inquiries:read', writeKey: 'callcenter:my_inquiries:write' },
-        { id: 'callbacks', file: 'callbacks.html', readKey: 'callcenter:callbacks:read', writeKey: 'callcenter:callbacks:write' },
-        { id: 'status_board', file: 'status-board.html', readKey: 'callcenter:status_board:read', writeKey: 'callcenter:status_board:write' },
-        { id: 'network', file: 'network.html', readKey: 'callcenter:network:read', writeKey: 'callcenter:network:write' },
-        { id: 'olt_details', file: 'olt-details.html', readKey: 'callcenter:olt_details:read', writeKey: 'callcenter:olt_details:write', extraKey: 'callcenter:reboot_onu' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'callcenter:notifications:read', writeKey: 'callcenter:notifications:write' }
-    ],
-    inventory: [
-        { id: 'dashboard', file: 'dashboard.html', readKey: 'inventory:dashboard:read', writeKey: 'inventory:dashboard:write' },
-        { id: 'receive', file: 'receive.html', readKey: 'inventory:receive:read', writeKey: 'inventory:receive:write' },
-        { id: 'dispatch', file: 'dispatch.html', readKey: 'inventory:dispatch:read', writeKey: 'inventory:dispatch:write' },
-        { id: 'returns', file: 'returns.html', readKey: 'inventory:returns:read', writeKey: 'inventory:returns:write' },
-        { id: 'faulty', file: 'faulty.html', readKey: 'inventory:faulty:read', writeKey: 'inventory:faulty:write' },
-        { id: 'transfers', file: 'transfers.html', readKey: 'inventory:transfers:read', writeKey: 'inventory:transfers:write' },
-        { id: 'catalog', file: 'catalog.html', readKey: 'inventory:catalog:read', writeKey: 'inventory:catalog:write' },
-        { id: 'serials', file: 'serials.html', readKey: 'inventory:serials:read', writeKey: 'inventory:serials:write' },
-        { id: 'adjustments', file: 'adjustments.html', readKey: 'inventory:adjustments:read', writeKey: 'inventory:adjustments:write' },
-        { id: 'transactions', file: 'transactions.html', readKey: 'inventory:transactions:read', writeKey: 'inventory:transactions:write' },
-        { id: 'barcode_tags', file: 'barcode-tags.html', readKey: 'inventory:barcode_tags:read', writeKey: 'inventory:barcode_tags:write' },
-        { id: 'stores', file: 'stores.html', readKey: 'inventory:stores:read', writeKey: 'inventory:stores:write' },
-        { id: 'engineers', file: 'engineers.html', readKey: 'inventory:engineers:read', writeKey: 'inventory:engineers:write' },
-        { id: 'vendors', file: 'vendors.html', readKey: 'inventory:vendors:read', writeKey: 'inventory:vendors:write' },
-        { id: 'categories', file: 'categories.html', readKey: 'inventory:categories:read', writeKey: 'inventory:categories:write' },
-        { id: 'reports', file: 'reports.html', readKey: 'inventory:reports:read', writeKey: 'inventory:reports:write' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'inventory:notifications:read', writeKey: 'inventory:notifications:write' }
-    ],
-    finance: [
-        { id: 'dashboard', file: 'dashboard.html', readKey: 'finance:dashboard:read', writeKey: 'finance:dashboard:write' },
-        { id: 'expenses', file: 'expenses.html', readKey: 'finance:expenses:read', writeKey: 'finance:expenses:write' },
-        { id: 'purchased_materials', file: 'purchased-materials.html', readKey: 'finance:purchased_materials:read', writeKey: 'finance:purchased_materials:write' },
-        { id: 'payroll', file: 'payroll.html', readKey: 'finance:payroll:read', writeKey: 'finance:payroll:write' },
-        { id: 'invoice_generator', file: 'invoice-generator.html', readKey: 'finance:invoice_generator:read', writeKey: 'finance:invoice_generator:write' },
-        { id: 'company_customers', file: 'company-customers.html', readKey: 'finance:company_customers:read', writeKey: 'finance:company_customers:write' },
-        { id: 'customer_collections', file: 'customer-collections.html', readKey: 'finance:customer_collections:read', writeKey: 'finance:customer_collections:write' },
-        { id: 'reseller_collections', file: 'reseller-collections.html', readKey: 'finance:reseller_collections:read', writeKey: 'finance:reseller_collections:write' },
-        { id: 'operator_collections', file: 'operator-collections.html', readKey: 'finance:operator_collections:read', writeKey: 'finance:operator_collections:write' },
-        { id: 'ip_collections', file: 'ip-collections.html', readKey: 'finance:ip_collections:read', writeKey: 'finance:ip_collections:write' },
-        { id: 'vendors', file: 'vendors.html', readKey: 'finance:vendors:read', writeKey: 'finance:vendors:write' },
-        { id: 'licenses', file: 'licenses.html', readKey: 'finance:licenses:read', writeKey: 'finance:licenses:write' },
-        { id: 'renewals', file: 'renewals.html', readKey: 'finance:renewals:read', writeKey: 'finance:renewals:write' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'finance:notifications:read', writeKey: 'finance:notifications:write' }
-    ],
     network: [
         { id: 'dashboard', file: 'dashboard.html', readKey: 'network:dashboard:read', writeKey: 'network:dashboard:write' },
         { id: 'olt_details', file: 'olt-details.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write', extraKey: 'network:reboot_onu' },
@@ -130,18 +106,9 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
         { id: 'services', file: 'services.html', readKey: 'network:services:read', writeKey: 'network:services:write' },
         { id: 'alerts', file: 'alerts.html', readKey: 'network:alerts:read', writeKey: 'network:alerts:write' },
         { id: 'onu_operations', file: 'onu-operations.html', readKey: 'network:onu_operations:read', writeKey: 'network:onu_operations:write' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'network:notifications:read', writeKey: 'network:notifications:write' }
-    ],
-    admin: [
-        { id: 'dashboard', file: 'dashboard.html', readKey: 'admin:dashboard:read', writeKey: 'admin:dashboard:write' },
-        { id: 'users', file: 'users.html', readKey: 'admin:users:read', writeKey: 'admin:users:write' },
-        { id: 'plans', file: 'plans.html', readKey: 'admin:plans:read', writeKey: 'admin:plans:write' },
-        { id: 'letterhead', file: 'letterhead.html', readKey: 'admin:letterhead:read', writeKey: 'admin:letterhead:write' },
-        { id: 'reports', file: 'reports.html', readKey: 'admin:reports:read', writeKey: 'admin:reports:write' },
-        { id: 'audits', file: 'audits.html', readKey: 'admin:audits:read', writeKey: 'admin:audits:write' },
-        { id: 'settings', file: 'settings.html', readKey: 'admin:settings:read', writeKey: 'admin:settings:write' },
-        { id: 'notifications', file: 'notifications.html', readKey: 'admin:notifications:read', writeKey: 'admin:notifications:write' },
-        { id: 'vault', file: 'vault.html', readKey: 'admin:vault:read', writeKey: 'admin:vault:write' }
+        { id: 'notifications', file: 'notifications.html', readKey: 'network:notifications:read', writeKey: 'network:notifications:write' },
+        { id: 'workbench', file: 'workbench.html', readKey: 'network:read', writeKey: 'network:write' },
+        { id: 'settings', file: 'settings.html', readKey: 'admin:settings:read', writeKey: 'admin:settings:write' }
     ]
 };
 var SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES;
@@ -152,14 +119,18 @@ window.Auth = class Auth {
             this.loadSession();
         }
 
-        async login(email, password, remember = false) {
+        async login(email, password, remember = false, totpCode = '') {
             try {
+                const payload = { email, password };
+                if (totpCode) {
+                    payload.totp_code = String(totpCode).trim();
+                }
                 const response = await fetch('/api/auth/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify(payload)
                 });
 
                 const contentType = response.headers.get('content-type') || '';
@@ -173,7 +144,11 @@ window.Auth = class Auth {
                 }
 
                 if (!response.ok) {
-                    return { success: false, message: data.message || 'Login failed' };
+                    return {
+                        success: false,
+                        requires_totp: Boolean(data.requires_totp),
+                        message: data.message || 'Login failed'
+                    };
                 }
 
                 const user = data.user;
@@ -192,7 +167,7 @@ window.Auth = class Auth {
                 this.currentUser = user;
                 this.token = data.access_token || null;
 
-                const redirectUrl = getNavigationPath(data.redirectUrl || 'select-portal.html');
+                const redirectUrl = getNavigationPath(data.redirectUrl || 'portals/network/dashboard.html');
                 return { success: true, user, redirectUrl };
 
             } catch (error) {
@@ -268,7 +243,7 @@ window.Auth = class Auth {
 
         getCurrentPageContext() {
             const pathname = window.location.pathname.toLowerCase();
-            const portalList = ['admin', 'salesexec', 'sales', 'callcenter', 'inventory', 'network', 'finance'];
+            const portalList = ['network'];
             const portal = portalList.find(p => pathname.includes('/' + p + '/') || pathname.endsWith('/' + p));
             const file = pathname.split('/').pop().split('?')[0] || 'dashboard.html';
             return { portal: portal || null, file };
@@ -421,7 +396,7 @@ window.Auth = class Auth {
 
             // Extract detected portal and target HTML page from current URL
             const pathname = window.location.pathname.toLowerCase();
-            const portalList = ['admin', 'salesexec', 'sales', 'callcenter', 'inventory', 'network', 'finance'];
+            const portalList = ['network'];
             const currentPortal = portalList.find(p => pathname.includes('/' + p + '/') || pathname.endsWith('/' + p));
             const currentPageFile = pathname.split('/').pop().split('?')[0] || 'dashboard.html';
 
@@ -897,12 +872,12 @@ function autoEnforcePageSecurity() {
     if (pathname.includes('/portals/403.html') || pathname.endsWith('/403.html')) return;
     if (pathname.includes('/portals/select-portal.html') || pathname.endsWith('/select-portal.html')) return;
     if (pathname.endsWith('/portals/') || pathname.endsWith('/portals/index.html')) {
-        const destSelect = typeof getNavigationPath === 'function' ? getNavigationPath('select-portal.html') : '/select-portal.html';
-        window.location.replace(destSelect);
+        const destDash = typeof getNavigationPath === 'function' ? getNavigationPath('portals/network/dashboard.html') : '/portals/network/dashboard.html';
+        window.location.replace(destDash);
         return;
     }
 
-    const portalList = ['admin', 'salesexec', 'sales', 'callcenter', 'inventory', 'network', 'finance'];
+    const portalList = ['network'];
     const currentPortal = portalList.find(p => pathname.includes('/' + p + '/') || pathname.endsWith('/' + p));
     const currentPageFile = pathname.split('/').pop().split('?')[0] || 'dashboard.html';
 

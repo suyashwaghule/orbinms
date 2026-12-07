@@ -179,3 +179,109 @@
     justify-content: center !important;
     font-size: 0.95rem !important;
 }
+
+/* ==========================================================================
+   5. Clean Traditional Table Standard (Colors for Status, Icons for Actions Only)
+   ========================================================================== */
+.table-responsive {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+[data-theme="dark"] .table-responsive {
+    border-color: #1e293b;
+    background: #0f172a;
+}
+
+.table {
+    margin-bottom: 0;
+    border-collapse: collapse !important;
+}
+
+.table thead th,
+.table th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-top: none !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    border-right: 1px solid #f1f5f9;
+    padding: 0.5rem 0.7rem !important;
+}
+
+.table thead th:last-child,
+.table th:last-child {
+    border-right: none;
+}
+
+[data-theme="dark"] .table thead th,
+[data-theme="dark"] .table th {
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    border-bottom-color: #334155 !important;
+    border-right-color: #1e293b;
+}
+
+.table tbody td,
+.table td {
+    padding: 0.48rem 0.7rem !important;
+    font-size: 0.81rem !important;
+    color: #1e293b;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-right: 1px solid #f8fafc;
+    vertical-align: middle !important;
+}
+
+.table tbody td:last-child,
+.table td:last-child {
+    border-right: none;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+[data-theme="dark"] .table tbody td,
+[data-theme="dark"] .table td {
+    color: #e2e8f0;
+    border-bottom-color: #1e293b !important;
+    border-right-color: #0f172a;
+}
+
+/* Strip decorative icons inside table headers, badges, and plain cells; keep action button icons */
+.table th i.bi,
+.table td .badge i.bi,
+.table td .port-badge i.bi {
+    display: none !important;
+}
+
+.table td .btn,
+.table td button,
+.table td a.btn {
+    padding: 0.22rem 0.5rem !important;
+    font-size: 0.74rem !important;
+    line-height: 1.25 !important;
+    border-radius: 4px !important;
+    white-space: nowrap;
+}
+
+.table td .btn i.bi,
+.table td button i.bi,
+.table td a.btn i.bi {
+    display: inline-block !important;
+    font-size: 0.78rem !important;
+}
+
+/* Clean color-only table badges */
+.table td .badge {
+    font-weight: 600 !important;
+    font-size: 0.7rem !important;
+    padding: 0.24em 0.55em !important;
+    border-radius: 4px !important;
+    letter-spacing: 0.01em;
+}
+

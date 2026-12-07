@@ -1,0 +1,35 @@
+[Unit]
+Description=OrbiNMS Real-Time Network Monitoring Service V2
+Documentation=https://github.com/suyashwaghule/orbinms
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/orbinms/backend
+Environment="PATH=/var/www/orbinms/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="PYTHONPATH=/var/www/orbinms/backend"
+EnvironmentFile=/var/www/orbinms/backend/.env
+ExecStart=/var/www/orbinms/venv/bin/python3 /var/www/orbinms/backend/monitor_service.py
+Restart=always
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=15s
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=65536
+
+# V2 Monitoring Engine Configuration
+Environment=MONITOR_WORKERS=8
+Environment=MONITOR_AVAILABILITY_INTERVAL=15
+Environment=MONITOR_HEALTH_INTERVAL=30
+Environment=MONITOR_ONU_STATUS_INTERVAL=60
+Environment=MONITOR_PON_TRAFFIC_INTERVAL=60
+Environment=MONITOR_OPTICAL_INTERVAL=120
+Environment=MONITOR_MAC_TABLE_INTERVAL=180
+Environment=MONITOR_DISCOVERY_INTERVAL=1800
+Environment=MONITOR_RETENTION_DAYS=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Joitex Fiber IVM - Automated Production Deployment Script
+# OrbiNMS - Automated Production Deployment Script
 # =============================================================================
 # Usage on Ubuntu Server:
-#   cd /var/www/joitex_IVM
+#   cd /var/www/orbinms
 #   bash deploy/deploy_production.sh
 # =============================================================================
 
 set -e
 
-APP_DIR="/var/www/joitex_IVM"
+APP_DIR="/var/www/orbinms"
 VENV_DIR="${APP_DIR}/venv"
-DB_NAME="joitex_ivm"
-DB_USER="joitex_user"
-DB_PASS="joitex_IVM1236"
+DB_NAME="orbinms"
+DB_USER="orbinms_user"
+DB_PASS="${ORBINMS_DB_PASS:-change_me}"
 
 echo "================================================================="
-echo "[JOITEX IVM] Starting Production Deployment..."
+echo "[OrbiNMS] Starting Production Deployment..."
 echo "================================================================="
 
 # 1. Change to application directory
@@ -40,54 +40,49 @@ source "${VENV_DIR}/bin/activate"
 pip install --upgrade pip setuptools wheel --quiet
 pip install -r backend/requirements.txt --quiet
 
-# 5. Apply PostgreSQL Schema Migrations (Idempotent)
-echo "[STEP 4/6] Applying PostgreSQL schema migrations..."
-if [ -f "migrations/ensure_all_tables_postgres.sql" ]; then
-    PGPASSWORD="${DB_PASS}" psql -h localhost -U "${DB_USER}" -d "${DB_NAME}" -f migrations/ensure_all_tables_postgres.sql > /dev/null 2>&1 || {
-        echo "[WARNING] Migration SQL script reported notices; continuing..."
-    }
-fi
+# 5. Apply Database Schema Migrations via Alembic (Idempotent)
+echo "[STEP 4/6] Applying Alembic database migrations..."
+(
+    cd "${APP_DIR}/backend"
+    AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade
+)
 
 # 6. Restart Systemd Application & Monitoring Services
 echo "[STEP 5/6] Updating service definitions and restarting systemd services..."
-if [ -f "deploy/joitex_ivm.service" ]; then
-    sudo cp deploy/joitex_ivm.service /etc/systemd/system/joitex_ivm.service
+if [ -f "deploy/orbinms.service" ]; then
+    sudo cp deploy/orbinms.service /etc/systemd/system/orbinms.service
 fi
-if [ -f "deploy/joitex-monitor.service" ]; then
-    sudo cp deploy/joitex-monitor.service /etc/systemd/system/joitex-monitor.service
+if [ -f "deploy/orbinms-monitor.service" ]; then
+    sudo cp deploy/orbinms-monitor.service /etc/systemd/system/orbinms-monitor.service
 fi
-if [ -f "deploy/nginx_joitex_ivm.conf" ] && [ -d "/etc/nginx/sites-available" ]; then
-    sudo cp deploy/nginx_joitex_ivm.conf /etc/nginx/sites-available/joitex_ivm
-    sudo ln -sf /etc/nginx/sites-available/joitex_ivm /etc/nginx/sites-enabled/joitex_ivm 2>/dev/null || true
+if [ -f "deploy/nginx_orbinms.conf" ] && [ -d "/etc/nginx/sites-available" ]; then
+    sudo cp deploy/nginx_orbinms.conf /etc/nginx/sites-available/orbinms
+    sudo ln -sf /etc/nginx/sites-available/orbinms /etc/nginx/sites-enabled/orbinms 2>/dev/null || true
 fi
 sudo systemctl daemon-reload
 
-if systemctl is-active --quiet joitex_ivm; then
-    sudo systemctl restart joitex_ivm
-    echo "[OK] joitex_ivm service restarted."
+if systemctl is-active --quiet orbinms; then
+    sudo systemctl restart orbinms
+    echo "[OK] orbinms service restarted."
 else
-    sudo systemctl enable joitex_ivm
-    sudo systemctl start joitex_ivm
-    echo "[OK] joitex_ivm service enabled and started."
+    sudo systemctl enable orbinms
+    sudo systemctl start orbinms
+    echo "[OK] orbinms service enabled and started."
 fi
 
-if systemctl is-active --quiet joitex-monitor.service; then
-    sudo systemctl restart joitex-monitor.service
-    echo "[OK] joitex-monitor.service restarted."
-elif [ -f "/etc/systemd/system/joitex-monitor.service" ]; then
-    sudo systemctl enable joitex-monitor.service
-    sudo systemctl start joitex-monitor.service
-    echo "[OK] joitex-monitor.service enabled and started."
+if systemctl is-active --quiet orbinms-monitor.service; then
+    sudo systemctl restart orbinms-monitor.service
+    echo "[OK] orbinms-monitor.service restarted."
+elif [ -f "/etc/systemd/system/orbinms-monitor.service" ]; then
+    sudo systemctl enable orbinms-monitor.service
+    sudo systemctl start orbinms-monitor.service
+    echo "[OK] orbinms-monitor.service enabled and started."
 fi
 
 # 7. Validate and reload Nginx
 echo "[STEP 6/6] Verifying Nginx configuration..."
 if ! sudo nginx -t; then
     echo "[WARNING] Nginx validation reported notices or missing certificates."
-    if command -v certbot >/dev/null 2>&1; then
-        echo "[INFO] Invoking Certbot to verify/restore SSL certificate for mgmt.joitex.com..."
-        sudo certbot --nginx -d mgmt.joitex.com --non-interactive --agree-tos || true
-    fi
     sudo nginx -t
 fi
 sudo systemctl reload nginx
@@ -95,7 +90,7 @@ echo "[OK] Nginx reloaded."
 
 # 8. Post-deployment smoke test
 echo "================================================================="
-echo "[JOITEX IVM] Running Post-Deployment Health Check..."
+echo "[OrbiNMS] Running Post-Deployment Health Check..."
 echo "================================================================="
 sleep 2
 
@@ -103,12 +98,11 @@ HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5003/ || tru
 echo "Application HTTP Response Code: ${HTTP_CODE}"
 
 if [ "${HTTP_CODE}" -eq 200 ] || [ "${HTTP_CODE}" -eq 302 ]; then
-    echo "[SUCCESS] Joitex Fiber IVM is running healthy on port 5003!"
+    echo "[SUCCESS] OrbiNMS is running healthy on port 5003!"
 else
-    echo "[NOTICE] Backend returned HTTP ${HTTP_CODE}. Review journal logs with: journalctl -u joitex_ivm -n 50 --no-pager"
+    echo "[NOTICE] Backend returned HTTP ${HTTP_CODE}. Review journal logs with: journalctl -u orbinms -n 50 --no-pager"
 fi
 
 echo "================================================================="
-echo "[JOITEX IVM] Deployment Completed Successfully."
-echo "Access Platform: https://mgmt.joitex.com/"
+echo "[OrbiNMS] Deployment Completed Successfully."
 echo "================================================================="

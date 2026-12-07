@@ -47,6 +47,21 @@ def login():
                     "message": "Your account has been deactivated. Please contact an administrator."
                 }), 403
 
+            if getattr(user, 'is_totp_enabled', False) and user.totp_secret:
+                totp_code = str(data.get('totp_code') or data.get('otp_code') or '').strip()
+                if not totp_code:
+                    return jsonify({
+                        "success": False,
+                        "requires_totp": True,
+                        "message": "Two-factor authentication code is required."
+                    }), 403
+                if not pyotp.TOTP(user.totp_secret).verify(totp_code, valid_window=1):
+                    return jsonify({
+                        "success": False,
+                        "requires_totp": True,
+                        "message": "Invalid two-factor authentication code."
+                    }), 401
+
             access_token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
             refresh_token = create_refresh_token(identity=str(user.id))
             resp = jsonify({
@@ -54,7 +69,7 @@ def login():
                 "access_token": access_token,
                 "refresh_token": refresh_token,
                 "user": user.to_dict(),
-                "redirectUrl": "select-portal.html"
+                "redirectUrl": "/portals/network/dashboard.html"
             })
             set_access_cookies(resp, access_token)
             set_refresh_cookies(resp, refresh_token)
@@ -192,7 +207,7 @@ def setup_2fa():
         db.session.rollback()
         return jsonify({"success": False, "message": "Failed to save 2FA secret"}), 500
     
-    qr_uri = pyotp.totp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="Joitex Fiber IVM")
+    qr_uri = pyotp.totp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="OrbiNMS")
     return jsonify({
         "success": True,
         "user_email": user.email,
@@ -339,13 +354,13 @@ def manual_telegram_link():
 
     # Dispatch welcome message to confirm connection
     welcome_text = (
-        f"<b>Joitex Fiber IVM - Account Linked</b>\n"
+        f"<b>OrbiNMS - Account Linked</b>\n"
         f"----------------------------------------\n"
         f"Hello <b>{user.name}</b>,\n"
-        f"Your personal Telegram account has been linked to Joitex IVM.\n"
+        f"Your personal Telegram account has been linked to OrbiNMS.\n"
         f"You will receive your direct operational task notifications and escalations here.\n"
         f"----------------------------------------\n"
-        f"<i>Joitex Fiber IVM Operations Platform</i>"
+        f"<i>OrbiNMS Operations Platform</i>"
     )
     send_telegram_message(chat_id, welcome_text)
 
@@ -386,7 +401,7 @@ def test_user_telegram():
         return jsonify({"success": False, "message": "No linked Telegram account found for your profile"}), 400
 
     test_msg = (
-        f"<b>[PERSONAL TEST] Joitex Fiber IVM Alert</b>\n"
+        f"<b>[PERSONAL TEST] OrbiNMS Alert</b>\n"
         f"----------------------------------------\n"
         f"Hello <b>{user.name}</b>,\n"
         f"This is a test notification confirming that direct personal alerts are active.\n"
@@ -394,7 +409,7 @@ def test_user_telegram():
         f"<b>Email:</b> <code>{user.email}</code>\n"
         f"<b>Timestamp:</b> <code>{now_ist().strftime('%d-%b-%Y %I:%M:%S %p IST')}</code>\n"
         f"----------------------------------------\n"
-        f"<i>Joitex Fiber IVM Operations Platform</i>"
+        f"<i>OrbiNMS Operations Platform</i>"
     )
     res = send_telegram_message(user.telegram_chat_id, test_msg)
     if res.success:
@@ -426,5 +441,35 @@ def get_user_telegram_status():
         "linked": bool(user.telegram_chat_id),
         "chat_id": user.telegram_chat_id or "",
         "username": user.telegram_username or ""
+    }), 200
+
+
+@bp.route('/preferences', methods=['GET', 'PUT'])
+@jwt_required()
+def user_locale_preferences():
+    """Operator timezone (IANA UTC-first) & UI locale preference endpoint."""
+    from zoneinfo import ZoneInfo
+    user_id = get_jwt_identity()
+    user = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    if not user:
+        return jsonify({"success": False, "error": "User not found"}), 404
+
+    if request.method == 'PUT':
+        data = request.get_json(silent=True) or {}
+        if 'timezone' in data:
+            tz_val = str(data['timezone'] or 'UTC').strip()
+            try:
+                ZoneInfo(tz_val)
+            except Exception:
+                return jsonify({"success": False, "error": f"Invalid IANA timezone: {tz_val}"}), 400
+            user.timezone = tz_val
+        if 'locale' in data:
+            user.locale = str(data['locale'] or 'en-US').strip()[:32]
+        db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "timezone": getattr(user, 'timezone', None) or 'UTC',
+        "locale": getattr(user, 'locale', None) or 'en-US',
     }), 200
 

@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOC Command Center | Joitex Fiber IVM</title>
+    <title>NOC Command Center | OrbiNMS</title>
     <!-- Modern Tech Fonts: Plus Jakarta Sans, Geist, Geist Mono, Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <!-- Socket.IO Client -->
-    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
     <!-- Base Stylesheets -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
@@ -67,21 +65,35 @@
             background: #ffffff !important;
             border-right: 1px solid #e2e8f0 !important;
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-            width: 240px;
+            width: 220px;
             z-index: 1020;
         }
         [data-theme="dark"] .sidebar {
             background: linear-gradient(180deg, #0d193d 0%, #09122a 100%) !important;
             border-right: 1px solid rgba(147, 197, 253, 0.14) !important;
         }
-        .sidebar .brand {
-            padding: 1rem 1.15rem !important;
+        .sidebar .brand,
+        .sidebar .sidebar-header {
+            padding: 0.9rem 1.1rem !important;
             display: flex !important;
             align-items: center !important;
+            justify-content: space-between !important;
             gap: 0.75rem !important;
             border-bottom: 1px solid #f1f5f9 !important;
         }
-        [data-theme="dark"] .sidebar .brand {
+        .sidebar .sidebar-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #0f172a;
+            text-decoration: none;
+        }
+        [data-theme="dark"] .sidebar .sidebar-logo { color: #f8fafc; }
+        .sidebar .sidebar-logo-img { width: 28px; height: 28px; object-fit: contain; }
+        [data-theme="dark"] .sidebar .brand,
+        [data-theme="dark"] .sidebar .sidebar-header {
             border-bottom-color: rgba(147, 197, 253, 0.14) !important;
         }
         .sidebar-brand-emblem {
@@ -168,12 +180,14 @@
            Main Content & Command Header
            -------------------------------------------------------------------------- */
         .main-content {
-            margin-left: 240px;
+            margin-left: 220px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             background: var(--noc-bg-base);
         }
+        .sidebar.collapsed { width: 60px; }
+        .sidebar.collapsed ~ .main-content { margin-left: 60px; }
         @media (max-width: 991.98px) {
             .sidebar { transform: translateX(-100%); position: fixed; }
             .sidebar.show { transform: translateX(0); }
@@ -651,91 +665,36 @@
 
     <!-- Minimalist Sidebar -->
     <aside class="sidebar">
-        <div class="brand">
-            <div class="sidebar-brand-emblem">
-                <i class="bi bi-broadcast"></i>
-            </div>
-            <div class="brand-text">
-                <div class="sidebar-brand-title">Joitex Fiber</div>
-                <div class="sidebar-brand-sub">NOC OPERATIONS</div>
-            </div>
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
         </div>
-
-        <nav class="nav-menu">
+        <nav class="sidebar-nav">
             <div class="nav-section">
                 <div class="nav-section-title">Operations</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="dashboard.html" class="nav-link active">
-                            <i class="bi bi-speedometer2"></i>
-                            <span>NOC Dashboard</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="olt-details.html" class="nav-link">
-                            <i class="bi bi-hdd-network"></i>
-                            <span>OLT Management</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="switches.html" class="nav-link">
-                            <i class="bi bi-hdd-stack"></i>
-                            <span>Switches</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="mikrotik-ccr.html" class="nav-link">
-                            <i class="bi bi-router"></i>
-                            <span>MikroTik CCR</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="servers.html" class="nav-link">
-                            <i class="bi bi-server"></i>
-                            <span>Servers</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="leased-lines.html" class="nav-link">
-                            <i class="bi bi-broadcast-pin"></i>
-                            <span>Leased Lines</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="ip-management.html" class="nav-link">
-                            <i class="bi bi-diagram-3"></i>
-                            <span>IPAM &amp; Subnets</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="gis-map.html" class="nav-link">
-                            <i class="bi bi-geo-alt"></i>
-                            <span>GIS &amp; Fiber Map</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="downtime.html" class="nav-link">
-                            <i class="bi bi-exclamation-triangle"></i>
-                            <span>Downtime &amp; Logs</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
                 </ul>
             </div>
             <div class="nav-section">
-                <div class="nav-section-title">System</div>
+                <div class="nav-section-title">System &amp; Policy</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a href="services.html" class="nav-link">
-                            <i class="bi bi-cpu"></i>
-                            <span>External Services</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="notifications.html" class="nav-link">
-                            <i class="bi bi-sliders text-danger"></i>
-                            <span>Notification Policy</span>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -801,7 +760,6 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1" style="font-size: 0.8rem;">
                         <li><span class="dropdown-item-text fw-bold" id="userName">System Admin</span></li>
                         <li><hr class="dropdown-divider my-1"></li>
-                        <li><a class="dropdown-item py-1.5" href="../../select-portal.html"><i class="bi bi-grid me-2"></i>Switch Portal</a></li>
                         <li><a class="dropdown-item py-1.5 text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
@@ -1002,13 +960,13 @@
 
         <!-- Minimal NOC Footer -->
         <footer class="noc-footer">
-            <div>&copy; 2026 Joitex Fiber IVM · NOC Command Core v2.4</div>
+            <div>&copy; 2026 OrbiNMS · NOC Command Core v2.4</div>
             <div class="font-mono-tech">POLL CYCLE: 30s · SNMP ENGINE ONLINE</div>
         </footer>
     </div>
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.6.0"></script>
@@ -1492,12 +1450,12 @@
                     <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.74rem;">
                         <thead class="table-light font-mono-tech" style="font-size: 0.65rem;">
                             <tr>
-                                <th>STATUS</th>
-                                <th>NODE NAME</th>
-                                <th>IP ADDRESS</th>
-                                <th>LOSS / LAT</th>
-                                <th>LOCATION</th>
-                                <th class="text-end">ACTION</th>
+                                <th>Status</th>
+                                <th>Node</th>
+                                <th>IP Address</th>
+                                <th>Loss / Latency</th>
+                                <th>Site</th>
+                                <th class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>

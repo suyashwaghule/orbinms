@@ -1,6 +1,6 @@
 """
-Joitex IVM - Standalone Network Monitoring Service V2
-=====================================================
+OrbiNMS - Standalone Network Monitoring Service V2
+==================================================
 Independent, production-ready daemon process for real-time ISP network monitoring.
 Completely decoupled from the Flask / Gunicorn web application lifecycle.
 Uses bounded concurrency (8 workers) and mature PySNMP 6.x engine.
@@ -9,7 +9,7 @@ Run manually:
     python monitor_service.py
 
 Run as systemd service:
-    sudo systemctl start joitex-monitor.service
+    sudo systemctl start orbinms-monitor.service
 """
 
 import os
@@ -24,14 +24,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from app import create_app, db
 from app.monitoring.v2.scheduler import monitoring_scheduler
 from app.monitoring.v2.retention import retention_pruner
+from app.monitoring.v2.trap_receiver import snmp_trap_receiver
+from app.monitoring.v2.syslog_collector import syslog_collector
 
 # Configure structured logging
 logging.basicConfig(
     level=logging.INFO,
-    format='[%(asctime)s] [%(levelname)s] [joitex-monitor-v2] %(message)s',
+    format='[%(asctime)s] [%(levelname)s] [orbinms-monitor-v2] %(message)s',
     datefmt='%Y-%m-%d %H:%M:%S'
 )
-logger = logging.getLogger('joitex.monitoring.service')
+logger = logging.getLogger('orbinms.monitoring.service')
 
 # Set environment indicator so Flask app knows it is being run inside the standalone monitor
 os.environ['IS_STANDALONE_MONITOR'] = 'true'
@@ -70,7 +72,7 @@ def main():
         signal.signal(signal.SIGHUP, handle_shutdown_signal)
 
     logger.info("======================================================")
-    logger.info("Joitex IVM Standalone Network Monitoring Engine V2")
+    logger.info("OrbiNMS Standalone Network Monitoring Engine V2")
     logger.info("Architecture: Single Bounded Pool (8 Workers) | PySNMP 6.x")
     logger.info("======================================================")
 
@@ -95,6 +97,19 @@ def main():
     # 2. Start Rolling 30-day Historical Data Retention Pruner
     logger.info("Starting V2 Data Retention Pruner (30-day rolling window)...")
     retention_pruner.start(app)
+
+    # 3. Start Real-Time SNMP Trap Receiver & Syslog Collector (opt-out via env)
+    if os.environ.get('DISABLE_TRAP_RECEIVER', '').lower() != 'true':
+        if snmp_trap_receiver.start(app):
+            logger.info("SNMP Trap Receiver active on UDP port %s.", snmp_trap_receiver.get_status().get('port'))
+        else:
+            logger.warning("SNMP Trap Receiver did not bind: %s", snmp_trap_receiver.get_status().get('error'))
+
+    if os.environ.get('DISABLE_SYSLOG_COLLECTOR', '').lower() != 'true':
+        if syslog_collector.start(app):
+            logger.info("Syslog Collector active on UDP port %s.", syslog_collector.get_status().get('port'))
+        else:
+            logger.warning("Syslog Collector did not bind: %s", syslog_collector.get_status().get('error'))
 
     logger.info("Monitoring engine V2 is fully active and processing device schedules.")
 
@@ -142,6 +157,8 @@ def main():
 
     # Graceful shutdown procedure
     logger.info("Stopping scheduler and draining worker pool...")
+    snmp_trap_receiver.stop()
+    syslog_collector.stop()
     monitoring_scheduler.stop()
     retention_pruner.stop()
 

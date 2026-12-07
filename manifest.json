@@ -1,7 +1,7 @@
 {
-  "name": "Joitex Fiber IVM",
-  "short_name": "Joitex IVM",
-  "description": "Enterprise ISP Inventory, Vendor & Network Management System",
+  "name": "OrbiNMS",
+  "short_name": "OrbiNMS",
+  "description": "Standalone ISP Network Monitoring & OLT Telemetry System",
   "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#ffffff",

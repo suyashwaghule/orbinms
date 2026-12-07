@@ -1,0 +1,17 @@
+[Unit]
+Description=OrbiNMS Application
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/orbinms/backend
+Environment="PATH=/var/www/orbinms/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+EnvironmentFile=/var/www/orbinms/backend/.env
+# Single worker is strictly required for GeventWebSocketWorker without Redis message queue to prevent cross-worker Socket.IO session mismatches
+ExecStart=/var/www/orbinms/venv/bin/gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker --workers 1 --timeout 300 --bind 127.0.0.1:5003 run:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

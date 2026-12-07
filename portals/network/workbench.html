@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operations Workbench - OrbiNMS</title>
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+</head>
+
+<body data-theme="light" data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Operations</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
+                </ul>
+            </div>
+            <div class="nav-section">
+                <div class="nav-section-title">System &amp; Policy</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link active"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="header-action d-lg-none me-2" id="mobileMenuToggle"><i class="bi bi-list"></i></button>
+                <span class="fw-semibold small text-muted">Operations Workbench</span>
+            </div>
+            <div class="header-right d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="if(window.OrbiCommandPalette) OrbiCommandPalette.open()">
+                    <i class="bi bi-search me-1"></i>Search <kbd class="ms-1">Ctrl+K</kbd>
+                </button>
+                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div>
+                    <h1 class="content-title mb-0">Operations Workbench</h1>
+                    <p class="content-subtitle mb-0">Vendors, ZTP, maintenance, backups &amp; SLA</p>
+                </div>
+            </div>
+
+            <div id="wbAlert" class="alert d-none mb-2" role="alert"></div>
+
+            <ul class="nav nav-tabs mb-2" role="tablist">
+                <li class="nav-item"><button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-vendors" type="button">Vendor Profiles</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-ztp" type="button">Zero-Touch ONU &amp; RADIUS</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-maint" type="button">Maintenance &amp; RCA</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-configs" type="button">SSH Config Backups</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-telemetry" type="button">Traps &amp; Syslog</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-pollers" type="button">Pollers &amp; HA</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-sla" type="button">SLA &amp; 95th-Pct PDF</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-integrations" type="button">ITSM &amp; API Keys</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-ecosystem" type="button">Probes, Topology &amp; Brand</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="wb-vendors">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr><th>Vendor</th><th>Family</th><th>Adapter</th><th>Supported Models</th><th>sysObjectID Prefixes</th><th>Provisioning</th></tr>
+                                </thead>
+                                <tbody id="vendorProfilesBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-ztp">
+                    <div class="row g-3">
+                        <div class="col-lg-7">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Zero-Touch ONU Provisioning (CLI/SNMP + FreeRADIUS)</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><label class="form-label">Target OLT</label><select class="form-select form-select-sm" id="ztpOltId"></select></div>
+                                        <div class="col-md-6"><label class="form-label">ONU Serial Number</label><input class="form-control form-control-sm" id="ztpSerial" placeholder="HWTC1234ABCD"></div>
+                                        <div class="col-md-4"><label class="form-label">PON Port</label><input type="number" class="form-control form-control-sm" id="ztpPon" value="1"></div>
+                                        <div class="col-md-4"><label class="form-label">VLAN ID</label><input type="number" class="form-control form-control-sm" id="ztpVlan" value="100"></div>
+                                        <div class="col-md-4"><label class="form-label">Transport</label><select class="form-select form-select-sm" id="ztpTransport"><option value="ssh">SSH CLI (Paramiko)</option><option value="snmp">SNMP Set</option></select></div>
+                                        <div class="col-md-6"><label class="form-label">Customer Name</label><input class="form-control form-control-sm" id="ztpCustomer"></div>
+                                        <div class="col-md-6"><label class="form-label">Plan Name</label><input class="form-control form-control-sm" id="ztpPlan" value="FTTH-100M"></div>
+                                        <div class="col-md-6"><label class="form-label">PPPoE Username (Optional)</label><input class="form-control form-control-sm" id="ztpRadUser"></div>
+                                        <div class="col-md-6"><label class="form-label">PPPoE Password</label><input type="password" class="form-control form-control-sm" id="ztpRadPass"></div>
+                                    </div>
+                                    <div class="mt-3 text-end">
+                                        <button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.runZeroTouchProvision()">Provision ONU</button>
+                                    </div>
+                                    <pre id="ztpResultPre" class="mt-3 p-2 bg-light rounded small mb-0" style="max-height:180px;overflow:auto;"></pre>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">RADIUS CoA / Disconnect (RFC 5176)</div>
+                                <div class="card-body small">
+                                    <label class="form-label">Subscriber PPPoE Username</label>
+                                    <div class="input-group input-group-sm">
+                                        <input class="form-control" id="radDisconnectUser" placeholder="sub_001">
+                                        <button class="btn btn-outline-danger" onclick="OrbiWorkbench.disconnectRadiusSubscriber()">Send Disconnect-Request</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-maint">
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Schedule Maintenance Window</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><label class="form-label">Title</label><input class="form-control form-control-sm" id="mwTitle" placeholder="Nightly Splitter Splice"></div>
+                                        <div class="col-md-6"><label class="form-label">Device Scope</label><select class="form-select form-select-sm" id="mwDeviceId"></select></div>
+                                        <div class="col-md-6"><label class="form-label">Site (if site-wide)</label><input class="form-control form-control-sm" id="mwSite" placeholder="Baner-POP"></div>
+                                        <div class="col-md-6"><label class="form-label">Duration (min)</label><input type="number" class="form-control form-control-sm" id="mwDurationMin" value="60"></div>
+                                        <div class="col-12"><label class="form-label">Reason</label><input class="form-control form-control-sm" id="mwReason"></div>
+                                    </div>
+                                    <div class="mt-2 text-end"><button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.createMaintenanceWindow()">Create Window</button></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Parent-Child Topology Dependency (RCA Suppression)</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><label class="form-label">Child Device</label><select class="form-select form-select-sm" id="rcaChildId"></select></div>
+                                        <div class="col-md-6"><label class="form-label">Upstream Parent</label><select class="form-select form-select-sm" id="rcaParentId"></select></div>
+                                    </div>
+                                    <div class="mt-2 text-end"><button class="btn btn-sm btn-outline-primary" onclick="OrbiWorkbench.assignUpstreamParent()">Save Dependency</button></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body p-0">
+                                    <table class="table table-hover align-middle mb-0 small">
+                                        <thead class="table-light"><tr><th>Title</th><th>Scope</th><th>Start</th><th>End</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                                        <tbody id="mwTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-configs">
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body small d-flex gap-2 align-items-center flex-wrap">
+                            <select class="form-select form-select-sm" id="cfgDeviceId" style="max-width:320px;" onchange="OrbiWorkbench.loadConfigSnapshots()"></select>
+                            <button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.pullSshConfigBackup()">Pull Live SSH Config</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="OrbiWorkbench.loadConfigSnapshots()">Load Snapshots</button>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body p-0">
+                                    <table class="table table-hover align-middle mb-0 small">
+                                        <thead class="table-light"><tr><th>Rev</th><th>Command</th><th>Delta</th><th>Status</th><th>Captured</th><th class="text-end">Actions</th></tr></thead>
+                                        <tbody id="cfgSnapshotsBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-header bg-transparent fw-bold py-2">Unified Config Diff</div>
+                                <pre id="cfgDiffOutput" class="p-3 mb-0 small bg-dark text-light rounded-bottom" style="min-height:220px;max-height:360px;overflow:auto;"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-telemetry">
+                    <div class="d-flex justify-content-between align-items-center mb-2 small flex-wrap gap-2">
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary-subtle text-primary">Traps: <span id="trapStatusBadge">-</span></span>
+                            <span class="badge bg-info-subtle text-info">Syslog: <span id="syslogStatusBadge">-</span></span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="OrbiWorkbench.loadTrapsAndSyslog()">Refresh Streams</button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Recent SNMP Traps</div>
+                                <div class="card-body p-0">
+                                    <table class="table table-hover align-middle mb-0 small">
+                                        <thead class="table-light"><tr><th>Source</th><th>Trap</th><th>Severity</th><th>Summary</th><th>Time</th></tr></thead>
+                                        <tbody id="trapsBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Recent Syslog Messages</div>
+                                <div class="card-body p-0">
+                                    <table class="table table-hover align-middle mb-0 small">
+                                        <thead class="table-light"><tr><th>Source</th><th>Level</th><th>App</th><th>Message</th><th>Time</th></tr></thead>
+                                        <tbody id="syslogBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-pollers">
+                    <div class="d-flex justify-content-between align-items-center mb-2 small flex-wrap gap-2">
+                        <div>Local Poller: <span class="badge bg-secondary-subtle text-secondary" id="localPollerBadge">-</span></div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.sendPollerHeartbeat()">Register / Heartbeat</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="OrbiWorkbench.loadPollers()">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light"><tr><th>Node</th><th>Host</th><th>Site</th><th>Backend</th><th>Workers</th><th>Status</th><th>Heartbeat</th></tr></thead>
+                                <tbody id="pollersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-sla">
+                    <div class="d-flex justify-content-between align-items-center mb-3 small flex-wrap gap-2">
+                        <div class="d-flex gap-2 align-items-center">
+                            <select class="form-select form-select-sm" id="slaDaysSelect" style="width:auto;" onchange="OrbiWorkbench.loadSlaSummary()">
+                                <option value="7">Last 7 Days</option>
+                                <option value="30" selected>Last 30 Days</option>
+                                <option value="90">Last 90 Days</option>
+                            </select>
+                            <span class="badge bg-success-subtle text-success" id="slaFleetBadge">Fleet SLA: -</span>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="OrbiWorkbench.downloadSlaPdf()"><i class="bi bi-file-earmark-pdf me-1"></i>Download Executive SLA PDF</button>
+                    </div>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <table class="table table-hover align-middle mb-0 small">
+                                <thead class="table-light"><tr><th>Device</th><th>Site</th><th>Down (m)</th><th>Excused (m)</th><th>SLA %</th><th>P95 (Mbps)</th><th>Status</th></tr></thead>
+                                <tbody id="slaBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-integrations">
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm mb-3">
+                                <div class="card-header bg-transparent fw-bold py-2">Scoped M2M API Keys</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><input class="form-control form-control-sm" id="apiKeyName" placeholder="WHMCS Billing Hook"></div>
+                                        <div class="col-md-6"><input class="form-control form-control-sm" id="apiKeyTenant" placeholder="Tenant ID (optional)"></div>
+                                    </div>
+                                    <div class="mt-2 text-end"><button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.createApiKey()">Generate Token</button></div>
+                                    <pre id="apiKeySecretOut" class="mt-2 p-2 bg-light rounded small d-none mb-2"></pre>
+                                    <table class="table table-sm mb-0"><thead class="table-light"><tr><th>Name</th><th>Prefix</th><th>Tenant</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody id="apiKeysBody"></tbody></table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm mb-3">
+                                <div class="card-header bg-transparent fw-bold py-2">ITSM &amp; Alert Webhooks</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-4"><select class="form-select form-select-sm" id="whConnector"><option value="slack">Slack</option><option value="pagerduty">PagerDuty</option><option value="jira">Jira</option><option value="servicenow">ServiceNow</option><option value="glpi">GLPI</option><option value="generic">Generic</option></select></div>
+                                        <div class="col-md-4"><input class="form-control form-control-sm" id="whName" placeholder="NOC PagerDuty"></div>
+                                        <div class="col-md-4"><input class="form-control form-control-sm" id="whSecret" placeholder="HMAC Secret"></div>
+                                        <div class="col-12"><input class="form-control form-control-sm" id="whUrl" placeholder="https://hooks.example.com/orbinms"></div>
+                                    </div>
+                                    <div class="mt-2 text-end"><button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.createWebhook()">Add Connector</button></div>
+                                    <table class="table table-sm mt-2 mb-0"><thead class="table-light"><tr><th>Name</th><th>Type</th><th>Last HTTP</th><th class="text-end">Actions</th></tr></thead><tbody id="webhooksBody"></tbody></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="wb-ecosystem">
+                    <div class="row g-3">
+                        <div class="col-lg-7">
+                            <div class="card border-0 shadow-sm mb-3">
+                                <div class="card-header bg-transparent fw-bold py-2 d-flex justify-content-between align-items-center">
+                                    <span>Synthetic Probes (HTTP / TCP / DNS / TLS)</span>
+                                    <button class="btn btn-xs btn-outline-primary" onclick="OrbiWorkbench.seedDemoTopology()">Seed Demo Topology</button>
+                                </div>
+                                <div class="card-body small">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-3"><select class="form-select form-select-sm" id="prType"><option value="http">HTTP</option><option value="tcp">TCP</option><option value="dns">DNS</option><option value="tls">TLS Cert</option></select></div>
+                                        <div class="col-md-4"><input class="form-control form-control-sm" id="prName" placeholder="Core Radius Auth"></div>
+                                        <div class="col-md-5"><input class="form-control form-control-sm" id="prTarget" placeholder="https://127.0.0.1:5000/api/healthz"></div>
+                                    </div>
+                                    <div class="text-end mb-2"><button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.createProbe()">Add &amp; Run Probe</button></div>
+                                    <table class="table table-sm mb-0"><thead class="table-light"><tr><th>Probe</th><th>Type</th><th>Status</th><th>Latency / TLS</th><th class="text-end">Actions</th></tr></thead><tbody id="probesBody"></tbody></table>
+                                </div>
+                            </div>
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Discovered LLDP / CDP Topology Links</div>
+                                <div class="card-body p-0 small">
+                                    <table class="table table-sm mb-0"><thead class="table-light"><tr><th>Source</th><th>Local Port</th><th>Neighbor</th><th>Remote Port</th><th>Protocol</th></tr></thead><tbody id="topologyBody"></tbody></table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="card border-0 shadow-sm mb-3">
+                                <div class="card-header bg-transparent fw-bold py-2">White-Label Org Branding</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><label class="form-label">Organization Name</label><input class="form-control form-control-sm" id="brOrgName"></div>
+                                        <div class="col-md-6"><label class="form-label">Support Email</label><input class="form-control form-control-sm" id="brEmail"></div>
+                                        <div class="col-12"><label class="form-label">Footer / SLA Notice</label><input class="form-control form-control-sm" id="brFooter"></div>
+                                    </div>
+                                    <div class="mt-2 text-end"><button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.saveBranding()">Save Branding</button></div>
+                                </div>
+                            </div>
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Operator Timezone &amp; Locale (i18n)</div>
+                                <div class="card-body small">
+                                    <div class="row g-2">
+                                        <div class="col-md-6"><label class="form-label">Timezone</label><input class="form-control form-control-sm" id="prefTimezone" placeholder="UTC"></div>
+                                        <div class="col-md-6"><label class="form-label">Locale</label><input class="form-control form-control-sm" id="prefLocale" placeholder="en-US"></div>
+                                    </div>
+                                    <div class="mt-2 text-end"><button class="btn btn-sm btn-outline-primary" onclick="OrbiWorkbench.savePreferences()">Save Preferences</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/components/api-client.js"></script>
+    <script src="../../assets/js/components/command-palette.js"></script>
+    <script src="../../assets/js/modules/workbench.js"></script>
+</body>
+
+</html>

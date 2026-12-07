@@ -1,0 +1,45 @@
+name: OrbiNMS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-tests-and-migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt pytest pyyaml
+
+      - name: Verify zero external public CDN links in UI
+        run: |
+          if grep -rnE "https?://(cdn\.|unpkg\.|fonts\.|cdnjs\.|code\.jquery|stackpath)" index.html select-portal.html portals/ assets/css/ assets/js/; then
+            echo "External CDN reference detected!"
+            exit 1
+          fi
+
+      - name: Verify Alembic migration upgrade on clean database
+        working-directory: backend
+        env:
+          SQLALCHEMY_DATABASE_URI: sqlite:////tmp/orbinms_ci_mig.db
+          DISABLE_BACKGROUND_WORKERS: "true"
+          AUTO_RUN_MIGRATIONS: "false"
+        run: |
+          flask --app run.py db upgrade
+          python -c "import sqlite3; c=sqlite3.connect('/tmp/orbinms_ci_mig.db'); tbls=[r[0] for r in c.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")]; assert 'alembic_version' in tbls and 'network_devices' in tbls, tbls"
+
+      - name: Run pytest unit & UDP SNMP integration tests
+        run: |
+          python -m pytest backend/tests -v

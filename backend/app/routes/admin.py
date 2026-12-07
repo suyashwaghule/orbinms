@@ -1,10 +1,8 @@
 from flask import Blueprint, jsonify, request, send_from_directory, current_app, send_file, Response
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db, limiter
-from app.models import User, Role, SystemSetting, NotificationRule, NotificationLog
-from app.models_sales import BroadbandPlan
+from app.models import User, Role, SystemSetting, NotificationRule, NotificationLog, AuditLog
 from app.routes.auth_utils import admin_required, get_current_authenticated_user, has_permission, is_user_active
-from app.services_inventory import log_audit
 from app.services_notification import (
     verify_telegram_bot,
     detect_telegram_chats,
@@ -28,90 +26,21 @@ logger = logging.getLogger(__name__)
 
 bp = Blueprint('admin', __name__)
 
-@bp.route('/plans', methods=['GET'])
-@admin_required()
-def get_plans():
-    plan_type = request.args.get('plan_type')
-    query = BroadbandPlan.query
-    if plan_type:
-        query = query.filter(func.lower(BroadbandPlan.plan_type) == plan_type.lower())
-    plans = query.order_by(BroadbandPlan.speed_mbps.asc()).all()
-    return jsonify([p.to_dict() for p in plans])
 
-@bp.route('/plans/<int:id>', methods=['GET'])
-@admin_required()
-def get_plan(id):
-    plan = BroadbandPlan.query.get_or_404(id)
-    return jsonify(plan.to_dict())
-
-@bp.route('/plans', methods=['POST'])
-@admin_required()
-def create_plan():
-    data = request.json or {}
-    raw_type = (data.get('plan_type') or data.get('type') or 'home').strip().lower()
-    if raw_type not in ['home', 'business']:
-        raw_type = 'home'
-
-    plan = BroadbandPlan(
-        name=data.get('name', '').strip(),
-        speed_mbps=int(data.get('speed') or data.get('speed_mbps') or 50),
-        price_monthly=float(data.get('price') or data.get('price_monthly') or 499.0),
-        data_limit_gb=0 if data.get('data_limit') == 'unlimited' else int(data.get('data_limit_val', 0)),
-        description=data.get('features') or data.get('description', ''),
-        plan_type=raw_type,
-        is_active=True
+def log_audit(user_id, user_name, action, module, record_id, old_val=None, new_val=None, ip=None):
+    """Record an admin audit log entry."""
+    audit = AuditLog(
+        user_id=user_id,
+        user_name=user_name,
+        action=action,
+        module=module,
+        record_id=str(record_id),
+        old_value=json.dumps(old_val) if isinstance(old_val, (dict, list)) else (str(old_val) if old_val else None),
+        new_value=json.dumps(new_val) if isinstance(new_val, (dict, list)) else (str(new_val) if new_val else None),
+        ip_address=ip
     )
-    db.session.add(plan)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Admin Error] Failed to create plan: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to create plan'}), 500
-    return jsonify(plan.to_dict()), 201
+    db.session.add(audit)
 
-@bp.route('/plans/<int:id>', methods=['PUT'])
-@admin_required()
-def update_plan(id):
-    plan = BroadbandPlan.query.get_or_404(id)
-    data = request.json or {}
-
-    if 'name' in data and data['name']:
-        plan.name = data['name'].strip()
-    if 'speed' in data or 'speed_mbps' in data:
-        plan.speed_mbps = int(data.get('speed') or data.get('speed_mbps'))
-    if 'price' in data or 'price_monthly' in data:
-        plan.price_monthly = float(data.get('price') or data.get('price_monthly'))
-    if 'plan_type' in data or 'type' in data:
-        raw_type = (data.get('plan_type') or data.get('type') or 'home').strip().lower()
-        plan.plan_type = raw_type if raw_type in ['home', 'business'] else 'home'
-    if 'data_limit' in data:
-        plan.data_limit_gb = 0 if data.get('data_limit') == 'unlimited' else int(data.get('data_limit_val', plan.data_limit_gb))
-    if 'features' in data or 'description' in data:
-        plan.description = data.get('features') or data.get('description')
-    if 'is_active' in data:
-        plan.is_active = bool(data['is_active'])
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Admin Error] Failed to update plan: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to update plan'}), 500
-    return jsonify({'success': True, 'message': 'Plan updated', 'plan': plan.to_dict()})
-
-@bp.route('/plans/<int:id>', methods=['DELETE'])
-@admin_required()
-def delete_plan(id):
-    plan = BroadbandPlan.query.get_or_404(id)
-    db.session.delete(plan)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Admin Error] Failed to delete plan: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to delete plan'}), 500
-    return jsonify({'message': 'Plan deleted'})
 
 @bp.route('/roles', methods=['GET'])
 @admin_required()
@@ -354,8 +283,11 @@ def create_user():
         phone=str(data.get('phone', '')).strip(),
         is_active=bool(data.get('is_active', True)),
         permissions=permissions,
-        portals=portals
+        portals=portals,
+        tenant_id=(str(data.get('tenant_id')).strip() if data.get('tenant_id') else None),
     )
+    if isinstance(data.get('allowed_sites'), list):
+        user.allowed_sites = data.get('allowed_sites')
     
     as_id = data.get('assigned_store_id')
     if as_id not in (None, '', 'null', 0):
@@ -425,6 +357,10 @@ def update_user(id):
         user.is_active = bool(data['is_active'])
     if 'phone' in data:
         user.phone = data['phone']
+    if 'tenant_id' in data:
+        user.tenant_id = (str(data.get('tenant_id')).strip() if data.get('tenant_id') else None)
+    if 'allowed_sites' in data and isinstance(data['allowed_sites'], list):
+        user.allowed_sites = data['allowed_sites']
     if 'assigned_store_id' in data:
         as_id = data.get('assigned_store_id')
         if as_id in (None, '', 'null', 0):
@@ -480,7 +416,7 @@ def delete_user(id):
     if current_user and current_user.id == user.id:
         return jsonify({'error': 'Cannot delete your own administrator account'}), 400
 
-    if (user.email or '').strip().lower() == 'admin@joitex.com':
+    if (user.email or '').strip().lower() in ('admin@joitex.com', 'admin@orbinms.local'):
         return jsonify({'error': 'Cannot delete default system administrator'}), 400
 
     if user.role == 'admin' and User.query.filter_by(role='admin', is_deleted=False).count() <= 1:
@@ -673,42 +609,13 @@ def admin_delete_pool(id):
         return jsonify({'error': 'Failed to delete IP pool'}), 500
     return jsonify({'success': True, 'message': 'Pool deleted'})
 
-@bp.route('/clean-demo-data', methods=['POST'])
-@admin_required()
-def admin_clean_demo_data():
-    """
-    Secure admin API endpoint to purge all seeded/demo records from the database.
-    Can be executed in production without needing direct shell/SSH access.
-    Options in JSON body:
-      - 'from_scratch': bool (default True - completely wipes dummy/test data across all modules)
-      - 'purge_stores': bool (default False - preserves stores as clean empty locations)
-      - 'dry_run': bool (default False)
-    """
-    current_user_id = get_jwt_identity()
-    user = User.query.get(current_user_id)
-    if not user or user.role != 'admin':
-        return jsonify({'error': 'Unauthorized. System Admin privilege required.'}), 403
-
-    from app.cleaner import purge_all_seeded_data
-    payload = request.json or {}
-    from_scratch = payload.get('from_scratch', True)
-    purge_stores = payload.get('purge_stores', False)
-    dry_run = payload.get('dry_run', False)
-
-    result = purge_all_seeded_data(
-        dry_run=dry_run,
-        purge_stores=purge_stores,
-        from_scratch=from_scratch
-    )
-    return jsonify(result), 200
-
 
 @bp.route('/audit-logs', methods=['GET'])
 @admin_required()
 def admin_get_audit_logs():
     """Consolidated system audit logs endpoint for Admin Portal."""
     try:
-        from app.models_inventory import AuditLog
+        from app.models import AuditLog
         from sqlalchemy import or_
 
         q = AuditLog.query
@@ -751,7 +658,7 @@ def admin_get_audit_logs():
 
 DEFAULT_SYSTEM_SETTINGS = {
     'general': {
-        'systemName': 'Joitex Fiber',
+        'systemName': 'OrbiNMS',
         'systemVersion': '2.4.0',
         'timeZone': 'IST',
         'dateFormat': 'DD/MM/YYYY',
@@ -759,26 +666,26 @@ DEFAULT_SYSTEM_SETTINGS = {
         'maintenanceMode': False
     },
     'company': {
-        'companyName': 'Joitex Fiber Pvt Ltd',
-        'companyAddress': 'Joitex Tower, Baner, Pune, Maharashtra 411045',
-        'companyPhone': '+91 98765 43210',
-        'companyEmail': 'contact@joitex.com',
-        'companyGst': '27AAAAA0000A1Z5',
-        'companyPan': 'ABCDE1234F'
+        'companyName': 'OrbiNMS Operations',
+        'companyAddress': 'NOC Operations Center',
+        'companyPhone': '+91 00000 00000',
+        'companyEmail': 'contact@orbinms.local',
+        'companyGst': '',
+        'companyPan': ''
     },
     'email': {
         'smtpHost': 'smtp.gmail.com',
         'smtpPort': 587,
         'smtpEncryption': 'tls',
-        'smtpUsername': 'notifications@joitex.com',
+        'smtpUsername': 'notifications@orbinms.local',
         'smtpPassword': '',
-        'smtpFromName': 'Joitex Fiber NOC'
+        'smtpFromName': 'OrbiNMS NOC'
     },
     'sms': {
         'smsProvider': 'twilio',
         'smsApiKey': '',
         'smsApiSecret': '',
-        'smsSenderId': 'JOITEX',
+        'smsSenderId': 'ORBINMS',
         'enableSMS': True
     },
     'whatsapp': {
@@ -817,6 +724,56 @@ DEFAULT_SYSTEM_SETTINGS = {
         'autoBackup': True,
         'backupFrequency': 'daily',
         'backupTime': '02:00'
+    },
+    'alerting': {
+        'telegramEnabled': False,
+        'telegramBotToken': '',
+        'telegramDefaultChatId': '',
+        'whatsappTwilioEnabled': False,
+        'whatsappTwilioSid': '',
+        'whatsappTwilioToken': '',
+        'whatsappTwilioFrom': 'whatsapp:+14155238886',
+        'whatsappTwilioTo': '',
+        'routing': {
+            'critical_faults': {'send': True, 'chat_id': '', 'repeat_value': 10, 'repeat_unit': 'minutes'},
+            'optical_pon': {'send': True, 'chat_id': '', 'repeat_value': 4, 'repeat_unit': 'hours'},
+            'device_health': {'send': True, 'chat_id': '', 'repeat_value': 0, 'repeat_unit': 'minutes'},
+            'everything_else': {'send': True, 'chat_id': '', 'repeat_value': 0, 'repeat_unit': 'minutes'},
+        }
+    },
+    'thresholds': {
+        'cpuHighPct': 85,
+        'memoryHighPct': 85,
+        'tempHighC': 65,
+        'rxPowerLowDbm': -27,
+        'rxPowerCriticalDbm': -30,
+        'alarmOnOnuOffline': True,
+        'powerOffSeverity': 'warning',
+        'confirmOfflinePolls': 2,
+        'alarmAdminDisabledOnus': True,
+        'notifyWhenAlarmClears': False,
+    },
+    'sso': {
+        'enabled': False,
+        'ssoApiUrl': '',
+        'requestMethod': 'POST_JSON',
+        'sendApiKeyAs': 'bearer',
+        'tokenReuse': 'reject',
+        'apiKey': '',
+    },
+    'module_colors': {
+        'primary': '#fc012e',
+        'dashboard': '#8b5cf6',
+        'olt': '#fc012e',
+        'switches': '#3b82f6',
+        'mikrotik': '#10b981',
+        'servers': '#f59e0b',
+        'leased_lines': '#f97316',
+        'ipam': '#0ea5e9',
+        'gis_map': '#16a34a',
+        'status_online': '#10b981',
+        'status_warning': '#f59e0b',
+        'status_critical': '#ef4444',
     }
 }
 
@@ -924,7 +881,7 @@ def update_settings():
             old_val = existing.get_parsed_value() if existing else None
 
             # Prevent overwriting saved secret with masked bullets or asterisks
-            if key in ('whatsappConfigId', 'whatsappApiToken', 'smtpPassword', 'smsApiKey', 'smsApiSecret') and isinstance(val, str) and ('•' in val or (val.startswith('*') and val.endswith('*'))):
+            if key in ('whatsappConfigId', 'whatsappApiToken', 'smtpPassword', 'smsApiKey', 'smsApiSecret', 'whatsappTwilioToken', 'apiKey', 'ssoApiKey') and isinstance(val, str) and ('•' in val or (val.startswith('*') and val.endswith('*'))):
                 if existing and existing.value and '•' not in str(existing.value):
                     continue
 
@@ -964,175 +921,6 @@ def update_settings():
         return jsonify({'error': 'Failed to update system settings'}), 500
 
 
-# --- Universal Corporate Letterhead Management ---
-
-@bp.route('/letterhead/settings', methods=['GET'])
-@admin_required()
-def get_letterhead_settings_route():
-    """Retrieve Universal Corporate Letterhead settings."""
-    try:
-        from app.services_letterhead import get_letterhead_config
-        cfg = get_letterhead_config()
-        return jsonify({
-            'success': True,
-            'settings': cfg
-        }), 200
-    except Exception as e:
-        logger.error(f"[Admin Error] Failed to retrieve letterhead settings: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': 'Failed to retrieve letterhead settings'}), 500
-
-
-@bp.route('/letterhead/settings', methods=['PUT', 'POST'])
-@admin_required()
-def update_letterhead_settings_route():
-    """Persist Universal Corporate Letterhead settings and synchronize statutory fields."""
-    try:
-        from app.services_letterhead import save_letterhead_config, get_letterhead_config
-        data = request.json or {}
-        user = getattr(request, 'current_user', None)
-        user_name = user.name if user else 'Administrator'
-        ip_addr = request.headers.get('X-Forwarded-For', request.remote_addr)
-
-        old_cfg = get_letterhead_config()
-        new_cfg = save_letterhead_config(data, updated_by=user_name)
-
-        log_audit(
-            user_id=user.id if user else None,
-            user_name=user_name,
-            action='UPDATE',
-            module='Letterhead',
-            record_id='letterhead_config',
-            old_val=old_cfg,
-            new_val=new_cfg,
-            ip=ip_addr
-        )
-
-        return jsonify({
-            'success': True,
-            'message': 'Universal corporate letterhead settings updated successfully',
-            'settings': new_cfg
-        }), 200
-    except Exception as e:
-        logger.error(f"[Admin Error] Failed to save letterhead settings: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': f'Failed to save letterhead settings: {str(e)}'}), 500
-
-
-@bp.route('/letterhead/reset', methods=['POST'])
-@admin_required()
-def reset_letterhead_settings_route():
-    """Reset Universal Corporate Letterhead settings to authoritative Joitex factory defaults."""
-    try:
-        from app.services_letterhead import reset_letterhead_config
-        user = getattr(request, 'current_user', None)
-        user_name = user.name if user else 'Administrator'
-        ip_addr = request.headers.get('X-Forwarded-For', request.remote_addr)
-
-        default_cfg = reset_letterhead_config(updated_by=user_name)
-
-        log_audit(
-            user_id=user.id if user else None,
-            user_name=user_name,
-            action='RESET',
-            module='Letterhead',
-            record_id='letterhead_config',
-            old_val=None,
-            new_val=default_cfg,
-            ip=ip_addr
-        )
-
-        return jsonify({
-            'success': True,
-            'message': 'Universal corporate letterhead reset to factory defaults',
-            'settings': default_cfg
-        }), 200
-    except Exception as e:
-        logger.error(f"[Admin Error] Failed to reset letterhead settings: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': 'Failed to reset letterhead settings'}), 500
-
-
-@bp.route('/letterhead/public-config', methods=['GET'])
-def get_letterhead_public_config_route():
-    """Public/Universal endpoint to retrieve active corporate letterhead for all operational portals."""
-    try:
-        from app.services_letterhead import get_letterhead_config
-        cfg = get_letterhead_config()
-        return jsonify({
-            'success': True,
-            'settings': cfg
-        }), 200
-    except Exception as e:
-        logger.error(f"[Letterhead Public API Error]: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': 'Failed to retrieve letterhead configuration'}), 500
-
-
-@bp.route('/letterhead/render-pdf', methods=['POST'])
-def render_letterhead_pdf_route():
-    """
-    Renders on-screen digital letterhead HTML into standard A4 vector PDF
-    with 100% visual parity using Playwright Chromium vector engine.
-    """
-    try:
-        data = request.get_json(silent=True) or {}
-        html_content = data.get('html') or ''
-        orientation = (data.get('orientation') or 'portrait').strip().lower()
-        title = (data.get('title') or 'Joitex_Official_Document').strip()
-
-        if not html_content or len(html_content.strip()) < 10:
-            return jsonify({'success': False, 'error': 'Document HTML content is required.'}), 400
-
-        from app.services_letterhead_pdf import render_letterhead_to_pdf
-        pdf_bytes = render_letterhead_to_pdf(html_content, orientation=orientation, title=title)
-
-        clean_title = re.sub(r'[\/\\:\*\?"<>\|]', '_', title).strip()
-        download_name = f"{clean_title}.pdf" if not clean_title.lower().endswith('.pdf') else clean_title
-
-        return send_file(
-            io.BytesIO(pdf_bytes),
-            mimetype='application/pdf',
-            as_attachment=True,
-            download_name=download_name
-        )
-    except Exception as e:
-        logger.error(f"[Letterhead Render PDF Error]: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': f'Failed to render PDF: {str(e)}'}), 500
-
-
-@bp.route('/letterhead/sample-pdf', methods=['GET'])
-def download_letterhead_sample_pdf_route():
-    """
-    Download authentic vector A4 letterhead sample PDF for any preset.
-    Strictly standard A4 size (210mm x 297mm).
-    """
-    try:
-        preset = request.args.get('preset', 'commercialProposal')
-        from app.services_quotation_pdf import generate_quotation_pdf_reportlab
-        mock_sample = {
-            'quotation_number': 'JTPL/SAMPLE/2026-27/001',
-            'customer_name': 'ENTERPRISE SAMPLE CLIENT',
-            'phone': '+91 98284 36686',
-            'email': 'client@example.com',
-            'address': 'At-ratadgaon, Post-agadgaon ahilyanagar, maharashtra, india',
-            'service_title': '1. 100 MB ILL Dedicated Enterprise Connectivity',
-            'billing_terms': 'Annual (Advance) | Payment Terms: 50% Advance on order confirmation',
-            'total_amount': 110000.0,
-            'items': [
-                {'particulars': '100 MB ILL\n1:1 Dedicated Symmetric High-Speed Enterprise Fiber Connectivity', 'amount': 110000.0},
-                {'particulars': '1x Landline Service\nCarrier-grade voice termination', 'amount': 0.0},
-                {'particulars': 'Free Static IP\nDedicated IPv4 public routing address', 'amount': 0.0}
-            ]
-        }
-        pdf_bytes, filename = generate_quotation_pdf_reportlab(mock_sample)
-        return send_file(
-            io.BytesIO(pdf_bytes),
-            mimetype='application/pdf',
-            as_attachment=True,
-            download_name='Joitex_Official_Letterhead_A4.pdf'
-        )
-    except Exception as e:
-        logger.error(f"[Admin Error] Failed to generate sample letterhead PDF: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': f'Failed to generate sample letterhead PDF: {str(e)}'}), 500
-
-
 @bp.route('/settings/test-email', methods=['POST'])
 @admin_required()
 def test_email():
@@ -1151,7 +939,7 @@ def test_email():
         smtp_user = str(data.get('smtpUsername') or data.get('smtpUser') or SystemSetting.get_value('smtpUsername', '') or '').strip()
         smtp_pass = str(data.get('smtpPassword') or data.get('smtpPass') or SystemSetting.get_value('smtpPassword', '') or '').strip()
         smtp_encryption = str(data.get('smtpEncryption') or SystemSetting.get_value('smtpEncryption', 'tls') or 'tls').strip().lower()
-        smtp_from_name = str(data.get('smtpFromName') or SystemSetting.get_value('smtpFromName', 'Joitex Fiber NOC') or 'Joitex Fiber NOC').strip()
+        smtp_from_name = str(data.get('smtpFromName') or SystemSetting.get_value('smtpFromName', 'OrbiNMS NOC') or 'OrbiNMS NOC').strip()
 
         current_user_id = get_jwt_identity()
         user = User.query.get(current_user_id) if current_user_id else None
@@ -1191,7 +979,7 @@ def test_email():
                 return jsonify({'error': "SMTP password or app password is required when an SMTP username/account is specified."}), 400
 
             from app.services_notification import send_smtp_email
-            body_content = "[JOITEX IVM - TEST EMAIL]\nSMTP email gateway connectivity test passed successfully."
+            body_content = "[ORBINMS - TEST EMAIL]\nSMTP email gateway connectivity test passed successfully."
             if custom_message:
                 body_content += f"\n\nTest Message:\n{custom_message}"
             body_content += f"\n\nTimestamp: {now_ist().strftime('%d-%m-%Y %H:%M IST')}"
@@ -1206,7 +994,7 @@ def test_email():
             }
             ok, msg = send_smtp_email(
                 to_email=test_recipient,
-                subject="[JOITEX IVM - TEST EMAIL] SMTP Gateway Connectivity Verified",
+                subject="[ORBINMS - TEST EMAIL] SMTP Gateway Connectivity Verified",
                 body_text=body_content,
                 smtp_config=smtp_config
             )
@@ -1409,14 +1197,14 @@ def test_whatsapp():
                     {
                         "type": "body",
                         "parameters": [
-                            {"type": "text", "text": "Joitex IVM Connectivity Test"},
+                            {"type": "text", "text": "OrbiNMS Connectivity Test"},
                             {"type": "text", "text": f"Gateway test passed at {now_ist().strftime('%d-%m-%Y %H:%M IST')}"}
                         ]
                     }
                 ]
 
             msg_text = custom_message or (
-                "[JOITEX IVM - TEST MESSAGE]\n"
+                "[ORBINMS - TEST MESSAGE]\n"
                 "WhatsApp Gateway connectivity test passed successfully.\n"
                 f"WABA ID: {waba_id or 'N/A'}\n"
                 f"Sender ID: {phone_id}\n"
@@ -1607,14 +1395,14 @@ def test_send_telegram():
             return jsonify({'success': False, 'error': 'Chat ID is required'}), 400
 
         text = (
-            f"<b>[TEST] Joitex Fiber IVM - Telegram Alert</b>\n"
+            f"<b>[TEST] OrbiNMS - Telegram Alert</b>\n"
             f"----------------------------------------\n"
             f"<b>Department:</b> {department}\n"
             f"<b>Status:</b> Connection Verified\n"
-            f"<b>Message:</b> {custom_message or 'This is an automated test alert from Joitex Fiber IVM.'}\n"
+            f"<b>Message:</b> {custom_message or 'This is an automated test alert from OrbiNMS.'}\n"
             f"<b>Timestamp:</b> <code>{now_ist().strftime('%d-%b-%Y %I:%M:%S %p IST')}</code>\n"
             f"----------------------------------------\n"
-            f"<i>Joitex Fiber IVM Operations Platform</i>"
+            f"<i>OrbiNMS Operations Platform</i>"
         )
         res = send_telegram_message(chat_id=chat_id, message_text=text, bot_token=bot_token)
         if res.success:
@@ -1624,6 +1412,132 @@ def test_send_telegram():
     except Exception as e:
         logger.error(f"[Admin Error] Test Telegram dispatch failed: {e}", exc_info=True)
         return jsonify({'error': f'Failed to send test message: {str(e)}'}), 500
+
+
+@bp.route('/settings/alerting/test', methods=['POST'])
+@admin_required()
+def test_alerting_group_endpoint():
+    """Send a diagnostic test alert for an alerting routing group or all enabled alerting channels."""
+    data = request.get_json(silent=True) or {}
+    group = str(data.get('group') or 'all').strip()
+    merged, _ = get_all_settings_merged()
+    alert_cfg = merged.get('alerting', {})
+    tg_enabled = bool(alert_cfg.get('telegramEnabled') or SystemSetting.get_value('telegramEnabled', False))
+    tg_token = (alert_cfg.get('telegramBotToken') or SystemSetting.get_value('telegramBotToken', '') or '').strip()
+    routing = alert_cfg.get('routing') or {}
+    group_cfg = routing.get(group, {}) if isinstance(routing, dict) else {}
+    target_chat = str(data.get('chat_id') or group_cfg.get('chat_id') or alert_cfg.get('telegramDefaultChatId') or '').strip()
+
+    if tg_enabled and tg_token and target_chat:
+        text = (
+            f"<b>[TEST ALERT] {group.upper()}</b>\n"
+            f"Diagnostic alert routed from OrbiNMS Settings."
+        )
+        res = send_telegram_message(chat_id=target_chat, message_text=text, bot_token=tg_token)
+        return jsonify({
+            'success': bool(res.success),
+            'channel': 'telegram',
+            'group': group,
+            'chat_id': target_chat,
+            'message': res.message if res.success else res.message,
+        }), (200 if res.success else 400)
+
+    return jsonify({
+        'success': False,
+        'group': group,
+        'configured': False,
+        'message': 'Telegram alerting not enabled or missing Bot Token / Default Chat ID.',
+    }), 400
+
+
+@bp.route('/settings/sso/test', methods=['POST'])
+@admin_required()
+def test_sso_api_integration():
+    """Test configured external SSO validation endpoint with an optional sample token and record SSO API Log."""
+    import time as _time
+    import requests as _req
+
+    data = request.get_json(silent=True) or {}
+    merged, _ = get_all_settings_merged()
+    sso_cfg = dict(merged.get('sso') or {})
+    sso_url = str(data.get('ssoApiUrl') or sso_cfg.get('ssoApiUrl') or '').strip()
+    method = str(data.get('requestMethod') or sso_cfg.get('requestMethod') or 'POST_JSON').strip()
+    send_as = str(data.get('sendApiKeyAs') or sso_cfg.get('sendApiKeyAs') or 'bearer').strip()
+    api_key = str(data.get('apiKey') or sso_cfg.get('apiKey') or '').strip()
+    test_token = str(data.get('token') or 'test-token-preview').strip()
+
+    if not sso_url:
+        return jsonify({'success': False, 'error': 'SSO API URL is required before running a test.'}), 400
+
+    headers = {'Accept': 'application/json'}
+    if api_key and '•' not in api_key:
+        if send_as == 'x_api_key':
+            headers['X-API-Key'] = api_key
+        else:
+            headers['Authorization'] = f"Bearer {api_key}"
+
+    t0 = _time.monotonic()
+    http_code = None
+    outcome = 'ERROR'
+    detail = ''
+    try:
+        if method == 'GET_QUERY':
+            resp = _req.get(sso_url, params={'token': test_token}, headers=headers, timeout=5.0)
+        else:
+            resp = _req.post(sso_url, json={'token': test_token}, headers=headers, timeout=5.0)
+        http_code = resp.status_code
+        outcome = 'OK' if resp.ok else 'REJECTED'
+        detail = resp.text[:240]
+    except Exception as exc:
+        outcome = 'FAILED'
+        detail = str(exc)[:240]
+
+    elapsed_ms = round((_time.monotonic() - t0) * 1000.0, 1)
+    log_audit(
+        user_id=get_jwt_identity() if str(get_jwt_identity() or '').isdigit() else None,
+        user_name='SSO Test',
+        action=outcome,
+        module='SSO_API',
+        record_id=str(http_code or '-'),
+        old_val=f"{elapsed_ms}ms",
+        new_val=detail,
+        ip=request.remote_addr,
+    )
+    db.session.commit()
+    return jsonify({
+        'success': outcome == 'OK',
+        'outcome': outcome,
+        'http_status': http_code,
+        'elapsed_ms': elapsed_ms,
+        'detail': detail,
+    }), (200 if outcome == 'OK' else 502)
+
+
+@bp.route('/settings/sso/logs', methods=['GET', 'DELETE'])
+@admin_required()
+def manage_sso_api_logs():
+    """Fetch or clear recorded SSO API integration probe & sign-in logs."""
+    if request.method == 'DELETE':
+        AuditLog.query.filter_by(module='SSO_API').delete()
+        db.session.commit()
+        return jsonify({'success': True, 'cleared': True}), 200
+
+    outcome_filter = (request.args.get('outcome') or '').strip().upper()
+    q = AuditLog.query.filter_by(module='SSO_API')
+    if outcome_filter and outcome_filter != 'ALL':
+        q = q.filter(AuditLog.action == outcome_filter)
+    rows = q.order_by(AuditLog.timestamp.desc()).limit(100).all()
+    items = [{
+        'id': r.id,
+        'time': format_iso_ist(r.timestamp),
+        'source': r.user_name or 'SSO',
+        'client_ip': r.ip_address or '-',
+        'outcome': r.action,
+        'http_status': r.record_id or '-',
+        'elapsed': r.old_value or '-',
+        'detail': r.new_value or '',
+    } for r in rows]
+    return jsonify({'success': True, 'logs': items}), 200
 
 
 # --- Notification Matrix & Policy Management ---
@@ -1976,48 +1890,9 @@ def test_notification_rule(id):
         custom_context['phone'] = test_destination_phone
         custom_context['contact_phone'] = test_destination_phone
 
-        # If testing Weekly Duty Roster or Quotation, compile data and generate real PDF
+        # Optional PDF attachment (standalone NMS)
         pdf_bytes = None
         pdf_filename = None
-        if rule.event_key == 'CC_ROSTER_DISPATCH':
-            try:
-                from app.routes.callcenter import _compile_weekly_roster_data, generate_weekly_roster_pdf
-                roster_data = _compile_weekly_roster_data()
-                pdf_bytes, pdf_filename, summary = generate_weekly_roster_pdf(roster_data)
-                custom_context['week_period'] = f"{roster_data.get('week_start')} to {roster_data.get('week_end')}"
-                custom_context['total_staff'] = str(summary.get('total_staff', 0))
-                custom_context['office_shifts'] = str(summary.get('office_shifts', 0))
-                custom_context['field_shifts'] = str(summary.get('field_shifts', 0))
-                custom_context['off_shifts'] = str(summary.get('off_shifts', 0))
-                custom_context['timestamp_ist'] = summary.get('timestamp_ist', now_ist().strftime("%d-%m-%Y %H:%M"))
-            except Exception as r_err:
-                logger.warning(f"[Admin Test Roster PDF Gen Exception] {r_err}")
-        elif rule.event_key in ('SALES_QUOTE_SHARE', 'SALES_QUOTE_SENT', 'SALES_QUOTATION_SHARE'):
-            try:
-                from app.models_sales import Quotation
-                from app.routes.sales import generate_quotation_pdf
-                quote_obj = Quotation.query.order_by(Quotation.id.desc()).first()
-                if not quote_obj:
-                    quote_obj = Quotation(
-                        quotation_number='JTPL/LL/2026-27/0007',
-                        customer_name=custom_context.get('client_name') or 'Nilesh Dudhane',
-                        service_title='Internet Leased Line & IP Services',
-                        total_amount=48500.0,
-                        quarterly_amount=145500.0,
-                        billing_terms='Quarterly (Advance)',
-                        items_json='[{"particulars": "Enterprise Dedicated Internet Leased Line (1:1 CIR)", "hsn_code": "998422", "qty": 1, "unit": "Link", "rate": 48500, "amount": 48500}]'
-                    )
-                pdf_bytes, pdf_filename = generate_quotation_pdf(quote_obj)
-                custom_context['quote_ref'] = quote_obj.quotation_number
-                custom_context['client_name'] = quote_obj.customer_name
-                custom_context['plan_speed'] = quote_obj.service_title
-                custom_context['monthly_charge'] = f"{quote_obj.total_amount:,.2f}"
-                custom_context['setup_charge'] = "0.00 (Waived)"
-                custom_context['billing_terms'] = quote_obj.billing_terms or 'Quarterly (Advance)'
-                custom_context['executive_name'] = user_name
-                custom_context['executive_phone'] = (user.phone if user else None) or '+91 92843 66862'
-            except Exception as q_err:
-                logger.warning(f"[Admin Test Notification Quotation PDF Gen Exception] {q_err}")
 
         current_user_id = get_jwt_identity()
         user = db.session.get(User, int(current_user_id)) if current_user_id else None
@@ -2168,50 +2043,14 @@ def manual_notification_dispatch():
                 from app.services_notification import send_smtp_email, generate_email_html
                 att_bytes = None
                 att_filename = None
-                quote_obj = None
 
-                # If sharing a quotation, attach the official ReportLab PDF
-                if event_key in ('SALES_QUOTE_SHARE', 'SALES_QUOTATION_SHARE', 'QUOTE_SHARE') or (reference_id and any(term in str(reference_id).upper() for term in ('JTPL', 'QUO', 'QT'))):
-                    try:
-                        from app.models_sales import Quotation
-                        if reference_id:
-                            quote_obj = Quotation.query.filter_by(quotation_number=str(reference_id).strip()).first()
-                            if not quote_obj and str(reference_id).isdigit():
-                                quote_obj = db.session.get(Quotation, int(reference_id))
-                        if quote_obj:
-                            from app.routes.sales import generate_quotation_pdf
-                            att_bytes, att_filename = generate_quotation_pdf(quote_obj)
-                    except Exception as q_err:
-                        logger.warning(f"[Manual Dispatch Email] Could not attach quotation PDF: {q_err}")
-                elif event_key in ('CC_ROSTER_DISPATCH', 'ROSTER_DISPATCH') or (reference_id and 'ROSTER' in str(reference_id).upper()):
-                    try:
-                        from app.routes.callcenter import _compile_weekly_roster_data, generate_weekly_roster_pdf
-                        raw_date = None
-                        if reference_id and '-' in str(reference_id):
-                            parts = str(reference_id).split('-', 1)
-                            if len(parts) > 1 and len(parts[1]) >= 8:
-                                raw_date = parts[1]
-                        roster_data = _compile_weekly_roster_data(raw_date=raw_date)
-                        att_bytes, att_filename, _ = generate_weekly_roster_pdf(roster_data)
-                    except Exception as rst_err:
-                        logger.warning(f"[Manual Dispatch Email] Could not attach roster PDF: {rst_err}")
-
-                final_subject = subject
-                if not final_subject:
-                    if quote_obj:
-                        final_subject = f"Official Quotation - Joitex Telecom Pvt Ltd ({quote_obj.quotation_number})"
-                    elif reference_id and event_key in ('SALES_QUOTE_SHARE', 'SALES_QUOTATION_SHARE'):
-                        final_subject = f"Official Quotation - Joitex Telecom Pvt Ltd ({reference_id})"
-                    elif event_key in ('CC_ROSTER_DISPATCH', 'ROSTER_DISPATCH'):
-                        final_subject = f"Weekly Operational Duty Roster - Joitex Fiber IVM ({reference_id or 'Schedule'})"
-                    else:
-                        final_subject = f"Notification: {event_key}"
+                final_subject = subject or f"Notification: {event_key}"
 
                 html_content = generate_email_html(
                     final_subject,
                     message_body,
                     event_key,
-                    {'reference_id': (quote_obj.quotation_number if quote_obj else reference_id), 'client_name': (quote_obj.customer_name if quote_obj else '')}
+                    {'reference_id': reference_id, 'client_name': ''}
                 )
 
                 em_ok, em_msg = send_smtp_email(
@@ -2227,18 +2066,6 @@ def manual_notification_dispatch():
                     gateway_err = em_msg
                 else:
                     status = 'SENT'
-                    if quote_obj:
-                        quote_obj.status = 'sent'
-                        if quote_obj.lead_id:
-                            from app.models import Lead
-                            lead_obj = db.session.get(Lead, quote_obj.lead_id)
-                            if lead_obj and lead_obj.status != 'converted':
-                                lead_obj.status = 'quoted'
-                        try:
-                            db.session.commit()
-                        except Exception as db_err:
-                            db.session.rollback()
-                            logger.warning(f"[Manual Dispatch Email] DB commit error: {db_err}")
 
         from app.services_notification import record_manual_share_activity
         log_entry = record_manual_share_activity(
@@ -2287,8 +2114,8 @@ def whatsapp_dlr_webhook():
         token = request.args.get('hub.verify_token')
         challenge = request.args.get('hub.challenge')
 
-        configured_verify_token = SystemSetting.get_value("whatsappWebhookVerifyToken", "joitex_secure_webhook_token") or "joitex_secure_webhook_token"
-        if mode == 'subscribe' and token and (token == configured_verify_token or token == "joitex_secure_webhook_token"):
+        configured_verify_token = SystemSetting.get_value("whatsappWebhookVerifyToken", "orbinms_secure_webhook_token") or "orbinms_secure_webhook_token"
+        if mode == 'subscribe' and token and (token == configured_verify_token or token == "orbinms_secure_webhook_token"):
             logger.info("[WhatsApp Webhook] Hub verification successful.")
             return str(challenge), 200
         elif challenge:
@@ -2638,1148 +2465,4 @@ def delete_database_backup(filename):
 
 
 
-
-# =========================================================================
-# ADMIN INDIVIDUAL PASSWORD VAULT & MULTI-FACTOR SECURITY MODULE
-# =========================================================================
-import base64
-from app.models import AdminVaultItem, AdminVault2FA, AdminVaultHistory
-from app.models_inventory import AuditLog
-from app.services_vault import (
-    ensure_vault_schema,
-    encrypt_vault_password,
-    decrypt_vault_password,
-    encrypt_vault_config,
-    decrypt_vault_config,
-    generate_and_send_vault_otp,
-    verify_vault_otp,
-    setup_vault_totp,
-    enable_vault_totp,
-    disable_vault_totp,
-    verify_vault_totp,
-    generate_recovery_codes,
-    verify_recovery_code,
-    set_vault_master_password,
-    verify_vault_master_password,
-    update_vault_settings,
-    detect_credential_anomalies,
-    validate_vault_session,
-    get_vault_session_status,
-    revoke_vault_session
-)
-
-
-def check_admin_vault_access(user, required_action='read'):
-    """
-    Strictly restrict password vault to authenticated Admin users.
-    Supports granular RBAC:
-    - 'read': general access / listing / stats / audit
-    - 'write': create / update / delete / restore / attach config
-    - 'reveal': decrypt password / download sensitive config
-    """
-    if not user or not getattr(user, 'is_active', True):
-        return False
-    user_role = (user.role or '').lower().strip()
-    is_super = user_role in ['admin', 'system admin', 'administrator'] or 'admin' in (user.portals or []) or has_permission(user, 'all')
-
-    if is_super:
-        return True
-
-    if required_action == 'read':
-        return bool(has_permission(user, 'admin:vault:read') or has_permission(user, 'admin:read') or has_permission(user, 'admin'))
-    elif required_action == 'write':
-        return bool(has_permission(user, 'admin:vault:write') or has_permission(user, 'admin'))
-    elif required_action == 'reveal':
-        return bool(has_permission(user, 'admin:vault:reveal') or has_permission(user, 'admin'))
-    return False
-
-
-@bp.route('/vault/stats', methods=['GET'])
-@jwt_required()
-def get_vault_stats():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    session_status = get_vault_session_status(user.id, vault_token)
-
-    now_utc = datetime.utcnow()
-    q = AdminVaultItem.query.filter_by(user_id=user.id, is_deleted=False)
-    total = q.count()
-    network_count = q.filter_by(category='NETWORK').count()
-    server_count = q.filter_by(category='SERVERS').count()
-    portal_count = q.filter_by(category='PORTALS').count()
-    api_key_count = q.filter_by(category='API_KEYS').count()
-    favorite_count = q.filter_by(is_favorite=True).count()
-
-    # Expiry calculations
-    expired_count = q.filter(AdminVaultItem.expires_at != None, AdminVaultItem.expires_at < now_utc).count()
-    expiring_soon_count = q.filter(
-        AdminVaultItem.expires_at != None,
-        AdminVaultItem.expires_at >= now_utc,
-        AdminVaultItem.expires_at <= now_utc + timedelta(days=14)
-    ).count()
-
-    # Distinct folders
-    distinct_folders = db.session.query(AdminVaultItem.folder).filter_by(user_id=user.id, is_deleted=False).distinct().all()
-    folder_list = sorted(list(set([f[0] for f in distinct_folders if f[0]] + ['General'])))
-
-    # Permissions
-    can_write = check_admin_vault_access(user, 'write')
-    can_reveal = check_admin_vault_access(user, 'reveal')
-
-    return jsonify({
-        'total': total,
-        'network': network_count,
-        'servers': server_count,
-        'portals': portal_count,
-        'api_keys': api_key_count,
-        'favorites': favorite_count,
-        'expired': expired_count,
-        'expiring_soon': expiring_soon_count,
-        'folders': folder_list,
-        'can_write': can_write,
-        'can_reveal': can_reveal,
-        'session': session_status
-    })
-
-
-@bp.route('/vault/entries', methods=['GET'])
-@jwt_required()
-def get_vault_entries():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    category = request.args.get('category', '').strip().upper()
-    folder = request.args.get('folder', '').strip()
-    status_filter = request.args.get('status', '').strip().lower()
-    search = request.args.get('search', '').strip().lower()
-    is_fav = request.args.get('favorite', '').strip().lower()
-
-    query = AdminVaultItem.query.filter_by(user_id=user.id, is_deleted=False)
-
-    if category and category != 'ALL':
-        query = query.filter_by(category=category)
-
-    if folder and folder != 'ALL':
-        query = query.filter_by(folder=folder)
-
-    now_utc = datetime.utcnow()
-    if status_filter == 'expired':
-        query = query.filter(AdminVaultItem.expires_at != None, AdminVaultItem.expires_at < now_utc)
-    elif status_filter == 'expiring':
-        query = query.filter(
-            AdminVaultItem.expires_at != None,
-            AdminVaultItem.expires_at >= now_utc,
-            AdminVaultItem.expires_at <= now_utc + timedelta(days=14)
-        )
-    elif status_filter == 'active':
-        query = query.filter(db.or_(AdminVaultItem.expires_at == None, AdminVaultItem.expires_at > now_utc + timedelta(days=14)))
-
-    if is_fav in ['true', '1']:
-        query = query.filter_by(is_favorite=True)
-
-    if search:
-        query = query.filter(db.or_(
-            func.lower(AdminVaultItem.title).contains(search),
-            func.lower(AdminVaultItem.username).contains(search),
-            func.lower(AdminVaultItem.url).contains(search),
-            func.lower(AdminVaultItem.notes).contains(search),
-            func.lower(AdminVaultItem.folder).contains(search),
-            func.lower(AdminVaultItem.tags).contains(search)
-        ))
-
-    import math
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 50, type=int)
-    if per_page > 200:
-        per_page = 200
-    if per_page < 1:
-        per_page = 50
-
-    total_count = query.count()
-    items = query.order_by(AdminVaultItem.is_favorite.desc(), AdminVaultItem.updated_at.desc()) \
-                 .offset((page - 1) * per_page) \
-                 .limit(per_page) \
-                 .all()
-
-    total_pages = max(1, math.ceil(total_count / per_page))
-
-    return jsonify({
-        'entries': [item.to_dict(include_password=False) for item in items],
-        'pagination': {
-            'page': page,
-            'per_page': per_page,
-            'total': total_count,
-            'total_pages': total_pages,
-            'has_next': page < total_pages,
-            'has_prev': page > 1
-        }
-    })
-
-
-@bp.route('/vault/entries', methods=['POST'])
-@jwt_required()
-def create_vault_entry():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'write'):
-        return jsonify({'error': 'Permission denied: Read-only vault access.'}), 403
-
-    data = request.get_json() or {}
-    title = str(data.get('title', '')).strip()
-    password = str(data.get('password', '')).strip()
-
-    if not title:
-        return jsonify({'error': 'Credential title is required'}), 400
-    if not password:
-        return jsonify({'error': 'Password is required'}), 400
-
-    category = str(data.get('category', 'GENERAL')).strip().upper() or 'GENERAL'
-    folder = str(data.get('folder', 'General')).strip() or 'General'
-    tags = str(data.get('tags', '')).strip()
-    username = str(data.get('username', '')).strip()
-    url = str(data.get('url', '')).strip()
-    if url and not re.match(r'^https?://', url, re.IGNORECASE):
-        return jsonify({'error': 'Invalid target URL. Only HTTP and HTTPS protocols are permitted.'}), 400
-    notes = str(data.get('notes', '')).strip()
-    is_favorite = bool(data.get('is_favorite', False))
-
-    expires_at = None
-    if data.get('expires_at'):
-        try:
-            expires_at = datetime.strptime(str(data['expires_at'])[:10], '%Y-%m-%d')
-        except Exception:
-            pass
-
-    # Attachment handling
-    config_filename = str(data.get('config_filename', '')).strip() or None
-    config_base64 = data.get('config_base64')
-    encrypted_config = None
-    config_filesize = 0
-    if config_filename and config_base64:
-        try:
-            raw_bytes = base64.b64decode(config_base64)
-            if len(raw_bytes) > 1024 * 1024:
-                return jsonify({'error': 'Attached configuration file must not exceed 1MB.'}), 400
-            encrypted_config = encrypt_vault_config(raw_bytes)
-            config_filesize = len(raw_bytes)
-        except Exception as e:
-            return jsonify({'error': f'Failed to process file attachment: {e}'}), 400
-
-    encrypted_pw = encrypt_vault_password(password)
-
-    # Anomaly / Duplication Detection
-    anomalies = detect_credential_anomalies(
-        user_id=user.id,
-        title=title,
-        username=username,
-        url=url,
-        plaintext_password=password
-    )
-
-    entry = AdminVaultItem(
-        user_id=user.id,
-        title=title,
-        category=category,
-        folder=folder,
-        tags=tags,
-        username=username,
-        encrypted_password=encrypted_pw,
-        url=url,
-        notes=notes,
-        is_favorite=is_favorite,
-        expires_at=expires_at,
-        config_filename=config_filename,
-        config_filesize=config_filesize,
-        encrypted_config=encrypted_config,
-        created_by_name=user.name or user.email or 'System Admin',
-        last_modified_by_name=user.name or user.email or 'System Admin',
-        created_at=datetime.utcnow(),
-        updated_at=datetime.utcnow()
-    )
-    db.session.add(entry)
-    db.session.flush()
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_ENTRY_CREATE',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        new_val=f"{entry.title} ({entry.category} / {entry.folder})",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-
-    return jsonify({
-        'success': True,
-        'message': 'Credential successfully encrypted and stored in vault.',
-        'entry': entry.to_dict(include_password=False),
-        'warnings': anomalies
-    }), 201
-
-
-@bp.route('/vault/2fa/send-otp', methods=['POST'])
-@jwt_required()
-def send_vault_2fa_otp():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    success, msg, details = generate_and_send_vault_otp(user)
-    if not success:
-        status_code = 429 if ('wait' in msg.lower() or 'locked' in msg.lower()) else 400
-        return jsonify({'error': msg, 'details': details}), status_code
-
-    return jsonify({
-        'success': True,
-        'message': msg,
-        'email_masked': details.get('email_masked'),
-        'target_email': details.get('target_email'),
-        'email_sent': details.get('email_sent', True),
-        'expires_in': details.get('expires_in', 600)
-    })
-
-
-@bp.route('/vault/2fa/verify-otp', methods=['POST'])
-@jwt_required()
-def verify_vault_2fa_otp():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    data = request.get_json() or {}
-    otp = str(data.get('otp', '')).strip()
-
-    success, msg, details = verify_vault_otp(user.id, otp)
-    if not success:
-        log_audit(
-            user_id=user.id,
-            user_name=user.name or 'Administrator',
-            action='VAULT_2FA_FAILED',
-            module='Vault',
-            record_id=f"USER-{user.id}",
-            new_val=f"Failed Email OTP attempt: {msg}",
-            ip=request.remote_addr
-        )
-        status_code = 429 if details.get('locked') else 400
-        return jsonify({'error': msg, 'details': details}), status_code
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_2FA_VERIFY',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Vault unlocked via Email 2FA OTP',
-        ip=request.remote_addr
-    )
-
-    return jsonify({
-        'success': True,
-        'message': msg,
-        'vault_token': details.get('vault_token'),
-        'expires_in': details.get('expires_in', 900)
-    })
-
-
-@bp.route('/vault/2fa/totp/setup', methods=['POST'])
-@jwt_required()
-def setup_vault_totp_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    success, msg, details = setup_vault_totp(user)
-    return jsonify({
-        'success': success,
-        'message': msg,
-        'secret': details.get('secret'),
-        'qr_code': details.get('qr_code'),
-        'provisioning_uri': details.get('provisioning_uri')
-    })
-
-
-@bp.route('/vault/2fa/totp/enable', methods=['POST'])
-@jwt_required()
-def enable_vault_totp_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    data = request.get_json() or {}
-    code = str(data.get('code', '')).strip()
-
-    success, msg = enable_vault_totp(user.id, code)
-    if not success:
-        return jsonify({'error': msg}), 400
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_TOTP_ENABLED',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Configured and enabled Authenticator App (TOTP)',
-        ip=request.remote_addr
-    )
-    return jsonify({'success': True, 'message': msg})
-
-
-@bp.route('/vault/2fa/totp/disable', methods=['POST'])
-@jwt_required()
-def disable_vault_totp_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({'error': '2FA verification required to modify security settings.', 'requires_2fa': True}), 403
-
-    success, msg = disable_vault_totp(user.id)
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_TOTP_DISABLED',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Disabled Authenticator App (TOTP)',
-        ip=request.remote_addr
-    )
-    return jsonify({'success': True, 'message': msg})
-
-
-@bp.route('/vault/2fa/totp/verify', methods=['POST'])
-@jwt_required()
-def verify_vault_totp_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    data = request.get_json() or {}
-    code = str(data.get('code', '')).strip()
-
-    success, msg, details = verify_vault_totp(user.id, code)
-    if not success:
-        log_audit(
-            user_id=user.id,
-            user_name=user.name or 'Administrator',
-            action='VAULT_2FA_FAILED',
-            module='Vault',
-            record_id=f"USER-{user.id}",
-            new_val=f"Failed TOTP attempt: {msg}",
-            ip=request.remote_addr
-        )
-        status_code = 429 if details.get('locked') else 400
-        return jsonify({'error': msg, 'details': details}), status_code
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_TOTP_VERIFY',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Vault unlocked via Authenticator App (TOTP)',
-        ip=request.remote_addr
-    )
-
-    return jsonify({
-        'success': True,
-        'message': msg,
-        'vault_token': details.get('vault_token'),
-        'expires_in': details.get('expires_in', 900)
-    })
-
-
-@bp.route('/vault/2fa/recovery-codes/generate', methods=['POST'])
-@jwt_required()
-def generate_recovery_codes_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({'error': '2FA verification required to generate recovery codes.', 'requires_2fa': True}), 403
-
-    success, msg, codes = generate_recovery_codes(user.id)
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_RECOVERY_CODES_GENERATED',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Generated 5 new single-use emergency recovery codes',
-        ip=request.remote_addr
-    )
-    return jsonify({
-        'success': True,
-        'message': msg,
-        'recovery_codes': codes
-    })
-
-
-@bp.route('/vault/2fa/recovery-codes/verify', methods=['POST'])
-@jwt_required()
-def verify_recovery_code_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    data = request.get_json() or {}
-    code = str(data.get('code', '')).strip()
-
-    success, msg, details = verify_recovery_code(user.id, code)
-    if not success:
-        log_audit(
-            user_id=user.id,
-            user_name=user.name or 'Administrator',
-            action='VAULT_2FA_FAILED',
-            module='Vault',
-            record_id=f"USER-{user.id}",
-            new_val=f"Failed Recovery Code attempt: {msg}",
-            ip=request.remote_addr
-        )
-        status_code = 429 if details.get('locked') else 400
-        return jsonify({'error': msg, 'details': details}), status_code
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_RECOVERY_CODE_VERIFY',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val=f"Vault unlocked via single-use Emergency Recovery Code ({details.get('remaining_recovery_codes')} remaining)",
-        ip=request.remote_addr
-    )
-
-    return jsonify({
-        'success': True,
-        'message': msg,
-        'vault_token': details.get('vault_token'),
-        'expires_in': details.get('expires_in', 900),
-        'remaining_recovery_codes': details.get('remaining_recovery_codes')
-    })
-
-
-@bp.route('/vault/master-password/set', methods=['POST'])
-@jwt_required()
-def set_master_password_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'write'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({'error': '2FA verification required to set master password.', 'requires_2fa': True}), 403
-
-    data = request.get_json() or {}
-    new_pw = str(data.get('master_password', '')).strip()
-
-    success, msg = set_vault_master_password(user.id, new_pw)
-    if not success:
-        return jsonify({'error': msg}), 400
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_MASTER_PASSWORD_SET',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Set dedicated Vault Master Password',
-        ip=request.remote_addr
-    )
-    return jsonify({'success': True, 'message': msg})
-
-
-@bp.route('/vault/master-password/verify', methods=['POST'])
-@jwt_required()
-def verify_master_password_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    data = request.get_json() or {}
-    pw = str(data.get('password', '')).strip()
-
-    success, msg, details = verify_vault_master_password(user, pw)
-    if not success:
-        log_audit(
-            user_id=user.id,
-            user_name=user.name or 'Administrator',
-            action='VAULT_2FA_FAILED',
-            module='Vault',
-            record_id=f"USER-{user.id}",
-            new_val=f"Failed Master Password attempt: {msg}",
-            ip=request.remote_addr
-        )
-        status_code = 429 if details.get('locked') else 400
-        return jsonify({'error': msg, 'details': details}), status_code
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_MASTER_PASSWORD_VERIFY',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Vault unlocked via Master Password',
-        ip=request.remote_addr
-    )
-
-    return jsonify({
-        'success': True,
-        'message': msg,
-        'vault_token': details.get('vault_token'),
-        'expires_in': details.get('expires_in', 900)
-    })
-
-
-@bp.route('/vault/settings', methods=['PUT'])
-@jwt_required()
-def update_vault_settings_endpoint():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    data = request.get_json() or {}
-    auto_lock_mins = data.get('auto_lock_minutes', 15)
-    try:
-        auto_lock_mins = int(auto_lock_mins)
-    except Exception:
-        auto_lock_mins = 15
-
-    success, msg, details = update_vault_settings(user.id, auto_lock_mins)
-    if not success:
-        return jsonify({'error': msg}), 400
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_SETTINGS_UPDATE',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val=f"Configured auto-lock timeout to {auto_lock_mins} minutes",
-        ip=request.remote_addr
-    )
-    return jsonify({'success': True, 'message': msg, 'settings': details})
-
-
-@bp.route('/vault/2fa/status', methods=['GET'])
-@jwt_required()
-def check_vault_2fa_status():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    status = get_vault_session_status(user.id, vault_token)
-    return jsonify(status)
-
-
-@bp.route('/vault/lock', methods=['POST'])
-@jwt_required()
-def lock_vault():
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    revoke_vault_session(user.id)
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_LOCKED',
-        module='Vault',
-        record_id=f"USER-{user.id}",
-        new_val='Vault locked manually',
-        ip=request.remote_addr
-    )
-    return jsonify({
-        'success': True,
-        'message': 'Password vault is now locked.'
-    })
-
-
-@bp.route('/vault/entries/<int:id>/reveal', methods=['GET', 'POST'])
-@jwt_required()
-def reveal_vault_credential(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'reveal'):
-        return jsonify({'error': 'Permission denied: Password reveal requires authorization.'}), 403
-
-    data = request.get_json(silent=True) or {}
-    vault_token = request.headers.get('X-Vault-Token') or data.get('vault_token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({
-            'error': '2FA verification required to view credentials. Please verify via Email OTP, Authenticator app, or Recovery Code.',
-            'requires_2fa': True
-        }), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    decrypted_pw = decrypt_vault_password(entry.encrypted_password)
-
-    entry.last_accessed_at = datetime.utcnow()
-    entry.last_accessed_by_name = user.name or user.email or 'System Admin'
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_REVEAL_PASSWORD',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        new_val=f"Revealed credentials for {entry.title}",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-
-    return jsonify({
-        'success': True,
-        'entry': entry.to_dict(include_password=True, decrypted_password=decrypted_pw)
-    })
-
-
-@bp.route('/vault/entries/<int:id>/copy-log', methods=['POST'])
-@jwt_required()
-def log_vault_copy_action(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'reveal'):
-        return jsonify({'error': 'Permission denied'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({'error': 'Active 2FA session required'}), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    entry.last_accessed_at = datetime.utcnow()
-    entry.last_accessed_by_name = user.name or user.email or 'System Admin'
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_COPY_PASSWORD',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        new_val=f"Copied password for {entry.title} to clipboard",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-    return jsonify({'success': True})
-
-
-@bp.route('/vault/entries/<int:id>/download-config', methods=['GET'])
-@jwt_required()
-def download_vault_config_file(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'reveal'):
-        return jsonify({'error': 'Permission denied: Config file download requires authorization.'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({'error': '2FA verification required to download attachments.', 'requires_2fa': True}), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry or not entry.encrypted_config or not entry.config_filename:
-        return jsonify({'error': 'No configuration file attached to this credential.'}), 404
-
-    try:
-        raw_bytes = decrypt_vault_config(entry.encrypted_config)
-    except Exception as e:
-        return jsonify({'error': f'Failed to decrypt attached file: {e}'}), 500
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_CONFIG_DOWNLOAD',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        new_val=f"Downloaded configuration attachment {entry.config_filename} for {entry.title}",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-
-    from flask import Response
-    return Response(
-        raw_bytes,
-        mimetype="application/octet-stream",
-        headers={"Content-Disposition": f"attachment;filename={entry.config_filename}"}
-    )
-
-
-@bp.route('/vault/entries/<int:id>/audit', methods=['GET'])
-@jwt_required()
-def get_vault_item_audit_trail(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    logs = AuditLog.query.filter(
-        AuditLog.module == 'Vault',
-        db.or_(
-            AuditLog.record_id == f"VAULT-{entry.id}",
-            AuditLog.record_id.like(f"VAULT-HIST-%")
-        )
-    ).order_by(AuditLog.id.desc()).limit(50).all()
-
-    audit_records = []
-    for l in logs:
-        audit_records.append({
-            'id': l.id,
-            'action': l.action,
-            'user_name': l.user_name or 'System Admin',
-            'user_id': l.user_id,
-            'details': l.new_value or l.old_value or '',
-            'ip_address': getattr(l, 'ip_address', None) or getattr(l, 'ip', None) or 'Unknown',
-            'timestamp': format_iso_ist(l.timestamp) if hasattr(l, 'timestamp') and l.timestamp else None
-        })
-
-    return jsonify({
-        'entry_id': entry.id,
-        'title': entry.title,
-        'category': entry.category,
-        'folder': entry.folder,
-        'username': entry.username,
-        'created_at': format_iso_ist(entry.created_at),
-        'updated_at': format_iso_ist(entry.updated_at),
-        'last_accessed_at': format_iso_ist(entry.last_accessed_at) if entry.last_accessed_at else None,
-        'created_by_name': getattr(entry, 'created_by_name', None) or (entry.user.name if entry.user else 'System Admin'),
-        'last_modified_by_name': getattr(entry, 'last_modified_by_name', None) or (entry.user.name if entry.user else 'System Admin'),
-        'last_accessed_by_name': getattr(entry, 'last_accessed_by_name', None) or ((entry.user.name if entry.user else 'System Admin') if entry.last_accessed_at else None),
-        'audit_trail': audit_records
-    })
-
-
-@bp.route('/vault/entries/<int:id>', methods=['PUT'])
-@jwt_required()
-def update_vault_credential(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'write'):
-        return jsonify({'error': 'Permission denied: Read-only vault access.'}), 403
-
-    data = request.get_json() or {}
-
-    vault_token = request.headers.get('X-Vault-Token') or data.get('vault_token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({
-            'error': '2FA verification required to edit credentials. Please verify via Email OTP, Authenticator app, or Recovery Code.',
-            'requires_2fa': True
-        }), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    if 'title' in data and str(data['title']).strip():
-        entry.title = str(data['title']).strip()
-    if 'category' in data:
-        entry.category = str(data['category']).strip().upper() or 'GENERAL'
-    if 'folder' in data:
-        entry.folder = str(data['folder']).strip() or 'General'
-    if 'tags' in data:
-        entry.tags = str(data['tags']).strip()
-    if 'username' in data:
-        entry.username = str(data['username']).strip()
-    if 'url' in data:
-        url_val = str(data['url']).strip()
-        if url_val and not re.match(r'^https?://', url_val, re.IGNORECASE):
-            return jsonify({'error': 'Invalid target URL. Only HTTP and HTTPS protocols are permitted.'}), 400
-        entry.url = url_val
-    if 'notes' in data:
-        entry.notes = str(data['notes']).strip()
-    if 'is_favorite' in data:
-        entry.is_favorite = bool(data['is_favorite'])
-    if 'expires_at' in data:
-        if data['expires_at']:
-            try:
-                entry.expires_at = datetime.strptime(str(data['expires_at'])[:10], '%Y-%m-%d')
-            except Exception:
-                pass
-        else:
-            entry.expires_at = None
-
-    # Handle attachments
-    if data.get('remove_config'):
-        entry.config_filename = None
-        entry.config_filesize = 0
-        entry.encrypted_config = None
-    elif data.get('config_filename') and data.get('config_base64'):
-        try:
-            raw_bytes = base64.b64decode(data['config_base64'])
-            if len(raw_bytes) > 1024 * 1024:
-                return jsonify({'error': 'Attached configuration file must not exceed 1MB.'}), 400
-            entry.encrypted_config = encrypt_vault_config(raw_bytes)
-            entry.config_filename = str(data['config_filename']).strip()
-            entry.config_filesize = len(raw_bytes)
-        except Exception as e:
-            return jsonify({'error': f'Failed to process file attachment: {e}'}), 400
-
-    new_plain = None
-    if 'password' in data and str(data['password']).strip():
-        new_plain = str(data['password']).strip()
-        current_enc = entry.encrypted_password
-        if current_enc:
-            hist_count = AdminVaultHistory.query.filter_by(vault_item_id=entry.id).count()
-            history_rec = AdminVaultHistory(
-                vault_item_id=entry.id,
-                encrypted_password=current_enc,
-                version=hist_count + 1,
-                changed_by_user_id=user.id,
-                notes=f"Archived before rotation on {today_ist()}"
-            )
-            db.session.add(history_rec)
-
-            if hist_count >= 10:
-                oldest = AdminVaultHistory.query.filter_by(vault_item_id=entry.id).order_by(AdminVaultHistory.id.asc()).first()
-                if oldest:
-                    db.session.delete(oldest)
-
-        entry.encrypted_password = encrypt_vault_password(new_plain)
-
-    entry.updated_at = datetime.utcnow()
-    entry.last_modified_by_name = user.name or user.email or 'System Admin'
-
-    # Anomaly / Duplication Detection
-    anomalies = detect_credential_anomalies(
-        user_id=user.id,
-        title=entry.title,
-        username=entry.username,
-        url=entry.url,
-        plaintext_password=new_plain or "",
-        exclude_id=entry.id
-    )
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_ENTRY_UPDATE',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        new_val=f"Updated credential {entry.title} ({entry.folder})",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-
-    return jsonify({
-        'success': True,
-        'message': 'Credential updated successfully in vault.',
-        'entry': entry.to_dict(include_password=False),
-        'warnings': anomalies
-    })
-
-
-@bp.route('/vault/entries/<int:id>', methods=['DELETE'])
-@jwt_required()
-def delete_vault_credential(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'write'):
-        return jsonify({'error': 'Permission denied: Read-only vault access.'}), 403
-
-    data = request.get_json(silent=True) or {}
-    vault_token = request.headers.get('X-Vault-Token') or data.get('vault_token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({
-            'error': '2FA verification required to delete credentials. Please verify via Email OTP, Authenticator app, or Recovery Code.',
-            'requires_2fa': True
-        }), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    credential_title = entry.title
-    entry.soft_delete()
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_ENTRY_DELETE',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        old_val=f"Title: {credential_title}, Username: {entry.username}, Host: {entry.url}",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-
-    return jsonify({
-        'success': True,
-        'message': f"Credential {credential_title} deleted from vault."
-    })
-
-
-@bp.route('/vault/entries/<int:id>/toggle-favorite', methods=['POST'])
-@jwt_required()
-def toggle_vault_credential_favorite(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'write'):
-        return jsonify({'error': 'Permission denied: Read-only vault access.'}), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    entry.is_favorite = not bool(entry.is_favorite)
-    entry.updated_at = datetime.utcnow()
-    db.session.commit()
-
-    return jsonify({
-        'success': True,
-        'id': entry.id,
-        'is_favorite': entry.is_favorite
-    })
-
-
-@bp.route('/vault/entries/<int:id>/history', methods=['GET'])
-@jwt_required()
-def get_vault_entry_history(id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'read'):
-        return jsonify({'error': 'Admin vault access restricted'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({
-            'error': '2FA verification required to view revision history. Please verify via Email OTP, Authenticator app, or Recovery Code.',
-            'requires_2fa': True
-        }), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    revisions = AdminVaultHistory.query.filter_by(vault_item_id=entry.id).order_by(AdminVaultHistory.version.desc()).all()
-    return jsonify({
-        'entry_id': entry.id,
-        'title': entry.title,
-        'history': [r.to_dict() for r in revisions]
-    })
-
-
-@bp.route('/vault/entries/<int:id>/history/<int:hist_id>/reveal', methods=['GET'])
-@jwt_required()
-def reveal_vault_history_password(id, hist_id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'reveal'):
-        return jsonify({'error': 'Permission denied: Historical password reveal requires authorization.'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({
-            'error': '2FA verification required to view historical password. Please verify via Email OTP, Authenticator app, or Recovery Code.',
-            'requires_2fa': True
-        }), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    hist = AdminVaultHistory.query.filter_by(id=hist_id, vault_item_id=entry.id).first()
-    if not hist:
-        return jsonify({'error': 'Revision record not found'}), 404
-
-    decrypted_pw = decrypt_vault_password(hist.encrypted_password)
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_HISTORY_REVEAL',
-        module='Vault',
-        record_id=f"VAULT-HIST-{hist.id}",
-        new_val=f"Revealed historical password revision #{hist.version} for {entry.title}",
-        ip=request.remote_addr
-    )
-
-    return jsonify({
-        'success': True,
-        'version': hist.version,
-        'password': decrypted_pw,
-        'created_at': format_iso_ist(hist.created_at) if hist.created_at else None
-    })
-
-
-@bp.route('/vault/entries/<int:id>/history/<int:hist_id>/restore', methods=['POST'])
-@jwt_required()
-def restore_vault_history_password(id, hist_id):
-    ensure_vault_schema()
-    user = get_current_authenticated_user()
-    if not check_admin_vault_access(user, 'write'):
-        return jsonify({'error': 'Permission denied: Read-only vault access.'}), 403
-
-    vault_token = request.headers.get('X-Vault-Token')
-    if not validate_vault_session(user.id, vault_token):
-        return jsonify({
-            'error': '2FA verification required to restore historical password. Please verify via Email OTP, Authenticator app, or Recovery Code.',
-            'requires_2fa': True
-        }), 403
-
-    entry = AdminVaultItem.query.filter_by(id=id, user_id=user.id, is_deleted=False).first()
-    if not entry:
-        return jsonify({'error': 'Credential record not found'}), 404
-
-    hist = AdminVaultHistory.query.filter_by(id=hist_id, vault_item_id=entry.id).first()
-    if not hist:
-        return jsonify({'error': 'Revision record not found'}), 404
-
-    current_enc = entry.encrypted_password
-    hist_count = AdminVaultHistory.query.filter_by(vault_item_id=entry.id).count()
-    if current_enc:
-        archived = AdminVaultHistory(
-            vault_item_id=entry.id,
-            encrypted_password=current_enc,
-            version=hist_count + 1,
-            changed_by_user_id=user.id,
-            notes=f"Archived before rollback to revision #{hist.version} on {today_ist()}"
-        )
-        db.session.add(archived)
-
-    entry.encrypted_password = hist.encrypted_password
-    entry.updated_at = datetime.utcnow()
-
-    log_audit(
-        user_id=user.id,
-        user_name=user.name or 'Administrator',
-        action='VAULT_HISTORY_RESTORE',
-        module='Vault',
-        record_id=f"VAULT-{entry.id}",
-        new_val=f"Restored password revision #{hist.version} for {entry.title}",
-        ip=request.remote_addr
-    )
-    db.session.commit()
-
-    return jsonify({
-        'success': True,
-        'message': f"Credential '{entry.title}' successfully restored to revision #{hist.version}."
-    })
 

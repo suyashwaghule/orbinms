@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IP Management - Joitex Fiber</title>
-    <!-- Joitex Fiber Favicon -->
+    <title>IP Management - OrbiNMS</title>
+    <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
     <link rel="stylesheet" href="../css/tokens.css">
@@ -145,7 +145,8 @@
             box-shadow: 0 6px 14px rgba(0,0,0,0.06);
         }
     </style>
-    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
+    <link rel="stylesheet" href="/assets/css/orbinms-clean.css">
 </head>
 
 <body data-theme="light" data-portal="network">
@@ -154,45 +155,34 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="Joitex Fiber" class="sidebar-logo-img">
-                <span>Joitex Fiber</span>
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
             </a>
-            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
         </div>
-
         <nav class="sidebar-nav">
             <div class="nav-section">
-                <div class="nav-section-title">Network</div>
+                <div class="nav-section-title">Operations</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i
-                                class="bi bi-speedometer2"></i><span>Dashboard</span></a></li>
-                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i
-                                class="bi bi-hdd-network"></i><span>OLT Details</span></a></li>
-
-                    <li class="nav-item"><a href="switches.html" class="nav-link"><i
-                                class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
-                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i
-                                class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
-                    <li class="nav-item"><a href="servers.html" class="nav-link"><i
-                                class="bi bi-server"></i><span>Servers</span></a></li>
-                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i
-                                class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
-                    <li class="nav-item"><a href="ip-management.html" class="nav-link active"><i
-                                class="bi bi-diagram-3"></i><span>IP Management</span></a></li>
-                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i
-                                class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
-                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i
-                                class="bi bi-exclamation-triangle"></i><span>Downtime Logs</span></a></li>
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link active"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
                 </ul>
             </div>
-
             <div class="nav-section">
-                <div class="nav-section-title">Services</div>
+                <div class="nav-section-title">System &amp; Policy</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item"><a href="services.html" class="nav-link"><i
-                                class="bi bi-cloud-check"></i><span>External Services</span></a></li>
-                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i
-                                class="bi bi-sliders text-danger"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -237,11 +227,11 @@
             <div class="content-header">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h1 class="content-title">IP Address Management (IPAM)</h1>
-                        <p class="content-subtitle">Manage IP pools, allocations, and subnet planning</p>
+                        <h1 class="content-title">IPAM &amp; Subnets</h1>
+                        <p class="content-subtitle">IP pools, subnets &amp; allocations</p>
                     </div>
-                    <button class="btn btn-network" data-bs-toggle="modal" data-bs-target="#addPoolModal">
-                        <i class="bi bi-plus-circle me-2"></i>Add IP Pool
+                    <button class="btn btn-sm btn-network" data-bs-toggle="modal" data-bs-target="#addPoolModal">
+                        <i class="bi bi-plus-circle me-1"></i>Add IP Pool
                     </button>
                 </div>
             </div>
@@ -321,14 +311,14 @@
                     <thead class="table-light">
                         <tr>
                             <th>Pool Name</th>
-                            <th>Subnet CIDR</th>
-                            <th>Default Gateway</th>
-                            <th>Pool Type</th>
+                            <th>CIDR</th>
+                            <th>Gateway</th>
+                            <th>Type</th>
                             <th>Sub-Pools</th>
-                            <th>Host Capacity</th>
-                            <th>Used / Assigned</th>
-                            <th>Available Free</th>
-                            <th style="width: 130px;">Utilization</th>
+                            <th>Capacity</th>
+                            <th>Used</th>
+                            <th>Free</th>
+                            <th style="width: 130px;">Usage</th>
                             <th class="text-end pe-4">Actions</th>
                         </tr>
                     </thead>
@@ -428,14 +418,14 @@
                                     <table class="table table-hover align-middle mb-0">
                                         <thead class="table-light">
                                             <tr>
-                                                <th>Sub-Pool Name</th>
+                                                <th>Sub-Pool</th>
                                                 <th>Parent Pool</th>
-                                                <th>Subnet CIDR</th>
-                                                <th>Purpose Classification</th>
+                                                <th>CIDR</th>
+                                                <th>Purpose</th>
                                                 <th>Gateway</th>
                                                 <th>VLAN</th>
-                                                <th>Host Allocation</th>
-                                                <th style="width: 130px;">Utilization</th>
+                                                <th>Allocated</th>
+                                                <th style="width: 130px;">Usage</th>
                                                 <th>Description</th>
                                                 <th class="text-end pe-4">Actions</th>
                                             </tr>
@@ -494,11 +484,11 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>IP Address</th>
-                                            <th>Subnet Pool</th>
-                                            <th>Pool Type</th>
-                                            <th>CIDR Block</th>
+                                            <th>Pool</th>
+                                            <th>Type</th>
+                                            <th>CIDR</th>
                                             <th>Status</th>
-                                            <th class="text-end pe-4">Action</th>
+                                            <th class="text-end pe-4">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody id="availableIpsTbody">
@@ -550,7 +540,7 @@
         </main>
 
         <footer class="footer">
-            <p class="mb-0">&copy; 2025 Joitex Fiber. All rights reserved. | Version 1.0.0</p>
+            <p class="mb-0">&copy; 2025 OrbiNMS. All rights reserved. | Version 1.0.0</p>
         </footer>
     </div>
 
@@ -894,9 +884,9 @@
                                     </th>
                                     <th style="width: 140px;">IP Address</th>
                                     <th style="width: 110px;">Status</th>
-                                    <th>Assigned Device</th>
-                                    <th style="width: 130px;">Device Type</th>
-                                    <th>Interface / Task / Notes</th>
+                                    <th>Device</th>
+                                    <th style="width: 130px;">Type</th>
+                                    <th>Notes</th>
                                     <th class="text-end pe-4" style="width: 160px;">Actions</th>
                                 </tr>
                             </thead>
@@ -1288,12 +1278,12 @@
                             <thead class="table-light">
                                 <tr>
                                     <th style="width: 150px;">IP Address</th>
-                                    <th style="width: 170px;">Allocation Status</th>
-                                    <th>Sub-Pool Name</th>
-                                    <th>Assigned Target / Device</th>
-                                    <th style="width: 120px;">Device Type</th>
-                                    <th>Notes / Purpose</th>
-                                    <th class="text-end pe-4" style="width: 140px;">Action</th>
+                                    <th style="width: 170px;">Status</th>
+                                    <th>Sub-Pool</th>
+                                    <th>Assigned To</th>
+                                    <th style="width: 120px;">Type</th>
+                                    <th>Notes</th>
+                                    <th class="text-end pe-4" style="width: 140px;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="ppHostTbody">
@@ -1350,7 +1340,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/common.js?v=2.6.0"></script>
     <script>
@@ -1744,16 +1734,27 @@
 
         async function loadCustomers() {
             try {
-                const res = await fetch('/api/sales/customers', {
+                const res = await fetch('/api/network/ipam/allocations', {
                     headers: { 'Authorization': `Bearer ${auth.token}` }
                 });
-                const customers = await res.json();
+                if (!res.ok) return;
+                const payload = await res.json();
+                const list = Array.isArray(payload) ? payload : (payload.allocations || []);
+                const seen = new Set();
+                const options = [];
+                list.forEach(a => {
+                    const label = (a.customer_name || a.assigned_to || '').trim();
+                    if (label && !seen.has(label.toLowerCase())) {
+                        seen.add(label.toLowerCase());
+                        options.push(`<option value="${escapeForAttr(label)}">`);
+                    }
+                });
                 const datalist = document.getElementById('customerOptions');
                 if (datalist) {
-                    datalist.innerHTML = customers.map(c => `<option value="${escapeForAttr(c.name)} (${escapeForAttr(c.customer_id)})">`).join('');
+                    datalist.innerHTML = options.join('');
                 }
             } catch (e) {
-                console.error('Failed to load customers', e);
+                console.error('Failed to load IPAM customer suggestions', e);
             }
         }
 
@@ -1876,7 +1877,7 @@
                                 <td><code class="fw-bold fs-6 text-primary">${p.cidr}</code></td>
                                 <td><code>${p.gateway || '-'}</code></td>
                                 <td><span class="pool-type-pill ${pillClass}">${poolType}</span></td>
-                                <td><span class="badge bg-primary-subtle text-primary border"><i class="bi bi-diagram-3 me-1"></i>${p.sub_pools_count || 0} sub-pools</span></td>
+                                <td><span class="badge bg-primary-subtle text-primary border">${p.sub_pools_count || 0} sub-pools</span></td>
                                 <td><span class="fw-bold text-dark font-monospace">${total.toLocaleString()}</span></td>
                                 <td><span class="fw-bold text-success font-monospace">${used.toLocaleString()}</span></td>
                                 <td><span class="fw-bold text-primary font-monospace">${available.toLocaleString()}</span></td>
@@ -2161,13 +2162,13 @@
             tbody.innerHTML = filtered.map(ip => {
                 let statusBadge = '';
                 if (ip.in_sub_pool || ip.status === 'sub_pool' || ip.status === 'sub_pool_allocated') {
-                    statusBadge = `<span class="badge bg-purple-subtle text-purple border fw-semibold"><i class="bi bi-diagram-3 me-1"></i>In Sub-Pool</span>`;
+                    statusBadge = `<span class="badge bg-purple-subtle text-purple border fw-semibold">In Sub-Pool</span>`;
                 } else if (ip.status === 'direct_allocated' || ip.status === 'active') {
-                    statusBadge = `<span class="badge bg-primary-subtle text-primary border fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Direct Allocated</span>`;
+                    statusBadge = `<span class="badge bg-primary-subtle text-primary border fw-semibold">Direct Allocated</span>`;
                 } else if (ip.is_gateway || ip.status === 'gateway') {
-                    statusBadge = `<span class="badge bg-secondary-subtle text-secondary border border-secondary fw-semibold"><i class="bi bi-hdd-network me-1"></i>Gateway</span>`;
+                    statusBadge = `<span class="badge bg-secondary-subtle text-secondary border border-secondary fw-semibold">Gateway</span>`;
                 } else {
-                    statusBadge = `<span class="badge bg-success-subtle text-success border fw-semibold"><i class="bi bi-circle me-1"></i>Available Free</span>`;
+                    statusBadge = `<span class="badge bg-success-subtle text-success border fw-semibold">Available Free</span>`;
                 }
 
                 const subPoolHtml = ip.sub_pool_name ?
@@ -2374,7 +2375,7 @@
                         return `
                         <tr>
                             <td><strong class="text-dark">${escapeHtml(sp.name)}</strong></td>
-                            <td><span class="text-muted"><i class="bi bi-diagram-2 me-1"></i>${escapeHtml(sp.pool_name || 'Pool #' + sp.pool_id)}</span></td>
+                            <td><span class="text-muted">${escapeHtml(sp.pool_name || 'Pool #' + sp.pool_id)}</span></td>
                             <td><code class="fw-bold text-dark fs-6">${sp.cidr}</code></td>
                             <td>${getPurposePillHtml(sp.purpose)}</td>
                             <td><code>${sp.gateway || '-'}</code></td>
@@ -2834,18 +2835,18 @@
                 const isBroadcast = Boolean(ip.is_broadcast);
                 const isChecked = selectedSpHostIps.has(ip.ip_address);
 
-                let statusBadge = `<span class="badge bg-success-subtle text-success border border-success fw-semibold font-monospace" style="font-size: 0.68rem;"><i class="bi bi-circle me-1"></i>Available</span>`;
+                let statusBadge = `<span class="badge bg-success-subtle text-success border border-success fw-semibold font-monospace" style="font-size: 0.68rem;">Available</span>`;
                 if (isAssigned) {
-                    statusBadge = `<span class="badge bg-primary-subtle text-primary border border-primary fw-semibold font-monospace" style="font-size: 0.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Assigned</span>`;
+                    statusBadge = `<span class="badge bg-primary-subtle text-primary border border-primary fw-semibold font-monospace" style="font-size: 0.68rem;">Assigned</span>`;
                 } else if (isReserved) {
-                    statusBadge = `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning fw-semibold font-monospace" style="font-size: 0.68rem;"><i class="bi bi-bookmark-fill me-1"></i>Reserved</span>`;
+                    statusBadge = `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning fw-semibold font-monospace" style="font-size: 0.68rem;">Reserved</span>`;
                 } else if (isGw) {
-                    statusBadge = `<span class="badge bg-secondary-subtle text-secondary border border-secondary fw-semibold font-monospace" style="font-size: 0.68rem;"><i class="bi bi-hdd-network me-1"></i>Gateway</span>`;
+                    statusBadge = `<span class="badge bg-secondary-subtle text-secondary border border-secondary fw-semibold font-monospace" style="font-size: 0.68rem;">Gateway</span>`;
                 } else {
                     if (isNetwork) {
-                        statusBadge = `<span class="badge bg-success-subtle text-success border border-success fw-semibold font-monospace" style="font-size: 0.68rem;"><i class="bi bi-circle me-1"></i>Available</span> <span class="badge bg-light text-primary border font-monospace ms-0.5" style="font-size: 0.62rem;">Net ID</span>`;
+                        statusBadge = `<span class="badge bg-success-subtle text-success border border-success fw-semibold font-monospace" style="font-size: 0.68rem;">Available</span> <span class="badge bg-light text-primary border font-monospace ms-0.5" style="font-size: 0.62rem;">Net ID</span>`;
                     } else if (isBroadcast) {
-                        statusBadge = `<span class="badge bg-success-subtle text-success border border-success fw-semibold font-monospace" style="font-size: 0.68rem;"><i class="bi bi-circle me-1"></i>Available</span> <span class="badge bg-light text-secondary border font-monospace ms-0.5" style="font-size: 0.62rem;">Broadcast</span>`;
+                        statusBadge = `<span class="badge bg-success-subtle text-success border border-success fw-semibold font-monospace" style="font-size: 0.68rem;">Available</span> <span class="badge bg-light text-secondary border font-monospace ms-0.5" style="font-size: 0.62rem;">Broadcast</span>`;
                     }
                 }
 
@@ -4095,6 +4096,7 @@
             </div>
         </div>
     </div>
+    <script src="/assets/js/components/ui-shell.js"></script>
 </body>
 
 </html>

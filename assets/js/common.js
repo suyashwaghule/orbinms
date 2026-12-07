@@ -85,10 +85,73 @@ var ThemeManager = window.ThemeManager = window.ThemeManager || {
     }
 };
 
+// Canonical Network Portal Navigation Schema (Single Source of Truth)
+var ORBINMS_NETWORK_NAV = window.ORBINMS_NETWORK_NAV = [
+    {
+        section: 'Operations',
+        items: [
+            { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC Dashboard' },
+            { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT Management' },
+            { href: 'switches.html', icon: 'bi-hdd-stack', label: 'Switches' },
+            { href: 'mikrotik-ccr.html', icon: 'bi-router', label: 'MikroTik CCR' },
+            { href: 'servers.html', icon: 'bi-server', label: 'Servers' },
+            { href: 'leased-lines.html', icon: 'bi-broadcast-pin', label: 'Leased Lines' },
+            { href: 'ip-management.html', icon: 'bi-diagram-3', label: 'IPAM & Subnets' },
+            { href: 'gis-map.html', icon: 'bi-geo-alt', label: 'GIS & Fiber Map' },
+            { href: 'downtime.html', icon: 'bi-exclamation-triangle', label: 'Downtime & Logs' },
+            { href: 'alerts.html', icon: 'bi-bell', label: 'Active Alerts' }
+        ]
+    },
+    {
+        section: 'System & Policy',
+        items: [
+            { href: 'services.html', icon: 'bi-cpu', label: 'External Services' },
+            { href: 'notifications.html', icon: 'bi-sliders', label: 'Notification Policy' },
+            { href: 'workbench.html', icon: 'bi-tools', label: 'Ops Workbench' },
+            { href: 'settings.html', icon: 'bi-shield-lock', label: 'System Settings' }
+        ]
+    }
+];
+
 // Sidebar Management
 var SidebarManager = window.SidebarManager = window.SidebarManager || {
+    renderCanonicalNetworkSidebar(sidebar) {
+        if (!sidebar) return;
+        const path = window.location.pathname.toLowerCase();
+        const portal = document.body?.getAttribute('data-portal') || '';
+        if (!path.includes('/portals/network/') && portal !== 'network') return;
+
+        const sectionsHtml = ORBINMS_NETWORK_NAV.map(sec => `
+            <div class="nav-section">
+                <div class="nav-section-title">${sec.section}</div>
+                <ul class="nav flex-column">
+                    ${sec.items.map(it => `
+                        <li class="nav-item">
+                            <a href="${it.href}" class="nav-link">
+                                <i class="bi ${it.icon}"></i>
+                                <span>${it.label}</span>
+                            </a>
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+        `).join('');
+
+        sidebar.innerHTML = `
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                    <span>OrbiNMS</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+            </div>
+            <nav class="sidebar-nav">${sectionsHtml}</nav>
+        `;
+    },
+
     init() {
         const sidebar = document.querySelector('.sidebar');
+        this.renderCanonicalNetworkSidebar(sidebar);
         const sidebarToggle = document.getElementById('sidebarToggle');
         const mobileMenuToggle = document.getElementById('mobileMenuToggle');
         let sidebarOverlay = document.querySelector('.sidebar-overlay');
@@ -192,7 +255,8 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 isActive = (href === 'users.html' || href === './users.html');
             } else {
                 const cleanHref = href.split('?')[0].split('/').pop();
-                isActive = (cleanHref === fileName || (fileName === '' && cleanHref === 'dashboard.html'));
+                const targetFile = (fileName === 'onu-operations.html') ? 'olt-details.html' : fileName;
+                isActive = (cleanHref === targetFile || (targetFile === '' && cleanHref === 'dashboard.html'));
             }
 
             if (isActive) {
@@ -658,34 +722,30 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
         // Prevent duplicate injection
         if (document.getElementById('headerPortalSwitcherContainer')) return;
 
-        // Determine current portal
-        const portalList = ['admin', 'callcenter', 'salesexec', 'sales', 'inventory', 'network', 'finance'];
-        const currentPortal = portalList.find(p => path.includes('/' + p + '/') || path.includes('/' + p)) || '';
+        // Determine current page within OrbiNMS Network Portal
+        const currentFile = (path.split('/').pop() || 'dashboard.html').toLowerCase();
 
-        // 7 Portal metadata list
+        // OrbiNMS module shortcuts
         const portals = [
-            { key: 'admin', label: 'Admin', name: 'System Admin', icon: 'bi-gear-fill', color: '#fc012e', url: '/portals/admin/dashboard.html' },
-            { key: 'callcenter', label: 'Support', name: 'Customer Support', icon: 'bi-telephone-fill', color: '#f97316', url: '/portals/callcenter/dashboard.html' },
-            { key: 'salesexec', label: 'Field Sales', name: 'Sales Executive', icon: 'bi-people-fill', color: '#10b981', url: '/portals/salesexec/dashboard.html' },
-            { key: 'sales', label: 'Sales Ops', name: 'Sales Management', icon: 'bi-bar-chart-fill', color: '#3b82f6', url: '/portals/sales/dashboard.html' },
-            { key: 'inventory', label: 'Inventory', name: 'Warehouse WMS', icon: 'bi-box-seam-fill', color: '#f59e0b', url: '/portals/inventory/dashboard.html' },
-            { key: 'network', label: 'Network', name: 'NOC Command', icon: 'bi-diagram-3-fill', color: '#8b5cf6', url: '/portals/network/dashboard.html' },
-            { key: 'finance', label: 'Finance', name: 'Finance & Accounts', icon: 'bi-currency-rupee', color: '#0ea5e9', url: '/portals/finance/dashboard.html' }
+            { key: 'dashboard.html', label: 'NOC Home', name: 'NOC Command', icon: 'bi-speedometer2', color: '#8b5cf6', url: '/portals/network/dashboard.html' },
+            { key: 'olt-details.html', label: 'OLTs', name: 'OLT Fleet', icon: 'bi-hdd-network', color: '#fc012e', url: '/portals/network/olt-details.html' },
+            { key: 'switches.html', label: 'Switches', name: 'Switches', icon: 'bi-hdd-stack', color: '#3b82f6', url: '/portals/network/switches.html' },
+            { key: 'mikrotik-ccr.html', label: 'MikroTik', name: 'MikroTik CCR', icon: 'bi-router', color: '#10b981', url: '/portals/network/mikrotik-ccr.html' },
+            { key: 'servers.html', label: 'Servers', name: 'Servers', icon: 'bi-server', color: '#f59e0b', url: '/portals/network/servers.html' },
+            { key: 'leased-lines.html', label: 'Leased Lines', name: 'Leased Lines', icon: 'bi-broadcast-pin', color: '#f97316', url: '/portals/network/leased-lines.html' },
+            { key: 'ip-management.html', label: 'IPAM', name: 'IPAM & Subnets', icon: 'bi-diagram-3', color: '#0ea5e9', url: '/portals/network/ip-management.html' },
+            { key: 'gis-map.html', label: 'GIS Map', name: 'GIS Fiber Map', icon: 'bi-geo-alt', color: '#16a34a', url: '/portals/network/gis-map.html' },
+            { key: 'alerts.html', label: 'Alerts', name: 'Active Alerts', icon: 'bi-bell-fill', color: '#ef4444', url: '/portals/network/alerts.html' },
+            { key: 'workbench.html', label: 'Workbench', name: 'Ops Workbench', icon: 'bi-tools', color: '#6366f1', url: '/portals/network/workbench.html' },
+            { key: 'settings.html', label: 'Settings', name: 'System Settings', icon: 'bi-shield-lock', color: '#64748b', url: '/portals/network/settings.html' }
         ];
 
-        // Resolve user's accessible portals
-        const user = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
-        const userRole = (user?.role || '').toLowerCase();
-        const isAdmin = ['admin', 'system admin', 'administrator'].includes(userRole);
-        const userPortals = Array.isArray(user?.portals) ? user.portals.map(p => String(p).toLowerCase()) : [];
-        const userPerms = Array.isArray(user?.permissions) ? user.permissions.map(p => String(p).toLowerCase()) : [];
-
-        const isAccessible = (pKey) => {
-            if (isAdmin) return true;
-            if (userPerms.includes('all') || userPerms.includes('*') || userPerms.includes(pKey) || userPerms.includes(`${pKey}:*`)) return true;
-            if (userPortals.includes(pKey)) return true;
-            if (userRole === pKey) return true;
-            return false;
+        // Resolve user's accessible pages
+        const canOpen = (url) => {
+            if (typeof auth !== 'undefined' && typeof auth.canAccessPage === 'function') {
+                return auth.canAccessPage('network', url.split('/').pop());
+            }
+            return true;
         };
 
         // Build switcher markup
@@ -695,8 +755,8 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
 
         let itemsHtml = '';
         portals.forEach(p => {
-            const accessible = isAccessible(p.key);
-            const isCurrent = (p.key === currentPortal);
+            const accessible = canOpen(p.url);
+            const isCurrent = (p.key === currentFile);
             const activeClass = isCurrent ? 'portal-grid-item-active' : '';
             const lockClass = !accessible ? 'opacity-50 pe-none' : '';
             const lockIcon = !accessible ? '<i class="bi bi-lock-fill position-absolute top-0 end-0 m-1 text-muted" style="font-size: 0.65rem;"></i>' : '';
@@ -717,25 +777,25 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
         });
 
         container.innerHTML = `
-            <button class="header-action position-relative" type="button" id="headerPortalSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Portal">
+            <button class="header-action position-relative" type="button" id="headerPortalSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false" title="OrbiNMS Modules">
                 <i class="bi bi-grid-3x3-gap-fill text-danger fs-5"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-end shadow-lg border p-2.5" style="width: 320px; border-radius: 16px; z-index: 1070;" aria-labelledby="headerPortalSwitcherBtn">
                 <div class="d-flex align-items-center justify-content-between px-1.5 pb-2 mb-2 border-bottom">
                     <div class="d-flex align-items-center gap-1.5">
                         <i class="bi bi-grid-fill text-danger"></i>
-                        <span class="fw-bold text-dark small">Switch Portal</span>
+                        <span class="fw-bold text-dark small">OrbiNMS Modules</span>
                     </div>
                     <span class="badge bg-light text-muted border font-monospace text-uppercase" style="font-size: 0.65rem;">
-                        ${currentPortal ? currentPortal : 'IVM'}
+                        NOC
                     </span>
                 </div>
                 <div class="row g-2 mb-2">
                     ${itemsHtml}
                 </div>
                 <div class="border-top pt-2 mt-1">
-                    <a href="/select-portal.html" class="btn btn-sm btn-outline-danger w-100 py-1 d-flex align-items-center justify-content-center gap-1.5" style="font-size: 0.75rem;">
-                        <i class="bi bi-compass"></i>Operations Hub
+                    <a href="/portals/network/notifications.html" class="btn btn-sm btn-outline-danger w-100 py-1 d-flex align-items-center justify-content-center gap-1.5" style="font-size: 0.75rem;">
+                        <i class="bi bi-sliders"></i>Notification Policy
                     </a>
                 </div>
             </div>
@@ -781,18 +841,9 @@ function syncHeaderUserProfile() {
             el.textContent = initials;
         });
 
-        // 4. Inject "Switch Portal" into User Dropdown if missing
-        document.querySelectorAll('.dropdown-menu:has(#logoutBtn), .user-menu + .dropdown-menu').forEach(menu => {
-            if (!menu.querySelector('a[href*="select-portal"]')) {
-                const logoutItem = menu.querySelector('#logoutBtn')?.closest('li') || menu.querySelector('li:last-child');
-                const portalLi = document.createElement('li');
-                portalLi.innerHTML = `<a class="dropdown-item" href="/select-portal.html"><i class="bi bi-grid me-2 text-danger"></i>Switch Portal</a>`;
-                if (logoutItem) {
-                    menu.insertBefore(portalLi, logoutItem);
-                } else {
-                    menu.appendChild(portalLi);
-                }
-            }
+        // 4. Remove stale Switch Portal links if present in dropdowns
+        document.querySelectorAll('.dropdown-menu a[href*="select-portal"]').forEach(a => {
+            a.closest('li')?.remove();
         });
     } catch (_) {}
 }
@@ -835,9 +886,9 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
         // Target URL calculation
         const getPortalUrl = () => {
             if (window.location.protocol === 'file:') {
-                return window.location.pathname.includes('/portals/') ? '../../select-portal.html' : 'select-portal.html';
+                return window.location.pathname.includes('/portals/network/') ? 'dashboard.html' : 'portals/network/dashboard.html';
             }
-            return '/select-portal.html';
+            return '/portals/network/dashboard.html';
         };
 
         const getLoginUrl = () => {
@@ -857,11 +908,11 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     <span class="quick-fab-item-label">Notifications</span>
                     <span class="badge rounded-pill bg-danger text-white font-monospace ms-1 d-none" id="fabBellBadge" style="font-size: 0.65rem; padding: 0.2em 0.5em;">0</span>
                 </button>
-                <button type="button" class="quick-fab-item quick-fab-item-switch" id="quickSwitchPortalBtn" role="menuitem" title="Switch Portal">
+                <button type="button" class="quick-fab-item quick-fab-item-switch" id="quickSwitchPortalBtn" role="menuitem" title="NOC Dashboard">
                     <span class="quick-fab-item-icon">
-                        <i class="bi bi-grid-3x3-gap-fill text-danger"></i>
+                        <i class="bi bi-speedometer2 text-danger"></i>
                     </span>
-                    <span class="quick-fab-item-label">Switch Portal</span>
+                    <span class="quick-fab-item-label">NOC Dashboard</span>
                 </button>
                 <button type="button" class="quick-fab-item quick-fab-item-logout" id="quickLogoutBtn" role="menuitem" title="Logout">
                     <span class="quick-fab-item-icon">
@@ -895,7 +946,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     </div>
                 </div>
                 <div class="quick-fab-tray-footer">
-                    <a href="/portals/inventory/notifications.html" class="text-decoration-none text-danger fw-medium" style="font-size: 0.75rem;">
+                    <a href="/portals/network/notifications.html" class="text-decoration-none text-danger fw-medium" style="font-size: 0.75rem;">
                         <i class="bi bi-sliders me-1"></i>Manage Notification Policies
                     </a>
                 </div>
@@ -1149,10 +1200,10 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             if (typeof Modal !== 'undefined' && Modal.confirm) {
                 Modal.confirm(
                     'Confirm Logout',
-                    'Are you sure you want to log out of Joitex Fiber?',
+                    'Are you sure you want to log out of OrbiNMS?',
                     executeLogout
                 );
-            } else if (typeof window.confirm === 'function' && window.confirm('Are you sure you want to log out of Joitex Fiber?')) {
+            } else if (typeof window.confirm === 'function' && window.confirm('Are you sure you want to log out of OrbiNMS?')) {
                 executeLogout();
             } else {
                 executeLogout();
@@ -2946,5 +2997,17 @@ if (document.readyState === 'loading') {
 } else {
     UserProfileModalManager.init();
 }
+
+// Auto-inject global Cmd+K / Ctrl+K Command Palette across all portals
+(function loadOrbiCommandPalette() {
+    if (typeof window === 'undefined' || window.OrbiCommandPalette || document.getElementById('orbiCmdPaletteScript')) {
+        return;
+    }
+    const s = document.createElement('script');
+    s.id = 'orbiCmdPaletteScript';
+    s.src = '/assets/js/components/command-palette.js';
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+})();
 
 

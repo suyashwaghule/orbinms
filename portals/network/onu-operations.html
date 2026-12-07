@@ -4,22 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ONU Management - Joitex Fiber IVM</title>
+    <title>ONU Management - OrbiNMS</title>
     <script>
         // Dedicated ONU operations unified directly into OLT Diagnostics
         const redirectParams = window.location.search || '';
         window.location.replace('olt-details.html' + redirectParams);
     </script>
-    <!-- Joitex Fiber Favicon -->
+    <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
@@ -335,113 +335,41 @@
 <body data-portal="network">
     <div class="app-layout">
         <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <a href="dashboard.html" class="sidebar-brand">
-                    <div class="brand-icon">
-                        <i class="bi bi-broadcast-pin"></i>
-                    </div>
-                    <div class="brand-text">
-                        <span class="brand-title">Joitex Fiber</span>
-                        <span class="brand-subtitle">Network Eye</span>
-                    </div>
-                </a>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Operations</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link active"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
+                </ul>
             </div>
-
-            <div class="portal-badge-wrap">
-                <span class="portal-badge portal-badge-network">
-                    <i class="bi bi-shield-check"></i>
-                    <span>NOC Portal</span>
-                </span>
+            <div class="nav-section">
+                <div class="nav-section-title">System &amp; Policy</div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
+                </ul>
             </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-section">
-                    <div class="nav-section-title">Network Operations</div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="dashboard.html" class="nav-link">
-                                <i class="bi bi-speedometer2"></i>
-                                <span>NOC Dashboard</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="olt-details.html" class="nav-link" id="navLinkOltDetails">
-                                <i class="bi bi-hdd-network"></i>
-                                <span>OLT &amp; ONU Diagnostics</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="onu-operations.html" class="nav-link active" id="navLinkOnuOperations">
-                                <i class="bi bi-sliders"></i>
-                                <span>ONU Write Operations</span>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="switches.html" class="nav-link">
-                                <i class="bi bi-hdd-stack"></i>
-                                <span>Switches</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="mikrotik-ccr.html" class="nav-link">
-                                <i class="bi bi-router"></i>
-                                <span>MikroTik CCR</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="servers.html" class="nav-link">
-                                <i class="bi bi-server"></i>
-                                <span>Servers</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="leased-lines.html" class="nav-link">
-                                <i class="bi bi-broadcast-pin"></i>
-                                <span>Leased Lines</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="ip-management.html" class="nav-link">
-                                <i class="bi bi-diagram-3"></i>
-                                <span>IPAM &amp; Subnets</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="gis-map.html" class="nav-link">
-                                <i class="bi bi-geo-alt"></i>
-                                <span>GIS &amp; Fiber Map</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="downtime.html" class="nav-link">
-                                <i class="bi bi-exclamation-triangle"></i>
-                                <span>Downtime &amp; Incidents</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="nav-section">
-                    <div class="nav-section-title">Services</div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="services.html" class="nav-link">
-                                <i class="bi bi-cloud-check"></i>
-                                <span>External Services</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="notifications.html" class="nav-link">
-                                <i class="bi bi-sliders text-danger"></i>
-                                <span>Notification Policy</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
-        </aside>
+        </nav>
+    </aside>
 
         <!-- Main Content Area -->
         <div class="main-content">
@@ -823,13 +751,13 @@
                                         <table class="table table-sm table-hover align-middle preconfig-table">
                                             <thead>
                                                 <tr>
-                                                    <th>WAN Idx</th>
-                                                    <th>Connection Name</th>
+                                                    <th>WAN #</th>
+                                                    <th>Name</th>
                                                     <th>Mode</th>
-                                                    <th>Service Type</th>
-                                                    <th>802.1Q VLAN</th>
-                                                    <th>PPPoE Username</th>
-                                                    <th>PPPoE Password</th>
+                                                    <th>Service</th>
+                                                    <th>VLAN</th>
+                                                    <th>Username</th>
+                                                    <th>Password</th>
                                                     <th>MTU</th>
                                                     <th>IP Address</th>
                                                 </tr>
@@ -1207,11 +1135,11 @@
                                                 <tr>
                                                     <th>Port</th>
                                                     <th>Admin</th>
-                                                    <th>Physical Link</th>
-                                                    <th>Speed / Duplex</th>
+                                                    <th>Link</th>
+                                                    <th>Speed</th>
                                                     <th>Auto-Neg</th>
                                                     <th>Isolation</th>
-                                                    <th class="text-end">Configure</th>
+                                                    <th class="text-end">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="lanPortsPreconfigTbody">
@@ -1952,10 +1880,10 @@
                                         <thead class="table-light">
                                             <tr>
                                                 <th style="min-width: 120px;">PON Port</th>
-                                                <th style="min-width: 180px;">Serial Number</th>
-                                                <th style="min-width: 140px;">Hardware Model</th>
-                                                <th style="min-width: 120px;">Discovered (IST)</th>
-                                                <th class="text-end" style="min-width: 150px;">Onboarding Action</th>
+                                                <th style="min-width: 180px;">Serial</th>
+                                                <th style="min-width: 140px;">Model</th>
+                                                <th style="min-width: 120px;">Discovered</th>
+                                                <th class="text-end" style="min-width: 150px;">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody id="autoFindTbody">
@@ -2099,7 +2027,7 @@
     </div>
 
     <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Custom Application JS -->
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
@@ -3700,7 +3628,7 @@
                     }
 
                     if (!items.length) {
-                        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><i class="bi bi-check2-circle text-success me-1"></i>No unassigned ONUs in auto-find queue</td></tr>';
+                        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No unassigned ONUs in auto-find queue</td></tr>';
                         return;
                     }
 

@@ -5,12 +5,71 @@ Enforces server-side Role-Based Access Control (RBAC) and claim verification.
 Zero tolerance for client-side-only security checks.
 """
 
+from datetime import datetime
+import hashlib
 from functools import wraps
-from flask import jsonify
+from flask import jsonify, request
 from flask_jwt_extended import verify_jwt_in_request, get_jwt, get_jwt_identity
 from app.models import User, Role
 from app import db
 from sqlalchemy import func
+
+
+class _ApiKeyPrincipal:
+    """Lightweight principal representing a validated scoped M2M ApiKey."""
+
+    def __init__(self, key_row):
+        self.id = None
+        self.api_key_id = key_row.id
+        self.email = f"apikey:{key_row.key_prefix}"
+        self.name = f"APIKey:{key_row.name}"
+        self.role = "apikey"
+        self.is_active = True
+        self.is_deleted = False
+        self.tenant_id = key_row.tenant_id
+        self.allowed_sites = key_row.allowed_sites
+        self.permissions = key_row.scopes
+        self.portals = ["network"]
+
+
+def hash_api_key(raw_key: str) -> str:
+    return hashlib.sha256((raw_key or "").encode("utf-8")).hexdigest()
+
+
+def extract_request_api_key():
+    key = (request.headers.get("X-API-Key") or "").strip()
+    if key:
+        return key
+    auth_hdr = (request.headers.get("Authorization") or "").strip()
+    if auth_hdr.lower().startswith("bearer "):
+        tok = auth_hdr[7:].strip()
+        if tok.startswith("orbi_"):
+            return tok
+    return None
+
+
+def resolve_api_key_principal():
+    """Validate X-API-Key / Bearer orbi_... token against api_keys table."""
+    raw = extract_request_api_key()
+    if not raw:
+        return None
+    try:
+        from app.models_network import ApiKey
+        digest = hash_api_key(raw)
+        row = ApiKey.query.filter_by(key_hash=digest, is_deleted=False).first()
+        if not row or not row.is_active or row.revoked:
+            return None
+        if row.expires_at and row.expires_at < datetime.utcnow():
+            return None
+        row.last_used_at = datetime.utcnow()
+        db.session.commit()
+        return _ApiKeyPrincipal(row)
+    except Exception:
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        return None
 
 
 def get_user_effective_permissions(user):
@@ -185,6 +244,24 @@ def permission_required(*required_permissions, require_all=False):
     def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
+            raw_api_key = extract_request_api_key()
+            if raw_api_key is not None:
+                api_principal = resolve_api_key_principal()
+                if api_principal is None:
+                    return jsonify({
+                        "success": False,
+                        "error": "Unauthorized: Invalid, expired, or revoked API key"
+                    }), 401
+                if not has_permission(api_principal, *required_permissions, require_all=require_all):
+                    perms_label = ", ".join(required_permissions)
+                    return jsonify({
+                        "success": False,
+                        "error": "Forbidden: API key lacks required scope",
+                        "required_permissions": list(required_permissions),
+                        "message": f"Requires scope [{perms_label}]."
+                    }), 403
+                return fn(*args, **kwargs)
+
             verify_jwt_in_request()
             user = get_current_authenticated_user()
 
@@ -273,8 +350,16 @@ def admin_required():
     return roles_required('admin')
 
 
+def auth_or_apikey_required(*required_permissions):
+    """Accept either a valid JWT user or a valid scoped X-API-Key."""
+    return permission_required(*required_permissions)
+
+
 def get_current_authenticated_user():
-    """Resolve and return the currently authenticated User instance from the JWT request."""
+    """Resolve and return the currently authenticated User or _ApiKeyPrincipal."""
+    api_principal = resolve_api_key_principal()
+    if api_principal is not None:
+        return api_principal
     try:
         verify_jwt_in_request(optional=True)
         identity = get_jwt_identity()
@@ -323,10 +408,62 @@ def enforce_store_access(target_store_id):
         }), 400)
 
     if user.assigned_store_id != req_store_id:
-        store_name = user.assigned_store.name if user.assigned_store else f"Store #{user.assigned_store_id}"
+        store_name = f"Store #{user.assigned_store_id}"
         return False, (jsonify({
             "success": False,
             "error": f"Access denied: You are assigned to '{store_name}' and cannot perform inventory operations on another store."
         }), 403)
 
     return True, None
+
+
+def is_global_tenant_user(user) -> bool:
+    """True if user is admin/wildcard or has no tenant_id/allowed_sites restriction."""
+    if not user:
+        return True
+    role_name = (user.role or '').strip().lower()
+    if role_name in ('admin', 'system admin', 'administrator'):
+        return True
+    perms = get_user_effective_permissions(user)
+    if '*' in perms or 'all' in perms:
+        return True
+    has_tenant = bool(getattr(user, 'tenant_id', None))
+    has_sites = bool(getattr(user, 'allowed_sites', None))
+    return not (has_tenant or has_sites)
+
+
+def apply_device_tenant_scope(query, model_cls=None, user=None):
+    """Restrict SQLAlchemy NetworkDevice / IPPool / MaintenanceWindow query to user's tenant_id and allowed_sites."""
+    u = user or get_current_authenticated_user()
+    if not u or is_global_tenant_user(u):
+        return query
+    if model_cls is None:
+        from app.models_network import NetworkDevice
+        model_cls = NetworkDevice
+
+    tenant_id = getattr(u, 'tenant_id', None)
+    if tenant_id and hasattr(model_cls, 'tenant_id'):
+        query = query.filter(model_cls.tenant_id == tenant_id)
+
+    sites = [s for s in (getattr(u, 'allowed_sites', None) or []) if s]
+    if sites and hasattr(model_cls, 'site'):
+        query = query.filter(model_cls.site.in_(sites))
+    return query
+
+
+def can_access_device(device, user=None) -> bool:
+    """Return False if the current scoped operator lacks tenant/site access for this device."""
+    if device is None:
+        return True
+    u = user or get_current_authenticated_user()
+    if not u or is_global_tenant_user(u):
+        return True
+    tenant_id = getattr(u, 'tenant_id', None)
+    if tenant_id and getattr(device, 'tenant_id', None) != tenant_id:
+        return False
+    sites = [s.lower() for s in (getattr(u, 'allowed_sites', None) or []) if s]
+    if sites:
+        dev_site = (getattr(device, 'site', None) or '').strip().lower()
+        if dev_site not in sites:
+            return False
+    return True

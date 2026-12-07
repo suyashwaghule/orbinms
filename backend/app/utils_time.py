@@ -62,3 +62,22 @@ def generate_ist_timestamp(prefix="", suffix=""):
 
 # Alias for backward-compatible ISO-8601 formatting in Indian Standard Time (IST)
 safe_isoformat = format_iso_ist
+
+
+def format_iso_for_timezone(dt, tz_name: str = 'UTC'):
+    """Format naive/UTC datetime into operator's preferred IANA timezone (default UTC)."""
+    if not dt:
+        return None
+    if isinstance(dt, str):
+        try:
+            dt = datetime.fromisoformat(dt.strip().replace('Z', '+00:00'))
+        except Exception:
+            return dt
+    if isinstance(dt, date) and not isinstance(dt, datetime):
+        return dt.isoformat()
+    try:
+        target_tz = ZoneInfo((tz_name or 'UTC').strip())
+    except Exception:
+        target_tz = timezone.utc
+    dt_utc = dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    return dt_utc.astimezone(target_tz).isoformat()
