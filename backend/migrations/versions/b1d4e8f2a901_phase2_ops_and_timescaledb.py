@@ -26,11 +26,11 @@ def upgrade():
         sa.Column('reason', sa.String(length=500), nullable=True),
         sa.Column('start_time', sa.DateTime(), nullable=False),
         sa.Column('end_time', sa.DateTime(), nullable=False),
-        sa.Column('is_active', sa.Boolean(), nullable=False, server_default=sa.text('1')),
-        sa.Column('suppress_alerts', sa.Boolean(), nullable=False, server_default=sa.text('1')),
+        sa.Column('is_active', sa.Boolean(), nullable=False, server_default=sa.true()),
+        sa.Column('suppress_alerts', sa.Boolean(), nullable=False, server_default=sa.true()),
         sa.Column('created_by', sa.String(length=100), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=True),
-        sa.Column('is_deleted', sa.Boolean(), nullable=False, server_default=sa.text('0')),
+        sa.Column('is_deleted', sa.Boolean(), nullable=False, server_default=sa.false()),
         sa.Column('deleted_at', sa.DateTime(), nullable=True),
         sa.ForeignKeyConstraint(['device_id'], ['network_devices.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')
@@ -54,7 +54,7 @@ def upgrade():
         sa.Column('line_count', sa.Integer(), nullable=True),
         sa.Column('byte_size', sa.Integer(), nullable=True),
         sa.Column('diff_from_prev', sa.Text(), nullable=True),
-        sa.Column('has_changes', sa.Boolean(), nullable=False, server_default=sa.text('1')),
+        sa.Column('has_changes', sa.Boolean(), nullable=False, server_default=sa.true()),
         sa.Column('status', sa.String(length=30), nullable=True),
         sa.Column('error_message', sa.String(length=500), nullable=True),
         sa.Column('captured_by', sa.String(length=100), nullable=True),
@@ -121,7 +121,7 @@ def upgrade():
 
     with op.batch_alter_table('olt_alarms', schema=None) as batch_op:
         batch_op.add_column(sa.Column('escalation_level', sa.Integer(), nullable=True, server_default='0'))
-        batch_op.add_column(sa.Column('is_suppressed', sa.Boolean(), nullable=True, server_default=sa.text('0')))
+        batch_op.add_column(sa.Column('is_suppressed', sa.Boolean(), nullable=True, server_default=sa.false()))
         batch_op.add_column(sa.Column('suppressed_by_device_id', sa.Integer(), nullable=True))
         batch_op.create_index('ix_olt_alarms_suppressed_by_device_id', ['suppressed_by_device_id'])
         batch_op.create_foreign_key('fk_olt_alarms_suppressed_by', 'network_devices', ['suppressed_by_device_id'], ['id'])
