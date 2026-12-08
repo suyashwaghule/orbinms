@@ -134,6 +134,16 @@ SYRO_OIDS = {
     # 7. Per-ONU Frame Errors, Discards & Flap Count (onuPortStatTable: ...11.5.1.12.1 & ...12.5.1.12.1)
     'epon_onu_stat_table': '1.3.6.1.4.1.37950.1.1.5.11.5.1.12.1',
     'epon_onu_stat_table_alt': '1.3.6.1.4.1.37950.1.1.5.12.5.1.12.1',
+    'epon_onu_dn_octets': '1.3.6.1.4.1.37950.1.1.5.11.5.1.12.1.6',
+    'epon_onu_up_octets': '1.3.6.1.4.1.37950.1.1.5.11.5.1.12.1.7',
+    'epon_onu_dn_octets_alt': '1.3.6.1.4.1.37950.1.1.5.12.5.1.12.1.6',
+    'epon_onu_up_octets_alt': '1.3.6.1.4.1.37950.1.1.5.12.5.1.12.1.7',
+
+    # 8. GPON Per-ONU Live Traffic & Counters (gOnuStaTable: 1.3.6.1.4.1.37950.1.1.6.1.1.17.1)
+    'gpon_onu_sta_in_rate_bps': '1.3.6.1.4.1.37950.1.1.6.1.1.17.1.3',
+    'gpon_onu_sta_out_rate_bps': '1.3.6.1.4.1.37950.1.1.6.1.1.17.1.5',
+    'gpon_onu_sta_in_octets': '1.3.6.1.4.1.37950.1.1.6.1.1.17.1.13',
+    'gpon_onu_sta_out_octets': '1.3.6.1.4.1.37950.1.1.6.1.1.17.1.15',
 
     # Category 1: Subscriber ONU Write Operations
     # 1. Remote Reboot & Factory Reset
@@ -1555,7 +1565,7 @@ class SyrotechAdapter(GenericAdapter):
             ('unauth', base_unauth),
         ]
         walk_results = {}
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=2) as executor:
             future_to_key = {
                 executor.submit(
                     self.snmp.bulk_walk,
@@ -1577,17 +1587,33 @@ class SyrotechAdapter(GenericAdapter):
                 except Exception:
                     walk_results[key] = []
 
-        # Resilient fallback: If critical auth_sn or state tables failed during multi-threaded bulk walk, retry sequentially
-        if not walk_results.get('auth_sn'):
-            try:
-                walk_results['auth_sn'] = self.snmp.walk(self.ip_address, self.community, base_auth_sn, port=self.port, timeout=4.0, retries=2, max_rows=1000)
-            except Exception:
-                pass
-        if not walk_results.get('state'):
-            try:
-                walk_results['state'] = self.snmp.walk(self.ip_address, self.community, base_state, port=self.port, timeout=6.0, retries=3, max_rows=1000)
-            except Exception:
-                pass
+        # Resilient sequential GETNEXT fallback: SyROtech OLTs sometimes drop concurrent GETBULK
+        # packets or reject GETBULK on string tables (descriptions/models), leaving them empty.
+        oid_by_key = dict(tables_to_walk)
+        fallback_keys = (
+            ('auth_sn', 4.0, 2),
+            ('state', 6.0, 3),
+            ('desc', 4.0, 2),
+            ('detail_desc', 4.0, 2),
+            ('auth_pname', 4.0, 2),
+            ('model', 4.0, 2),
+            ('detail_model', 4.0, 2),
+            ('detail_ver', 4.0, 2),
+        )
+        for key, fb_timeout, fb_retries in fallback_keys:
+            if not walk_results.get(key) and oid_by_key.get(key):
+                try:
+                    walk_results[key] = self.snmp.walk(
+                        self.ip_address,
+                        self.community,
+                        oid_by_key[key],
+                        port=self.port,
+                        timeout=fb_timeout,
+                        retries=fb_retries,
+                        max_rows=1000
+                    )
+                except Exception:
+                    pass
 
         raw_state_rows = walk_results.get('state', [])
         raw_detail_desc_rows = walk_results.get('detail_desc', [])
@@ -1815,6 +1841,7 @@ class SyrotechAdapter(GenericAdapter):
         except Exception as e:
             logger.debug(f"GPON optical metrics enrichment note: {e}")
 
+        self._enrich_onus_with_traffic(onus, is_epon=False)
         return onus
 
     def _discover_ctc_onus(self) -> List[Dict[str, Any]]:
@@ -1957,7 +1984,140 @@ class SyrotechAdapter(GenericAdapter):
                         o['dark_fiber_loss'] = True
         except Exception as e:
             logger.debug(f"Optical metrics enrichment note: {e}")
+        self._enrich_onus_with_traffic(onus, is_epon=True)
         return onus
+
+    def _walk_with_fallback(self, base_oid: str, timeout: float = 3.5, retries: int = 1, max_rows: int = 1000) -> List[Tuple[str, Any]]:
+        """Run bulk_walk with sequential walk fallback when OLT rejects GETBULK."""
+        rows = self.snmp.bulk_walk(
+            self.ip_address, self.community, base_oid,
+            port=self.port, timeout=timeout, retries=retries,
+            max_repetitions=15, max_rows=max_rows
+        )
+        if not rows:
+            rows = self.snmp.walk(
+                self.ip_address, self.community, base_oid,
+                port=self.port, timeout=timeout, retries=retries, max_rows=max_rows
+            )
+        return rows or []
+
+    def get_onu_traffic_metrics(self, is_epon: bool = False) -> Dict[Tuple[int, int], Dict[str, Any]]:
+        """
+        Walk per-ONU traffic counters and live rates from GPON gOnuStaTable
+        (1.3.6.1.4.1.37950.1.1.6.1.1.17.1) or EPON onuPortStatTable
+        (1.3.6.1.4.1.37950.1.1.5.11.5.1.12.1).
+        OLT Input = subscriber upstream (tx), OLT Output = subscriber downstream (rx).
+        """
+        metrics: Dict[Tuple[int, int], Dict[str, Any]] = {}
+
+        def _parse_int(val: Any) -> Optional[int]:
+            if val is None:
+                return None
+            try:
+                return max(0, int(str(val).strip()))
+            except (ValueError, TypeError):
+                return None
+
+        def _parse_pon_onu_idx(full_oid: str, base_oid: str, allow_subport: bool = False) -> Optional[Tuple[int, int]]:
+            if not full_oid.startswith(base_oid + '.'):
+                return None
+            parts = full_oid[len(base_oid) + 1:].split('.')
+            if len(parts) < 2:
+                return None
+            if not allow_subport and len(parts) > 2:
+                # Ignore unexpected deep suffixes for 2-index tables unless 2 integers
+                pass
+            try:
+                p = int(parts[0])
+                o = int(parts[1])
+                if p > 0 and o > 0:
+                    return (p, o)
+            except (ValueError, TypeError):
+                return None
+            return None
+
+        if not is_epon:
+            branch = getattr(self, '_gpon_branch', None) or '1.3.6.1.4.1.37950.1.1.6.1.1'
+            sta_base = f"{branch}.17.1" if branch.endswith('.6.1.1') else '1.3.6.1.4.1.37950.1.1.6.1.1.17.1'
+            oid_fields = (
+                ('out_octets', f"{sta_base}.15"),
+                ('in_octets', f"{sta_base}.13"),
+                ('out_rate_bps', f"{sta_base}.5"),
+                ('in_rate_bps', f"{sta_base}.3"),
+            )
+            for field, base_oid in oid_fields:
+                try:
+                    rows = self._walk_with_fallback(base_oid)
+                    for oid, val in rows:
+                        key = _parse_pon_onu_idx(oid, base_oid)
+                        parsed = _parse_int(val)
+                        if key and parsed is not None:
+                            metrics.setdefault(key, {})[field] = parsed
+                except Exception as e:
+                    logger.debug(f"GPON traffic walk {base_oid} note: {e}")
+
+            normalized: Dict[Tuple[int, int], Dict[str, Any]] = {}
+            for key, raw in metrics.items():
+                entry: Dict[str, Any] = {}
+                if 'out_octets' in raw:
+                    entry['rx_bytes'] = raw['out_octets']
+                if 'in_octets' in raw:
+                    entry['tx_bytes'] = raw['in_octets']
+                if raw.get('out_rate_bps') is not None:
+                    entry['rx_rate_mbps'] = round(raw['out_rate_bps'] / 1_000_000.0, 4)
+                if raw.get('in_rate_bps') is not None:
+                    entry['tx_rate_mbps'] = round(raw['in_rate_bps'] / 1_000_000.0, 4)
+                if entry:
+                    normalized[key] = entry
+            return normalized
+
+        # EPON onuPortStatTable (...11.5.1.12.1 or ...12.5.1.12.1) indexed by pon.onu.port
+        for dn_key, up_key in (('epon_onu_dn_octets', 'epon_onu_up_octets'), ('epon_onu_dn_octets_alt', 'epon_onu_up_octets_alt')):
+            dn_oid = SYRO_OIDS[dn_key]
+            up_oid = SYRO_OIDS[up_key]
+            try:
+                dn_rows = self._walk_with_fallback(dn_oid)
+                up_rows = self._walk_with_fallback(up_oid)
+            except Exception as e:
+                logger.debug(f"EPON traffic walk {dn_oid} note: {e}")
+                continue
+            if not dn_rows and not up_rows:
+                continue
+            for oid, val in dn_rows:
+                key = _parse_pon_onu_idx(oid, dn_oid, allow_subport=True)
+                parsed = _parse_int(val)
+                if key and parsed is not None:
+                    metrics.setdefault(key, {})['rx_bytes'] = metrics.get(key, {}).get('rx_bytes', 0) + parsed
+            for oid, val in up_rows:
+                key = _parse_pon_onu_idx(oid, up_oid, allow_subport=True)
+                parsed = _parse_int(val)
+                if key and parsed is not None:
+                    metrics.setdefault(key, {})['tx_bytes'] = metrics.get(key, {}).get('tx_bytes', 0) + parsed
+            if metrics:
+                break
+        return metrics
+
+    def _enrich_onus_with_traffic(self, onus: List[Dict[str, Any]], is_epon: bool = False) -> None:
+        """Attach per-ONU byte counters and live Mbps rates to discovered ONUs."""
+        if not onus:
+            return
+        try:
+            traffic_map = self.get_onu_traffic_metrics(is_epon=is_epon)
+            if not traffic_map:
+                return
+            for o in onus:
+                p = o.get('pon_port_num')
+                idx = o.get('onu_index')
+                if not p or not idx:
+                    continue
+                t = traffic_map.get((int(p), int(idx)))
+                if not t:
+                    continue
+                for field in ('rx_bytes', 'tx_bytes', 'rx_rate_mbps', 'tx_rate_mbps'):
+                    if t.get(field) is not None:
+                        o[field] = t[field]
+        except Exception as e:
+            logger.debug(f"ONU traffic metrics enrichment note: {e}")
 
     def _discover_epon_onus_auth2(self) -> List[Dict[str, Any]]:
         """Query primary EPON table: onuAuthInfo2Table (1.3.6.1.4.1.37950.1.1.5.11.1.25.1 or .12...)."""

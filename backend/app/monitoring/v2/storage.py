@@ -8,6 +8,7 @@ All functions receive plain Python data structures and execute fast, scoped comm
 
 import json
 import re
+import time
 from collections import defaultdict
 from datetime import datetime, timedelta
 import logging
@@ -35,6 +36,58 @@ logger = logging.getLogger('joitex.monitoring.storage')
 
 class Storage:
     """Atomic database persistence manager for network monitoring telemetry."""
+
+    _onu_traffic_cache: Dict[Tuple[int, str], Dict[str, Any]] = {}
+
+    @classmethod
+    def _apply_onu_traffic(cls, device_id: int, onu: OLTOnu, o_data: Dict[str, Any], raw_status: str, now_mono: float) -> None:
+        """Persist per-ONU byte counters and compute live Mbps rates from OLT bps or counter deltas."""
+        curr_rx = o_data.get('rx_bytes')
+        curr_tx = o_data.get('tx_bytes')
+        if curr_rx is not None:
+            try:
+                curr_rx = max(0, int(curr_rx))
+                onu.rx_bytes = curr_rx
+            except (TypeError, ValueError):
+                curr_rx = None
+        if curr_tx is not None:
+            try:
+                curr_tx = max(0, int(curr_tx))
+                onu.tx_bytes = curr_tx
+            except (TypeError, ValueError):
+                curr_tx = None
+
+        sn_key = (onu.serial_number or '').upper() or f"{o_data.get('pon_port_num')}:{o_data.get('onu_index')}"
+        cache_key = (device_id, sn_key)
+        prev = cls._onu_traffic_cache.get(cache_key)
+
+        if (raw_status or '').upper() != 'ONLINE':
+            onu.rx_rate_mbps = 0.0
+            onu.tx_rate_mbps = 0.0
+            if curr_rx is not None or curr_tx is not None:
+                cls._onu_traffic_cache[cache_key] = {'ts': now_mono, 'rx_bytes': curr_rx, 'tx_bytes': curr_tx}
+            return
+
+        rx_rate = o_data.get('rx_rate_mbps')
+        tx_rate = o_data.get('tx_rate_mbps')
+
+        if prev is not None:
+            dt = now_mono - prev['ts']
+            if 1.0 <= dt <= 3600.0:
+                if (rx_rate is None or rx_rate <= 0.0) and curr_rx is not None and prev.get('rx_bytes') is not None:
+                    if curr_rx >= prev['rx_bytes']:
+                        rx_rate = round(((curr_rx - prev['rx_bytes']) * 8.0) / (dt * 1_000_000.0), 3)
+                if (tx_rate is None or tx_rate <= 0.0) and curr_tx is not None and prev.get('tx_bytes') is not None:
+                    if curr_tx >= prev['tx_bytes']:
+                        tx_rate = round(((curr_tx - prev['tx_bytes']) * 8.0) / (dt * 1_000_000.0), 3)
+
+        if rx_rate is not None:
+            onu.rx_rate_mbps = max(0.0, round(float(rx_rate), 3))
+        if tx_rate is not None:
+            onu.tx_rate_mbps = max(0.0, round(float(tx_rate), 3))
+
+        if curr_rx is not None or curr_tx is not None:
+            cls._onu_traffic_cache[cache_key] = {'ts': now_mono, 'rx_bytes': curr_rx, 'tx_bytes': curr_tx}
 
     @classmethod
     def save_availability(cls, app, device_id: int, reachability: Dict[str, Any]) -> Tuple[str, bool]:
@@ -1039,6 +1092,8 @@ class Storage:
                         # Evaluate state transition (e.g. ONLINE -> LOS -> RECOVERY) for existing ONUs
                         if not is_new:
                             StateEngine.evaluate_onu_state(onu, raw_status, db.session)
+
+                    cls._apply_onu_traffic(device_id, onu, o_data, raw_status, time.monotonic())
 
                     if onu.status == 'ONLINE':
                         online_count += 1

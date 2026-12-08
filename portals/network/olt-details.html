@@ -3643,17 +3643,18 @@
                                                     <th data-col="serial" style="min-width: 112px;">Serial</th>
                                                     <th data-col="mac" style="min-width: 138px;">MAC<br>Address</th>
                                                     <th data-col="vlan" style="width: 52px;">VLAN</th>
+                                                    <th data-col="traffic" class="text-end" style="width: 82px;">Traffic<br>(&#8595; / &#8593;)</th>
                                                     <th data-col="rx" class="text-end" style="width: 72px;">Rx<br>(dBm)</th>
                                                     <th data-col="tx" class="text-end" style="width: 64px;">Tx<br>(dBm)</th>
                                                     <th data-col="state_change" style="width: 104px;">State<br>Change</th>
-                                                    <th data-col="last_seen" style="width: 88px;">Last<br>Seen</th>
+                                                    <th data-col="last_seen" style="width: 96px;">Last<br>Seen</th>
                                                     <th data-col="actions" class="text-end sticky-actions-col"
                                                         style="width: 72px;">Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="onusTbody">
                                                 <tr>
-                                                    <td colspan="13" class="text-center p-4 text-muted">Loading ONUs
+                                                    <td colspan="14" class="text-center p-4 text-muted">Loading ONUs
                                                         directly from OLT...</td>
                                                 </tr>
                                             </tbody>
@@ -8716,6 +8717,28 @@
             }
         }
 
+        function formatOnuTrafficRate(mbps) {
+            const val = parseFloat(mbps);
+            if (!isFinite(val) || val <= 0) return '0 K';
+            if (val >= 1000) return `${(val / 1000).toFixed(2)}G`;
+            if (val >= 100) return `${val.toFixed(0)}M`;
+            if (val >= 1) return `${val.toFixed(1)}M`;
+            return `${Math.max(1, Math.round(val * 1000))}K`;
+        }
+
+        function formatOnuBytes(bytes) {
+            const b = Number(bytes || 0);
+            if (!isFinite(b) || b <= 0) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let idx = 0;
+            let val = b;
+            while (val >= 1024 && idx < units.length - 1) {
+                val /= 1024;
+                idx++;
+            }
+            return `${val >= 100 ? val.toFixed(0) : val.toFixed(1)} ${units[idx]}`;
+        }
+
         const ONU_TABLE_COLUMNS = [
             { key: 'onu', label: 'ONU', locked: true },
             { key: 'status', label: 'Status', locked: true },
@@ -8725,6 +8748,7 @@
             { key: 'serial', label: 'Serial', locked: false },
             { key: 'mac', label: 'MAC Address', locked: false },
             { key: 'vlan', label: 'VLAN', locked: false },
+            { key: 'traffic', label: 'Traffic (Rx/Tx)', locked: false },
             { key: 'rx', label: 'Rx (dBm)', locked: false },
             { key: 'tx', label: 'Tx (dBm)', locked: false },
             { key: 'state_change', label: 'State Change', locked: false },
@@ -9205,6 +9229,20 @@
                     ? `<div class="d-flex flex-column" title="Last Polled / Telemetry Verified (IST)"><span class="onu-mono text-muted">${escapeHtml(seenParts.date)}</span><span class="onu-sub-meta onu-mono">${escapeHtml(seenParts.time)}</span></div>`
                     : `<span class="onu-mono text-muted">${escapeHtml(seenParts.date)}</span>`;
 
+                const rxBytesNum = Number(o.rx_bytes || 0);
+                const txBytesNum = Number(o.tx_bytes || 0);
+                const rxRateNum = Number(o.rx_rate_mbps || 0);
+                const txRateNum = Number(o.tx_rate_mbps || 0);
+                const trafficTip = `Downstream (Rx): ${rxRateNum.toFixed(2)} Mbps (${formatOnuBytes(rxBytesNum)}) | Upstream (Tx): ${txRateNum.toFixed(2)} Mbps (${formatOnuBytes(txBytesNum)})`;
+                const trafficHtml = stateKey === 'ONLINE'
+                    ? `<div class="d-flex flex-column align-items-end" title="${escapeForAttr(trafficTip)}">
+                            <span class="onu-mono fw-semibold" style="color: #0369a1; font-size: 11px; line-height: 1.2;">&#8595; ${escapeHtml(formatOnuTrafficRate(rxRateNum))}</span>
+                            <span class="onu-sub-meta onu-mono" style="color: #64748b; line-height: 1.2;">&#8593; ${escapeHtml(formatOnuTrafficRate(txRateNum))}</span>
+                       </div>`
+                    : (rxBytesNum > 0 || txBytesNum > 0
+                        ? `<div class="d-flex flex-column align-items-end" title="${escapeForAttr(trafficTip)}"><span class="text-muted onu-mono" style="font-size: 11px;">Offline</span><span class="onu-sub-meta onu-mono">${escapeHtml(formatOnuBytes(rxBytesNum))}</span></div>`
+                        : `<span class="text-muted onu-mono" style="font-size: 11px;">-</span>`);
+
                 return `
                 <tr class="onu-row-click" onclick="openOnuModal(${o.id || o.onu_index})">
                     <td data-col="onu"><span class="onu-mono onu-id-text">${escapeHtml(onuId)}</span></td>
@@ -9215,6 +9253,7 @@
                     <td data-col="serial">${serialHtml}</td>
                     <td data-col="mac">${learnedMacHtml}</td>
                     <td data-col="vlan">${vlanHtml}</td>
+                    <td data-col="traffic" class="text-end">${trafficHtml}</td>
                     <td data-col="rx" class="text-end"><div class="d-inline-flex align-items-center justify-content-end">${rxHtml}${trendHtml}</div></td>
                     <td data-col="tx" class="text-end">${txHtml}</td>
                     <td data-col="state_change">${stateChangeHtml}</td>

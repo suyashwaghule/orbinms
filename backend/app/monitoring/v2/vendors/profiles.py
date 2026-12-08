@@ -280,9 +280,16 @@ def detect_vendor_profile(
     device_type: Optional[str] = None,
     sys_object_id: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Resolve the best matching declarative vendor profile by sysObjectID prefix, vendor string, or device_type."""
+    """Resolve the best matching declarative vendor profile by explicit vendor string, sysObjectID prefix, or device_type."""
+    v_norm = (vendor or "").strip().lower().replace("-", "").replace(" ", "")
+    if "syro" in v_norm:
+        return VENDOR_PROFILES["syrotech"]
+
     oid = (sys_object_id or "").strip().lstrip(".")
     if oid:
+        # SyROtech enterprise tree (37950) uses SyrotechAdapter unless vendor explicitly says V-SOL
+        if (oid == "1.3.6.1.4.1.37950" or oid.startswith("1.3.6.1.4.1.37950.")) and "vsol" not in v_norm:
+            return VENDOR_PROFILES["syrotech"]
         # Longest-prefix match so Huawei/ZTE subtrees beat broad enterprise prefixes
         candidates: List[tuple[int, Dict[str, Any]]] = []
         for prof in VENDOR_PROFILES.values():
@@ -293,7 +300,6 @@ def detect_vendor_profile(
             candidates.sort(key=lambda item: item[0], reverse=True)
             return candidates[0][1]
 
-    v_norm = (vendor or "").strip().lower().replace("-", "").replace(" ", "")
     for key, prof in VENDOR_PROFILES.items():
         if key in v_norm or prof["vendor"].lower().replace("-", "").replace(" ", "") in v_norm:
             return prof
