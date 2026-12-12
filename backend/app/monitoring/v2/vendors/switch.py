@@ -607,8 +607,146 @@ class SwitchAdapter(GenericAdapter):
         }
 
     # -----------------------------------------------------------------------
-    # Internal Diagnostic Helpers (Flaw 0301, 0302)
+    # VLAN & PoE Telemetry (Q-BRIDGE-MIB / CISCO-VTP-MIB / POWER-ETHERNET-MIB)
     # -----------------------------------------------------------------------
+    def get_vlans(self) -> List[Dict[str, Any]]:
+        """Query configured VLAN IDs and names via Q-BRIDGE-MIB or CISCO-VTP-MIB."""
+        if not self.is_snmp_responsive():
+            return []
+
+        vlans: List[Dict[str, Any]] = []
+        seen_ids: Set[int] = set()
+        q_base = '1.3.6.1.2.1.17.7.1.4.3.1.1'
+        for oid_s, val in self.snmp.walk(self.ip_address, self.community, q_base, port=self.port, max_rows=512):
+            tail = oid_s.strip('.').split('.')[-1]
+            if tail.isdigit():
+                vid = int(tail)
+                if vid not in seen_ids:
+                    seen_ids.add(vid)
+                    vlans.append({'vlan_id': vid, 'name': str(val or f'VLAN-{vid}').strip(), 'source': 'Q-BRIDGE-MIB'})
+
+        if not vlans:
+            vtp_base = '1.3.6.1.4.1.9.9.46.1.3.1.1.4'
+            for oid_s, val in self.snmp.walk(self.ip_address, self.community, vtp_base, port=self.port, max_rows=512):
+                tail = oid_s.strip('.').split('.')[-1]
+                if tail.isdigit():
+                    vid = int(tail)
+                    if vid not in seen_ids:
+                        seen_ids.add(vid)
+                        vlans.append({'vlan_id': vid, 'name': str(val or f'VLAN-{vid}').strip(), 'source': 'CISCO-VTP-MIB'})
+
+        vlans.sort(key=lambda x: x['vlan_id'])
+        return vlans
+
+    def get_poe_ports(self) -> Dict[str, Any]:
+        """Query PoE budget and per-port PSE status via RFC 3621 POWER-ETHERNET-MIB."""
+        if not self.is_snmp_responsive():
+            return {'summary': {'total_watts': 0, 'consumed_watts': 0, 'delivering_ports': 0}, 'ports': []}
+
+        admin_rows = self._walk_suffix_map('1.3.6.1.2.1.105.1.1.1.3')
+        detect_rows = self._walk_suffix_map('1.3.6.1.2.1.105.1.1.1.6')
+        power_rows = self._walk_suffix_map('1.3.6.1.2.1.105.1.3.1.1.2')
+        used_rows = self._walk_suffix_map('1.3.6.1.2.1.105.1.3.1.1.4')
+
+        detect_map = {
+            '1': 'disabled', '2': 'searching', '3': 'deliveringPower',
+            '4': 'fault', '5': 'test', '6': 'otherFault',
+        }
+        ports: List[Dict[str, Any]] = []
+        for suffix in sorted(set(list(admin_rows.keys()) + list(detect_rows.keys()))):
+            raw_adm = str(admin_rows.get(suffix, '')).strip()
+            raw_det = str(detect_rows.get(suffix, '')).strip()
+            ports.append({
+                'port_key': suffix,
+                'admin_enabled': raw_adm == '1',
+                'detection_status': detect_map.get(raw_det, raw_det or 'unknown'),
+            })
+
+        total_w = sum(int(v) for v in power_rows.values() if str(v).isdigit())
+        used_w = sum(int(v) for v in used_rows.values() if str(v).isdigit())
+        delivering = sum(1 for p in ports if p['detection_status'] == 'deliveringPower')
+        return {
+            'summary': {
+                'total_watts': total_w,
+                'consumed_watts': used_w,
+                'delivering_ports': delivering,
+                'total_pse_ports': len(ports),
+            },
+            'ports': ports,
+        }
+
+    # -----------------------------------------------------------------------
+    # Safe Read-Write (SNMP SET) Interface & PoE Controls
+    # -----------------------------------------------------------------------
+    def set_interface_admin(
+        self,
+        if_index: int,
+        admin_state: str,
+        rw_community: Optional[str] = None,
+        v3_config: Optional[Any] = None,
+    ) -> Tuple[bool, Dict[str, Any], str]:
+        """Toggle IF-MIB::ifAdminStatus.<ifIndex> (1=up, 2=down)."""
+        val = 1 if str(admin_state).strip().lower() in ('up', '1', 'enable', 'enabled', 'true') else 2
+        oid = f'1.3.6.1.2.1.2.2.1.7.{int(if_index)}'
+        return self.snmp.set(
+            self.ip_address,
+            community=rw_community,
+            varbinds=(oid, val),
+            port=self.port,
+            v3_config=v3_config,
+            value_type='INTEGER',
+        )
+
+    def set_interface_alias(
+        self,
+        if_index: int,
+        alias: str,
+        rw_community: Optional[str] = None,
+        v3_config: Optional[Any] = None,
+    ) -> Tuple[bool, Dict[str, Any], str]:
+        """Update IF-MIB::ifAlias.<ifIndex> port description."""
+        oid = f'1.3.6.1.2.1.31.1.1.1.18.{int(if_index)}'
+        return self.snmp.set(
+            self.ip_address,
+            community=rw_community,
+            varbinds=(oid, str(alias or '')[:64]),
+            port=self.port,
+            v3_config=v3_config,
+            value_type='DisplayString',
+        )
+
+    def set_poe_port_admin(
+        self,
+        port_key: str,
+        enabled: bool,
+        rw_community: Optional[str] = None,
+        v3_config: Optional[Any] = None,
+    ) -> Tuple[bool, Dict[str, Any], str]:
+        """Toggle POWER-ETHERNET-MIB::pethPsePortAdminEnable.<port_key> (1=true, 2=false)."""
+        clean_key = str(port_key).strip('.')
+        oid = f'1.3.6.1.2.1.105.1.1.1.3.{clean_key}'
+        return self.snmp.set(
+            self.ip_address,
+            community=rw_community,
+            varbinds=(oid, 1 if enabled else 2),
+            port=self.port,
+            v3_config=v3_config,
+            value_type='TruthValue',
+        )
+
+    # -----------------------------------------------------------------------
+    # Internal SNMP & Optical Helpers
+    # -----------------------------------------------------------------------
+    def _walk_suffix_map(self, base_oid: str, max_rows: int = 512) -> Dict[str, Any]:
+        """Walk a table column OID and map trailing instance suffix -> value."""
+        prefix = f"{base_oid.strip('.')}."
+        out: Dict[str, Any] = {}
+        for oid_s, val in self.snmp.walk(self.ip_address, self.community, base_oid, port=self.port, max_rows=max_rows):
+            clean = str(oid_s).strip('.')
+            suffix = clean[len(prefix):] if clean.startswith(prefix) else clean.split('.')[-1]
+            out[suffix] = val
+        return out
+
     @staticmethod
     def _parse_switch_optical_power(raw_val: Any, scale: float = 100.0, unit: str = 'hundredths_dbm') -> Optional[float]:
         """

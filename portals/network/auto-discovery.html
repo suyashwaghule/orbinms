@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Discovery &amp; Network Topology - OrbiNMS</title>
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
+    <script src="/assets/vendor/cytoscape/cytoscape.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <style>
+        .disc-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+        .disc-kpi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.7rem 0.9rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        }
+        [data-theme="dark"] .disc-kpi-card {
+            background: #13203a;
+            border-color: #1d2943;
+        }
+        .disc-kpi-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+        }
+        .disc-kpi-val {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-top: 2px;
+            color: #0f172a;
+        }
+        [data-theme="dark"] .disc-kpi-val { color: #f8fafc; }
+
+        .disc-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        [data-theme="dark"] .disc-card {
+            background: #111a2e;
+            border-color: #1d2943;
+        }
+
+        .disc-mono {
+            font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.78rem;
+        }
+
+        #cyTopology {
+            width: 100%;
+            height: 560px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+        [data-theme="dark"] #cyTopology {
+            background: #0b1120;
+            border-color: #1d2943;
+        }
+
+        .topo-legend-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+        }
+        [data-theme="dark"] .topo-legend-pill {
+            background: #16233d;
+            border-color: #27395d;
+            color: #cbd5e1;
+        }
+
+        .disc-badge-online { background: #ecfdf5; color: #15803d; border: 1px solid #bbf7d0; }
+        .disc-badge-offline { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .disc-badge-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .disc-badge-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .disc-badge-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    </style>
+</head>
+
+<body data-portal="network">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <span>OrbiNMS</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-chevron-left"></i></button>
+        </div>
+        <nav class="sidebar-nav"></nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <button class="btn btn-link d-lg-none p-0 me-2" id="mobileMenuToggle"><i class="bi bi-list fs-4"></i></button>
+                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
+                        <li class="breadcrumb-item active">Auto Discovery &amp; Topology</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown">
+                    <div class="user-menu" data-bs-toggle="dropdown">
+                        <div class="user-avatar bg-primary text-white">SA</div>
+                        <div class="user-info d-none d-md-block">
+                            <div class="user-name" id="userName">Network Admin</div>
+                            <div class="user-role">Operator</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="content-header mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h1 class="content-title mb-0">Automatic Network Discovery &amp; Topology Engine</h1>
+                    <p class="content-subtitle mb-0">ICMP, ARP, SNMP v2c/v3, LLDP, CDP, Bridge MIB &amp; interactive Cytoscape.js topology mapping</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="openCredModal()">
+                        <i class="bi bi-key me-1"></i>SNMP Profiles
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="openSubnetModal()">
+                        <i class="bi bi-diagram-2 me-1"></i>Authorized Scopes
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="rebuildTopology()">
+                        <i class="bi bi-arrow-repeat me-1"></i>Correlate Topology
+                    </button>
+                    <button class="btn btn-primary btn-sm fw-semibold" onclick="switchTab('scan-tab')">
+                        <i class="bi bi-radar me-1"></i>New Discovery Scan
+                    </button>
+                </div>
+            </div>
+
+            <!-- A. Discovery Overview KPI Grid -->
+            <div class="disc-kpi-grid" id="overviewGrid">
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Discovered Devices</div><div class="disc-kpi-val" id="kpiTotal">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Online</div><div class="disc-kpi-val text-success" id="kpiOnline">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Offline</div><div class="disc-kpi-val text-danger" id="kpiOffline">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">New (Unimported)</div><div class="disc-kpi-val text-primary" id="kpiNew">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Unknown Type</div><div class="disc-kpi-val text-warning" id="kpiUnknown">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Identified Vendors</div><div class="disc-kpi-val" id="kpiVendors">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Topology Links</div><div class="disc-kpi-val text-info" id="kpiLinks">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Active Jobs</div><div class="disc-kpi-val" id="kpiActiveJobs">0</div></div>
+                <div class="disc-kpi-card"><div class="disc-kpi-label">Last Discovery</div><div class="disc-kpi-val" style="font-size:0.85rem;" id="kpiLastScan">Never</div></div>
+            </div>
+
+            <!-- Live Discovery Progress Banner -->
+            <div class="disc-card p-3 mb-3 d-none" id="liveProgressCard">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="spinner-border spinner-border-sm text-primary" id="liveJobSpinner"></span>
+                        <strong id="liveJobTitle">Discovery Running</strong>
+                        <span class="badge disc-badge-info" id="liveJobPhase">HOST_DISCOVERY</span>
+                        <span class="disc-mono text-muted" id="liveJobSubnet"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-warning btn-sm" id="btnPauseJob" onclick="controlActiveJob('pause')"><i class="bi bi-pause-fill"></i> Pause</button>
+                        <button class="btn btn-outline-success btn-sm d-none" id="btnResumeJob" onclick="controlActiveJob('resume')"><i class="bi bi-play-fill"></i> Resume</button>
+                        <button class="btn btn-outline-danger btn-sm" id="btnCancelJob" onclick="controlActiveJob('cancel')"><i class="bi bi-stop-fill"></i> Cancel</button>
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" id="liveProgressBar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-3 small text-muted disc-mono">
+                    <span>Progress: <strong id="livePct">0%</strong></span>
+                    <span>Scanned: <strong id="liveScanned">0/0</strong></span>
+                    <span>Active Hosts: <strong id="liveActive">0</strong></span>
+                    <span>SNMP OK: <strong id="liveSnmp">0</strong></span>
+                    <span>Identified: <strong id="liveIdentified">0</strong></span>
+                    <span>Failed: <strong id="liveFailed">0</strong></span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs mb-3" id="discoveryTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="topology-tab" data-bs-toggle="tab" data-bs-target="#topologyPane" type="button">
+                        <i class="bi bi-diagram-3 me-1"></i>Network Topology Map
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="devices-tab" data-bs-toggle="tab" data-bs-target="#devicesPane" type="button">
+                        <i class="bi bi-hdd-rack me-1"></i>Discovered Devices
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="scan-tab" data-bs-toggle="tab" data-bs-target="#scanPane" type="button">
+                        <i class="bi bi-radar me-1"></i>Start Scan &amp; Jobs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="history-tab" data-bs-toggle="tab" data-bs-target="#historyPane" type="button" onclick="loadHistory()">
+                        <i class="bi bi-clock-history me-1"></i>History &amp; Audit
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- E. Cytoscape.js Topology Map Pane -->
+                <div class="tab-pane fade show active" id="topologyPane">
+                    <div class="disc-card p-3">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <input type="text" class="form-control form-control-sm" id="topoSearch" style="width: 190px;" placeholder="Search node / IP..." oninput="highlightTopoNode()">
+                                <select class="form-select form-select-sm" id="topoVendorFilter" style="width: 130px;" onchange="loadTopology()">
+                                    <option value="">All Vendors</option>
+                                    <option>Huawei</option><option>ZTE</option><option>FiberHome</option>
+                                    <option>VSOL</option><option>SyROtech</option><option>MikroTik</option>
+                                    <option>Cisco</option><option>TP-Link</option><option>Ubiquiti</option>
+                                    <option>Juniper</option><option>Nokia</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="topoTypeFilter" style="width: 145px;" onchange="loadTopology()">
+                                    <option value="">All Types</option>
+                                    <option>OLT</option><option>Router</option><option>Switch</option>
+                                    <option>Firewall</option><option>Wireless Access Point</option>
+                                    <option>Server</option><option>ONU/ONT</option><option>Unknown Device</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="topoStatusFilter" style="width: 120px;" onchange="loadTopology()">
+                                    <option value="">All Status</option>
+                                    <option value="ONLINE">Online</option>
+                                    <option value="OFFLINE">Offline</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="topoSubnetFilter" style="width: 145px;" onchange="loadTopology()">
+                                    <option value="">All Subnets</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="topoLayoutSelect" style="width: 135px;" onchange="applyTopoLayout()">
+                                    <option value="cose">Force (COSE)</option>
+                                    <option value="breadthfirst">Hierarchical Tree</option>
+                                    <option value="concentric">Concentric Rings</option>
+                                    <option value="circle">Circle</option>
+                                    <option value="grid">Grid</option>
+                                </select>
+                                <div class="form-check form-check-inline mb-0 ms-1">
+                                    <input class="form-check-input" type="checkbox" id="topoConfirmedOnly" onchange="loadTopology()">
+                                    <label class="form-check-label small fw-semibold" for="topoConfirmedOnly">Confirmed Links Only</label>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-outline-secondary btn-sm" onclick="if(cy) cy.fit(undefined, 35)" title="Fit to Screen"><i class="bi bi-arrows-fullscreen"></i></button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="exportTopologyPng()" title="Export PNG"><i class="bi bi-file-earmark-image me-1"></i>PNG</button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="exportTopologySvg()" title="Export JSON/SVG Snapshot"><i class="bi bi-filetype-svg me-1"></i>SVG</button>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-9">
+                                <div id="cyTopology"></div>
+                                <div class="d-flex flex-wrap gap-2 mt-2 align-items-center justify-content-between">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <span class="topo-legend-pill"><span style="width:20px;height:3px;background:#0ea5e9;display:inline-block;"></span>Confirmed LLDP/CDP Link</span>
+                                        <span class="topo-legend-pill"><span style="width:20px;height:0;border-top:2px dashed #f59e0b;display:inline-block;"></span>Inferred ARP / Bridge FDB</span>
+                                        <span class="topo-legend-pill"><span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#10b981;"></span>Online</span>
+                                        <span class="topo-legend-pill"><span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#ef4444;"></span>Offline</span>
+                                    </div>
+                                    <small class="text-muted disc-mono" id="topoStatsText">Nodes: 0 | Edges: 0</small>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="border rounded p-3 h-100" id="topoInspector">
+                                    <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-1"></i>Inspector</h6>
+                                    <p class="text-muted small mb-0">Click any device node or link on the topology map to inspect ports, protocol confidence, vendor/model, and quick monitoring import.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C. Discovery Results Table Pane -->
+                <div class="tab-pane fade" id="devicesPane">
+                    <div class="disc-card p-3">
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="text" class="form-control form-control-sm" id="devSearch" style="width: 210px;" placeholder="Search hostname, IP, MAC, model..." oninput="resetPageAndLoadDevices()">
+                                <select class="form-select form-select-sm" id="devVendorFilter" style="width: 130px;" onchange="resetPageAndLoadDevices()">
+                                    <option value="">All Vendors</option>
+                                    <option>Huawei</option><option>ZTE</option><option>FiberHome</option>
+                                    <option>VSOL</option><option>SyROtech</option><option>MikroTik</option>
+                                    <option>Cisco</option><option>TP-Link</option><option>Ubiquiti</option>
+                                    <option>Juniper</option><option>Nokia</option><option>Unknown</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="devTypeFilter" style="width: 145px;" onchange="resetPageAndLoadDevices()">
+                                    <option value="">All Device Types</option>
+                                    <option>OLT</option><option>Router</option><option>Switch</option>
+                                    <option>Firewall</option><option>Wireless Access Point</option>
+                                    <option>Server</option><option>ONU/ONT</option><option>Unknown Device</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="devAvailFilter" style="width: 120px;" onchange="resetPageAndLoadDevices()">
+                                    <option value="">All States</option>
+                                    <option value="ONLINE">Online</option>
+                                    <option value="OFFLINE">Offline</option>
+                                    <option value="PING_UNAVAILABLE">No ICMP</option>
+                                </select>
+                                <select class="form-select form-select-sm" id="devImportFilter" style="width: 135px;" onchange="resetPageAndLoadDevices()">
+                                    <option value="">All Import States</option>
+                                    <option value="NEW">New</option>
+                                    <option value="IMPORTED">Imported</option>
+                                    <option value="SYNCED">Synced</option>
+                                </select>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-success btn-sm fw-semibold" onclick="bulkImportSelected()">
+                                    <i class="bi bi-cloud-plus me-1"></i>Import Selected
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="loadDevices()">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle network-tech-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width:32px;"><input type="checkbox" class="form-check-input" id="selectAllDevs" onclick="toggleSelectAllDevices(this)"></th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('hostname')">Device Name</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('ip_address')">IP Address</th>
+                                        <th>MAC Address</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('vendor')">Vendor</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('model')">Model</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('device_type')">Device Type</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('snmp_status')">SNMP</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('availability')">Availability</th>
+                                        <th>Method</th>
+                                        <th style="cursor:pointer;" onclick="sortDevices('last_discovered_at')">Last Discovered</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="devicesTbody">
+                                    <tr><td colspan="12" class="text-center p-4 text-muted">Loading discovered devices...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <small class="text-muted" id="devPaginationSummary">Showing 0 devices</small>
+                            <div class="d-flex gap-1" id="devPaginationControls"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B. Start Discovery & Jobs Pane -->
+                <div class="tab-pane fade" id="scanPane">
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <div class="disc-card p-3">
+                                <h5 class="fw-bold mb-3"><i class="bi bi-radar me-2 text-primary"></i>Start Network Discovery</h5>
+                                <form id="startScanForm" onsubmit="submitStartDiscovery(event)">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Discovery Name</label>
+                                        <input type="text" class="form-control form-control-sm" id="scanName" placeholder="Core POP &amp; Access OLT Sweep" required>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold">Target IP / Range / CIDR Subnet(s)</label>
+                                        <textarea class="form-control form-control-sm disc-mono" id="scanTargets" rows="2" placeholder="192.168.1.0/24&#10;10.10.0.1-10.10.0.50" required></textarea>
+                                        <div class="form-text">Supports single IPs, CIDR (/20 to /32), start-end IP ranges, or multiple comma/newline entries.</div>
+                                    </div>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">SNMP Version</label>
+                                            <select class="form-select form-select-sm" id="scanSnmpVersion">
+                                                <option value="v2c">SNMP v2c</option>
+                                                <option value="v3">SNMP v3</option>
+                                                <option value="auto">Auto (Try All)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label small fw-semibold">SNMP Credential Profile</label>
+                                            <select class="form-select form-select-sm" id="scanCredSelect">
+                                                <option value="">Default / Inline Community</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-semibold">Site / POP</label>
+                                            <input type="text" class="form-control form-control-sm" id="scanSite" placeholder="HQ-POP">
+                                        </div>
+                                    </div>
+                                    <div class="mb-2" id="inlineCommWrap">
+                                        <label class="form-label small fw-semibold">Quick SNMPv2c Community (optional if profile chosen)</label>
+                                        <input type="password" class="form-control form-control-sm" id="scanInlineCommunity" placeholder="Leave blank to use selected profile">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold d-block">Discovery Methods</label>
+                                        <div class="d-flex flex-wrap gap-2 small">
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="icmp" checked>ICMP</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="arp" checked>ARP</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="tcp" checked>TCP Ports</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="snmp" checked>SNMP</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="lldp" checked>LLDP</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="cdp" checked>CDP</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="bridge" checked>Bridge MIB</label>
+                                            <label class="form-check-label"><input class="form-check-input me-1 scan-method-chk" type="checkbox" value="routing" checked>Routing Table</label>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-3">
+                                            <label class="form-label small fw-semibold">Timeout (s)</label>
+                                            <input type="number" step="0.5" min="0.5" max="15" value="2.0" class="form-control form-control-sm" id="scanTimeout">
+                                        </div>
+                                        <div class="col-3">
+                                            <label class="form-label small fw-semibold">Retries</label>
+                                            <input type="number" min="0" max="5" value="1" class="form-control form-control-sm" id="scanRetries">
+                                        </div>
+                                        <div class="col-3">
+                                            <label class="form-label small fw-semibold">Concurrency</label>
+                                            <input type="number" min="1" max="64" value="32" class="form-control form-control-sm" id="scanConcurrency">
+                                        </div>
+                                        <div class="col-3">
+                                            <label class="form-label small fw-semibold">Schedule (min)</label>
+                                            <input type="number" min="5" class="form-control form-control-sm" id="scanScheduleMins" placeholder="Manual">
+                                        </div>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="scanAutoExpand">
+                                        <label class="form-check-label small" for="scanAutoExpand">Record &amp; authorize connected subnets discovered via router routing tables</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                                        <i class="bi bi-play-circle me-1"></i>Launch Discovery Scan
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="disc-card p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="fw-bold mb-0"><i class="bi bi-list-task me-2 text-info"></i>Recent Discovery Jobs</h5>
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="loadJobs()"><i class="bi bi-arrow-clockwise"></i></button>
+                                </div>
+                                <div class="table-responsive" style="max-height: 450px;">
+                                    <table class="table table-sm align-middle network-tech-table mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Job Name</th>
+                                                <th>Targets</th>
+                                                <th>Status</th>
+                                                <th>Stats</th>
+                                                <th class="text-end">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="jobsTbody">
+                                            <tr><td colspan="5" class="text-center p-3 text-muted">No jobs yet</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History & Audit Pane -->
+                <div class="tab-pane fade" id="historyPane">
+                    <div class="disc-card p-3">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-journal-text me-2"></i>Discovery Event &amp; Change History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm network-tech-table mb-0">
+                                <thead>
+                                    <tr><th>Time</th><th>Event</th><th>Summary</th><th>Actor</th></tr>
+                                </thead>
+                                <tbody id="historyTbody">
+                                    <tr><td colspan="4" class="text-center p-3 text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- D. Device Details Modal -->
+    <div class="modal fade" id="deviceDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="devModalTitle">Device Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="devModalBody"></div>
+                <div class="modal-footer" id="devModalFooter"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SNMP Credentials Modal -->
+    <div class="modal fade" id="credModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-key me-2"></i>SNMP Discovery Credential Profiles (Encrypted)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createCredForm" onsubmit="submitCredential(event)" class="border rounded p-3 mb-3">
+                        <div class="row g-2">
+                            <div class="col-md-4"><input class="form-control form-control-sm" id="credName" placeholder="Profile Name" required></div>
+                            <div class="col-md-3">
+                                <select class="form-select form-select-sm" id="credVersion" onchange="toggleCredFields()">
+                                    <option value="v2c">SNMP v2c</option>
+                                    <option value="v3">SNMP v3</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2"><input type="number" class="form-control form-control-sm" id="credPort" value="161" placeholder="Port"></div>
+                            <div class="col-md-3 form-check d-flex align-items-center ps-4">
+                                <input class="form-check-input me-2" type="checkbox" id="credDefault">
+                                <label class="form-check-label small" for="credDefault">Default</label>
+                            </div>
+                        </div>
+                        <div class="mt-2" id="credV2Fields">
+                            <input type="password" class="form-control form-control-sm" id="credCommunity" placeholder="SNMPv2c Community String (stored Fernet-encrypted)">
+                        </div>
+                        <div class="row g-2 mt-1 d-none" id="credV3Fields">
+                            <div class="col-md-4"><input class="form-control form-control-sm" id="credV3User" placeholder="USM Username"></div>
+                            <div class="col-md-4">
+                                <select class="form-select form-select-sm" id="credV3Sec">
+                                    <option value="authPriv">authPriv</option>
+                                    <option value="authNoPriv">authNoPriv</option>
+                                    <option value="noAuthNoPriv">noAuthNoPriv</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select form-select-sm" id="credV3AuthProto">
+                                    <option value="SHA256">SHA256</option><option value="SHA">SHA</option><option value="MD5">MD5</option><option value="SHA512">SHA512</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4"><input type="password" class="form-control form-control-sm" id="credV3AuthPw" placeholder="Auth Password (8+ chars)"></div>
+                            <div class="col-md-4">
+                                <select class="form-select form-select-sm" id="credV3PrivProto">
+                                    <option value="AES128">AES128</option><option value="AES256">AES256</option><option value="DES">DES</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4"><input type="password" class="form-control form-control-sm" id="credV3PrivPw" placeholder="Privacy Password (8+ chars)"></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm mt-2 fw-semibold" type="submit">Save Encrypted Profile</button>
+                    </form>
+                    <table class="table table-sm network-tech-table mb-0">
+                        <thead><tr><th>Name</th><th>Version</th><th>Details</th><th>Port</th><th></th></tr></thead>
+                        <tbody id="credListTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authorized Subnets Modal -->
+    <div class="modal fade" id="subnetModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-diagram-2 me-2"></i>Authorized Discovery Subnets</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="submitSubnet(event)" class="row g-2 mb-3">
+                        <div class="col-md-4"><input class="form-control form-control-sm disc-mono" id="subCidr" placeholder="192.168.10.0/24" required></div>
+                        <div class="col-md-3"><input class="form-control form-control-sm" id="subName" placeholder="Name / Zone"></div>
+                        <div class="col-md-3"><input class="form-control form-control-sm" id="subSite" placeholder="Site / POP"></div>
+                        <div class="col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Authorize</button></div>
+                    </form>
+                    <table class="table table-sm network-tech-table mb-0">
+                        <thead><tr><th>CIDR</th><th>Source</th><th>Authorized</th><th>Scans</th><th></th></tr></thead>
+                        <tbody id="subnetListTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/portal-switcher.js"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script>
+        let cy = null;
+        let currentPage = 1;
+        let currentSortBy = 'last_discovered_at';
+        let currentSortDir = 'desc';
+        let activeJobId = null;
+        let lastTopologyPayload = null;
+
+        function apiHeaders(extra = {}) {
+            const h = { 'Content-Type': 'application/json', ...extra };
+            const tok = (typeof auth !== 'undefined' && auth && auth.token) || '';
+            if (tok) h['Authorization'] = `Bearer ${tok}`;
+            return h;
+        }
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function deviceSvgIcon(dtype, color) {
+            const stroke = '#ffffff';
+            const paths = {
+                'OLT': '<rect x="5" y="10" width="22" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><line x1="9" y1="16" x2="23" y2="16" stroke="#fff" stroke-width="2"/>',
+                'Router': '<circle cx="16" cy="16" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 16h12M16 10v12" stroke="#fff" stroke-width="2"/>',
+                'Switch': '<rect x="5" y="9" width="22" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 13h14M9 19h14" stroke="#fff" stroke-width="2"/>',
+                'Firewall': '<path d="M16 5l9 4v6c0 5.5-3.8 10.4-9 12-5.2-1.6-9-6.5-9-12V9l9-4z" fill="none" stroke="#fff" stroke-width="2"/>',
+                'Wireless Access Point': '<path d="M8 14a11 11 0 0 1 16 0M11 18a7 7 0 0 1 10 0M15 22h2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+                'Server': '<rect x="7" y="6" width="18" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="7" y="17" width="18" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>',
+                'ONU/ONT': '<polygon points="16,6 26,24 6,24" fill="none" stroke="#fff" stroke-width="2"/>',
+            };
+            const inner = paths[dtype] || '<circle cx="16" cy="16" r="6" fill="none" stroke="#fff" stroke-width="2"/>';
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="${color}"/>${inner}</svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        function nodeColorForType(dtype) {
+            const m = {
+                'OLT': '#0284c7',
+                'Router': '#7c3aed',
+                'Switch': '#059669',
+                'Firewall': '#dc2626',
+                'Wireless Access Point': '#0891b2',
+                'Server': '#475569',
+                'ONU/ONT': '#d97706',
+                'Network Appliance': '#2563eb',
+            };
+            return m[dtype] || '#64748b';
+        }
+
+        function switchTab(tabId) {
+            const btn = document.getElementById(tabId);
+            if (btn) new bootstrap.Tab(btn).show();
+        }
+
+        async function loadOverview() {
+            const r = await fetch('/api/auto-discovery/overview', { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            const o = j.overview;
+            document.getElementById('kpiTotal').textContent = o.total_devices;
+            document.getElementById('kpiOnline').textContent = o.online_devices;
+            document.getElementById('kpiOffline').textContent = o.offline_devices;
+            document.getElementById('kpiNew').textContent = o.new_devices;
+            document.getElementById('kpiUnknown').textContent = o.unknown_devices;
+            document.getElementById('kpiVendors').textContent = o.vendors_count;
+            document.getElementById('kpiLinks').textContent = `${o.total_connections} (${o.confirmed_connections} confirmed)`;
+            document.getElementById('kpiActiveJobs').textContent = o.active_jobs;
+            document.getElementById('kpiLastScan').textContent = o.last_discovery_at ? new Date(o.last_discovery_at).toLocaleString() : 'Never';
+        }
+
+        async function loadCredentials() {
+            const r = await fetch('/api/auto-discovery/credentials', { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            const sel = document.getElementById('scanCredSelect');
+            sel.innerHTML = '<option value="">Default / Inline Community</option>' +
+                j.credentials.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' · Default' : ''})</option>`).join('');
+            const tb = document.getElementById('credListTbody');
+            if (tb) {
+                tb.innerHTML = j.credentials.length ? j.credentials.map(c => `
+                    <tr>
+                        <td class="fw-semibold">${esc(c.name)} ${c.is_default ? '<span class="badge disc-badge-info ms-1">Default</span>' : ''}</td>
+                        <td><span class="badge bg-light text-dark border">${esc(c.snmp_version)}</span></td>
+                        <td class="disc-mono">${c.snmp_version === 'v3' ? `user=${esc(c.v3_username)} (${esc(c.v3_sec_level)})` : (c.has_community ? 'Encrypted Community' : '-')}</td>
+                        <td class="disc-mono">${c.snmp_port}</td>
+                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" onclick="deleteCredential(${c.id})"><i class="bi bi-trash"></i></button></td>
+                    </tr>`).join('') : '<tr><td colspan="5" class="text-center text-muted p-3">No saved SNMP profiles yet</td></tr>';
+            }
+        }
+
+        async function loadSubnets() {
+            const r = await fetch('/api/auto-discovery/subnets', { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            const tb = document.getElementById('subnetListTbody');
+            if (tb) {
+                tb.innerHTML = j.subnets.length ? j.subnets.map(s => `
+                    <tr>
+                        <td class="disc-mono fw-semibold">${esc(s.cidr)}</td>
+                        <td><span class="badge ${s.source === 'routing_discovered' ? 'disc-badge-info' : 'disc-badge-neutral'}">${esc(s.source)}</span></td>
+                        <td>${s.is_authorized ? '<span class="badge disc-badge-online">Authorized</span>' : '<span class="badge disc-badge-warn">Pending</span>'}</td>
+                        <td>${s.scan_count}</td>
+                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" onclick="deleteSubnet(${s.id})"><i class="bi bi-trash"></i></button></td>
+                    </tr>`).join('') : '<tr><td colspan="5" class="text-center text-muted p-3">No subnets registered yet</td></tr>';
+            }
+        }
+
+        function toggleCredFields() {
+            const v = document.getElementById('credVersion').value;
+            document.getElementById('credV2Fields').classList.toggle('d-none', v === 'v3');
+            document.getElementById('credV3Fields').classList.toggle('d-none', v !== 'v3');
+        }
+
+        async function submitCredential(ev) {
+            ev.preventDefault();
+            const ver = document.getElementById('credVersion').value;
+            const body = {
+                name: document.getElementById('credName').value,
+                snmp_version: ver,
+                snmp_port: parseInt(document.getElementById('credPort').value || '161', 10),
+                is_default: document.getElementById('credDefault').checked,
+            };
+            if (ver === 'v2c') {
+                body.community = document.getElementById('credCommunity').value;
+            } else {
+                body.v3_username = document.getElementById('credV3User').value;
+                body.v3_sec_level = document.getElementById('credV3Sec').value;
+                body.v3_auth_proto = document.getElementById('credV3AuthProto').value;
+                body.v3_auth_password = document.getElementById('credV3AuthPw').value;
+                body.v3_priv_proto = document.getElementById('credV3PrivProto').value;
+                body.v3_priv_password = document.getElementById('credV3PrivPw').value;
+            }
+            const r = await fetch('/api/auto-discovery/credentials', {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify(body)
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Failed to save credential'); return; }
+            document.getElementById('createCredForm').reset();
+            toggleCredFields();
+            loadCredentials();
+        }
+
+        async function deleteCredential(id) {
+            await fetch(`/api/auto-discovery/credentials/${id}`, { method: 'DELETE', headers: apiHeaders(), credentials: 'include' });
+            loadCredentials();
+        }
+
+        async function submitSubnet(ev) {
+            ev.preventDefault();
+            const r = await fetch('/api/auto-discovery/subnets', {
+                method: 'POST', headers: apiHeaders(), credentials: 'include',
+                body: JSON.stringify({
+                    cidr: document.getElementById('subCidr').value,
+                    name: document.getElementById('subName').value,
+                    site: document.getElementById('subSite').value,
+                    is_authorized: true,
+                })
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Invalid subnet'); return; }
+            document.getElementById('subCidr').value = '';
+            loadSubnets();
+        }
+
+        async function deleteSubnet(id) {
+            await fetch(`/api/auto-discovery/subnets/${id}`, { method: 'DELETE', headers: apiHeaders(), credentials: 'include' });
+            loadSubnets();
+        }
+
+        function openCredModal() { loadCredentials(); new bootstrap.Modal(document.getElementById('credModal')).show(); }
+        function openSubnetModal() { loadSubnets(); new bootstrap.Modal(document.getElementById('subnetModal')).show(); }
+
+        async function submitStartDiscovery(ev) {
+            ev.preventDefault();
+            const methods = Array.from(document.querySelectorAll('.scan-method-chk:checked')).map(c => c.value);
+            const schedRaw = document.getElementById('scanScheduleMins').value;
+            const body = {
+                name: document.getElementById('scanName').value,
+                targets: document.getElementById('scanTargets').value,
+                snmp_version: document.getElementById('scanSnmpVersion').value,
+                credential_id: document.getElementById('scanCredSelect').value || null,
+                community: document.getElementById('scanInlineCommunity').value || null,
+                site: document.getElementById('scanSite').value || null,
+                scan_methods: methods,
+                timeout_sec: parseFloat(document.getElementById('scanTimeout').value || '2.0'),
+                retries: parseInt(document.getElementById('scanRetries').value || '1', 10),
+                max_concurrency: parseInt(document.getElementById('scanConcurrency').value || '32', 10),
+                schedule_interval_minutes: schedRaw ? parseInt(schedRaw, 10) : null,
+                auto_expand_subnets: document.getElementById('scanAutoExpand').checked,
+            };
+            const r = await fetch('/api/auto-discovery/start', {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify(body)
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Failed to launch scan'); return; }
+            activeJobId = j.job.id;
+            updateLiveProgressUI(j.job);
+            loadJobs();
+        }
+
+        function updateLiveProgressUI(job) {
+            if (!job) return;
+            const card = document.getElementById('liveProgressCard');
+            const isActive = ['PENDING', 'RUNNING', 'PAUSED'].includes(job.status);
+            if (!isActive && job.id !== activeJobId) return;
+
+            card.classList.remove('d-none');
+            activeJobId = job.id;
+            document.getElementById('liveJobTitle').textContent = `${job.name} (${job.status})`;
+            document.getElementById('liveJobPhase').textContent = job.current_phase || job.status;
+            document.getElementById('liveJobSubnet').textContent = job.current_subnet || '';
+            document.getElementById('liveProgressBar').style.width = `${job.progress_pct || 0}%`;
+            document.getElementById('livePct').textContent = `${job.progress_pct || 0}%`;
+            document.getElementById('liveScanned').textContent = `${job.scanned_ips || 0}/${job.total_ips || 0}`;
+            document.getElementById('liveActive').textContent = job.active_hosts || 0;
+            document.getElementById('liveSnmp').textContent = job.snmp_responsive || 0;
+            document.getElementById('liveIdentified').textContent = job.identified_devices || 0;
+            document.getElementById('liveFailed').textContent = job.failed_queries || 0;
+
+            document.getElementById('btnPauseJob').classList.toggle('d-none', job.status !== 'RUNNING');
+            document.getElementById('btnResumeJob').classList.toggle('d-none', job.status !== 'PAUSED' && job.status !== 'INTERRUPTED');
+            document.getElementById('btnCancelJob').classList.toggle('d-none', !isActive);
+            document.getElementById('liveJobSpinner').classList.toggle('d-none', !isActive);
+        }
+
+        async function controlActiveJob(action, jobId = activeJobId) {
+            if (!jobId) return;
+            const r = await fetch(`/api/auto-discovery/jobs/${jobId}/${action}`, {
+                method: 'POST', headers: apiHeaders(), credentials: 'include'
+            });
+            const j = await r.json();
+            if (j.job) updateLiveProgressUI(j.job);
+            loadJobs();
+        }
+
+        async function loadJobs() {
+            const r = await fetch('/api/auto-discovery/jobs?limit=20', { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            const active = j.jobs.find(x => ['PENDING', 'RUNNING', 'PAUSED'].includes(x.status));
+            if (active) updateLiveProgressUI(active);
+
+            const tb = document.getElementById('jobsTbody');
+            tb.innerHTML = j.jobs.length ? j.jobs.map(job => {
+                const badgeCls = job.status === 'COMPLETED' ? 'disc-badge-online'
+                    : (job.status === 'RUNNING' ? 'disc-badge-info' : (job.status === 'FAILED' ? 'disc-badge-offline' : 'disc-badge-warn'));
+                return `
+                    <tr>
+                        <td class="fw-semibold">${esc(job.name)}</td>
+                        <td class="disc-mono">${esc((job.targets || []).join(', '))}</td>
+                        <td><span class="badge ${badgeCls}">${esc(job.status)} (${job.progress_pct}%)</span></td>
+                        <td class="disc-mono">${job.active_hosts} active / ${job.snmp_responsive} SNMP</td>
+                        <td class="text-end">
+                            ${['RUNNING', 'PAUSED', 'PENDING'].includes(job.status) ? `<button class="btn btn-outline-danger btn-sm" onclick="controlActiveJob('cancel', ${job.id})">Cancel</button>` : ''}
+                            ${job.status === 'INTERRUPTED' ? `<button class="btn btn-outline-primary btn-sm" onclick="controlActiveJob('resume', ${job.id})">Resume</button>` : ''}
+                        </td>
+                    </tr>`;
+            }).join('') : '<tr><td colspan="5" class="text-center p-3 text-muted">No discovery jobs executed yet</td></tr>';
+        }
+
+        function resetPageAndLoadDevices() { currentPage = 1; loadDevices(); }
+        function sortDevices(col) {
+            if (currentSortBy === col) currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+            else { currentSortBy = col; currentSortDir = 'asc'; }
+            loadDevices();
+        }
+
+        async function loadDevices() {
+            const params = new URLSearchParams({
+                page: currentPage,
+                per_page: 25,
+                sort_by: currentSortBy,
+                sort_dir: currentSortDir,
+                search: document.getElementById('devSearch').value,
+                vendor: document.getElementById('devVendorFilter').value,
+                device_type: document.getElementById('devTypeFilter').value,
+                availability: document.getElementById('devAvailFilter').value,
+                import_status: document.getElementById('devImportFilter').value,
+            });
+            const r = await fetch(`/api/auto-discovery/devices?${params}`, { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+
+            const tb = document.getElementById('devicesTbody');
+            tb.innerHTML = j.devices.length ? j.devices.map(d => {
+                const availBadge = d.availability === 'ONLINE' ? 'disc-badge-online' : (d.availability === 'PING_UNAVAILABLE' ? 'disc-badge-warn' : 'disc-badge-offline');
+                const snmpBadge = d.snmp_status === 'RESPONSIVE' ? 'disc-badge-online' : 'disc-badge-neutral';
+                const impBtn = d.monitoring_device_id
+                    ? `<span class="badge disc-badge-info me-1" title="Linked Monitoring #${d.monitoring_device_id}">Monitored</span>`
+                    : `<button class="btn btn-outline-success btn-sm" onclick="importDevice(${d.id})" title="Add to Monitoring"><i class="bi bi-plus-circle"></i></button>`;
+                return `
+                    <tr>
+                        <td><input type="checkbox" class="form-check-input dev-row-chk" value="${d.id}"></td>
+                        <td class="fw-semibold">${esc(d.hostname)}</td>
+                        <td class="disc-mono">${esc(d.ip_address)}</td>
+                        <td class="disc-mono">${esc(d.mac_address || '-')}</td>
+                        <td>${esc(d.vendor)}</td>
+                        <td>${esc(d.model)}</td>
+                        <td><span class="badge bg-light text-dark border">${esc(d.device_type)}</span> <small class="text-muted">${Math.round((d.classification_confidence || 0) * 100)}%</small></td>
+                        <td><span class="badge ${snmpBadge}">${esc(d.snmp_status)}</span></td>
+                        <td><span class="badge ${availBadge}">${esc(d.availability)}</span></td>
+                        <td class="disc-mono">${esc(d.discovery_method)}</td>
+                        <td class="disc-mono">${d.last_discovered_at ? new Date(d.last_discovered_at).toLocaleString() : '-'}</td>
+                        <td class="text-end text-nowrap">
+                            ${impBtn}
+                            <button class="btn btn-outline-primary btn-sm" onclick="viewDeviceDetails(${d.id})" title="View Details"><i class="bi bi-eye"></i></button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="rescanDevice(${d.id})" title="Re-scan"><i class="bi bi-arrow-clockwise"></i></button>
+                            <button class="btn btn-outline-info btn-sm" onclick="focusDeviceInTopology(${d.id})" title="View in Topology"><i class="bi bi-diagram-3"></i></button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="ignoreDevice(${d.id})" title="Ignore"><i class="bi bi-eye-slash"></i></button>
+                        </td>
+                    </tr>`;
+            }).join('') : '<tr><td colspan="12" class="text-center p-4 text-muted">No discovered devices match the current filters.</td></tr>';
+
+            const pg = j.pagination;
+            document.getElementById('devPaginationSummary').textContent = `Page ${pg.page} of ${pg.pages} (${pg.total} total devices)`;
+            const ctrl = document.getElementById('devPaginationControls');
+            ctrl.innerHTML = `
+                <button class="btn btn-outline-secondary btn-sm" ${pg.page <= 1 ? 'disabled' : ''} onclick="currentPage--; loadDevices()">Prev</button>
+                <button class="btn btn-outline-secondary btn-sm" ${pg.page >= pg.pages ? 'disabled' : ''} onclick="currentPage++; loadDevices()">Next</button>`;
+        }
+
+        function toggleSelectAllDevices(master) {
+            document.querySelectorAll('.dev-row-chk').forEach(c => { c.checked = master.checked; });
+        }
+
+        async function importDevice(id) {
+            const r = await fetch(`/api/auto-discovery/devices/${id}/import`, {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ is_monitored: true })
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Import failed'); return; }
+            loadDevices();
+            loadOverview();
+            loadTopology();
+        }
+
+        async function bulkImportSelected() {
+            const ids = Array.from(document.querySelectorAll('.dev-row-chk:checked')).map(c => parseInt(c.value, 10));
+            if (!ids.length) { alert('Select at least one discovered device.'); return; }
+            const r = await fetch('/api/auto-discovery/devices/import-bulk', {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ device_ids: ids })
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Bulk import failed'); return; }
+            loadDevices();
+            loadOverview();
+        }
+
+        async function rescanDevice(id) {
+            const r = await fetch(`/api/auto-discovery/devices/${id}/rescan`, { method: 'POST', headers: apiHeaders(), credentials: 'include' });
+            if (r.ok) { loadDevices(); loadTopology(); loadOverview(); }
+        }
+
+        async function ignoreDevice(id) {
+            await fetch(`/api/auto-discovery/devices/${id}/ignore`, {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ ignored: true })
+            });
+            loadDevices();
+            loadOverview();
+            loadTopology();
+        }
+
+        async function viewDeviceDetails(id) {
+            const r = await fetch(`/api/auto-discovery/devices/${id}`, { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            const d = j.device;
+            document.getElementById('devModalTitle').textContent = `${d.hostname || d.ip_address} (${d.ip_address})`;
+            const evHtml = (d.evidence || []).map(e => `<span class="badge bg-light text-dark border me-1 mb-1">${esc(e.signal)}: ${esc(e.value)}</span>`).join('') || '<span class="text-muted">None</span>';
+            const ifRows = (d.interfaces || []).map(i => `
+                <tr><td class="disc-mono">${i.if_index}</td><td class="fw-semibold">${esc(i.if_name)}</td><td class="disc-mono">${esc(i.ip_address || '-')}</td><td class="disc-mono">${esc(i.mac_address || '-')}</td><td>${esc(i.oper_status)}</td><td>${i.speed_mbps} Mbps</td></tr>`).join('') || '<tr><td colspan="6" class="text-muted text-center">No SNMP interfaces collected</td></tr>';
+            const nbrRows = (d.neighbors || []).map(n => `
+                <tr><td><span class="badge ${n.is_confirmed ? 'disc-badge-online' : 'disc-badge-warn'}">${esc(n.protocol)}</span></td><td>${esc(n.local_interface || '-')}</td><td>${esc(n.remote_sys_name || n.remote_mgmt_ip || n.remote_mac || '-')}</td><td>${esc(n.remote_port_desc || n.remote_port_id || '-')}</td><td>${Math.round((n.confidence || 0) * 100)}%</td></tr>`).join('') || '<tr><td colspan="5" class="text-muted text-center">No neighbors collected</td></tr>';
+
+            document.getElementById('devModalBody').innerHTML = `
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="border rounded p-2">
+                            <div class="small text-muted">Vendor / Model / Type</div>
+                            <div class="fw-bold">${esc(d.vendor)} · ${esc(d.model)} · ${esc(d.device_type)} (${Math.round((d.classification_confidence || 0) * 100)}%)</div>
+                            <div class="small text-muted mt-2">sysObjectID</div>
+                            <div class="disc-mono">${esc(d.sys_object_id || '-')}</div>
+                            <div class="small text-muted mt-2">sysDescr</div>
+                            <div class="small">${esc(d.sys_descr || '-')}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-2">
+                            <div class="small text-muted">MAC / Uptime / Monitoring</div>
+                            <div class="disc-mono">${esc(d.mac_address || '-')} · Uptime: ${d.uptime_seconds != null ? Math.floor(d.uptime_seconds / 3600) + 'h' : '-'}</div>
+                            <div class="mt-2 small text-muted">Classification Evidence</div>
+                            <div>${evHtml}</div>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="fw-bold">Interfaces (${(d.interfaces || []).length})</h6>
+                <div class="table-responsive mb-3" style="max-height:210px;"><table class="table table-sm network-tech-table"><thead><tr><th>Idx</th><th>Name</th><th>IP</th><th>MAC</th><th>Status</th><th>Speed</th></tr></thead><tbody>${ifRows}</tbody></table></div>
+                <h6 class="fw-bold">Discovered Neighbors (${(d.neighbors || []).length})</h6>
+                <div class="table-responsive" style="max-height:200px;"><table class="table table-sm network-tech-table"><thead><tr><th>Protocol</th><th>Local Port</th><th>Remote Node</th><th>Remote Port</th><th>Confidence</th></tr></thead><tbody>${nbrRows}</tbody></table></div>`;
+            document.getElementById('devModalFooter').innerHTML = d.monitoring_device_id
+                ? `<span class="badge disc-badge-info me-auto">Linked to Monitoring Device #${d.monitoring_device_id}</span><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`
+                : `<button class="btn btn-success btn-sm" onclick="importDevice(${d.id})" data-bs-dismiss="modal">Add to Monitoring</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`;
+            new bootstrap.Modal(document.getElementById('deviceDetailsModal')).show();
+        }
+
+        async function loadTopology() {
+            const params = new URLSearchParams({
+                vendor: document.getElementById('topoVendorFilter').value,
+                device_type: document.getElementById('topoTypeFilter').value,
+                status: document.getElementById('topoStatusFilter').value,
+                subnet_cidr: document.getElementById('topoSubnetFilter').value,
+                confirmed_only: document.getElementById('topoConfirmedOnly').checked,
+            });
+            const r = await fetch(`/api/auto-discovery/topology?${params}`, { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            lastTopologyPayload = j;
+
+            const subSel = document.getElementById('topoSubnetFilter');
+            const prevSub = subSel.value;
+            subSel.innerHTML = '<option value="">All Subnets</option>' + (j.subnets || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+            subSel.value = prevSub;
+
+            document.getElementById('topoStatsText').textContent = `Nodes: ${j.stats.node_count} | Links: ${j.stats.edge_count} (${j.stats.confirmed_edges} confirmed, ${j.stats.inferred_edges} inferred)`;
+
+            const elements = [
+                ...(j.nodes || []).map(n => ({
+                    data: {
+                        ...n.data,
+                        icon: deviceSvgIcon(n.data.device_type, nodeColorForType(n.data.device_type)),
+                        borderColor: n.data.status === 'ONLINE' ? '#10b981' : (n.data.status === 'OFFLINE' ? '#ef4444' : '#94a3b8'),
+                    }
+                })),
+                ...(j.edges || []),
+            ];
+
+            if (typeof cytoscape === 'undefined') return;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            cy = cytoscape({
+                container: document.getElementById('cyTopology'),
+                elements,
+                style: [
+                    {
+                        selector: 'node',
+                        style: {
+                            'background-image': 'data(icon)',
+                            'background-fit': 'cover',
+                            'background-color': '#ffffff',
+                            'border-width': 3,
+                            'border-color': 'data(borderColor)',
+                            'width': 44,
+                            'height': 44,
+                            'label': 'data(label)',
+                            'font-size': 11,
+                            'font-weight': 600,
+                            'color': isDark ? '#e2e8f0' : '#0f172a',
+                            'text-valign': 'bottom',
+                            'text-margin-y': 6,
+                        }
+                    },
+                    {
+                        selector: 'edge',
+                        style: {
+                            'width': 2.2,
+                            'line-color': 'mapData(confidence, 0, 1, #f59e0b, #0284c7)',
+                            'target-arrow-color': 'mapData(confidence, 0, 1, #f59e0b, #0284c7)',
+                            'target-arrow-shape': 'triangle',
+                            'curve-style': 'bezier',
+                            'label': 'data(port_label)',
+                            'font-size': 9,
+                            'color': isDark ? '#94a3b8' : '#475569',
+                            'text-rotation': 'autorotate',
+                            'text-background-color': isDark ? '#0b1120' : '#f8fafc',
+                            'text-background-opacity': 0.85,
+                            'text-background-padding': '2px',
+                        }
+                    },
+                    {
+                        selector: 'edge[?is_confirmed]',
+                        style: { 'line-style': 'solid', 'line-color': '#0ea5e9', 'target-arrow-color': '#0ea5e9' }
+                    },
+                    {
+                        selector: 'edge[!is_confirmed]',
+                        style: { 'line-style': 'dashed', 'line-color': '#f59e0b', 'target-arrow-color': '#f59e0b', 'width': 1.6 }
+                    },
+                    {
+                        selector: '.highlighted',
+                        style: { 'border-width': 5, 'border-color': '#fc012e', 'width': 54, 'height': 54 }
+                    },
+                ],
+                layout: { name: document.getElementById('topoLayoutSelect').value || 'cose', animate: false, padding: 30 },
+            });
+
+            cy.on('tap', 'node', ev => {
+                const d = ev.target.data();
+                document.getElementById('topoInspector').innerHTML = `
+                    <h6 class="fw-bold mb-1">${esc(d.label)}</h6>
+                    <div class="disc-mono text-muted mb-2">${esc(d.ip_address || 'Unmanaged External')}</div>
+                    <div class="small mb-1"><strong>Type:</strong> ${esc(d.device_type)}</div>
+                    <div class="small mb-1"><strong>Vendor:</strong> ${esc(d.vendor)} ${esc(d.model)}</div>
+                    <div class="small mb-1"><strong>Status:</strong> ${esc(d.status)}</div>
+                    <div class="small mb-2"><strong>Subnet:</strong> <span class="disc-mono">${esc(d.subnet_cidr || '-')}</span></div>
+                    ${d.discovered_id ? `
+                        <button class="btn btn-outline-primary btn-sm w-100 mb-1" onclick="viewDeviceDetails(${d.discovered_id})">Inspect Interfaces &amp; Neighbors</button>
+                        ${!d.monitoring_device_id ? `<button class="btn btn-success btn-sm w-100" onclick="importDevice(${d.discovered_id})">Import to Monitoring</button>` : '<span class="badge disc-badge-info w-100 py-2">Already Monitored</span>'}
+                    ` : ''}`;
+            });
+
+            cy.on('tap', 'edge', ev => {
+                const e = ev.target.data();
+                document.getElementById('topoInspector').innerHTML = `
+                    <h6 class="fw-bold mb-1">${e.is_confirmed ? 'Confirmed Neighbor Link' : 'Inferred Relationship'}</h6>
+                    <div class="small mb-1"><strong>Protocol:</strong> ${esc(e.protocol)} (${esc(e.link_type)})</div>
+                    <div class="small mb-1"><strong>Confidence:</strong> ${Math.round((e.confidence || 0) * 100)}%</div>
+                    <div class="small mb-1"><strong>Source Port:</strong> <span class="disc-mono">${esc(e.source_port || '-')}</span></div>
+                    <div class="small mb-1"><strong>Target Port:</strong> <span class="disc-mono">${esc(e.target_port || '-')}</span></div>`;
+            });
+        }
+
+        function applyTopoLayout() {
+            if (!cy) return;
+            cy.layout({ name: document.getElementById('topoLayoutSelect').value || 'cose', animate: true, padding: 30 }).run();
+        }
+
+        function highlightTopoNode() {
+            if (!cy) return;
+            const q = (document.getElementById('topoSearch').value || '').trim().toLowerCase();
+            cy.nodes().removeClass('highlighted');
+            if (!q) return;
+            const matches = cy.nodes().filter(n =>
+                (n.data('label') || '').toLowerCase().includes(q) ||
+                (n.data('ip_address') || '').toLowerCase().includes(q)
+            );
+            matches.addClass('highlighted');
+            if (matches.length) cy.center(matches[0]);
+        }
+
+        function focusDeviceInTopology(discId) {
+            switchTab('topology-tab');
+            setTimeout(() => {
+                if (!cy) return;
+                const node = cy.getElementById(`disc_${discId}`);
+                if (node && node.length) {
+                    cy.nodes().removeClass('highlighted');
+                    node.addClass('highlighted');
+                    cy.center(node);
+                }
+            }, 250);
+        }
+
+        function exportTopologyPng() {
+            if (!cy) return;
+            const url = cy.png({ full: true, scale: 2, bg: '#ffffff' });
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'orbinms_topology.png';
+            a.click();
+        }
+
+        function exportTopologySvg() {
+            if (!cy) return;
+            // Render clean vector SVG snapshot from current node/edge coordinates
+            const bb = cy.elements().boundingBox();
+            const pad = 40;
+            const w = Math.max(600, Math.round((bb.w || 600) + pad * 2));
+            const h = Math.max(400, Math.round((bb.h || 400) + pad * 2));
+            const ox = (bb.x1 || 0) - pad;
+            const oy = (bb.y1 || 0) - pad;
+            let body = '';
+            cy.edges().forEach(e => {
+                const p1 = e.source().position();
+                const p2 = e.target().position();
+                const dash = e.data('is_confirmed') ? '' : 'stroke-dasharray="6 4"';
+                const col = e.data('is_confirmed') ? '#0ea5e9' : '#f59e0b';
+                body += `<line x1="${(p1.x - ox).toFixed(1)}" y1="${(p1.y - oy).toFixed(1)}" x2="${(p2.x - ox).toFixed(1)}" y2="${(p2.y - oy).toFixed(1)}" stroke="${col}" stroke-width="2" ${dash}/>`;
+            });
+            cy.nodes().forEach(n => {
+                const p = n.position();
+                const x = (p.x - ox).toFixed(1);
+                const y = (p.y - oy).toFixed(1);
+                const col = nodeColorForType(n.data('device_type'));
+                body += `<circle cx="${x}" cy="${y}" r="18" fill="${col}" stroke="${n.data('borderColor')}" stroke-width="3"/><text x="${x}" y="${(parseFloat(y) + 32).toFixed(1)}" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#0f172a">${esc(n.data('label'))}</text>`;
+            });
+            const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#ffffff"/>${body}</svg>`;
+            const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'orbinms_topology.svg';
+            a.click();
+        }
+
+        async function rebuildTopology() {
+            await fetch('/api/auto-discovery/topology/rebuild', { method: 'POST', headers: apiHeaders(), credentials: 'include' });
+            loadTopology();
+            loadOverview();
+        }
+
+        async function loadHistory() {
+            const r = await fetch('/api/auto-discovery/history?limit=60', { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            document.getElementById('historyTbody').innerHTML = j.history.length ? j.history.map(h => `
+                <tr>
+                    <td class="disc-mono">${h.created_at ? new Date(h.created_at).toLocaleString() : '-'}</td>
+                    <td><span class="badge bg-light text-dark border">${esc(h.event_type)}</span></td>
+                    <td>${esc(h.summary)}</td>
+                    <td class="disc-mono">${esc(h.actor)}</td>
+                </tr>`).join('') : '<tr><td colspan="4" class="text-center p-3 text-muted">No history records yet</td></tr>';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof auth !== 'undefined') auth.protectPage(['network', 'admin']);
+            loadOverview();
+            loadCredentials();
+            loadJobs();
+            loadDevices();
+            loadTopology();
+
+            if (typeof initSocketIO === 'function') {
+                const sock = initSocketIO();
+                if (sock) {
+                    sock.on('discovery_progress', job => { updateLiveProgressUI(job); });
+                    sock.on('discovery_completed', job => {
+                        updateLiveProgressUI(job);
+                        loadOverview();
+                        loadJobs();
+                        loadDevices();
+                        loadTopology();
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

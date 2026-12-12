@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Operations Workbench - OrbiNMS</title>
@@ -87,6 +88,7 @@
                 <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-sla" type="button">SLA &amp; 95th-Pct PDF</button></li>
                 <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-integrations" type="button">ITSM &amp; API Keys</button></li>
                 <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-ecosystem" type="button">Probes, Topology &amp; Brand</button></li>
+                <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#wb-mib-explorer" type="button" onclick="OrbiWorkbench.initMibExplorer()">MIB &amp; RW Console</button></li>
             </ul>
 
             <div class="tab-content">
@@ -370,6 +372,84 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="tab-pane fade" id="wb-mib-explorer">
+                    <div class="row g-3">
+                        <div class="col-lg-7">
+                            <div class="card border-0 shadow-sm mb-3">
+                                <div class="card-header bg-transparent fw-bold py-2 d-flex justify-content-between align-items-center">
+                                    <span>MIB &amp; OID Catalog Explorer (1.66M+ OIDs)</span>
+                                    <span class="badge bg-primary-subtle text-primary" id="mibCatalogBadge">Loading...</span>
+                                </div>
+                                <div class="card-body small">
+                                    <div class="row g-2 mb-2 align-items-center">
+                                        <div class="col-md-5"><input class="form-control form-control-sm" id="mibSearchQuery" placeholder="Search symbol, module, or OID (e.g. cpmCPU, 1.3.6.1.4.1.9)" onkeydown="if(event.key==='Enter')OrbiWorkbench.searchMibOids()"></div>
+                                        <div class="col-md-3"><select class="form-select form-select-sm" id="mibVendorFilter"><option value="">All Vendors</option></select></div>
+                                        <div class="col-md-2 form-check ms-2">
+                                            <input class="form-check-input" type="checkbox" id="mibWritableOnly" onchange="OrbiWorkbench.searchMibOids()">
+                                            <label class="form-check-label" for="mibWritableOnly">RW Only</label>
+                                        </div>
+                                        <div class="col-md-1 text-end"><button class="btn btn-sm btn-primary" onclick="OrbiWorkbench.searchMibOids()">Go</button></div>
+                                    </div>
+                                    <div style="max-height:310px;overflow:auto;">
+                                        <table class="table table-sm table-hover align-middle mb-0">
+                                            <thead class="table-light"><tr><th>Module::Symbol</th><th>OID</th><th>Vendor</th><th>Syntax</th><th>Access</th></tr></thead>
+                                            <tbody id="mibOidsBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2 d-flex justify-content-between align-items-center">
+                                    <span>Device Write-Operation Audit Trail</span>
+                                    <button class="btn btn-xs btn-outline-secondary" onclick="OrbiWorkbench.loadWriteAuditLogs()">Refresh</button>
+                                </div>
+                                <div class="card-body p-0 small" style="max-height:210px;overflow:auto;">
+                                    <table class="table table-sm mb-0"><thead class="table-light"><tr><th>Time</th><th>Device</th><th>Operator</th><th>OID / Op</th><th>Old -> New</th><th>Status</th></tr></thead><tbody id="rwAuditBody"></tbody></table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2">Live SNMP Read &amp; Guarded RW Console</div>
+                                <div class="card-body small">
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-12"><label class="form-label">Target Device</label><select class="form-select form-select-sm" id="rwDeviceId"></select></div>
+                                        <div class="col-12"><label class="form-label">Target OID</label><input class="form-control form-control-sm" id="rwOid" placeholder="1.3.6.1.2.1.1.5.0"></div>
+                                        <div class="col-md-6"><label class="form-label">Write Value (for SET)</label><input class="form-control form-control-sm" id="rwValue" placeholder="new value"></div>
+                                        <div class="col-md-6"><label class="form-label">ASN.1 Syntax</label><select class="form-select form-select-sm" id="rwValueType"><option value="">Auto (from MIB)</option><option value="INTEGER">INTEGER / Integer32</option><option value="Unsigned32">Unsigned32</option><option value="DisplayString">DisplayString / OctetString</option><option value="TruthValue">TruthValue</option><option value="RowStatus">RowStatus</option><option value="IpAddress">IpAddress</option></select></div>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-wrap mb-2">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="OrbiWorkbench.runSnmpRead('get')">SNMP GET</button>
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="OrbiWorkbench.runSnmpRead('walk')">SNMP WALK</button>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="OrbiWorkbench.runSnmpWrite(true)">Dry-Run SET</button>
+                                        <button class="btn btn-sm btn-danger" onclick="OrbiWorkbench.runSnmpWrite(false)">Execute SET</button>
+                                    </div>
+                                    <pre id="rwConsoleOutput" class="p-2 bg-dark text-light rounded small mb-0" style="min-height:220px;max-height:360px;overflow:auto;">Select an OID on the left or enter a target OID above.</pre>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-transparent fw-bold py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span>Multi-Vendor Fleet Category Matrix &amp; SNMP Device Classifier</span>
+                                    <button class="btn btn-xs btn-outline-secondary" onclick="OrbiFleetPanel.loadSummary()">Refresh Fleet</button>
+                                </div>
+                                <div class="card-body small">
+                                    <div class="row g-2 mb-3" id="fleetSummaryRow"></div>
+                                    <div class="row g-2 align-items-end border-top pt-2">
+                                        <div class="col-md-3"><label class="form-label mb-1">Probe IP (Optional)</label><input class="form-control form-control-sm" id="clsProbeIp" placeholder="10.10.0.1"></div>
+                                        <div class="col-md-2"><label class="form-label mb-1">Community</label><input class="form-control form-control-sm" id="clsComm" value="public"></div>
+                                        <div class="col-md-3"><label class="form-label mb-1">Or sysObjectID</label><input class="form-control form-control-sm" id="clsSysOid" placeholder="1.3.6.1.4.1.12356..."></div>
+                                        <div class="col-md-3"><label class="form-label mb-1">Or sysDescr</label><input class="form-control form-control-sm" id="clsSysDescr" placeholder="FortiGate / Smart-UPS / Catalyst"></div>
+                                        <div class="col-md-1 text-end"><button class="btn btn-sm btn-primary w-100" onclick="OrbiFleetPanel.classify()">Identify</button></div>
+                                    </div>
+                                    <div class="mt-2 small text-muted" id="clsResultBox"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -380,6 +460,48 @@
     <script src="../../assets/js/components/api-client.js"></script>
     <script src="../../assets/js/components/command-palette.js"></script>
     <script src="../../assets/js/modules/workbench.js"></script>
+    <script>
+        window.OrbiFleetPanel = {
+            esc(v) {
+                return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            },
+            async loadSummary() {
+                const row = document.getElementById('fleetSummaryRow');
+                if (!row || !window.OrbiApi) return;
+                try {
+                    const data = await OrbiApi.get('/api/network/fleet/summary');
+                    const cats = (data.categories || []).filter(c => c.total > 0 || ['olt','switch','router','firewall','wireless','power','server'].includes(c.category));
+                    row.innerHTML = cats.map(c => `
+                        <div class="col-6 col-md-3 col-lg">
+                            <a href="${this.esc(c.portal_url)}" class="text-decoration-none d-block p-2 border rounded bg-light-subtle">
+                                <div class="text-uppercase fw-bold text-muted" style="font-size:0.68rem;">${this.esc(c.category)}</div>
+                                <div class="fs-5 fw-bold text-dark">${this.esc(c.total)}</div>
+                                <div class="text-muted" style="font-size:0.72rem;">${this.esc(c.online)} up &middot; ${this.esc(c.rw_enabled)} RW</div>
+                            </a>
+                        </div>
+                    `).join('');
+                } catch (e) {
+                    row.innerHTML = `<div class="col-12 text-danger">${this.esc(e.message)}</div>`;
+                }
+            },
+            async classify() {
+                const box = document.getElementById('clsResultBox');
+                const payload = {
+                    ip_address: document.getElementById('clsProbeIp')?.value.trim() || '',
+                    snmp_community: document.getElementById('clsComm')?.value.trim() || 'public',
+                    sys_object_id: document.getElementById('clsSysOid')?.value.trim() || '',
+                    sys_descr: document.getElementById('clsSysDescr')?.value.trim() || '',
+                };
+                try {
+                    const r = await OrbiApi.post('/api/network/discovery/classify', payload);
+                    box.innerHTML = `Detected Vendor: <strong>${this.esc(r.vendor)}</strong> &middot; Category: <strong>${this.esc(r.category)}</strong> (<code>${this.esc(r.device_type)}</code>) &middot; Confidence: ${this.esc((r.confidence * 100).toFixed(0))}% &rarr; <a href="${this.esc(r.target_portal)}">Open Portal</a>`;
+                } catch (e) {
+                    box.innerHTML = `<span class="text-danger">${this.esc(e.message)}</span>`;
+                }
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => { setTimeout(() => OrbiFleetPanel.loadSummary(), 400); });
+    </script>
 </body>
 
 </html>

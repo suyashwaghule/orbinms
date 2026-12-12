@@ -1,0 +1,8033 @@
+{
+  "2n": {
+    "vendor": "2n",
+    "pens": [
+      6530
+    ],
+    "mib_count": 1,
+    "oid_count": 14,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/2n"
+  },
+  "2wcom": {
+    "vendor": "2wcom",
+    "pens": [
+      52,
+      1166,
+      4329,
+      21529
+    ],
+    "mib_count": 3,
+    "oid_count": 414,
+    "trap_count": 19,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/2wcom"
+  },
+  "3com": {
+    "vendor": "3com",
+    "pens": [
+      43,
+      114,
+      170,
+      327,
+      429,
+      430,
+      1916
+    ],
+    "mib_count": 199,
+    "oid_count": 16829,
+    "trap_count": 466,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/3com"
+  },
+  "4rf": {
+    "vendor": "4rf",
+    "pens": [
+      14817
+    ],
+    "mib_count": 7,
+    "oid_count": 1240,
+    "trap_count": 69,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/4rf"
+  },
+  "_unsorted": {
+    "vendor": "_unsorted",
+    "pens": [
+      89,
+      207,
+      231,
+      326,
+      331,
+      347,
+      1166,
+      1588,
+      2007,
+      3174,
+      3183,
+      3470,
+      3582,
+      3764,
+      4329,
+      6247,
+      6408,
+      7262,
+      8741,
+      11898,
+      12356,
+      15007,
+      17534,
+      20006,
+      20070,
+      29462,
+      29599
+    ],
+    "mib_count": 48,
+    "oid_count": 13241,
+    "trap_count": 1485,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/_unsorted"
+  },
+  "a10": {
+    "vendor": "a10",
+    "pens": [
+      21839,
+      22610
+    ],
+    "mib_count": 81,
+    "oid_count": 7698,
+    "trap_count": 214,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/a10"
+  },
+  "abb": {
+    "vendor": "abb",
+    "pens": [
+      53973
+    ],
+    "mib_count": 1,
+    "oid_count": 3261,
+    "trap_count": 124,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/abb"
+  },
+  "accedian": {
+    "vendor": "accedian",
+    "pens": [
+      22420
+    ],
+    "mib_count": 15,
+    "oid_count": 1659,
+    "trap_count": 5,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/accedian"
+  },
+  "adaptec": {
+    "vendor": "adaptec",
+    "pens": [
+      795
+    ],
+    "mib_count": 2,
+    "oid_count": 257,
+    "trap_count": 68,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/adaptec"
+  },
+  "adc": {
+    "vendor": "adc",
+    "pens": [
+      2014
+    ],
+    "mib_count": 5,
+    "oid_count": 943,
+    "trap_count": 385,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/adc"
+  },
+  "adic": {
+    "vendor": "adic",
+    "pens": [
+      3764
+    ],
+    "mib_count": 1,
+    "oid_count": 417,
+    "trap_count": 109,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/adic"
+  },
+  "adtran": {
+    "vendor": "adtran",
+    "pens": [
+      664
+    ],
+    "mib_count": 34,
+    "oid_count": 1978,
+    "trap_count": 37,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/adtran"
+  },
+  "adva": {
+    "vendor": "adva",
+    "pens": [
+      9,
+      629,
+      2544,
+      4515,
+      6926,
+      10297,
+      30005,
+      34592,
+      42229
+    ],
+    "mib_count": 63,
+    "oid_count": 23969,
+    "trap_count": 889,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/adva"
+  },
+  "advantech": {
+    "vendor": "advantech",
+    "pens": [
+      10297
+    ],
+    "mib_count": 2,
+    "oid_count": 1390,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/advantech"
+  },
+  "aerohive": {
+    "vendor": "aerohive",
+    "pens": [
+      26928
+    ],
+    "mib_count": 6,
+    "oid_count": 349,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/aerohive"
+  },
+  "akcp": {
+    "vendor": "akcp",
+    "pens": [
+      3854
+    ],
+    "mib_count": 2,
+    "oid_count": 3794,
+    "trap_count": 363,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/akcp"
+  },
+  "alaxala": {
+    "vendor": "alaxala",
+    "pens": [
+      21839
+    ],
+    "mib_count": 40,
+    "oid_count": 32394,
+    "trap_count": 823,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/alaxala"
+  },
+  "albala": {
+    "vendor": "albala",
+    "pens": [
+      10106,
+      48690
+    ],
+    "mib_count": 1,
+    "oid_count": 15505,
+    "trap_count": 1962,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/albala"
+  },
+  "albentia": {
+    "vendor": "albentia",
+    "pens": [
+      9,
+      28087
+    ],
+    "mib_count": 3,
+    "oid_count": 110,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/albentia"
+  },
+  "alcatel": {
+    "vendor": "alcatel",
+    "pens": [
+      11,
+      637,
+      6486,
+      6527,
+      7483
+    ],
+    "mib_count": 275,
+    "oid_count": 38330,
+    "trap_count": 2947,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/alcatel"
+  },
+  "alcoma": {
+    "vendor": "alcoma",
+    "pens": [
+      12140
+    ],
+    "mib_count": 1,
+    "oid_count": 466,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/alcoma"
+  },
+  "algcom": {
+    "vendor": "algcom",
+    "pens": [
+      49136
+    ],
+    "mib_count": 2,
+    "oid_count": 75,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/algcom"
+  },
+  "allied-telesis": {
+    "vendor": "allied-telesis",
+    "pens": [
+      207,
+      353
+    ],
+    "mib_count": 83,
+    "oid_count": 6116,
+    "trap_count": 213,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/allied-telesis"
+  },
+  "alpha": {
+    "vendor": "alpha",
+    "pens": [
+      7309,
+      13742,
+      26854
+    ],
+    "mib_count": 7,
+    "oid_count": 1020,
+    "trap_count": 21,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/alpha"
+  },
+  "alpineoe": {
+    "vendor": "alpineoe",
+    "pens": [
+      52326
+    ],
+    "mib_count": 4,
+    "oid_count": 104,
+    "trap_count": 5,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/alpineoe"
+  },
+  "altergy": {
+    "vendor": "altergy",
+    "pens": [
+      52248
+    ],
+    "mib_count": 1,
+    "oid_count": 66,
+    "trap_count": 13,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/altergy"
+  },
+  "alvarion": {
+    "vendor": "alvarion",
+    "pens": [
+      710,
+      2011,
+      8744,
+      12394
+    ],
+    "mib_count": 34,
+    "oid_count": 2798,
+    "trap_count": 90,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/alvarion"
+  },
+  "andrew": {
+    "vendor": "andrew",
+    "pens": [
+      331
+    ],
+    "mib_count": 1,
+    "oid_count": 7,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/andrew"
+  },
+  "apc": {
+    "vendor": "apc",
+    "pens": [
+      318,
+      705,
+      5528,
+      52674
+    ],
+    "mib_count": 8,
+    "oid_count": 10300,
+    "trap_count": 592,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/apc"
+  },
+  "aperto": {
+    "vendor": "aperto",
+    "pens": [
+      4325
+    ],
+    "mib_count": 11,
+    "oid_count": 184,
+    "trap_count": 70,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/aperto"
+  },
+  "apnederland": {
+    "vendor": "apnederland",
+    "pens": [
+      29640
+    ],
+    "mib_count": 1,
+    "oid_count": 89,
+    "trap_count": 5,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/apnederland"
+  },
+  "apple": {
+    "vendor": "apple",
+    "pens": [
+      63
+    ],
+    "mib_count": 1,
+    "oid_count": 47,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/apple"
+  },
+  "arbor": {
+    "vendor": "arbor",
+    "pens": [
+      9694
+    ],
+    "mib_count": 4,
+    "oid_count": 292,
+    "trap_count": 123,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/arbor"
+  },
+  "areca": {
+    "vendor": "areca",
+    "pens": [
+      14752,
+      18928
+    ],
+    "mib_count": 1,
+    "oid_count": 266,
+    "trap_count": 21,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/areca"
+  },
+  "argus": {
+    "vendor": "argus",
+    "pens": [
+      7309
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/argus"
+  },
+  "arista": {
+    "vendor": "arista",
+    "pens": [
+      30065
+    ],
+    "mib_count": 31,
+    "oid_count": 1500,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/arista"
+  },
+  "arraynetworks": {
+    "vendor": "arraynetworks",
+    "pens": [
+      7564
+    ],
+    "mib_count": 1,
+    "oid_count": 306,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/arraynetworks"
+  },
+  "arris": {
+    "vendor": "arris",
+    "pens": [
+      994,
+      1166,
+      2696,
+      4115,
+      4998,
+      17163
+    ],
+    "mib_count": 44,
+    "oid_count": 3523,
+    "trap_count": 151,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/arris"
+  },
+  "aruba": {
+    "vendor": "aruba",
+    "pens": [
+      12028,
+      14823,
+      47196
+    ],
+    "mib_count": 67,
+    "oid_count": 5148,
+    "trap_count": 687,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/aruba"
+  },
+  "asante": {
+    "vendor": "asante",
+    "pens": [
+      298
+    ],
+    "mib_count": 2,
+    "oid_count": 447,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/asante"
+  },
+  "ascom": {
+    "vendor": "ascom",
+    "pens": [
+      27614
+    ],
+    "mib_count": 1,
+    "oid_count": 45,
+    "trap_count": 14,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ascom"
+  },
+  "asentria": {
+    "vendor": "asentria",
+    "pens": [
+      3052,
+      17163
+    ],
+    "mib_count": 13,
+    "oid_count": 13231,
+    "trap_count": 1362,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/asentria"
+  },
+  "asterisk": {
+    "vendor": "asterisk",
+    "pens": [
+      22736
+    ],
+    "mib_count": 1,
+    "oid_count": 75,
+    "trap_count": 0,
+    "monitoring_oid_count": 62,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/asterisk"
+  },
+  "ateme": {
+    "vendor": "ateme",
+    "pens": [
+      1166,
+      27338
+    ],
+    "mib_count": 2,
+    "oid_count": 888,
+    "trap_count": 181,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ateme"
+  },
+  "aten": {
+    "vendor": "aten",
+    "pens": [
+      21317
+    ],
+    "mib_count": 6,
+    "oid_count": 702,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/aten"
+  },
+  "ats": {
+    "vendor": "ats",
+    "pens": [
+      37662
+    ],
+    "mib_count": 1,
+    "oid_count": 164,
+    "trap_count": 44,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ats"
+  },
+  "atto": {
+    "vendor": "atto",
+    "pens": [
+      4547
+    ],
+    "mib_count": 3,
+    "oid_count": 177,
+    "trap_count": 5,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/atto"
+  },
+  "audiocodes": {
+    "vendor": "audiocodes",
+    "pens": [
+      99,
+      5003
+    ],
+    "mib_count": 37,
+    "oid_count": 12608,
+    "trap_count": 160,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/audiocodes"
+  },
+  "avamar": {
+    "vendor": "avamar",
+    "pens": [
+      15597
+    ],
+    "mib_count": 1,
+    "oid_count": 47,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/avamar"
+  },
+  "avaya": {
+    "vendor": "avaya",
+    "pens": [
+      6889
+    ],
+    "mib_count": 15,
+    "oid_count": 5550,
+    "trap_count": 336,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/avaya"
+  },
+  "aventail": {
+    "vendor": "aventail",
+    "pens": [
+      4331
+    ],
+    "mib_count": 7,
+    "oid_count": 76,
+    "trap_count": 14,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/aventail"
+  },
+  "aviat": {
+    "vendor": "aviat",
+    "pens": [
+      2509
+    ],
+    "mib_count": 9,
+    "oid_count": 330,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/aviat"
+  },
+  "avocent": {
+    "vendor": "avocent",
+    "pens": [
+      10418
+    ],
+    "mib_count": 4,
+    "oid_count": 1285,
+    "trap_count": 126,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/avocent"
+  },
+  "avtech": {
+    "vendor": "avtech",
+    "pens": [
+      20916
+    ],
+    "mib_count": 14,
+    "oid_count": 2832,
+    "trap_count": 203,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/avtech"
+  },
+  "axis": {
+    "vendor": "axis",
+    "pens": [
+      368
+    ],
+    "mib_count": 2,
+    "oid_count": 86,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/axis"
+  },
+  "azalea": {
+    "vendor": "azalea",
+    "pens": [
+      23631
+    ],
+    "mib_count": 2,
+    "oid_count": 375,
+    "trap_count": 37,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/azalea"
+  },
+  "baicells": {
+    "vendor": "baicells",
+    "pens": [
+      53058
+    ],
+    "mib_count": 1,
+    "oid_count": 10,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/baicells"
+  },
+  "barco": {
+    "vendor": "barco",
+    "pens": [
+      7312
+    ],
+    "mib_count": 1,
+    "oid_count": 27,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/barco"
+  },
+  "barracuda": {
+    "vendor": "barracuda",
+    "pens": [
+      10704,
+      20632
+    ],
+    "mib_count": 3,
+    "oid_count": 443,
+    "trap_count": 26,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/barracuda"
+  },
+  "batm": {
+    "vendor": "batm",
+    "pens": [
+      674,
+      738
+    ],
+    "mib_count": 74,
+    "oid_count": 6839,
+    "trap_count": 213,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/batm"
+  },
+  "bats": {
+    "vendor": "bats",
+    "pens": [
+      37069
+    ],
+    "mib_count": 1,
+    "oid_count": 187,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/bats"
+  },
+  "baytech": {
+    "vendor": "baytech",
+    "pens": [
+      4779
+    ],
+    "mib_count": 2,
+    "oid_count": 462,
+    "trap_count": 23,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/baytech"
+  },
+  "bdcom": {
+    "vendor": "bdcom",
+    "pens": [
+      3320,
+      11606
+    ],
+    "mib_count": 15,
+    "oid_count": 618,
+    "trap_count": 10,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bdcom"
+  },
+  "bdt": {
+    "vendor": "bdt",
+    "pens": [
+      20884
+    ],
+    "mib_count": 1,
+    "oid_count": 38,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/bdt"
+  },
+  "beijing": {
+    "vendor": "beijing",
+    "pens": [
+      8886
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/beijing"
+  },
+  "benu": {
+    "vendor": "benu",
+    "pens": [
+      39406
+    ],
+    "mib_count": 21,
+    "oid_count": 1466,
+    "trap_count": 62,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/benu"
+  },
+  "bintec": {
+    "vendor": "bintec",
+    "pens": [
+      207,
+      272,
+      326,
+      738
+    ],
+    "mib_count": 3,
+    "oid_count": 271,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bintec"
+  },
+  "bison": {
+    "vendor": "bison",
+    "pens": [
+      2238,
+      11606
+    ],
+    "mib_count": 1,
+    "oid_count": 94,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/bison"
+  },
+  "bke": {
+    "vendor": "bke",
+    "pens": [
+      27533
+    ],
+    "mib_count": 1,
+    "oid_count": 25,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/bke"
+  },
+  "bktel": {
+    "vendor": "bktel",
+    "pens": [
+      7501
+    ],
+    "mib_count": 6,
+    "oid_count": 728,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bktel"
+  },
+  "bladeshelter": {
+    "vendor": "bladeshelter",
+    "pens": [
+      42610
+    ],
+    "mib_count": 1,
+    "oid_count": 382,
+    "trap_count": 96,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bladeshelter"
+  },
+  "bluecat": {
+    "vendor": "bluecat",
+    "pens": [
+      13315
+    ],
+    "mib_count": 13,
+    "oid_count": 384,
+    "trap_count": 18,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bluecat"
+  },
+  "bluecoat": {
+    "vendor": "bluecoat",
+    "pens": [
+      3417,
+      14501
+    ],
+    "mib_count": 19,
+    "oid_count": 539,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bluecoat"
+  },
+  "bluesocket": {
+    "vendor": "bluesocket",
+    "pens": [
+      9967
+    ],
+    "mib_count": 5,
+    "oid_count": 696,
+    "trap_count": 39,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bluesocket"
+  },
+  "bosch": {
+    "vendor": "bosch",
+    "pens": [
+      3967
+    ],
+    "mib_count": 1,
+    "oid_count": 101,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/bosch"
+  },
+  "bridgewave": {
+    "vendor": "bridgewave",
+    "pens": [
+      6080
+    ],
+    "mib_count": 1,
+    "oid_count": 59,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bridgewave"
+  },
+  "broadcom": {
+    "vendor": "broadcom",
+    "pens": [
+      4413,
+      4526
+    ],
+    "mib_count": 30,
+    "oid_count": 970,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/broadcom"
+  },
+  "broadsoft": {
+    "vendor": "broadsoft",
+    "pens": [
+      6431
+    ],
+    "mib_count": 5,
+    "oid_count": 3772,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/broadsoft"
+  },
+  "brocade": {
+    "vendor": "brocade",
+    "pens": [
+      1588,
+      1991
+    ],
+    "mib_count": 61,
+    "oid_count": 1291,
+    "trap_count": 23,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/brocade"
+  },
+  "brother": {
+    "vendor": "brother",
+    "pens": [
+      2435
+    ],
+    "mib_count": 1,
+    "oid_count": 1328,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/brother"
+  },
+  "bti": {
+    "vendor": "bti",
+    "pens": [
+      9600,
+      18070,
+      30005,
+      43906
+    ],
+    "mib_count": 10,
+    "oid_count": 6268,
+    "trap_count": 674,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/bti"
+  },
+  "c-c": {
+    "vendor": "c-c",
+    "pens": [
+      18642
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/c-c"
+  },
+  "cabletelevision": {
+    "vendor": "cabletelevision",
+    "pens": [
+      4491
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cabletelevision"
+  },
+  "cabletron": {
+    "vendor": "cabletron",
+    "pens": [
+      52,
+      97,
+      173
+    ],
+    "mib_count": 158,
+    "oid_count": 102,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/cabletron"
+  },
+  "cache": {
+    "vendor": "cache",
+    "pens": [
+      3417
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cache"
+  },
+  "calista": {
+    "vendor": "calista",
+    "pens": [
+      7505
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/calista"
+  },
+  "calix": {
+    "vendor": "calix",
+    "pens": [
+      6066,
+      6321
+    ],
+    "mib_count": 40,
+    "oid_count": 6200,
+    "trap_count": 211,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/calix"
+  },
+  "cambium": {
+    "vendor": "cambium",
+    "pens": [
+      161,
+      1166,
+      2076,
+      6404,
+      17713,
+      20301
+    ],
+    "mib_count": 21,
+    "oid_count": 6853,
+    "trap_count": 242,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cambium"
+  },
+  "carel": {
+    "vendor": "carel",
+    "pens": [
+      9839
+    ],
+    "mib_count": 6,
+    "oid_count": 1253,
+    "trap_count": 172,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/carel"
+  },
+  "casa": {
+    "vendor": "casa",
+    "pens": [
+      20858
+    ],
+    "mib_count": 7,
+    "oid_count": 111,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/casa"
+  },
+  "ccpower": {
+    "vendor": "ccpower",
+    "pens": [
+      18642,
+      186420
+    ],
+    "mib_count": 1,
+    "oid_count": 193,
+    "trap_count": 44,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ccpower"
+  },
+  "cdata": {
+    "vendor": "cdata",
+    "pens": [
+      17409,
+      22764,
+      33826,
+      34592
+    ],
+    "mib_count": 31,
+    "oid_count": 4684,
+    "trap_count": 78,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cdata"
+  },
+  "ceragon": {
+    "vendor": "ceragon",
+    "pens": [
+      2281
+    ],
+    "mib_count": 5,
+    "oid_count": 4769,
+    "trap_count": 73,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ceragon"
+  },
+  "cern": {
+    "vendor": "cern",
+    "pens": [
+      96
+    ],
+    "mib_count": 2,
+    "oid_count": 316,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/cern"
+  },
+  "cet": {
+    "vendor": "cet",
+    "pens": [
+      12551
+    ],
+    "mib_count": 2,
+    "oid_count": 163,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cet"
+  },
+  "chatsworth": {
+    "vendor": "chatsworth",
+    "pens": [
+      207,
+      30932
+    ],
+    "mib_count": 1,
+    "oid_count": 1066,
+    "trap_count": 70,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/chatsworth"
+  },
+  "checkpoint": {
+    "vendor": "checkpoint",
+    "pens": [
+      94,
+      2620,
+      6983,
+      14125
+    ],
+    "mib_count": 7,
+    "oid_count": 3259,
+    "trap_count": 50,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/checkpoint"
+  },
+  "cheetah": {
+    "vendor": "cheetah",
+    "pens": [
+      1872
+    ],
+    "mib_count": 1,
+    "oid_count": 107,
+    "trap_count": 104,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cheetah"
+  },
+  "china": {
+    "vendor": "china",
+    "pens": [
+      5875
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/china"
+  },
+  "ciena": {
+    "vendor": "ciena",
+    "pens": [
+      1271,
+      6141
+    ],
+    "mib_count": 130,
+    "oid_count": 14771,
+    "trap_count": 365,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ciena"
+  },
+  "cirpack": {
+    "vendor": "cirpack",
+    "pens": [
+      9193
+    ],
+    "mib_count": 1,
+    "oid_count": 62,
+    "trap_count": 9,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cirpack"
+  },
+  "cisco": {
+    "vendor": "cisco",
+    "pens": [
+      2,
+      9,
+      11,
+      23,
+      119,
+      224,
+      255,
+      351,
+      353,
+      437,
+      494,
+      522,
+      711,
+      1229,
+      1429,
+      1570,
+      1869,
+      1890,
+      1991,
+      2252,
+      2544,
+      3076,
+      3181,
+      3607,
+      4329,
+      4491,
+      5591,
+      5655,
+      5951,
+      6321,
+      6574,
+      7185,
+      7505,
+      8691,
+      13464,
+      14179,
+      15007,
+      15497,
+      17471,
+      22610,
+      27304,
+      29671,
+      37950,
+      41916,
+      42229,
+      42359,
+      52642
+    ],
+    "mib_count": 1775,
+    "oid_count": 196736,
+    "trap_count": 5597,
+    "monitoring_oid_count": 38,
+    "sources": [
+      "SNMP-MIBs",
+      "cisco-mibs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cisco"
+  },
+  "ciscosb": {
+    "vendor": "ciscosb",
+    "pens": [
+      9
+    ],
+    "mib_count": 116,
+    "oid_count": 6905,
+    "trap_count": 139,
+    "monitoring_oid_count": 7,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ciscosb"
+  },
+  "citrix": {
+    "vendor": "citrix",
+    "pens": [
+      3845,
+      5951
+    ],
+    "mib_count": 5,
+    "oid_count": 4124,
+    "trap_count": 236,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/citrix"
+  },
+  "clavister": {
+    "vendor": "clavister",
+    "pens": [
+      5089
+    ],
+    "mib_count": 3,
+    "oid_count": 674,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/clavister"
+  },
+  "cloudgenix": {
+    "vendor": "cloudgenix",
+    "pens": [
+      50114
+    ],
+    "mib_count": 5,
+    "oid_count": 210,
+    "trap_count": 19,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cloudgenix"
+  },
+  "cohesity": {
+    "vendor": "cohesity",
+    "pens": [
+      47421
+    ],
+    "mib_count": 1,
+    "oid_count": 935,
+    "trap_count": 418,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cohesity"
+  },
+  "colubris": {
+    "vendor": "colubris",
+    "pens": [
+      8744
+    ],
+    "mib_count": 35,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/colubris"
+  },
+  "comet": {
+    "vendor": "comet",
+    "pens": [
+      22626
+    ],
+    "mib_count": 2,
+    "oid_count": 78,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/comet"
+  },
+  "compatible": {
+    "vendor": "compatible",
+    "pens": [
+      255
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/compatible"
+  },
+  "computer": {
+    "vendor": "computer",
+    "pens": [
+      791
+    ],
+    "mib_count": 11,
+    "oid_count": 7536,
+    "trap_count": 249,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/computer"
+  },
+  "comtech": {
+    "vendor": "comtech",
+    "pens": [
+      6247
+    ],
+    "mib_count": 7,
+    "oid_count": 479,
+    "trap_count": 14,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/comtech"
+  },
+  "comtrol": {
+    "vendor": "comtrol",
+    "pens": [
+      2882
+    ],
+    "mib_count": 1,
+    "oid_count": 296,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/comtrol"
+  },
+  "confmon": {
+    "vendor": "confmon",
+    "pens": [
+      14296
+    ],
+    "mib_count": 1,
+    "oid_count": 44,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/confmon"
+  },
+  "conteg": {
+    "vendor": "conteg",
+    "pens": [
+      28402
+    ],
+    "mib_count": 2,
+    "oid_count": 219,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/conteg"
+  },
+  "controlbox": {
+    "vendor": "controlbox",
+    "pens": [
+      17095
+    ],
+    "mib_count": 1,
+    "oid_count": 15,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/controlbox"
+  },
+  "corero": {
+    "vendor": "corero",
+    "pens": [
+      41036
+    ],
+    "mib_count": 7,
+    "oid_count": 360,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/corero"
+  },
+  "coriant": {
+    "vendor": "coriant",
+    "pens": [
+      42229
+    ],
+    "mib_count": 1,
+    "oid_count": 679,
+    "trap_count": 44,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/coriant"
+  },
+  "cradlepoint": {
+    "vendor": "cradlepoint",
+    "pens": [
+      20992
+    ],
+    "mib_count": 3,
+    "oid_count": 134,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cradlepoint"
+  },
+  "crossbeam": {
+    "vendor": "crossbeam",
+    "pens": [
+      6848
+    ],
+    "mib_count": 5,
+    "oid_count": 267,
+    "trap_count": 68,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/crossbeam"
+  },
+  "ctm": {
+    "vendor": "ctm",
+    "pens": [
+      25868
+    ],
+    "mib_count": 2,
+    "oid_count": 128,
+    "trap_count": 17,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ctm"
+  },
+  "cts": {
+    "vendor": "cts",
+    "pens": [
+      9304
+    ],
+    "mib_count": 8,
+    "oid_count": 7327,
+    "trap_count": 28,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cts"
+  },
+  "cumulus": {
+    "vendor": "cumulus",
+    "pens": [
+      40310
+    ],
+    "mib_count": 6,
+    "oid_count": 238,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/cumulus"
+  },
+  "cxr-networks": {
+    "vendor": "cxr-networks",
+    "pens": [
+      1425,
+      14250
+    ],
+    "mib_count": 1,
+    "oid_count": 77,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/cxr-networks"
+  },
+  "cyan": {
+    "vendor": "cyan",
+    "pens": [
+      28533
+    ],
+    "mib_count": 26,
+    "oid_count": 873,
+    "trap_count": 84,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cyan"
+  },
+  "cyberpower": {
+    "vendor": "cyberpower",
+    "pens": [
+      3808,
+      38080
+    ],
+    "mib_count": 1,
+    "oid_count": 1274,
+    "trap_count": 221,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cyberpower"
+  },
+  "cyclades": {
+    "vendor": "cyclades",
+    "pens": [
+      2925,
+      10418
+    ],
+    "mib_count": 15,
+    "oid_count": 449,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/cyclades"
+  },
+  "dahua": {
+    "vendor": "dahua",
+    "pens": [
+      4325,
+      1004849
+    ],
+    "mib_count": 1,
+    "oid_count": 126,
+    "trap_count": 11,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dahua"
+  },
+  "dantel": {
+    "vendor": "dantel",
+    "pens": [
+      994
+    ],
+    "mib_count": 1,
+    "oid_count": 876,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dantel"
+  },
+  "dantherm": {
+    "vendor": "dantherm",
+    "pens": [
+      46651,
+      466510
+    ],
+    "mib_count": 1,
+    "oid_count": 317,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dantherm"
+  },
+  "dasan": {
+    "vendor": "dasan",
+    "pens": [
+      6296,
+      6321
+    ],
+    "mib_count": 84,
+    "oid_count": 27781,
+    "trap_count": 3373,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dasan"
+  },
+  "dataaire": {
+    "vendor": "dataaire",
+    "pens": [
+      9839
+    ],
+    "mib_count": 1,
+    "oid_count": 199,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dataaire"
+  },
+  "datacom": {
+    "vendor": "datacom",
+    "pens": [
+      3709
+    ],
+    "mib_count": 5,
+    "oid_count": 1102,
+    "trap_count": 81,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/datacom"
+  },
+  "datadomain": {
+    "vendor": "datadomain",
+    "pens": [
+      19746
+    ],
+    "mib_count": 1,
+    "oid_count": 1172,
+    "trap_count": 247,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/datadomain"
+  },
+  "dataprobe": {
+    "vendor": "dataprobe",
+    "pens": [
+      1418,
+      1718,
+      3052,
+      4325,
+      30155,
+      43906
+    ],
+    "mib_count": 1,
+    "oid_count": 71,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dataprobe"
+  },
+  "dcn": {
+    "vendor": "dcn",
+    "pens": [
+      6339,
+      23263
+    ],
+    "mib_count": 1,
+    "oid_count": 2030,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/dcn"
+  },
+  "ddn": {
+    "vendor": "ddn",
+    "pens": [
+      6894
+    ],
+    "mib_count": 2,
+    "oid_count": 178,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ddn"
+  },
+  "dell": {
+    "vendor": "dell",
+    "pens": [
+      9,
+      89,
+      343,
+      674,
+      3183,
+      3873,
+      4413,
+      4526,
+      6027,
+      10418,
+      16139
+    ],
+    "mib_count": 205,
+    "oid_count": 17786,
+    "trap_count": 1703,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dell"
+  },
+  "delta": {
+    "vendor": "delta",
+    "pens": [
+      2254,
+      20246
+    ],
+    "mib_count": 3,
+    "oid_count": 712,
+    "trap_count": 57,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/delta"
+  },
+  "deltanet": {
+    "vendor": "deltanet",
+    "pens": [
+      35616
+    ],
+    "mib_count": 4,
+    "oid_count": 289,
+    "trap_count": 44,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/deltanet"
+  },
+  "deva": {
+    "vendor": "deva",
+    "pens": [
+      35833
+    ],
+    "mib_count": 1,
+    "oid_count": 362,
+    "trap_count": 33,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/deva"
+  },
+  "digi": {
+    "vendor": "digi",
+    "pens": [
+      332
+    ],
+    "mib_count": 6,
+    "oid_count": 94,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/digi"
+  },
+  "digipower": {
+    "vendor": "digipower",
+    "pens": [
+      17420
+    ],
+    "mib_count": 1,
+    "oid_count": 369,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/digipower"
+  },
+  "digium": {
+    "vendor": "digium",
+    "pens": [
+      22736
+    ],
+    "mib_count": 1,
+    "oid_count": 1,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/digium"
+  },
+  "dismuntel": {
+    "vendor": "dismuntel",
+    "pens": [
+      41809
+    ],
+    "mib_count": 1,
+    "oid_count": 151,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/dismuntel"
+  },
+  "dkt": {
+    "vendor": "dkt",
+    "pens": [
+      27304
+    ],
+    "mib_count": 7,
+    "oid_count": 554,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dkt"
+  },
+  "dlink": {
+    "vendor": "dlink",
+    "pens": [
+      171,
+      1038,
+      1751,
+      2272
+    ],
+    "mib_count": 272,
+    "oid_count": 48419,
+    "trap_count": 488,
+    "monitoring_oid_count": 11,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dlink"
+  },
+  "dpstelecom": {
+    "vendor": "dpstelecom",
+    "pens": [
+      2682
+    ],
+    "mib_count": 6,
+    "oid_count": 931,
+    "trap_count": 623,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dpstelecom"
+  },
+  "dragonwave": {
+    "vendor": "dragonwave",
+    "pens": [
+      7262
+    ],
+    "mib_count": 11,
+    "oid_count": 3873,
+    "trap_count": 275,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/dragonwave"
+  },
+  "e5": {
+    "vendor": "e5",
+    "pens": [
+      6321
+    ],
+    "mib_count": 18,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/e5"
+  },
+  "eaton": {
+    "vendor": "eaton",
+    "pens": [
+      534,
+      705,
+      935,
+      1918
+    ],
+    "mib_count": 13,
+    "oid_count": 2812,
+    "trap_count": 268,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/eaton"
+  },
+  "edfa": {
+    "vendor": "edfa",
+    "pens": [
+      17409
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/edfa"
+  },
+  "edgecore": {
+    "vendor": "edgecore",
+    "pens": [
+      52,
+      259,
+      21839
+    ],
+    "mib_count": 12,
+    "oid_count": 22691,
+    "trap_count": 507,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/edgecore"
+  },
+  "eds": {
+    "vendor": "eds",
+    "pens": [
+      31440
+    ],
+    "mib_count": 1,
+    "oid_count": 469,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/eds"
+  },
+  "efficientip": {
+    "vendor": "efficientip",
+    "pens": [
+      2440
+    ],
+    "mib_count": 3,
+    "oid_count": 357,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/efficientip"
+  },
+  "ekinops": {
+    "vendor": "ekinops",
+    "pens": [
+      20044
+    ],
+    "mib_count": 3,
+    "oid_count": 427,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ekinops"
+  },
+  "elitecore": {
+    "vendor": "elitecore",
+    "pens": [
+      21067
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/elitecore"
+  },
+  "eltek": {
+    "vendor": "eltek",
+    "pens": [
+      12148,
+      13858
+    ],
+    "mib_count": 6,
+    "oid_count": 2625,
+    "trap_count": 150,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/eltek"
+  },
+  "eltex": {
+    "vendor": "eltex",
+    "pens": [
+      89,
+      35265
+    ],
+    "mib_count": 20,
+    "oid_count": 2389,
+    "trap_count": 515,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/eltex"
+  },
+  "emc": {
+    "vendor": "emc",
+    "pens": [
+      1139,
+      1981,
+      12124,
+      19810
+    ],
+    "mib_count": 6,
+    "oid_count": 574,
+    "trap_count": 193,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/emc"
+  },
+  "emerson": {
+    "vendor": "emerson",
+    "pens": [
+      885,
+      6302
+    ],
+    "mib_count": 4,
+    "oid_count": 644,
+    "trap_count": 82,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/emerson"
+  },
+  "empire": {
+    "vendor": "empire",
+    "pens": [
+      546
+    ],
+    "mib_count": 3,
+    "oid_count": 522,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/empire"
+  },
+  "endace": {
+    "vendor": "endace",
+    "pens": [
+      6574,
+      18418
+    ],
+    "mib_count": 10,
+    "oid_count": 417,
+    "trap_count": 95,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/endace"
+  },
+  "endrun": {
+    "vendor": "endrun",
+    "pens": [
+      13827
+    ],
+    "mib_count": 3,
+    "oid_count": 614,
+    "trap_count": 23,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/endrun"
+  },
+  "engenius": {
+    "vendor": "engenius",
+    "pens": [
+      14125
+    ],
+    "mib_count": 4,
+    "oid_count": 1054,
+    "trap_count": 9,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/engenius"
+  },
+  "enlogic": {
+    "vendor": "enlogic",
+    "pens": [
+      38446
+    ],
+    "mib_count": 2,
+    "oid_count": 1241,
+    "trap_count": 148,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/enlogic"
+  },
+  "enterasys": {
+    "vendor": "enterasys",
+    "pens": [
+      52,
+      97,
+      520,
+      562,
+      970,
+      5624
+    ],
+    "mib_count": 231,
+    "oid_count": 17727,
+    "trap_count": 660,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/enterasys"
+  },
+  "equallogic": {
+    "vendor": "equallogic",
+    "pens": [
+      12740
+    ],
+    "mib_count": 23,
+    "oid_count": 3388,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/equallogic"
+  },
+  "era": {
+    "vendor": "era",
+    "pens": [
+      11588
+    ],
+    "mib_count": 1,
+    "oid_count": 38,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/era"
+  },
+  "ericsson": {
+    "vendor": "ericsson",
+    "pens": [
+      193,
+      2352,
+      10923,
+      18086
+    ],
+    "mib_count": 35,
+    "oid_count": 1923,
+    "trap_count": 62,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ericsson"
+  },
+  "eso": {
+    "vendor": "eso",
+    "pens": [
+      14832
+    ],
+    "mib_count": 2,
+    "oid_count": 9,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/eso"
+  },
+  "esphome": {
+    "vendor": "esphome",
+    "pens": [],
+    "mib_count": 2,
+    "oid_count": 42,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/esphome"
+  },
+  "etherwan": {
+    "vendor": "etherwan",
+    "pens": [
+      2736
+    ],
+    "mib_count": 1,
+    "oid_count": 382,
+    "trap_count": 24,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/etherwan"
+  },
+  "ewc": {
+    "vendor": "ewc",
+    "pens": [
+      4329
+    ],
+    "mib_count": 4,
+    "oid_count": 1395,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ewc"
+  },
+  "exagrid": {
+    "vendor": "exagrid",
+    "pens": [
+      14941
+    ],
+    "mib_count": 1,
+    "oid_count": 81,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/exagrid"
+  },
+  "exalink-fusion": {
+    "vendor": "exalink-fusion",
+    "pens": [
+      43296
+    ],
+    "mib_count": 1,
+    "oid_count": 73,
+    "trap_count": 9,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/exalink-fusion"
+  },
+  "exalt": {
+    "vendor": "exalt",
+    "pens": [
+      15397,
+      25651
+    ],
+    "mib_count": 8,
+    "oid_count": 310,
+    "trap_count": 22,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/exalt"
+  },
+  "exeltech": {
+    "vendor": "exeltech",
+    "pens": [
+      30320
+    ],
+    "mib_count": 1,
+    "oid_count": 29,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/exeltech"
+  },
+  "exinda": {
+    "vendor": "exinda",
+    "pens": [
+      21091
+    ],
+    "mib_count": 1,
+    "oid_count": 159,
+    "trap_count": 23,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/exinda"
+  },
+  "extra": {
+    "vendor": "extra",
+    "pens": [
+      32015
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/extra"
+  },
+  "extrahop": {
+    "vendor": "extrahop",
+    "pens": [
+      32015
+    ],
+    "mib_count": 1,
+    "oid_count": 40,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/extrahop"
+  },
+  "extreme": {
+    "vendor": "extreme",
+    "pens": [
+      388,
+      838,
+      1588,
+      1916,
+      1991,
+      19160,
+      19910
+    ],
+    "mib_count": 117,
+    "oid_count": 14990,
+    "trap_count": 888,
+    "monitoring_oid_count": 36,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/extreme"
+  },
+  "extricom": {
+    "vendor": "extricom",
+    "pens": [
+      23937
+    ],
+    "mib_count": 1,
+    "oid_count": 998,
+    "trap_count": 72,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/extricom"
+  },
+  "f5": {
+    "vendor": "f5",
+    "pens": [
+      3375,
+      12276
+    ],
+    "mib_count": 16,
+    "oid_count": 9813,
+    "trap_count": 303,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/f5"
+  },
+  "fiberhome": {
+    "vendor": "fiberhome",
+    "pens": [
+      207,
+      231,
+      1768,
+      3807,
+      5875,
+      11408,
+      15497,
+      17095,
+      56166
+    ],
+    "mib_count": 9,
+    "oid_count": 801,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/fiberhome"
+  },
+  "fibernet": {
+    "vendor": "fibernet",
+    "pens": [
+      29003
+    ],
+    "mib_count": 1,
+    "oid_count": 72,
+    "trap_count": 7,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/fibernet"
+  },
+  "fibrolan": {
+    "vendor": "fibrolan",
+    "pens": [
+      4467
+    ],
+    "mib_count": 22,
+    "oid_count": 1185,
+    "trap_count": 62,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/fibrolan"
+  },
+  "firebrick": {
+    "vendor": "firebrick",
+    "pens": [
+      24693
+    ],
+    "mib_count": 9,
+    "oid_count": 111,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/firebrick"
+  },
+  "fireeye": {
+    "vendor": "fireeye",
+    "pens": [
+      25597
+    ],
+    "mib_count": 1,
+    "oid_count": 292,
+    "trap_count": 32,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/fireeye"
+  },
+  "force10": {
+    "vendor": "force10",
+    "pens": [
+      6027
+    ],
+    "mib_count": 25,
+    "oid_count": 2268,
+    "trap_count": 137,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/force10"
+  },
+  "forcepoint": {
+    "vendor": "forcepoint",
+    "pens": [
+      1369,
+      47565
+    ],
+    "mib_count": 5,
+    "oid_count": 357,
+    "trap_count": 20,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/forcepoint"
+  },
+  "fore": {
+    "vendor": "fore",
+    "pens": [
+      326
+    ],
+    "mib_count": 45,
+    "oid_count": 3342,
+    "trap_count": 70,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/fore"
+  },
+  "fortinet": {
+    "vendor": "fortinet",
+    "pens": [
+      12356,
+      15983,
+      123560
+    ],
+    "mib_count": 48,
+    "oid_count": 7577,
+    "trap_count": 467,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/fortinet"
+  },
+  "foundry": {
+    "vendor": "foundry",
+    "pens": [
+      1588,
+      1991
+    ],
+    "mib_count": 59,
+    "oid_count": 679,
+    "trap_count": 29,
+    "monitoring_oid_count": 19,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/foundry"
+  },
+  "freebsd": {
+    "vendor": "freebsd",
+    "pens": [
+      2238
+    ],
+    "mib_count": 1,
+    "oid_count": 6,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/freebsd"
+  },
+  "fs": {
+    "vendor": "fs",
+    "pens": [
+      52,
+      13464,
+      17409,
+      27975,
+      40989,
+      52642
+    ],
+    "mib_count": 78,
+    "oid_count": 18241,
+    "trap_count": 224,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/fs"
+  },
+  "fujitsu": {
+    "vendor": "fujitsu",
+    "pens": [
+      211,
+      231,
+      2310
+    ],
+    "mib_count": 18,
+    "oid_count": 4070,
+    "trap_count": 1204,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/fujitsu"
+  },
+  "gamatronic": {
+    "vendor": "gamatronic",
+    "pens": [
+      6050
+    ],
+    "mib_count": 1,
+    "oid_count": 776,
+    "trap_count": 41,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gamatronic"
+  },
+  "gandi": {
+    "vendor": "gandi",
+    "pens": [
+      26384
+    ],
+    "mib_count": 1,
+    "oid_count": 11,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gandi"
+  },
+  "garderos": {
+    "vendor": "garderos",
+    "pens": [
+      11,
+      52,
+      16108
+    ],
+    "mib_count": 3,
+    "oid_count": 103,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/garderos"
+  },
+  "geist": {
+    "vendor": "geist",
+    "pens": [
+      17373,
+      21239
+    ],
+    "mib_count": 3,
+    "oid_count": 1923,
+    "trap_count": 881,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/geist"
+  },
+  "gemds": {
+    "vendor": "gemds",
+    "pens": [
+      4130
+    ],
+    "mib_count": 12,
+    "oid_count": 458,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gemds"
+  },
+  "genie": {
+    "vendor": "genie",
+    "pens": [
+      9926
+    ],
+    "mib_count": 2,
+    "oid_count": 305,
+    "trap_count": 59,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/genie"
+  },
+  "gepower": {
+    "vendor": "gepower",
+    "pens": [
+      10520
+    ],
+    "mib_count": 1,
+    "oid_count": 1481,
+    "trap_count": 298,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gepower"
+  },
+  "gigamon": {
+    "vendor": "gigamon",
+    "pens": [
+      26866
+    ],
+    "mib_count": 1,
+    "oid_count": 76,
+    "trap_count": 20,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gigamon"
+  },
+  "giganet": {
+    "vendor": "giganet",
+    "pens": [
+      2281
+    ],
+    "mib_count": 4,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/giganet"
+  },
+  "glassway": {
+    "vendor": "glassway",
+    "pens": [
+      17409
+    ],
+    "mib_count": 7,
+    "oid_count": 49,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/glassway"
+  },
+  "grandstream": {
+    "vendor": "grandstream",
+    "pens": [
+      42397
+    ],
+    "mib_count": 6,
+    "oid_count": 832,
+    "trap_count": 11,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/grandstream"
+  },
+  "greenbone": {
+    "vendor": "greenbone",
+    "pens": [
+      35847
+    ],
+    "mib_count": 1,
+    "oid_count": 16,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/greenbone"
+  },
+  "gude": {
+    "vendor": "gude",
+    "pens": [
+      6404,
+      28507
+    ],
+    "mib_count": 28,
+    "oid_count": 2692,
+    "trap_count": 293,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gude"
+  },
+  "gwd": {
+    "vendor": "gwd",
+    "pens": [
+      10072
+    ],
+    "mib_count": 3,
+    "oid_count": 408,
+    "trap_count": 96,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/gwd"
+  },
+  "h3c": {
+    "vendor": "h3c",
+    "pens": [
+      2011,
+      25506
+    ],
+    "mib_count": 525,
+    "oid_count": 36279,
+    "trap_count": 1882,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/h3c"
+  },
+  "halcyon": {
+    "vendor": "halcyon",
+    "pens": [
+      1242
+    ],
+    "mib_count": 1,
+    "oid_count": 9,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/halcyon"
+  },
+  "halon": {
+    "vendor": "halon",
+    "pens": [
+      33234
+    ],
+    "mib_count": 1,
+    "oid_count": 16,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/halon"
+  },
+  "haproxy": {
+    "vendor": "haproxy",
+    "pens": [
+      23263
+    ],
+    "mib_count": 1,
+    "oid_count": 408,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/haproxy"
+  },
+  "hcl": {
+    "vendor": "hcl",
+    "pens": [
+      1694
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/hcl"
+  },
+  "hikvision": {
+    "vendor": "hikvision",
+    "pens": [
+      39165,
+      50001
+    ],
+    "mib_count": 2,
+    "oid_count": 61,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hikvision"
+  },
+  "hillstone": {
+    "vendor": "hillstone",
+    "pens": [
+      28557
+    ],
+    "mib_count": 15,
+    "oid_count": 309,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hillstone"
+  },
+  "himoinsa": {
+    "vendor": "himoinsa",
+    "pens": [
+      41809
+    ],
+    "mib_count": 2,
+    "oid_count": 170,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/himoinsa"
+  },
+  "hirschmann": {
+    "vendor": "hirschmann",
+    "pens": [
+      248
+    ],
+    "mib_count": 16,
+    "oid_count": 2220,
+    "trap_count": 63,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hirschmann"
+  },
+  "hitachi": {
+    "vendor": "hitachi",
+    "pens": [
+      116
+    ],
+    "mib_count": 1,
+    "oid_count": 60,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hitachi"
+  },
+  "hp": {
+    "vendor": "hp",
+    "pens": [
+      11,
+      16,
+      23,
+      110,
+      232,
+      795,
+      2320,
+      3807,
+      8744,
+      11606,
+      12925,
+      15497
+    ],
+    "mib_count": 482,
+    "oid_count": 51998,
+    "trap_count": 3744,
+    "monitoring_oid_count": 50,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hp"
+  },
+  "hpe": {
+    "vendor": "hpe",
+    "pens": [
+      47196
+    ],
+    "mib_count": 36,
+    "oid_count": 621,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/hpe"
+  },
+  "huawei": {
+    "vendor": "huawei",
+    "pens": [
+      43,
+      1872,
+      2011,
+      29599,
+      34774
+    ],
+    "mib_count": 669,
+    "oid_count": 65506,
+    "trap_count": 7001,
+    "monitoring_oid_count": 22,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/huawei"
+  },
+  "hubersuhner": {
+    "vendor": "hubersuhner",
+    "pens": [
+      27894
+    ],
+    "mib_count": 2,
+    "oid_count": 155,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/hubersuhner"
+  },
+  "hwgroup": {
+    "vendor": "hwgroup",
+    "pens": [
+      21796
+    ],
+    "mib_count": 6,
+    "oid_count": 169,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hwgroup"
+  },
+  "hytera": {
+    "vendor": "hytera",
+    "pens": [
+      40297
+    ],
+    "mib_count": 1,
+    "oid_count": 169,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/hytera"
+  },
+  "ibm": {
+    "vendor": "ibm",
+    "pens": [
+      1,
+      2,
+      334,
+      4484,
+      14851,
+      20301,
+      26543
+    ],
+    "mib_count": 83,
+    "oid_count": 45427,
+    "trap_count": 1281,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ibm"
+  },
+  "icotera": {
+    "vendor": "icotera",
+    "pens": [
+      29865
+    ],
+    "mib_count": 2,
+    "oid_count": 158,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/icotera"
+  },
+  "icr-os": {
+    "vendor": "icr-os",
+    "pens": [
+      30140
+    ],
+    "mib_count": 8,
+    "oid_count": 26414,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/icr-os"
+  },
+  "ict": {
+    "vendor": "ict",
+    "pens": [
+      39145
+    ],
+    "mib_count": 7,
+    "oid_count": 234,
+    "trap_count": 69,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ict"
+  },
+  "ifotec": {
+    "vendor": "ifotec",
+    "pens": [
+      21362
+    ],
+    "mib_count": 2,
+    "oid_count": 47,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ifotec"
+  },
+  "ignitenet": {
+    "vendor": "ignitenet",
+    "pens": [
+      52,
+      259,
+      47307
+    ],
+    "mib_count": 2,
+    "oid_count": 41,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ignitenet"
+  },
+  "imco": {
+    "vendor": "imco",
+    "pens": [
+      2185,
+      33283,
+      332830
+    ],
+    "mib_count": 3,
+    "oid_count": 1388,
+    "trap_count": 42,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/imco"
+  },
+  "imv": {
+    "vendor": "imv",
+    "pens": [
+      818
+    ],
+    "mib_count": 1,
+    "oid_count": 259,
+    "trap_count": 66,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/imv"
+  },
+  "infinera": {
+    "vendor": "infinera",
+    "pens": [
+      8708,
+      42229
+    ],
+    "mib_count": 14,
+    "oid_count": 3473,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/infinera"
+  },
+  "info": {
+    "vendor": "info",
+    "pens": [
+      7779
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/info"
+  },
+  "infoblox": {
+    "vendor": "infoblox",
+    "pens": [
+      32,
+      7779,
+      9999
+    ],
+    "mib_count": 8,
+    "oid_count": 311,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/infoblox"
+  },
+  "informant": {
+    "vendor": "informant",
+    "pens": [
+      9600
+    ],
+    "mib_count": 11,
+    "oid_count": 8794,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/informant"
+  },
+  "infortrend": {
+    "vendor": "infortrend",
+    "pens": [
+      1714
+    ],
+    "mib_count": 1,
+    "oid_count": 1301,
+    "trap_count": 990,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/infortrend"
+  },
+  "ingrasys": {
+    "vendor": "ingrasys",
+    "pens": [
+      2468
+    ],
+    "mib_count": 2,
+    "oid_count": 756,
+    "trap_count": 246,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ingrasys"
+  },
+  "innovaphone": {
+    "vendor": "innovaphone",
+    "pens": [
+      6666
+    ],
+    "mib_count": 1,
+    "oid_count": 51,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/innovaphone"
+  },
+  "innovative": {
+    "vendor": "innovative",
+    "pens": [
+      39145
+    ],
+    "mib_count": 1,
+    "oid_count": 31,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/innovative"
+  },
+  "inovonics": {
+    "vendor": "inovonics",
+    "pens": [
+      42111
+    ],
+    "mib_count": 2,
+    "oid_count": 386,
+    "trap_count": 8,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/inovonics"
+  },
+  "intel": {
+    "vendor": "intel",
+    "pens": [
+      3183
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/intel"
+  },
+  "inteno": {
+    "vendor": "inteno",
+    "pens": [
+      12919
+    ],
+    "mib_count": 1,
+    "oid_count": 94,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/inteno"
+  },
+  "ionodes": {
+    "vendor": "ionodes",
+    "pens": [
+      40748
+    ],
+    "mib_count": 1,
+    "oid_count": 58,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ionodes"
+  },
+  "ipinfusion": {
+    "vendor": "ipinfusion",
+    "pens": [
+      36673
+    ],
+    "mib_count": 3,
+    "oid_count": 754,
+    "trap_count": 227,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/ipinfusion"
+  },
+  "iqnos": {
+    "vendor": "iqnos",
+    "pens": [
+      21296
+    ],
+    "mib_count": 7,
+    "oid_count": 285,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/iqnos"
+  },
+  "iron": {
+    "vendor": "iron",
+    "pens": [
+      15497
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/iron"
+  },
+  "irt": {
+    "vendor": "irt",
+    "pens": [
+      6404,
+      19831
+    ],
+    "mib_count": 14,
+    "oid_count": 1677,
+    "trap_count": 363,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/irt"
+  },
+  "ixia": {
+    "vendor": "ixia",
+    "pens": [
+      32620
+    ],
+    "mib_count": 1,
+    "oid_count": 752,
+    "trap_count": 19,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ixia"
+  },
+  "ixsystems": {
+    "vendor": "ixsystems",
+    "pens": [
+      50536
+    ],
+    "mib_count": 2,
+    "oid_count": 149,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ixsystems"
+  },
+  "jacarta": {
+    "vendor": "jacarta",
+    "pens": [
+      19011
+    ],
+    "mib_count": 2,
+    "oid_count": 313,
+    "trap_count": 22,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/jacarta"
+  },
+  "jacques": {
+    "vendor": "jacques",
+    "pens": [
+      49759
+    ],
+    "mib_count": 1,
+    "oid_count": 21,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/jacques"
+  },
+  "janitza": {
+    "vendor": "janitza",
+    "pens": [
+      34278,
+      342780
+    ],
+    "mib_count": 2,
+    "oid_count": 203,
+    "trap_count": 18,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/janitza"
+  },
+  "jds": {
+    "vendor": "jds",
+    "pens": [
+      35873
+    ],
+    "mib_count": 2,
+    "oid_count": 435,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/jds"
+  },
+  "juniper": {
+    "vendor": "juniper",
+    "pens": [
+      2636,
+      3224,
+      4874,
+      8239,
+      10923,
+      14525
+    ],
+    "mib_count": 527,
+    "oid_count": 34227,
+    "trap_count": 806,
+    "monitoring_oid_count": 8,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/juniper"
+  },
+  "kcp": {
+    "vendor": "kcp",
+    "pens": [
+      3854
+    ],
+    "mib_count": 2,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/kcp"
+  },
+  "keepalived": {
+    "vendor": "keepalived",
+    "pens": [
+      45,
+      1872,
+      3375,
+      9586,
+      13742
+    ],
+    "mib_count": 1,
+    "oid_count": 203,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/keepalived"
+  },
+  "kemp": {
+    "vendor": "kemp",
+    "pens": [
+      12196
+    ],
+    "mib_count": 3,
+    "oid_count": 174,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/kemp"
+  },
+  "korenix": {
+    "vendor": "korenix",
+    "pens": [
+      24062
+    ],
+    "mib_count": 2,
+    "oid_count": 817,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/korenix"
+  },
+  "kyocera": {
+    "vendor": "kyocera",
+    "pens": [
+      1347
+    ],
+    "mib_count": 1,
+    "oid_count": 128,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/kyocera"
+  },
+  "lan": {
+    "vendor": "lan",
+    "pens": [
+      77
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/lan"
+  },
+  "lancom": {
+    "vendor": "lancom",
+    "pens": [
+      2356
+    ],
+    "mib_count": 10,
+    "oid_count": 46582,
+    "trap_count": 418,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/lancom"
+  },
+  "lannair": {
+    "vendor": "lannair",
+    "pens": [
+      710
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/lannair"
+  },
+  "lanoptics": {
+    "vendor": "lanoptics",
+    "pens": [
+      224
+    ],
+    "mib_count": 6,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/lanoptics"
+  },
+  "lantronix": {
+    "vendor": "lantronix",
+    "pens": [
+      244
+    ],
+    "mib_count": 2,
+    "oid_count": 843,
+    "trap_count": 19,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/lantronix"
+  },
+  "latitude": {
+    "vendor": "latitude",
+    "pens": [
+      7185
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/latitude"
+  },
+  "lenovo": {
+    "vendor": "lenovo",
+    "pens": [
+      11369,
+      19046
+    ],
+    "mib_count": 7,
+    "oid_count": 1337,
+    "trap_count": 218,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/lenovo"
+  },
+  "librenms": {
+    "vendor": "librenms",
+    "pens": [
+      60652
+    ],
+    "mib_count": 2,
+    "oid_count": 56,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/librenms"
+  },
+  "liebert": {
+    "vendor": "liebert",
+    "pens": [
+      476
+    ],
+    "mib_count": 12,
+    "oid_count": 2862,
+    "trap_count": 36,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/liebert"
+  },
+  "ligowave": {
+    "vendor": "ligowave",
+    "pens": [
+      32750,
+      32761
+    ],
+    "mib_count": 7,
+    "oid_count": 403,
+    "trap_count": 16,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ligowave"
+  },
+  "linksys": {
+    "vendor": "linksys",
+    "pens": [
+      9,
+      89,
+      3955
+    ],
+    "mib_count": 80,
+    "oid_count": 5069,
+    "trap_count": 17,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/linksys"
+  },
+  "logmaster": {
+    "vendor": "logmaster",
+    "pens": [
+      935,
+      9350
+    ],
+    "mib_count": 1,
+    "oid_count": 230,
+    "trap_count": 59,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/logmaster"
+  },
+  "loop-telecom": {
+    "vendor": "loop-telecom",
+    "pens": [
+      823
+    ],
+    "mib_count": 1,
+    "oid_count": 8968,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/loop-telecom"
+  },
+  "lsi": {
+    "vendor": "lsi",
+    "pens": [
+      3582
+    ],
+    "mib_count": 2,
+    "oid_count": 477,
+    "trap_count": 31,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/lsi"
+  },
+  "lucent": {
+    "vendor": "lucent",
+    "pens": [
+      1751
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/lucent"
+  },
+  "maipu": {
+    "vendor": "maipu",
+    "pens": [
+      5651
+    ],
+    "mib_count": 3,
+    "oid_count": 485,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/maipu"
+  },
+  "majorpower": {
+    "vendor": "majorpower",
+    "pens": [
+      40865
+    ],
+    "mib_count": 1,
+    "oid_count": 71,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/majorpower"
+  },
+  "mcafee": {
+    "vendor": "mcafee",
+    "pens": [
+      1230,
+      8962,
+      25597
+    ],
+    "mib_count": 10,
+    "oid_count": 1393,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mcafee"
+  },
+  "megatec": {
+    "vendor": "megatec",
+    "pens": [
+      935,
+      13409
+    ],
+    "mib_count": 2,
+    "oid_count": 205,
+    "trap_count": 62,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/megatec"
+  },
+  "meinberg": {
+    "vendor": "meinberg",
+    "pens": [
+      5597
+    ],
+    "mib_count": 6,
+    "oid_count": 1062,
+    "trap_count": 125,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/meinberg"
+  },
+  "mellanox": {
+    "vendor": "mellanox",
+    "pens": [
+      33049
+    ],
+    "mib_count": 13,
+    "oid_count": 780,
+    "trap_count": 48,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mellanox"
+  },
+  "meraki": {
+    "vendor": "meraki",
+    "pens": [
+      29671
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/meraki"
+  },
+  "merlin": {
+    "vendor": "merlin",
+    "pens": [
+      705
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/merlin"
+  },
+  "meru": {
+    "vendor": "meru",
+    "pens": [
+      15983
+    ],
+    "mib_count": 26,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/meru"
+  },
+  "metaswitch": {
+    "vendor": "metaswitch",
+    "pens": [
+      6368,
+      7146,
+      19444
+    ],
+    "mib_count": 1,
+    "oid_count": 91722,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/metaswitch"
+  },
+  "microchip": {
+    "vendor": "microchip",
+    "pens": [
+      17095,
+      170950
+    ],
+    "mib_count": 1,
+    "oid_count": 312,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/microchip"
+  },
+  "microsemi": {
+    "vendor": "microsemi",
+    "pens": [
+      601,
+      7428,
+      9070,
+      90700
+    ],
+    "mib_count": 3,
+    "oid_count": 193,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/microsemi"
+  },
+  "microsens": {
+    "vendor": "microsens",
+    "pens": [
+      3181
+    ],
+    "mib_count": 36,
+    "oid_count": 2748,
+    "trap_count": 116,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/microsens"
+  },
+  "microsoft": {
+    "vendor": "microsoft",
+    "pens": [
+      77,
+      311
+    ],
+    "mib_count": 4,
+    "oid_count": 193,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/microsoft"
+  },
+  "mikrotik": {
+    "vendor": "mikrotik",
+    "pens": [
+      14988
+    ],
+    "mib_count": 1,
+    "oid_count": 499,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mikrotik"
+  },
+  "mimosa": {
+    "vendor": "mimosa",
+    "pens": [
+      43356
+    ],
+    "mib_count": 4,
+    "oid_count": 209,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mimosa"
+  },
+  "mitel": {
+    "vendor": "mitel",
+    "pens": [
+      1027
+    ],
+    "mib_count": 28,
+    "oid_count": 657,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mitel"
+  },
+  "mni": {
+    "vendor": "mni",
+    "pens": [
+      3323
+    ],
+    "mib_count": 1,
+    "oid_count": 590,
+    "trap_count": 8,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/mni"
+  },
+  "montclair": {
+    "vendor": "montclair",
+    "pens": [
+      52,
+      1385,
+      3652,
+      17713,
+      41036,
+      46651
+    ],
+    "mib_count": 1,
+    "oid_count": 59,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/montclair"
+  },
+  "morningstar": {
+    "vendor": "morningstar",
+    "pens": [
+      33333
+    ],
+    "mib_count": 10,
+    "oid_count": 378,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/morningstar"
+  },
+  "moser-baer": {
+    "vendor": "moser-baer",
+    "pens": [
+      13842
+    ],
+    "mib_count": 1,
+    "oid_count": 179,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/moser-baer"
+  },
+  "motorola": {
+    "vendor": "motorola",
+    "pens": [
+      161,
+      388
+    ],
+    "mib_count": 4,
+    "oid_count": 2674,
+    "trap_count": 28,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/motorola"
+  },
+  "moxa": {
+    "vendor": "moxa",
+    "pens": [
+      8691
+    ],
+    "mib_count": 28,
+    "oid_count": 10477,
+    "trap_count": 254,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/moxa"
+  },
+  "mpb": {
+    "vendor": "mpb",
+    "pens": [
+      4464
+    ],
+    "mib_count": 1,
+    "oid_count": 651,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/mpb"
+  },
+  "mrv": {
+    "vendor": "mrv",
+    "pens": [
+      33,
+      629
+    ],
+    "mib_count": 39,
+    "oid_count": 2585,
+    "trap_count": 192,
+    "monitoring_oid_count": 2,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mrv"
+  },
+  "mylex": {
+    "vendor": "mylex",
+    "pens": [
+      1608
+    ],
+    "mib_count": 1,
+    "oid_count": 534,
+    "trap_count": 373,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/mylex"
+  },
+  "mystro": {
+    "vendor": "mystro",
+    "pens": [
+      14373
+    ],
+    "mib_count": 2,
+    "oid_count": 39,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/mystro"
+  },
+  "nagios": {
+    "vendor": "nagios",
+    "pens": [
+      20006
+    ],
+    "mib_count": 1,
+    "oid_count": 1,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/nagios"
+  },
+  "nateks": {
+    "vendor": "nateks",
+    "pens": [
+      4249
+    ],
+    "mib_count": 1,
+    "oid_count": 322,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/nateks"
+  },
+  "net-snmp": {
+    "vendor": "net-snmp",
+    "pens": [
+      2021,
+      8072,
+      15601
+    ],
+    "mib_count": 20,
+    "oid_count": 578,
+    "trap_count": 7,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/net-snmp"
+  },
+  "netapp": {
+    "vendor": "netapp",
+    "pens": [
+      789,
+      7890
+    ],
+    "mib_count": 2,
+    "oid_count": 5447,
+    "trap_count": 127,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/netapp"
+  },
+  "netelastic": {
+    "vendor": "netelastic",
+    "pens": [
+      54268
+    ],
+    "mib_count": 5,
+    "oid_count": 52,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/netelastic"
+  },
+  "netgear": {
+    "vendor": "netgear",
+    "pens": [
+      674,
+      4413,
+      4526
+    ],
+    "mib_count": 95,
+    "oid_count": 7275,
+    "trap_count": 128,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/netgear"
+  },
+  "netinsight": {
+    "vendor": "netinsight",
+    "pens": [
+      164,
+      2928,
+      3699,
+      48690
+    ],
+    "mib_count": 11,
+    "oid_count": 898,
+    "trap_count": 16,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/netinsight"
+  },
+  "netlink": {
+    "vendor": "netlink",
+    "pens": [
+      173
+    ],
+    "mib_count": 1,
+    "oid_count": 836,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/netlink"
+  },
+  "netonix": {
+    "vendor": "netonix",
+    "pens": [
+      46242
+    ],
+    "mib_count": 1,
+    "oid_count": 28,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/netonix"
+  },
+  "netping": {
+    "vendor": "netping",
+    "pens": [
+      25728
+    ],
+    "mib_count": 15,
+    "oid_count": 1151,
+    "trap_count": 18,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/netping"
+  },
+  "nexans": {
+    "vendor": "nexans",
+    "pens": [
+      266
+    ],
+    "mib_count": 1,
+    "oid_count": 218,
+    "trap_count": 24,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nexans"
+  },
+  "nimble": {
+    "vendor": "nimble",
+    "pens": [
+      37447
+    ],
+    "mib_count": 1,
+    "oid_count": 79,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nimble"
+  },
+  "nms": {
+    "vendor": "nms",
+    "pens": [
+      3320,
+      11606
+    ],
+    "mib_count": 14,
+    "oid_count": 539,
+    "trap_count": 7,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nms"
+  },
+  "nokia": {
+    "vendor": "nokia",
+    "pens": [
+      23,
+      637,
+      868,
+      6486,
+      6527,
+      7483,
+      42229
+    ],
+    "mib_count": 309,
+    "oid_count": 61151,
+    "trap_count": 2294,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nokia"
+  },
+  "nortel": {
+    "vendor": "nortel",
+    "pens": [
+      18,
+      45,
+      171,
+      562,
+      930,
+      1872,
+      2272,
+      2505,
+      4355,
+      14832,
+      30631
+    ],
+    "mib_count": 281,
+    "oid_count": 57726,
+    "trap_count": 461,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nortel"
+  },
+  "northerndesign": {
+    "vendor": "northerndesign",
+    "pens": [
+      37778
+    ],
+    "mib_count": 1,
+    "oid_count": 59,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/northerndesign"
+  },
+  "novell": {
+    "vendor": "novell",
+    "pens": [
+      23
+    ],
+    "mib_count": 7,
+    "oid_count": 45,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/novell"
+  },
+  "nscrtv": {
+    "vendor": "nscrtv",
+    "pens": [
+      17409
+    ],
+    "mib_count": 1,
+    "oid_count": 154,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nscrtv"
+  },
+  "nti": {
+    "vendor": "nti",
+    "pens": [
+      3699
+    ],
+    "mib_count": 5,
+    "oid_count": 4428,
+    "trap_count": 3389,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/nti"
+  },
+  "nutanix": {
+    "vendor": "nutanix",
+    "pens": [
+      41263
+    ],
+    "mib_count": 1,
+    "oid_count": 993,
+    "trap_count": 860,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/nutanix"
+  },
+  "nvent-hoffman": {
+    "vendor": "nvent-hoffman",
+    "pens": [
+      26609
+    ],
+    "mib_count": 1,
+    "oid_count": 132,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/nvent-hoffman"
+  },
+  "observium": {
+    "vendor": "observium",
+    "pens": [
+      36602
+    ],
+    "mib_count": 1,
+    "oid_count": 5,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/observium"
+  },
+  "omnistar": {
+    "vendor": "omnistar",
+    "pens": [
+      1166
+    ],
+    "mib_count": 17,
+    "oid_count": 2865,
+    "trap_count": 304,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/omnistar"
+  },
+  "omnitron": {
+    "vendor": "omnitron",
+    "pens": [
+      7342
+    ],
+    "mib_count": 3,
+    "oid_count": 337,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/omnitron"
+  },
+  "one4net": {
+    "vendor": "one4net",
+    "pens": [
+      12196
+    ],
+    "mib_count": 4,
+    "oid_count": 10,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/one4net"
+  },
+  "oneaccess": {
+    "vendor": "oneaccess",
+    "pens": [
+      1732,
+      13191
+    ],
+    "mib_count": 36,
+    "oid_count": 1887,
+    "trap_count": 38,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/oneaccess"
+  },
+  "open": {
+    "vendor": "open",
+    "pens": [
+      30155
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/open"
+  },
+  "openbsd": {
+    "vendor": "openbsd",
+    "pens": [
+      30155
+    ],
+    "mib_count": 7,
+    "oid_count": 312,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/openbsd"
+  },
+  "opengear": {
+    "vendor": "opengear",
+    "pens": [
+      25049,
+      250490
+    ],
+    "mib_count": 16,
+    "oid_count": 1002,
+    "trap_count": 89,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/opengear"
+  },
+  "opennms": {
+    "vendor": "opennms",
+    "pens": [
+      5813,
+      13891
+    ],
+    "mib_count": 2,
+    "oid_count": 180,
+    "trap_count": 11,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/opennms"
+  },
+  "optc": {
+    "vendor": "optc",
+    "pens": [
+      17534
+    ],
+    "mib_count": 1,
+    "oid_count": 5,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/optc"
+  },
+  "optical": {
+    "vendor": "optical",
+    "pens": [
+      1869
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/optical"
+  },
+  "oracle": {
+    "vendor": "oracle",
+    "pens": [
+      111,
+      9148
+    ],
+    "mib_count": 32,
+    "oid_count": 3092,
+    "trap_count": 217,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/oracle"
+  },
+  "orvaldi": {
+    "vendor": "orvaldi",
+    "pens": [
+      21111
+    ],
+    "mib_count": 1,
+    "oid_count": 218,
+    "trap_count": 34,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/orvaldi"
+  },
+  "osnexus": {
+    "vendor": "osnexus",
+    "pens": [
+      39324
+    ],
+    "mib_count": 1,
+    "oid_count": 5632,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/osnexus"
+  },
+  "packeteer": {
+    "vendor": "packeteer",
+    "pens": [
+      2334
+    ],
+    "mib_count": 1,
+    "oid_count": 294,
+    "trap_count": 13,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/packeteer"
+  },
+  "packetflux": {
+    "vendor": "packetflux",
+    "pens": [
+      32050
+    ],
+    "mib_count": 7,
+    "oid_count": 156,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/packetflux"
+  },
+  "packetfront": {
+    "vendor": "packetfront",
+    "pens": [
+      9303
+    ],
+    "mib_count": 5,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/packetfront"
+  },
+  "packetlight": {
+    "vendor": "packetlight",
+    "pens": [
+      164,
+      4515,
+      45150
+    ],
+    "mib_count": 33,
+    "oid_count": 5902,
+    "trap_count": 182,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/packetlight"
+  },
+  "packetpower": {
+    "vendor": "packetpower",
+    "pens": [
+      33688
+    ],
+    "mib_count": 1,
+    "oid_count": 33,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/packetpower"
+  },
+  "paloalto": {
+    "vendor": "paloalto",
+    "pens": [
+      25461
+    ],
+    "mib_count": 7,
+    "oid_count": 1514,
+    "trap_count": 669,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/paloalto"
+  },
+  "panasonic": {
+    "vendor": "panasonic",
+    "pens": [
+      258
+    ],
+    "mib_count": 1,
+    "oid_count": 11,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/panasonic"
+  },
+  "pandacom": {
+    "vendor": "pandacom",
+    "pens": [
+      3652
+    ],
+    "mib_count": 7,
+    "oid_count": 1145,
+    "trap_count": 44,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/pandacom"
+  },
+  "panduit": {
+    "vendor": "panduit",
+    "pens": [
+      19536
+    ],
+    "mib_count": 1,
+    "oid_count": 304,
+    "trap_count": 5,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/panduit"
+  },
+  "papouch": {
+    "vendor": "papouch",
+    "pens": [
+      18248
+    ],
+    "mib_count": 4,
+    "oid_count": 63,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/papouch"
+  },
+  "parks": {
+    "vendor": "parks",
+    "pens": [
+      50224
+    ],
+    "mib_count": 1,
+    "oid_count": 853,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/parks"
+  },
+  "patton": {
+    "vendor": "patton",
+    "pens": [
+      1768
+    ],
+    "mib_count": 1,
+    "oid_count": 523,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/patton"
+  },
+  "pbi": {
+    "vendor": "pbi",
+    "pens": [
+      1070
+    ],
+    "mib_count": 4,
+    "oid_count": 369,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pbi"
+  },
+  "pbn": {
+    "vendor": "pbn",
+    "pens": [
+      11606
+    ],
+    "mib_count": 9,
+    "oid_count": 469,
+    "trap_count": 71,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pbn"
+  },
+  "pegasus": {
+    "vendor": "pegasus",
+    "pens": [
+      6368
+    ],
+    "mib_count": 3,
+    "oid_count": 287,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pegasus"
+  },
+  "peplink": {
+    "vendor": "peplink",
+    "pens": [
+      23695
+    ],
+    "mib_count": 7,
+    "oid_count": 233,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/peplink"
+  },
+  "peribit": {
+    "vendor": "peribit",
+    "pens": [
+      8239
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/peribit"
+  },
+  "perle": {
+    "vendor": "perle",
+    "pens": [
+      11,
+      1429,
+      1872,
+      1966,
+      3052,
+      4329,
+      13464,
+      20301,
+      21317,
+      42229
+    ],
+    "mib_count": 2,
+    "oid_count": 2502,
+    "trap_count": 247,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/perle"
+  },
+  "pfsense": {
+    "vendor": "pfsense",
+    "pens": [
+      2238,
+      12325
+    ],
+    "mib_count": 14,
+    "oid_count": 745,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pfsense"
+  },
+  "phoenixtec": {
+    "vendor": "phoenixtec",
+    "pens": [
+      935
+    ],
+    "mib_count": 2,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/phoenixtec"
+  },
+  "pica8": {
+    "vendor": "pica8",
+    "pens": [
+      35098
+    ],
+    "mib_count": 1,
+    "oid_count": 41,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pica8"
+  },
+  "planet": {
+    "vendor": "planet",
+    "pens": [
+      10456
+    ],
+    "mib_count": 1,
+    "oid_count": 233,
+    "trap_count": 50,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/planet"
+  },
+  "plugpower": {
+    "vendor": "plugpower",
+    "pens": [
+      17022
+    ],
+    "mib_count": 1,
+    "oid_count": 145,
+    "trap_count": 9,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/plugpower"
+  },
+  "polycom": {
+    "vendor": "polycom",
+    "pens": [
+      13885
+    ],
+    "mib_count": 2,
+    "oid_count": 249,
+    "trap_count": 43,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/polycom"
+  },
+  "positron": {
+    "vendor": "positron",
+    "pens": [
+      20095
+    ],
+    "mib_count": 4,
+    "oid_count": 108,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/positron"
+  },
+  "powerwalker": {
+    "vendor": "powerwalker",
+    "pens": [
+      935
+    ],
+    "mib_count": 1,
+    "oid_count": 293,
+    "trap_count": 106,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/powerwalker"
+  },
+  "primekey": {
+    "vendor": "primekey",
+    "pens": [
+      22408
+    ],
+    "mib_count": 2,
+    "oid_count": 243,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/primekey"
+  },
+  "procera": {
+    "vendor": "procera",
+    "pens": [
+      15397
+    ],
+    "mib_count": 10,
+    "oid_count": 14584,
+    "trap_count": 23,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/procera"
+  },
+  "profline": {
+    "vendor": "profline",
+    "pens": [
+      21222
+    ],
+    "mib_count": 2,
+    "oid_count": 231,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/profline"
+  },
+  "promise": {
+    "vendor": "promise",
+    "pens": [
+      7933,
+      79330
+    ],
+    "mib_count": 2,
+    "oid_count": 183,
+    "trap_count": 74,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/promise"
+  },
+  "protelevision": {
+    "vendor": "protelevision",
+    "pens": [
+      18086
+    ],
+    "mib_count": 2,
+    "oid_count": 986,
+    "trap_count": 97,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/protelevision"
+  },
+  "proware": {
+    "vendor": "proware",
+    "pens": [
+      14752
+    ],
+    "mib_count": 1,
+    "oid_count": 449,
+    "trap_count": 27,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/proware"
+  },
+  "proxim": {
+    "vendor": "proxim",
+    "pens": [
+      841
+    ],
+    "mib_count": 1,
+    "oid_count": 989,
+    "trap_count": 36,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/proxim"
+  },
+  "pulsesecure": {
+    "vendor": "pulsesecure",
+    "pens": [
+      12532
+    ],
+    "mib_count": 2,
+    "oid_count": 292,
+    "trap_count": 40,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pulsesecure"
+  },
+  "pure": {
+    "vendor": "pure",
+    "pens": [
+      40482
+    ],
+    "mib_count": 1,
+    "oid_count": 22,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/pure"
+  },
+  "purestorage": {
+    "vendor": "purestorage",
+    "pens": [
+      40482
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/purestorage"
+  },
+  "qnap": {
+    "vendor": "qnap",
+    "pens": [
+      24681
+    ],
+    "mib_count": 1,
+    "oid_count": 315,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/qnap"
+  },
+  "qtech": {
+    "vendor": "qtech",
+    "pens": [
+      23263,
+      27514
+    ],
+    "mib_count": 1,
+    "oid_count": 2019,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/qtech"
+  },
+  "quagga": {
+    "vendor": "quagga",
+    "pens": [
+      3319
+    ],
+    "mib_count": 2,
+    "oid_count": 13,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/quagga"
+  },
+  "quanta": {
+    "vendor": "quanta",
+    "pens": [
+      99,
+      674,
+      4413,
+      4526
+    ],
+    "mib_count": 54,
+    "oid_count": 1690,
+    "trap_count": 12,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/quanta"
+  },
+  "racktivity": {
+    "vendor": "racktivity",
+    "pens": [
+      34097
+    ],
+    "mib_count": 1,
+    "oid_count": 468,
+    "trap_count": 25,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/racktivity"
+  },
+  "racom": {
+    "vendor": "racom",
+    "pens": [
+      33555
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/racom"
+  },
+  "rad": {
+    "vendor": "rad",
+    "pens": [
+      164
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/rad"
+  },
+  "radlan": {
+    "vendor": "radlan",
+    "pens": [
+      9,
+      89,
+      890
+    ],
+    "mib_count": 33,
+    "oid_count": 3210,
+    "trap_count": 34,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/radlan"
+  },
+  "radware": {
+    "vendor": "radware",
+    "pens": [
+      89,
+      1872
+    ],
+    "mib_count": 11,
+    "oid_count": 6816,
+    "trap_count": 18,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/radware"
+  },
+  "radwin": {
+    "vendor": "radwin",
+    "pens": [
+      4458
+    ],
+    "mib_count": 1,
+    "oid_count": 1702,
+    "trap_count": 234,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/radwin"
+  },
+  "raisecom": {
+    "vendor": "raisecom",
+    "pens": [
+      8886
+    ],
+    "mib_count": 78,
+    "oid_count": 5471,
+    "trap_count": 299,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/raisecom"
+  },
+  "rajant": {
+    "vendor": "rajant",
+    "pens": [
+      34861
+    ],
+    "mib_count": 1,
+    "oid_count": 62,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/rajant"
+  },
+  "rapidstream": {
+    "vendor": "rapidstream",
+    "pens": [
+      2272,
+      4355
+    ],
+    "mib_count": 11,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/rapidstream"
+  },
+  "raritan": {
+    "vendor": "raritan",
+    "pens": [
+      534,
+      13742
+    ],
+    "mib_count": 3,
+    "oid_count": 1774,
+    "trap_count": 220,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/raritan"
+  },
+  "ray": {
+    "vendor": "ray",
+    "pens": [
+      33555
+    ],
+    "mib_count": 2,
+    "oid_count": 264,
+    "trap_count": 37,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ray"
+  },
+  "redline": {
+    "vendor": "redline",
+    "pens": [
+      10728,
+      107280
+    ],
+    "mib_count": 10,
+    "oid_count": 717,
+    "trap_count": 26,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/redline"
+  },
+  "redlion": {
+    "vendor": "redlion",
+    "pens": [
+      1890,
+      20540,
+      28381
+    ],
+    "mib_count": 3,
+    "oid_count": 1603,
+    "trap_count": 9,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/redlion"
+  },
+  "ribbon": {
+    "vendor": "ribbon",
+    "pens": [
+      1286
+    ],
+    "mib_count": 4,
+    "oid_count": 260,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/ribbon"
+  },
+  "riedo": {
+    "vendor": "riedo",
+    "pens": [
+      21695,
+      55108
+    ],
+    "mib_count": 3,
+    "oid_count": 299,
+    "trap_count": 20,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/riedo"
+  },
+  "riello": {
+    "vendor": "riello",
+    "pens": [
+      5491
+    ],
+    "mib_count": 5,
+    "oid_count": 289,
+    "trap_count": 17,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/riello"
+  },
+  "rittal": {
+    "vendor": "rittal",
+    "pens": [
+      2606
+    ],
+    "mib_count": 5,
+    "oid_count": 861,
+    "trap_count": 14,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/rittal"
+  },
+  "riverbed": {
+    "vendor": "riverbed",
+    "pens": [
+      7146,
+      17163
+    ],
+    "mib_count": 7,
+    "oid_count": 2482,
+    "trap_count": 866,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/riverbed"
+  },
+  "rnd": {
+    "vendor": "rnd",
+    "pens": [
+      89
+    ],
+    "mib_count": 3,
+    "oid_count": 470,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/rnd"
+  },
+  "rs": {
+    "vendor": "rs",
+    "pens": [
+      2566,
+      19831,
+      52642
+    ],
+    "mib_count": 21,
+    "oid_count": 2611,
+    "trap_count": 289,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/rs"
+  },
+  "ruckus": {
+    "vendor": "ruckus",
+    "pens": [
+      25053
+    ],
+    "mib_count": 38,
+    "oid_count": 2776,
+    "trap_count": 483,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ruckus"
+  },
+  "ruggedcom": {
+    "vendor": "ruggedcom",
+    "pens": [
+      15004
+    ],
+    "mib_count": 3,
+    "oid_count": 117,
+    "trap_count": 44,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ruggedcom"
+  },
+  "ruijie": {
+    "vendor": "ruijie",
+    "pens": [
+      4881
+    ],
+    "mib_count": 17,
+    "oid_count": 1522,
+    "trap_count": 96,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ruijie"
+  },
+  "saeurope": {
+    "vendor": "saeurope",
+    "pens": [
+      52,
+      1166,
+      1482
+    ],
+    "mib_count": 5,
+    "oid_count": 580,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/saeurope"
+  },
+  "saf": {
+    "vendor": "saf",
+    "pens": [
+      7571
+    ],
+    "mib_count": 10,
+    "oid_count": 1315,
+    "trap_count": 5,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/saf"
+  },
+  "sagemcom": {
+    "vendor": "sagemcom",
+    "pens": [
+      1038
+    ],
+    "mib_count": 14,
+    "oid_count": 628,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sagemcom"
+  },
+  "samlex": {
+    "vendor": "samlex",
+    "pens": [
+      49075
+    ],
+    "mib_count": 1,
+    "oid_count": 69,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/samlex"
+  },
+  "samsung": {
+    "vendor": "samsung",
+    "pens": [
+      236
+    ],
+    "mib_count": 8,
+    "oid_count": 469,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/samsung"
+  },
+  "sandvine": {
+    "vendor": "sandvine",
+    "pens": [
+      15397
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sandvine"
+  },
+  "sangoma": {
+    "vendor": "sangoma",
+    "pens": [
+      4686
+    ],
+    "mib_count": 1,
+    "oid_count": 98,
+    "trap_count": 9,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sangoma"
+  },
+  "sap": {
+    "vendor": "sap",
+    "pens": [
+      694
+    ],
+    "mib_count": 1,
+    "oid_count": 175,
+    "trap_count": 84,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/sap"
+  },
+  "sarian": {
+    "vendor": "sarian",
+    "pens": [
+      16378
+    ],
+    "mib_count": 1,
+    "oid_count": 54,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sarian"
+  },
+  "schleifenbauer": {
+    "vendor": "schleifenbauer",
+    "pens": [
+      31034
+    ],
+    "mib_count": 4,
+    "oid_count": 339,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/schleifenbauer"
+  },
+  "schneider": {
+    "vendor": "schneider",
+    "pens": [
+      3833
+    ],
+    "mib_count": 1,
+    "oid_count": 138,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/schneider"
+  },
+  "scientific": {
+    "vendor": "scientific",
+    "pens": [
+      1429
+    ],
+    "mib_count": 5,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/scientific"
+  },
+  "scientific-atlanta": {
+    "vendor": "scientific-atlanta",
+    "pens": [
+      1429
+    ],
+    "mib_count": 5,
+    "oid_count": 395,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/scientific-atlanta"
+  },
+  "seh": {
+    "vendor": "seh",
+    "pens": [
+      1229
+    ],
+    "mib_count": 1,
+    "oid_count": 686,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/seh"
+  },
+  "senao": {
+    "vendor": "senao",
+    "pens": [
+      14125
+    ],
+    "mib_count": 8,
+    "oid_count": 315,
+    "trap_count": 10,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/senao"
+  },
+  "sensatronics": {
+    "vendor": "sensatronics",
+    "pens": [
+      16174
+    ],
+    "mib_count": 3,
+    "oid_count": 236,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/sensatronics"
+  },
+  "serverscheck": {
+    "vendor": "serverscheck",
+    "pens": [
+      17095,
+      170950
+    ],
+    "mib_count": 1,
+    "oid_count": 517,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/serverscheck"
+  },
+  "servertech": {
+    "vendor": "servertech",
+    "pens": [
+      1718
+    ],
+    "mib_count": 2,
+    "oid_count": 552,
+    "trap_count": 40,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/servertech"
+  },
+  "siae": {
+    "vendor": "siae",
+    "pens": [
+      3373
+    ],
+    "mib_count": 36,
+    "oid_count": 1379,
+    "trap_count": 13,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/siae"
+  },
+  "siemens": {
+    "vendor": "siemens",
+    "pens": [
+      1887,
+      4329
+    ],
+    "mib_count": 14,
+    "oid_count": 7668,
+    "trap_count": 446,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/siemens"
+  },
+  "sigma": {
+    "vendor": "sigma",
+    "pens": [
+      97
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sigma"
+  },
+  "signamax": {
+    "vendor": "signamax",
+    "pens": [
+      5205
+    ],
+    "mib_count": 3,
+    "oid_count": 903,
+    "trap_count": 61,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/signamax"
+  },
+  "siklu": {
+    "vendor": "siklu",
+    "pens": [
+      31926
+    ],
+    "mib_count": 2,
+    "oid_count": 401,
+    "trap_count": 17,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/siklu"
+  },
+  "silverpeak": {
+    "vendor": "silverpeak",
+    "pens": [
+      23867
+    ],
+    "mib_count": 4,
+    "oid_count": 109,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/silverpeak"
+  },
+  "sinetica": {
+    "vendor": "sinetica",
+    "pens": [
+      3711
+    ],
+    "mib_count": 1,
+    "oid_count": 285,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/sinetica"
+  },
+  "skyhigh": {
+    "vendor": "skyhigh",
+    "pens": [
+      59732
+    ],
+    "mib_count": 2,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/skyhigh"
+  },
+  "sle": {
+    "vendor": "sle",
+    "pens": [],
+    "mib_count": 47,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sle"
+  },
+  "smart": {
+    "vendor": "smart",
+    "pens": [
+      30826
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/smart"
+  },
+  "smartbyte": {
+    "vendor": "smartbyte",
+    "pens": [
+      56166
+    ],
+    "mib_count": 3,
+    "oid_count": 81,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/smartbyte"
+  },
+  "smartoptics": {
+    "vendor": "smartoptics",
+    "pens": [
+      30826
+    ],
+    "mib_count": 12,
+    "oid_count": 274,
+    "trap_count": 10,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/smartoptics"
+  },
+  "snr": {
+    "vendor": "snr",
+    "pens": [
+      23263,
+      40418,
+      43906
+    ],
+    "mib_count": 2,
+    "oid_count": 2342,
+    "trap_count": 77,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/snr"
+  },
+  "socomec": {
+    "vendor": "socomec",
+    "pens": [
+      4555
+    ],
+    "mib_count": 3,
+    "oid_count": 723,
+    "trap_count": 104,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/socomec"
+  },
+  "solidoptics": {
+    "vendor": "solidoptics",
+    "pens": [
+      51628
+    ],
+    "mib_count": 1,
+    "oid_count": 22,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/solidoptics"
+  },
+  "sonicwall": {
+    "vendor": "sonicwall",
+    "pens": [
+      8741
+    ],
+    "mib_count": 5,
+    "oid_count": 276,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/sonicwall"
+  },
+  "sophos": {
+    "vendor": "sophos",
+    "pens": [
+      2604,
+      21067
+    ],
+    "mib_count": 13,
+    "oid_count": 8619,
+    "trap_count": 20,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/sophos"
+  },
+  "spectracom": {
+    "vendor": "spectracom",
+    "pens": [
+      18837
+    ],
+    "mib_count": 5,
+    "oid_count": 401,
+    "trap_count": 24,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/spectracom"
+  },
+  "squid": {
+    "vendor": "squid",
+    "pens": [
+      3495,
+      15497
+    ],
+    "mib_count": 1,
+    "oid_count": 114,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/squid"
+  },
+  "stormshield": {
+    "vendor": "stormshield",
+    "pens": [
+      11256
+    ],
+    "mib_count": 24,
+    "oid_count": 545,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/stormshield"
+  },
+  "sub10": {
+    "vendor": "sub10",
+    "pens": [
+      39003
+    ],
+    "mib_count": 1,
+    "oid_count": 585,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/sub10"
+  },
+  "sun": {
+    "vendor": "sun",
+    "pens": [
+      42
+    ],
+    "mib_count": 21,
+    "oid_count": 1700,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/sun"
+  },
+  "super": {
+    "vendor": "super",
+    "pens": [
+      10876
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/super"
+  },
+  "supercap": {
+    "vendor": "supercap",
+    "pens": [],
+    "mib_count": 1,
+    "oid_count": 7,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/supercap"
+  },
+  "supermicro": {
+    "vendor": "supermicro",
+    "pens": [
+      10876,
+      21317
+    ],
+    "mib_count": 4,
+    "oid_count": 450,
+    "trap_count": 20,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/supermicro"
+  },
+  "supervyse": {
+    "vendor": "supervyse",
+    "pens": [
+      45065
+    ],
+    "mib_count": 1,
+    "oid_count": 17,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/supervyse"
+  },
+  "swg": {
+    "vendor": "swg",
+    "pens": [
+      59732
+    ],
+    "mib_count": 2,
+    "oid_count": 91,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/swg"
+  },
+  "swichtec": {
+    "vendor": "swichtec",
+    "pens": [
+      1918
+    ],
+    "mib_count": 2,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/swichtec"
+  },
+  "symbol": {
+    "vendor": "symbol",
+    "pens": [],
+    "mib_count": 2,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/symbol"
+  },
+  "synology": {
+    "vendor": "synology",
+    "pens": [
+      6574
+    ],
+    "mib_count": 4,
+    "oid_count": 213,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/synology"
+  },
+  "synso": {
+    "vendor": "synso",
+    "pens": [
+      9557
+    ],
+    "mib_count": 1,
+    "oid_count": 105,
+    "trap_count": 7,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/synso"
+  },
+  "tachyon": {
+    "vendor": "tachyon",
+    "pens": [
+      57344
+    ],
+    "mib_count": 1,
+    "oid_count": 99,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/tachyon"
+  },
+  "tailyn": {
+    "vendor": "tailyn",
+    "pens": [
+      5833
+    ],
+    "mib_count": 1,
+    "oid_count": 1655,
+    "trap_count": 65,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/tailyn"
+  },
+  "tait": {
+    "vendor": "tait",
+    "pens": [
+      3570
+    ],
+    "mib_count": 10,
+    "oid_count": 598,
+    "trap_count": 48,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tait"
+  },
+  "tbs": {
+    "vendor": "tbs",
+    "pens": [
+      51009
+    ],
+    "mib_count": 1,
+    "oid_count": 130,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/tbs"
+  },
+  "tegile": {
+    "vendor": "tegile",
+    "pens": [
+      43906
+    ],
+    "mib_count": 1,
+    "oid_count": 477,
+    "trap_count": 153,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tegile"
+  },
+  "telco-systems": {
+    "vendor": "telco-systems",
+    "pens": [
+      738
+    ],
+    "mib_count": 75,
+    "oid_count": 13,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/telco-systems"
+  },
+  "teldat": {
+    "vendor": "teldat",
+    "pens": [
+      2007
+    ],
+    "mib_count": 181,
+    "oid_count": 23498,
+    "trap_count": 4513,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/teldat"
+  },
+  "telesend": {
+    "vendor": "telesend",
+    "pens": [
+      1570
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/telesend"
+  },
+  "teleste": {
+    "vendor": "teleste",
+    "pens": [
+      3715,
+      5591
+    ],
+    "mib_count": 9,
+    "oid_count": 718,
+    "trap_count": 204,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/teleste"
+  },
+  "teltonika": {
+    "vendor": "teltonika",
+    "pens": [
+      48690
+    ],
+    "mib_count": 5,
+    "oid_count": 654,
+    "trap_count": 20,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/teltonika"
+  },
+  "teracom": {
+    "vendor": "teracom",
+    "pens": [
+      38783
+    ],
+    "mib_count": 6,
+    "oid_count": 1200,
+    "trap_count": 6,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/teracom"
+  },
+  "teradici": {
+    "vendor": "teradici",
+    "pens": [
+      25071
+    ],
+    "mib_count": 1,
+    "oid_count": 25,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/teradici"
+  },
+  "terra": {
+    "vendor": "terra",
+    "pens": [
+      30631
+    ],
+    "mib_count": 6,
+    "oid_count": 2164,
+    "trap_count": 45,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/terra"
+  },
+  "thales": {
+    "vendor": "thales",
+    "pens": [
+      4096
+    ],
+    "mib_count": 1,
+    "oid_count": 217,
+    "trap_count": 15,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/thales"
+  },
+  "tiara": {
+    "vendor": "tiara",
+    "pens": [
+      3174
+    ],
+    "mib_count": 12,
+    "oid_count": 333,
+    "trap_count": 7,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/tiara"
+  },
+  "timemachines": {
+    "vendor": "timemachines",
+    "pens": [
+      54414
+    ],
+    "mib_count": 1,
+    "oid_count": 24,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/timemachines"
+  },
+  "timeplex": {
+    "vendor": "timeplex",
+    "pens": [
+      16
+    ],
+    "mib_count": 1,
+    "oid_count": 105,
+    "trap_count": 22,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/timeplex"
+  },
+  "torokina": {
+    "vendor": "torokina",
+    "pens": [
+      29599
+    ],
+    "mib_count": 1,
+    "oid_count": 1,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/torokina"
+  },
+  "toshiba": {
+    "vendor": "toshiba",
+    "pens": [
+      186
+    ],
+    "mib_count": 2,
+    "oid_count": 551,
+    "trap_count": 73,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/toshiba"
+  },
+  "tplink": {
+    "vendor": "tplink",
+    "pens": [
+      11863
+    ],
+    "mib_count": 98,
+    "oid_count": 2356,
+    "trap_count": 34,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tplink"
+  },
+  "trango": {
+    "vendor": "trango",
+    "pens": [
+      5454
+    ],
+    "mib_count": 8,
+    "oid_count": 636,
+    "trap_count": 37,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/trango"
+  },
+  "transition": {
+    "vendor": "transition",
+    "pens": [
+      868
+    ],
+    "mib_count": 75,
+    "oid_count": 8758,
+    "trap_count": 53,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/transition"
+  },
+  "tranzeo": {
+    "vendor": "tranzeo",
+    "pens": [
+      24350,
+      24575
+    ],
+    "mib_count": 2,
+    "oid_count": 963,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tranzeo"
+  },
+  "trapeze": {
+    "vendor": "trapeze",
+    "pens": [
+      14525
+    ],
+    "mib_count": 25,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/trapeze"
+  },
+  "tredess": {
+    "vendor": "tredess",
+    "pens": [
+      23180
+    ],
+    "mib_count": 1,
+    "oid_count": 2006,
+    "trap_count": 170,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/tredess"
+  },
+  "trendnet": {
+    "vendor": "trendnet",
+    "pens": [
+      28866
+    ],
+    "mib_count": 1,
+    "oid_count": 49,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "netdisco-mibs"
+    ],
+    "path": "vendors/trendnet"
+  },
+  "tripplite": {
+    "vendor": "tripplite",
+    "pens": [
+      850
+    ],
+    "mib_count": 4,
+    "oid_count": 2451,
+    "trap_count": 139,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tripplite"
+  },
+  "tsl": {
+    "vendor": "tsl",
+    "pens": [
+      6853
+    ],
+    "mib_count": 1,
+    "oid_count": 45,
+    "trap_count": 4,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tsl"
+  },
+  "tycon": {
+    "vendor": "tycon",
+    "pens": [
+      45621
+    ],
+    "mib_count": 2,
+    "oid_count": 72,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/tycon"
+  },
+  "ubiquiti": {
+    "vendor": "ubiquiti",
+    "pens": [
+      4413,
+      4526,
+      10002,
+      41112
+    ],
+    "mib_count": 59,
+    "oid_count": 4364,
+    "trap_count": 54,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ubiquiti"
+  },
+  "ubiquoss": {
+    "vendor": "ubiquoss",
+    "pens": [
+      7800
+    ],
+    "mib_count": 58,
+    "oid_count": 4179,
+    "trap_count": 202,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ubiquoss"
+  },
+  "ucopia": {
+    "vendor": "ucopia",
+    "pens": [
+      31218
+    ],
+    "mib_count": 1,
+    "oid_count": 40,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/ucopia"
+  },
+  "uhp": {
+    "vendor": "uhp",
+    "pens": [
+      8000
+    ],
+    "mib_count": 1,
+    "oid_count": 162,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/uhp"
+  },
+  "unitrends": {
+    "vendor": "unitrends",
+    "pens": [
+      21865
+    ],
+    "mib_count": 1,
+    "oid_count": 175,
+    "trap_count": 16,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/unitrends"
+  },
+  "veeam": {
+    "vendor": "veeam",
+    "pens": [
+      31023
+    ],
+    "mib_count": 1,
+    "oid_count": 53,
+    "trap_count": 16,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/veeam"
+  },
+  "venturi": {
+    "vendor": "venturi",
+    "pens": [
+      3382
+    ],
+    "mib_count": 9,
+    "oid_count": 1090,
+    "trap_count": 90,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/venturi"
+  },
+  "veritas": {
+    "vendor": "veritas",
+    "pens": [
+      207,
+      1302,
+      48328
+    ],
+    "mib_count": 6,
+    "oid_count": 167,
+    "trap_count": 75,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/veritas"
+  },
+  "versa": {
+    "vendor": "versa",
+    "pens": [
+      42359
+    ],
+    "mib_count": 5,
+    "oid_count": 163,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/versa"
+  },
+  "vertiv": {
+    "vendor": "vertiv",
+    "pens": [
+      476,
+      6302,
+      13400,
+      21239
+    ],
+    "mib_count": 7,
+    "oid_count": 2127,
+    "trap_count": 128,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/vertiv"
+  },
+  "vigintos": {
+    "vendor": "vigintos",
+    "pens": [
+      27993
+    ],
+    "mib_count": 2,
+    "oid_count": 55,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/vigintos"
+  },
+  "viprinet": {
+    "vendor": "viprinet",
+    "pens": [
+      35424
+    ],
+    "mib_count": 1,
+    "oid_count": 88,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/viprinet"
+  },
+  "vmware": {
+    "vendor": "vmware",
+    "pens": [
+      6876,
+      45346,
+      68760
+    ],
+    "mib_count": 34,
+    "oid_count": 2615,
+    "trap_count": 1580,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/vmware"
+  },
+  "volius": {
+    "vendor": "volius",
+    "pens": [
+      34652
+    ],
+    "mib_count": 4,
+    "oid_count": 318,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/volius"
+  },
+  "vsol": {
+    "vendor": "vsol",
+    "pens": [
+      37950
+    ],
+    "mib_count": 1,
+    "oid_count": 5698,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/vsol"
+  },
+  "vutlan": {
+    "vendor": "vutlan",
+    "pens": [
+      39052
+    ],
+    "mib_count": 1,
+    "oid_count": 361,
+    "trap_count": 1,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/vutlan"
+  },
+  "watchguard": {
+    "vendor": "watchguard",
+    "pens": [
+      3097
+    ],
+    "mib_count": 12,
+    "oid_count": 585,
+    "trap_count": 3,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/watchguard"
+  },
+  "waystream": {
+    "vendor": "waystream",
+    "pens": [
+      9303
+    ],
+    "mib_count": 11,
+    "oid_count": 676,
+    "trap_count": 13,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/waystream"
+  },
+  "westermo": {
+    "vendor": "westermo",
+    "pens": [
+      16177
+    ],
+    "mib_count": 6,
+    "oid_count": 400,
+    "trap_count": 36,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/westermo"
+  },
+  "westmountainradio": {
+    "vendor": "westmountainradio",
+    "pens": [
+      15117
+    ],
+    "mib_count": 1,
+    "oid_count": 65,
+    "trap_count": 27,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/westmountainradio"
+  },
+  "wheel": {
+    "vendor": "wheel",
+    "pens": [
+      2252
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/wheel"
+  },
+  "whisp": {
+    "vendor": "whisp",
+    "pens": [
+      161
+    ],
+    "mib_count": 5,
+    "oid_count": 1,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/whisp"
+  },
+  "williams": {
+    "vendor": "williams",
+    "pens": [
+      9600
+    ],
+    "mib_count": 1,
+    "oid_count": 2,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/williams"
+  },
+  "wis": {
+    "vendor": "wis",
+    "pens": [
+      62821
+    ],
+    "mib_count": 2,
+    "oid_count": 79,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/wis"
+  },
+  "wisi": {
+    "vendor": "wisi",
+    "pens": [
+      7465
+    ],
+    "mib_count": 5,
+    "oid_count": 318,
+    "trap_count": 22,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/wisi"
+  },
+  "witchos": {
+    "vendor": "witchos",
+    "pens": [
+      48690
+    ],
+    "mib_count": 1,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/witchos"
+  },
+  "wollongong": {
+    "vendor": "wollongong",
+    "pens": [
+      6
+    ],
+    "mib_count": 1,
+    "oid_count": 36,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/wollongong"
+  },
+  "worldcastsystems": {
+    "vendor": "worldcastsystems",
+    "pens": [
+      6404
+    ],
+    "mib_count": 1,
+    "oid_count": 1089,
+    "trap_count": 59,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/worldcastsystems"
+  },
+  "wti": {
+    "vendor": "wti",
+    "pens": [
+      2634
+    ],
+    "mib_count": 3,
+    "oid_count": 386,
+    "trap_count": 66,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/wti"
+  },
+  "wut": {
+    "vendor": "wut",
+    "pens": [
+      5040
+    ],
+    "mib_count": 6,
+    "oid_count": 1313,
+    "trap_count": 86,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/wut"
+  },
+  "xedia": {
+    "vendor": "xedia",
+    "pens": [
+      838
+    ],
+    "mib_count": 2,
+    "oid_count": 0,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs"
+    ],
+    "path": "vendors/xedia"
+  },
+  "xirrus": {
+    "vendor": "xirrus",
+    "pens": [
+      21013
+    ],
+    "mib_count": 1,
+    "oid_count": 2219,
+    "trap_count": 26,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "netdisco-mibs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/xirrus"
+  },
+  "xkl": {
+    "vendor": "xkl",
+    "pens": [
+      21150
+    ],
+    "mib_count": 1,
+    "oid_count": 889,
+    "trap_count": 31,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/xkl"
+  },
+  "zebra": {
+    "vendor": "zebra",
+    "pens": [
+      683,
+      10642
+    ],
+    "mib_count": 2,
+    "oid_count": 985,
+    "trap_count": 8,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/zebra"
+  },
+  "zenitel": {
+    "vendor": "zenitel",
+    "pens": [
+      26122
+    ],
+    "mib_count": 2,
+    "oid_count": 230,
+    "trap_count": 43,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/zenitel"
+  },
+  "zhone": {
+    "vendor": "zhone",
+    "pens": [
+      321,
+      1795,
+      1887,
+      3570,
+      4253,
+      4325,
+      5504,
+      6404,
+      8059,
+      14841,
+      15397,
+      32050
+    ],
+    "mib_count": 155,
+    "oid_count": 12677,
+    "trap_count": 363,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/zhone"
+  },
+  "zmtel": {
+    "vendor": "zmtel",
+    "pens": [
+      21239,
+      23695,
+      34592,
+      38595
+    ],
+    "mib_count": 1,
+    "oid_count": 31,
+    "trap_count": 0,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs"
+    ],
+    "path": "vendors/zmtel"
+  },
+  "zte": {
+    "vendor": "zte",
+    "pens": [
+      3902
+    ],
+    "mib_count": 8,
+    "oid_count": 1055,
+    "trap_count": 103,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/zte"
+  },
+  "zyxel": {
+    "vendor": "zyxel",
+    "pens": [
+      890
+    ],
+    "mib_count": 25,
+    "oid_count": 7516,
+    "trap_count": 580,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "SNMP-MIBs",
+      "pysnmp-mibs"
+    ],
+    "path": "vendors/zyxel"
+  }
+}

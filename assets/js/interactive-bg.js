@@ -29,14 +29,14 @@
 
     // Palette Tokens
     const PALETTE = {
-        crimson: new THREE.Color(0xfc012e),
-        crimsonRgb: 'rgba(252, 1, 46, 1)',
-        cyan: new THREE.Color(0x00f0ff),
-        deepNavy: new THREE.Color(0x000833),
-        studioBg: new THREE.Color(0xf4f6fb),
-        voidBg: new THREE.Color(0x000511),
+        crimson: new THREE.Color(0x8304f3),
+        crimsonRgb: 'rgba(131, 4, 243, 1)',
+        cyan: new THREE.Color(0xc084fc),
+        deepNavy: new THREE.Color(0x6904ca),
+        studioBg: new THREE.Color(0xfaf8ff),
+        voidBg: new THREE.Color(0x080412),
         white: new THREE.Color(0xffffff),
-        electricBlue: new THREE.Color(0x38bdf8)
+        electricBlue: new THREE.Color(0xa855f7)
     };
 
     // Wavefield Grid Dimensions
@@ -109,7 +109,7 @@
 
     function setupLights() {
         ambientLight = new THREE.AmbientLight(
-            isDarkTheme ? 0x0a1128 : 0xffffff,
+            isDarkTheme ? 0x100921 : 0xffffff,
             isDarkTheme ? 1.4 : 1.8
         );
         scene.add(ambientLight);
@@ -119,12 +119,12 @@
         scene.add(dirLight);
 
         // Crimson Accent Light near Core
-        corePointLightRed = new THREE.PointLight(0xfc012e, isDarkTheme ? 3.5 : 2.5, 16);
+        corePointLightRed = new THREE.PointLight(0x8304f3, isDarkTheme ? 3.5 : 2.5, 16);
         corePointLightRed.position.set(-4.5, 2.0, 2.0);
         scene.add(corePointLightRed);
 
         // Cyan Accent Light on opposite side
-        corePointLightCyan = new THREE.PointLight(0x00f0ff, isDarkTheme ? 2.5 : 1.8, 14);
+        corePointLightCyan = new THREE.PointLight(0xc084fc, isDarkTheme ? 2.5 : 1.8, 14);
         corePointLightCyan.position.set(4.5, 1.5, 2.0);
         scene.add(corePointLightCyan);
     }
@@ -209,7 +209,7 @@
         const coreRadius = 2.2;
         const sphereGeo = new THREE.IcosahedronGeometry(coreRadius, 3);
         const wireframeMat = new THREE.MeshBasicMaterial({
-            color: isDarkTheme ? 0x00f0ff : 0x1e293b,
+            color: isDarkTheme ? 0xc084fc : 0x1e293b,
             wireframe: true,
             transparent: true,
             opacity: isDarkTheme ? 0.22 : 0.15
@@ -290,8 +290,8 @@
         coreGroup.add(coreAura);
 
         // D. Inclined Laser Data Rings
-        createOrbitalLaserRing(coreRadius * 1.45, 0.42, 0.15, 0xfc012e, 1.4);
-        createOrbitalLaserRing(coreRadius * 1.7, -0.55, 0.35, 0x00f0ff, -1.8);
+        createOrbitalLaserRing(coreRadius * 1.45, 0.42, 0.15, 0x8304f3, 1.4);
+        createOrbitalLaserRing(coreRadius * 1.7, -0.55, 0.35, 0xc084fc, -1.8);
         createOrbitalLaserRing(coreRadius * 1.95, 0.25, 0.65, 0xffffff, 0.9);
     }
 
@@ -351,7 +351,7 @@
         const sparkMat = new THREE.PointsMaterial({
             size: 0.12,
             map: createCircularParticleTexture(),
-            color: isDarkTheme ? 0x00f0ff : 0xfc012e,
+            color: isDarkTheme ? 0xc084fc : 0x8304f3,
             transparent: true,
             opacity: isDarkTheme ? 0.65 : 0.45,
             blending: isDarkTheme ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -435,7 +435,7 @@
 
         if (scene) {
             scene.fog = new THREE.FogExp2(
-                isDarkTheme ? 0x000511 : 0xf4f6fb,
+                isDarkTheme ? 0x080412 : 0xfaf8ff,
                 0.038
             );
         }
@@ -443,7 +443,7 @@
         if (applyToMaterials && waveParticles && coreGroup) {
             // Update lights
             if (ambientLight) {
-                ambientLight.color.setHex(isDarkTheme ? 0x0a1128 : 0xffffff);
+                ambientLight.color.setHex(isDarkTheme ? 0x100921 : 0xffffff);
                 ambientLight.intensity = isDarkTheme ? 1.4 : 1.8;
             }
 
@@ -471,7 +471,7 @@
             waveParticles.material.needsUpdate = true;
 
             if (coreWireframe) {
-                coreWireframe.material.color.setHex(isDarkTheme ? 0x00f0ff : 0x1e293b);
+                coreWireframe.material.color.setHex(isDarkTheme ? 0xc084fc : 0x1e293b);
                 coreWireframe.material.opacity = isDarkTheme ? 0.22 : 0.15;
             }
         }

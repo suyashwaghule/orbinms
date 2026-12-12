@@ -143,14 +143,42 @@ class SNMPTrapReceiver:
 
         parsed_vbs: List[Dict[str, str]] = []
         trap_oid = "unknown"
+        try:
+            from .mib_catalog import mib_catalog
+        except Exception:
+            mib_catalog = None
+
         for oid, val in varBinds:
-            oid_s = str(oid)
+            oid_s = str(oid).lstrip(".")
             val_s = str(val)
-            parsed_vbs.append({"oid": oid_s, "value": val_s})
-            if oid_s in ("1.3.6.1.6.3.1.1.4.1.0", ".1.3.6.1.6.3.1.1.4.1.0"):
+            vb_entry: Dict[str, str] = {"oid": oid_s, "value": val_s}
+            if mib_catalog is not None:
+                try:
+                    info = mib_catalog.lookup_oid(oid_s, max_trim=3)
+                    if info:
+                        vb_entry["symbol"] = info["fq_name"]
+                except Exception:
+                    pass
+            parsed_vbs.append(vb_entry)
+            if oid_s == "1.3.6.1.6.3.1.1.4.1.0":
                 trap_oid = val_s.lstrip(".")
 
-        trap_name, severity = TRAP_OID_CATALOG.get(trap_oid, (trap_oid, "info"))
+        if trap_oid in TRAP_OID_CATALOG:
+            trap_name, severity = TRAP_OID_CATALOG[trap_oid]
+        elif mib_catalog is not None:
+            t_info = None
+            try:
+                t_info = mib_catalog.lookup_trap(trap_oid)
+            except Exception:
+                t_info = None
+            if t_info:
+                trap_name = f"{t_info['module']}::{t_info['symbol']}" if t_info.get("module") else t_info["symbol"]
+                severity = t_info.get("severity") or "info"
+            else:
+                trap_name, severity = trap_oid, "info"
+        else:
+            trap_name, severity = trap_oid, "info"
+
         summary = f"{trap_name} from {source_ip} ({len(parsed_vbs)} varbinds)"
 
         with self._lock:

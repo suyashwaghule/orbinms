@@ -39,7 +39,7 @@
                 const items = Array.isArray(res) ? res : (res.olts || res.items || []);
                 this.devices = items;
                 const opts = items.map(d => `<option value="${d.id}">${esc(d.name)} (${esc(d.ip_address)})</option>`).join('');
-                ['ztpOltId', 'mwDeviceId', 'cfgDeviceId', 'rcaChildId', 'rcaParentId'].forEach(selId => {
+                ['ztpOltId', 'mwDeviceId', 'cfgDeviceId', 'rcaChildId', 'rcaParentId', 'rwDeviceId'].forEach(selId => {
                     const sel = document.getElementById(selId);
                     if (!sel) return;
                     const blankLabel = selId === 'mwDeviceId' ? '<option value="">Global / Site-wide</option>' : (selId === 'rcaParentId' ? '<option value="">None (Root Device)</option>' : '<option value="">Select device...</option>');
@@ -530,6 +530,122 @@
                     locale: document.getElementById('prefLocale').value.trim() || 'en-US',
                 });
                 this.notify('Operator timezone & locale saved');
+            } catch (e) {
+                this.notify(e.message, 'danger');
+            }
+        },
+
+        _mibInitDone: false,
+        async initMibExplorer() {
+            if (!this._mibInitDone) {
+                this._mibInitDone = true;
+                try {
+                    const [sum, vres] = await Promise.all([
+                        OrbiApi.get('/api/network/mibs/summary'),
+                        OrbiApi.get('/api/network/mibs/vendors?limit=150'),
+                    ]);
+                    const badge = document.getElementById('mibCatalogBadge');
+                    if (badge) {
+                        badge.textContent = `${Number(sum.total_canonical_mibs || 0).toLocaleString()} MIBs • ${Number(sum.total_extracted_oids || 0).toLocaleString()} OIDs`;
+                    }
+                    const sel = document.getElementById('mibVendorFilter');
+                    if (sel && Array.isArray(vres.items)) {
+                        sel.innerHTML = '<option value="">All Vendors</option>' + vres.items.map(v =>
+                            `<option value="${esc(v.vendor)}">${esc(v.vendor)} (${Number(v.oid_count || 0).toLocaleString()})</option>`
+                        ).join('');
+                    }
+                } catch (e) {
+                    this.notify(e.message, 'danger');
+                }
+            }
+            this.searchMibOids();
+            this.loadWriteAuditLogs();
+        },
+
+        async searchMibOids() {
+            const q = (document.getElementById('mibSearchQuery')?.value || '').trim();
+            const vendor = (document.getElementById('mibVendorFilter')?.value || '').trim();
+            const writableOnly = Boolean(document.getElementById('mibWritableOnly')?.checked);
+            try {
+                const params = new URLSearchParams({ q, vendor, writable_only: writableOnly ? '1' : '0', limit: '50' });
+                const res = await OrbiApi.get(`/api/network/mibs/oids?${params.toString()}`);
+                const rows = res.items || [];
+                document.getElementById('mibOidsBody').innerHTML = rows.map(r => `
+                    <tr style="cursor:pointer;" onclick="OrbiWorkbench.selectMibOid('${esc(r.oid)}','${esc(r.syntax)}')">
+                        <td><code>${esc(r.fq_name)}</code></td>
+                        <td><code>${esc(r.oid)}</code></td>
+                        <td>${esc(r.vendor)}</td>
+                        <td class="small text-muted">${esc(r.syntax)}</td>
+                        <td><span class="badge ${r.writable ? 'bg-warning text-dark' : 'bg-secondary-subtle text-secondary'}">${esc(r.access || 'node')}</span></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">No matching OIDs found.</td></tr>';
+            } catch (e) {
+                this.notify(e.message, 'danger');
+            }
+        },
+
+        selectMibOid(oid, syntax) {
+            const oidEl = document.getElementById('rwOid');
+            if (oidEl) oidEl.value = oid;
+            const synEl = document.getElementById('rwValueType');
+            if (synEl && syntax) {
+                const tok = syntax.split(/[\s({]/)[0];
+                const opt = Array.from(synEl.options).find(o => o.value.toLowerCase() === tok.toLowerCase());
+                synEl.value = opt ? opt.value : '';
+            }
+        },
+
+        async runSnmpRead(mode) {
+            const deviceId = Number(document.getElementById('rwDeviceId')?.value);
+            const oid = (document.getElementById('rwOid')?.value || '').trim();
+            if (!deviceId || !oid) return this.notify('Target device and OID are required.', 'warning');
+            try {
+                const res = await OrbiApi.post(`/api/network/devices/${deviceId}/snmp-read`, { mode, oid });
+                document.getElementById('rwConsoleOutput').textContent = JSON.stringify(res, null, 2);
+            } catch (e) {
+                document.getElementById('rwConsoleOutput').textContent = `ERROR: ${e.message}`;
+                this.notify(e.message, 'danger');
+            }
+        },
+
+        async runSnmpWrite(dryRun) {
+            const deviceId = Number(document.getElementById('rwDeviceId')?.value);
+            const oid = (document.getElementById('rwOid')?.value || '').trim();
+            const value = document.getElementById('rwValue')?.value;
+            const valueType = document.getElementById('rwValueType')?.value || '';
+            if (!deviceId || !oid || value === '') return this.notify('Device, OID, and Write Value are required.', 'warning');
+            if (!dryRun && !confirm(`Execute live SNMP SET on device #${deviceId} (${oid} = ${value})?`)) return;
+            try {
+                const res = await OrbiApi.post(`/api/network/devices/${deviceId}/snmp-write`, {
+                    oid,
+                    value,
+                    value_type: valueType || null,
+                    dry_run: Boolean(dryRun),
+                });
+                document.getElementById('rwConsoleOutput').textContent = JSON.stringify(res, null, 2);
+                this.notify(dryRun ? 'Dry-run validated' : 'SNMP SET applied & verified');
+                this.loadWriteAuditLogs();
+            } catch (e) {
+                document.getElementById('rwConsoleOutput').textContent = `ERROR: ${e.message}`;
+                this.notify(e.message, 'danger');
+                this.loadWriteAuditLogs();
+            }
+        },
+
+        async loadWriteAuditLogs() {
+            try {
+                const res = await OrbiApi.get('/api/network/write-audit-logs?limit=30');
+                const items = res.items || [];
+                document.getElementById('rwAuditBody').innerHTML = items.map(a => `
+                    <tr>
+                        <td><code>${esc((a.created_at || '').slice(11, 19))}</code></td>
+                        <td>${esc(a.device_name || a.device_ip)}</td>
+                        <td>${esc(a.user_name)}</td>
+                        <td><code>${esc(a.mib_symbol || a.target_oid || a.operation)}</code></td>
+                        <td><code>${esc(a.old_value ?? '-')}</code> &rarr; <code>${esc(a.new_value ?? '-')}</code></td>
+                        <td><span class="badge ${a.status === 'success' ? 'bg-success' : (a.status === 'dry_run' ? 'bg-info text-dark' : 'bg-danger')}">${esc(a.status)}</span></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" class="text-center text-muted py-3">No write operations recorded yet.</td></tr>';
             } catch (e) {
                 this.notify(e.message, 'danger');
             }

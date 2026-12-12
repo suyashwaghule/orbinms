@@ -4,5 +4,7 @@ from .ipam import ipam_bp
 from .gis import gis_bp
 from .ops import ops_bp
 from .enterprise import enterprise_bp
+from .mib_ops import mib_ops_bp
+from .category_devices import category_devices_bp
 
-__all__ = ["ipam_bp", "gis_bp", "ops_bp", "enterprise_bp"]
+__all__ = ["ipam_bp", "gis_bp", "ops_bp", "enterprise_bp", "mib_ops_bp", "category_devices_bp"]

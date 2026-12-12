@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLT & ONU Diagnostics Suite - OrbiNMS</title>
@@ -2610,6 +2611,12 @@
                                         <button class="dropdown-item py-1.5 d-flex align-items-center gap-2"
                                             id="btnDiscoverNow" onclick="triggerDiscovery()">
                                             <i class="bi bi-compass text-info"></i>Full Discovery
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button class="dropdown-item py-1.5 d-flex align-items-center gap-2"
+                                            onclick="openOltRwModal()">
+                                            <i class="bi bi-shield-lock text-warning"></i>SNMP RW Controls
                                         </button>
                                     </li>
                                     <li>
@@ -8735,15 +8742,6 @@
             while (val >= 1024 && idx < units.length - 1) {
                 val /= 1024;
                 idx++;
-            }
-            return `${val >= 100 ? val.toFixed(0) : val.toFixed(1)} ${units[idx]}`;
-        }
-
-        const ONU_TABLE_COLUMNS = [
-            { key: 'onu', label: 'ONU', locked: true },
-            { key: 'status', label: 'Status', locked: true },
-            { key: 'subscriber', label: 'Subscriber', locked: false },
-            { key: 'model', label: 'Model', locked: false },
             { key: 'pon', label: 'PON', locked: false },
             { key: 'serial', label: 'Serial', locked: false },
             { key: 'mac', label: 'MAC Address', locked: false },
@@ -13210,6 +13208,110 @@
             }
         }
     </script>
+    <script>
+        async function openOltRwModal() {
+            if (!currentOltId) return;
+            const modalEl = document.getElementById('oltRwControlModal');
+            if (!modalEl) return;
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            await loadOltRwAudit();
+        }
+        async function saveOltRwCreds() {
+            if (!currentOltId) return;
+            const payload = {
+                write_privilege_enabled: document.getElementById('oltRwEnabled')?.checked || false,
+            };
+            const rwComm = document.getElementById('oltRwCommunity')?.value.trim();
+            if (rwComm) payload.snmp_rw_community = rwComm;
+            try {
+                const res = await fetch(`/api/network/devices/${currentOltId}/rw-credentials`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${auth.token}` },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                const d = await res.json();
+                if (!res.ok) throw new Error(d.error || 'Save failed');
+                Toast?.success?.('OLT RW credentials updated');
+            } catch (e) { Toast?.error?.(e.message); }
+        }
+        async function applyOltIdentityRw(dryRun) {
+            if (!currentOltId) return;
+            const field = document.getElementById('oltRwIdField')?.value;
+            const value = document.getElementById('oltRwIdValue')?.value.trim();
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/rw/system-identity`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${auth.token}` },
+                    credentials: 'include',
+                    body: JSON.stringify({ field, value, dry_run: dryRun })
+                });
+                const d = await res.json();
+                if (!res.ok) throw new Error(d.error || 'SNMP SET failed');
+                document.getElementById('oltRwOut').textContent = JSON.stringify(d, null, 2);
+                await loadOltRwAudit();
+            } catch (e) { document.getElementById('oltRwOut').textContent = `ERROR: ${e.message}`; }
+        }
+        async function applyOltPortRw(dryRun) {
+            if (!currentOltId) return;
+            const ifIdx = Number(document.getElementById('oltRwIfIdx')?.value);
+            const adm = document.getElementById('oltRwIfAdmin')?.value;
+            if (!ifIdx) return;
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/pon/${ifIdx}/admin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${auth.token}` },
+                    credentials: 'include',
+                    body: JSON.stringify({ admin_status: adm, dry_run: dryRun })
+                });
+                const d = await res.json();
+                if (!res.ok) throw new Error(d.error || 'Port RW failed');
+                document.getElementById('oltRwOut').textContent = JSON.stringify(d, null, 2);
+                await loadOltRwAudit();
+            } catch (e) { document.getElementById('oltRwOut').textContent = `ERROR: ${e.message}`; }
+        }
+        async function loadOltRwAudit() {
+            const tb = document.getElementById('oltRwAuditBody');
+            if (!tb || !currentOltId) return;
+            const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            try {
+                const res = await fetch(`/api/network/write-audit-logs?device_id=${currentOltId}&limit=15`, {
+                    headers: { 'Authorization': `Bearer ${auth.token}` }, credentials: 'include'
+                });
+                const d = await res.json();
+                tb.innerHTML = (d.items || []).map(a => `<tr><td class="small">${esc(a.created_at)}</td><td>${esc(a.operation)}</td><td class="small">${esc(a.old_value)} -> ${esc(a.new_value)}</td><td><span class="badge ${a.status==='success'?'bg-success':a.status==='dry_run'?'bg-warning text-dark':'bg-danger'}">${esc(a.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted text-center">No OLT RW logs yet.</td></tr>';
+            } catch (e) { tb.innerHTML = `<tr><td colspan="4" class="text-danger">${esc(e.message)}</td></tr>`; }
+        }
+    </script>
+    <div class="modal fade" id="oltRwControlModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">OLT Guarded SNMP Read-Write Controls</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body small">
+                    <div class="row g-2 mb-3 p-2 border rounded bg-light-subtle align-items-end">
+                        <div class="col-md-5"><label class="form-label mb-1">Encrypted RW Community</label><input type="password" class="form-control form-control-sm" id="oltRwCommunity" placeholder="Leave blank to keep existing"></div>
+                        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="oltRwEnabled"><label class="form-check-label" for="oltRwEnabled">Enable Write Privilege</label></div></div>
+                        <div class="col-md-3 text-end"><button type="button" class="btn btn-sm btn-outline-primary" onclick="saveOltRwCreds()">Save Creds</button></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><label class="form-label mb-1">System Identity Field</label><select class="form-select form-select-sm" id="oltRwIdField"><option value="sysName">sysName</option><option value="sysLocation">sysLocation</option><option value="sysContact">sysContact</option></select></div>
+                        <div class="col-md-5"><label class="form-label mb-1">Value</label><input class="form-control form-control-sm" id="oltRwIdValue" placeholder="OLT-CORE-01"></div>
+                        <div class="col-md-3 d-flex align-items-end gap-1"><button class="btn btn-sm btn-outline-warning" onclick="applyOltIdentityRw(true)">Dry-Run</button><button class="btn btn-sm btn-danger" onclick="applyOltIdentityRw(false)">Apply</button></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><label class="form-label mb-1">PON / Uplink ifIndex</label><input type="number" class="form-control form-control-sm" id="oltRwIfIdx" placeholder="1"></div>
+                        <div class="col-md-5"><label class="form-label mb-1">ifAdminStatus</label><select class="form-select form-select-sm" id="oltRwIfAdmin"><option value="up">up (1)</option><option value="down">down (2)</option></select></div>
+                        <div class="col-md-3 d-flex align-items-end gap-1"><button class="btn btn-sm btn-outline-warning" onclick="applyOltPortRw(true)">Dry-Run</button><button class="btn btn-sm btn-danger" onclick="applyOltPortRw(false)">Apply</button></div>
+                    </div>
+                    <pre class="p-2 bg-dark text-light rounded mb-3" id="oltRwOut" style="min-height:70px;max-height:150px;overflow:auto;">Ready.</pre>
+                    <table class="table table-sm mb-0"><thead><tr><th>Time</th><th>Op</th><th>Change</th><th>Status</th></tr></thead><tbody id="oltRwAuditBody"></tbody></table>
+                </div>
+            </div>
+        </div>
+    </div>
     <script src="/assets/js/components/ui-shell.js"></script>
 </body>
 

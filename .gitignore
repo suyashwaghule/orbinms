@@ -9,7 +9,11 @@ instance/
 !.env.example
 scratch/
 *.csv
+!mibs/_catalog/*.csv
 backend/backups/
 backups/
 image*.png
-
+mibs/_catalog/*.sqlite
+mibs/_catalog/oid_index.tsv
+mibs/vendors/
+Robot Planet Orbit Logo.png

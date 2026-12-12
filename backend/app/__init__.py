@@ -293,19 +293,23 @@ def create_app(config_override=None):
     from .routes.auth            import bp               as auth_bp
     from .routes.admin           import bp               as admin_bp
     from .routes.network         import network_bp
-    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp
+    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp
     from .routes.notifications   import notifications_bp
     from .openapi                import openapi_bp
+    from .modules.auto_discovery import auto_discovery_bp
 
-    app.register_blueprint(auth_bp,          url_prefix='/api/auth')
-    app.register_blueprint(auth_bp,          url_prefix='/api', name='auth_root')
-    app.register_blueprint(admin_bp,         url_prefix='/api/admin')
-    app.register_blueprint(network_bp,       url_prefix='/api/network')
-    app.register_blueprint(ipam_bp,          url_prefix='/api/network')
-    app.register_blueprint(gis_bp,           url_prefix='/api/network')
-    app.register_blueprint(ops_bp,           url_prefix='/api/network')
-    app.register_blueprint(enterprise_bp,    url_prefix='/api/network')
+    app.register_blueprint(auth_bp,             url_prefix='/api/auth')
+    app.register_blueprint(auth_bp,             url_prefix='/api', name='auth_root')
+    app.register_blueprint(admin_bp,            url_prefix='/api/admin')
+    app.register_blueprint(network_bp,          url_prefix='/api/network')
+    app.register_blueprint(ipam_bp,             url_prefix='/api/network')
+    app.register_blueprint(gis_bp,              url_prefix='/api/network')
+    app.register_blueprint(ops_bp,              url_prefix='/api/network')
+    app.register_blueprint(enterprise_bp,       url_prefix='/api/network')
+    app.register_blueprint(mib_ops_bp,          url_prefix='/api/network')
+    app.register_blueprint(category_devices_bp, url_prefix='/api/network')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
+    app.register_blueprint(auto_discovery_bp, url_prefix='/api/auto-discovery')
     limiter.exempt(openapi_bp)
     app.register_blueprint(openapi_bp)
 
@@ -362,6 +366,7 @@ def create_app(config_override=None):
         # Import core & network domain models so SQLAlchemy metadata & Flask-Migrate detect all tables
         from . import models
         from . import models_network
+        from .modules.auto_discovery import models as _auto_discovery_models  # noqa: F401
         from sqlalchemy import inspect, text
 
         is_postgres = 'postgres' in str(db.engine.url).lower()
@@ -457,8 +462,10 @@ def create_app(config_override=None):
             try:
                 from .monitoring.v2.scheduler import monitoring_scheduler
                 from .monitoring.v2.retention import retention_pruner
+                from .modules.auto_discovery import discovery_scheduler
                 monitoring_scheduler.start(app)
                 retention_pruner.start(app)
+                discovery_scheduler.start(app)
                 from .monitoring.v2.leased_line_poller import start_leased_line_poller
                 start_leased_line_poller(app, 60)
             except Exception as we:

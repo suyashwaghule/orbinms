@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="OrbiNMS Mascot Logo">
+  <defs>
+    <!-- Soft squircle frame path -->
+    <path id="squircle-frame"
+          d="M 256 44
+             C 374 44, 412 44, 440 72
+             C 468 100, 468 138, 468 256
+             C 468 374, 468 412, 440 440
+             C 412 468, 374 468, 256 468
+             C 138 468, 100 468, 72 440
+             C 44 412, 44 374, 44 256
+             C 44 138, 44 100, 72 72
+             C 100 44, 138 44, 256 44 Z" />
+  </defs>
+
+  <!-- 1. Electric Violet Background -->
+  <rect x="0" y="0" width="512" height="512" fill="#6F14F5" />
+
+  <!-- 2. Curvy White Soft-Squircle Frame -->
+  <use href="#squircle-frame" fill="none" stroke="#FFFFFF" stroke-width="20" />
+
+  <!-- 3. Orbiting Moons / Network Nodes -->
+  <circle cx="136" cy="150" r="14" fill="#D9D3EA" />
+  <circle cx="404" cy="252" r="7" fill="#E8E4F3" />
+  <circle cx="246" cy="390" r="7" fill="#E8E4F3" />
+  <circle cx="211" cy="420" r="12" fill="#E8E4F3" />
+  <circle cx="284" cy="410" r="18" fill="#E8E4F3" />
+
+  <!-- 4. Back half of orbital ring (smooth vertical tangents at y=0, behind the planet orb) -->
+  <g transform="translate(256, 254) rotate(-28)">
+    <path d="M -190 0 A 190 58 0 0 1 190 0 L 158 0 A 158 32 0 0 0 -158 0 Z"
+          fill="#9F78FA" opacity="0.72" />
+  </g>
+
+  <!-- 5. Planet Orb with Clean Circular-Arc Diagonal Sheen (no clipPath required) -->
+  <circle cx="256" cy="248" r="118" fill="#E6E4EE" />
+  <!-- Mid diagonal sheen crescent -->
+  <path d="M 159.34 315.68 L 352.66 180.32 A 118 118 0 0 1 235.51 364.21 A 118 118 0 0 1 159.34 315.68 Z"
+        fill="#F0EFF5" />
+  <!-- Bright lower-right diagonal sheen -->
+  <path d="M 276.49 131.79 A 118 118 0 0 1 235.51 364.21 L 352.66 180.32 A 118 118 0 0 0 276.49 131.79 Z"
+        fill="#F6F5FA" opacity="0.55" />
+
+  <!-- 6. Front half of curvy orbital swoosh (exact C1-smooth join at y=0, passing in front of orb) -->
+  <g transform="translate(256, 254) rotate(-28)">
+    <path d="M -190 0 A 190 58 0 0 0 190 0 L 158 0 A 158 32 0 0 1 -158 0 Z"
+          fill="#8E5AF7" opacity="0.82" />
+  </g>
+
+  <!-- 7. Curvy OrbiBot Monitoring Mascot -->
+  <g transform="translate(256, 254)">
+    <!-- Tapered Antenna -->
+    <path d="M -4 -76 L -2 -98 L 2 -98 L 4 -76 Z" fill="#170B2B" />
+    <circle cx="0" cy="-102" r="7" fill="#170B2B" />
+
+    <!-- Curvy Capsule Head -->
+    <rect x="-32" y="-82" width="64" height="40" rx="20" ry="20" fill="#170B2B" />
+    <!-- Expressive Rounded Eyes -->
+    <circle cx="-13" cy="-62" r="6.5" fill="#FFFFFF" />
+    <circle cx="13" cy="-62" r="6.5" fill="#FFFFFF" />
+
+    <!-- Left Raised Curved Arm + Rounded Claw -->
+    <path d="M -32 -14 C -54 -14, -60 -26, -60 -42" fill="none" stroke="#170B2B" stroke-width="10" stroke-linecap="round" />
+    <path d="M -69 -58 A 12 12 0 1 0 -51 -58" fill="none" stroke="#170B2B" stroke-width="6.5" stroke-linecap="round" />
+
+    <!-- Right Lowered Curved Arm + Rounded Claw -->
+    <path d="M 32 -14 C 52 -14, 58 -2, 58 14" fill="none" stroke="#170B2B" stroke-width="10" stroke-linecap="round" />
+    <path d="M 49 30 A 12 12 0 1 1 67 30" fill="none" stroke="#170B2B" stroke-width="6.5" stroke-linecap="round" />
+
+    <!-- Curvy Tapered Torso -->
+    <path d="M -22 -34
+             C -34 -34, -38 -24, -36 -10
+             L -31 20
+             C -29 32, -20 38, 0 38
+             C 20 38, 29 32, 31 20
+             L 36 -10
+             C 38 -24, 34 -34, 22 -34 Z"
+          fill="#170B2B" />
+
+    <!-- Crisp Telemetry Heartbeat Pulse Wave on Chest -->
+    <path d="M -26 2 L -14 2 L -8 -12 L 0 15 L 8 -7 L 14 2 L 26 2"
+          fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Sleek Pill-Shaped Rover Track Base -->
+    <rect x="-50" y="44" width="100" height="28" rx="14" ry="14" fill="#170B2B" />
+    <!-- Three Uniform Wheel Dots -->
+    <circle cx="-28" cy="58" r="5.5" fill="#FFFFFF" />
+    <circle cx="0" cy="58" r="5.5" fill="#FFFFFF" />
+    <circle cx="28" cy="58" r="5.5" fill="#FFFFFF" />
+  </g>
+</svg>

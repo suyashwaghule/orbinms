@@ -28,6 +28,8 @@ from typing import Any, Optional, Tuple, List, Dict, Union, Set, Callable
 from pysnmp.error import PySnmpError
 from pysnmp.hlapi.asyncio import (
     Slim, ObjectType, ObjectIdentity,
+    SnmpEngine, UsmUserData, UdpTransportTarget, Udp6TransportTarget, ContextData,
+    getCmd, nextCmd, bulkCmd, setCmd,
     Integer, Integer32, Unsigned32, Counter32, Counter64, Gauge32, TimeTicks,
     OctetString, IpAddress, ObjectIdentifier,
     NoSuchObject, NoSuchInstance, EndOfMibView,
@@ -726,6 +728,43 @@ class SNMPClient:
                 time.sleep(self._min_request_interval - elapsed)
             self._host_last_request[host] = time.monotonic()
 
+    @staticmethod
+    def _build_v3_context(host: str, port: int, timeout: float, retries: int, v3_config: SNMPv3Config):
+        """Build PySNMP 6.x SnmpEngine, UsmUserData, TransportTarget, and ContextData for SNMPv3."""
+        sec_level = (getattr(v3_config, 'security_level', 'authPriv') or 'authPriv').strip()
+        auth_proto_key = (getattr(v3_config, 'auth_protocol', 'SHA256') or 'SHA256').strip().upper()
+        priv_proto_key = (getattr(v3_config, 'priv_protocol', 'AES128') or 'AES128').strip().upper()
+        username = (getattr(v3_config, 'username', '') or '').strip()
+        auth_key = getattr(v3_config, 'auth_key', None)
+        priv_key = getattr(v3_config, 'priv_key', None)
+
+        if sec_level == 'noAuthNoPriv' or not auth_key:
+            auth_proto = usmNoAuthProtocol
+            priv_proto = usmNoPrivProtocol
+            auth_key = None
+            priv_key = None
+        elif sec_level == 'authNoPriv' or not priv_key:
+            auth_proto = SNMPV3_AUTH_MAP.get(auth_proto_key, usmHMACSHAAuthProtocol)
+            priv_proto = usmNoPrivProtocol
+            priv_key = None
+        else:
+            auth_proto = SNMPV3_AUTH_MAP.get(auth_proto_key, usmHMACSHAAuthProtocol)
+            priv_proto = SNMPV3_PRIV_MAP.get(priv_proto_key, usmAesCfb128Protocol)
+
+        engine = SnmpEngine()
+        user_data = UsmUserData(
+            username,
+            authKey=auth_key,
+            privKey=priv_key,
+            authProtocol=auth_proto,
+            privProtocol=priv_proto,
+        )
+        is_ipv6 = ':' in host and not host.startswith('127.')
+        target_cls = Udp6TransportTarget if is_ipv6 else UdpTransportTarget
+        target = target_cls((host, port), timeout=timeout, retries=retries)
+        ctx = ContextData(contextName=getattr(v3_config, 'context_name', '') or '')
+        return engine, user_data, target, ctx
+
     def _record_rtt(self, host: str, rtt_ms: float):
         """Defect 208: Record UDP round-trip time for latency instrumentation."""
         if rtt_ms <= 0.0:
@@ -916,10 +955,11 @@ class SNMPClient:
         oids: Union[str, List[str]] = '1.3.6.1.2.1.1.1.0',
         port: Optional[int] = None,
         timeout: Optional[float] = None,
-        retries: Optional[int] = None
+        retries: Optional[int] = None,
+        v3_config: Optional[SNMPv3Config] = None
     ) -> Union[Tuple[bool, str, Any, float], Dict[str, Any]]:
         """
-        Execute SNMP GET query against one or multiple OIDs.
+        Execute SNMP GET query against one or multiple OIDs (SNMPv2c or SNMPv3).
         If single OID string is passed: returns (success, oid_str, value, latency_ms).
         If list of OIDs is passed: returns dict {oid_str: value, ...}.
         Chunks requests to prevent PDU buffer overflow (Defect 220).
@@ -937,12 +977,18 @@ class SNMPClient:
         CHUNK_SIZE = 25
 
         async def _do_get_chunk(chunk: List[str]):
-            slim = Slim()
+            slim = None
+            v3_engine = None
             try:
                 # Defect 168: Single OID request creates exactly 1 ObjectType
                 varbinds_req = [ObjectType(ObjectIdentity(oid.strip('.'))) for oid in chunk]
                 t_start = time.monotonic()
-                res = await slim.get(comm, clean_host, p, *varbinds_req, timeout=t, retries=r)
+                if v3_config is not None:
+                    v3_engine, user_data, target, ctx = self._build_v3_context(clean_host, p, t, r, v3_config)
+                    res = await getCmd(v3_engine, user_data, target, ctx, *varbinds_req)
+                else:
+                    slim = Slim()
+                    res = await slim.get(comm, clean_host, p, *varbinds_req, timeout=t, retries=r)
                 latency_ms = round((time.monotonic() - t_start) * 1000, 1)
                 err_ind, err_stat, err_idx, var_binds = res
 
@@ -971,6 +1017,11 @@ class SNMPClient:
                 raise
             finally:
                 # Defect 170: Immediate kernel socket cleanup
+                if v3_engine:
+                    try:
+                        v3_engine.closeDispatcher()
+                    except Exception:
+                        pass
                 if slim:
                     try:
                         if hasattr(slim, 'snmpEngine') and slim.snmpEngine:
@@ -1017,10 +1068,11 @@ class SNMPClient:
         oid: str = '1.3.6.1.2.1.1.1.0',
         port: Optional[int] = None,
         timeout: Optional[float] = None,
-        retries: Optional[int] = None
+        retries: Optional[int] = None,
+        v3_config: Optional[SNMPv3Config] = None
     ) -> Tuple[bool, str, Any, float]:
         """Dedicated single-OID GET helper with consistent tuple return type (Defect 221)."""
-        res = self.get(ip_address, community=community, oids=oid, port=port, timeout=timeout, retries=retries)
+        res = self.get(ip_address, community=community, oids=oid, port=port, timeout=timeout, retries=retries, v3_config=v3_config)
         if isinstance(res, tuple):
             return res
         return False, oid, None, 0.0
@@ -1032,13 +1084,53 @@ class SNMPClient:
         oids: Optional[List[str]] = None,
         port: Optional[int] = None,
         timeout: Optional[float] = None,
-        retries: Optional[int] = None
+        retries: Optional[int] = None,
+        v3_config: Optional[SNMPv3Config] = None
     ) -> Dict[str, Any]:
         """Dedicated multi-OID GET helper with consistent dict return type (Defect 221)."""
-        res = self.get(ip_address, community=community, oids=oids or [], port=port, timeout=timeout, retries=retries)
+        res = self.get(ip_address, community=community, oids=oids or [], port=port, timeout=timeout, retries=retries, v3_config=v3_config)
         if isinstance(res, dict):
             return res
         return {}
+
+    @staticmethod
+    def coerce_write_value(val: Any, value_type: Optional[str] = None) -> Any:
+        """Convert Python primitives into explicit PySNMP ASN.1 objects for SNMP SET."""
+        if not isinstance(val, (int, float, str, bytes, bool)):
+            return val
+
+        vt = (value_type or '').strip().lower()
+        if vt:
+            vt_tok = re.split(r'[\s({]', vt, maxsplit=1)[0]
+            if vt_tok in ('integer', 'integer32', 'truthvalue', 'rowstatus'):
+                if isinstance(val, bool):
+                    return Integer32(1 if val else 2)
+                if isinstance(val, str):
+                    s_low = val.strip().lower()
+                    truth_map = {'true': 1, 'false': 2, 'up': 1, 'down': 2, 'active': 1, 'createandgo': 4, 'destroy': 6}
+                    if s_low in truth_map:
+                        return Integer32(truth_map[s_low])
+                return Integer32(int(val))
+            if vt_tok in ('unsigned32', 'gauge', 'gauge32'):
+                return Gauge32(int(val)) if 'gauge' in vt_tok else Unsigned32(int(val))
+            if vt_tok in ('counter', 'counter32'):
+                return Counter32(int(val))
+            if vt_tok in ('timeticks',):
+                return TimeTicks(int(val))
+            if vt_tok in ('ipaddress',):
+                return IpAddress(str(val).strip())
+            if vt_tok in ('objectidentifier', 'object'):
+                return ObjectIdentifier(str(val).strip().lstrip('.'))
+            if vt_tok in ('displaystring', 'snmpadminstring', 'octet', 'octetstring', 'macaddress'):
+                return OctetString(val)
+
+        if isinstance(val, bool):
+            return Integer32(1 if val else 2)
+        if isinstance(val, int):
+            return Integer32(val)
+        if isinstance(val, (str, bytes)):
+            return OctetString(val)
+        return val
 
     def set(
         self,
@@ -1047,10 +1139,12 @@ class SNMPClient:
         varbinds: Union[Tuple[str, Any], List[Tuple[str, Any]]] = None,
         port: Optional[int] = None,
         timeout: Optional[float] = None,
-        retries: Optional[int] = None
+        retries: Optional[int] = None,
+        v3_config: Optional[SNMPv3Config] = None,
+        value_type: Optional[str] = None,
     ) -> Tuple[bool, Dict[str, Any], str]:
         """
-        Execute SNMP SET operation against one or multiple (oid, value) tuples.
+        Execute SNMP SET operation (SNMPv1/v2c or SNMPv3) against one or multiple (oid, value) tuples.
         Value can be an int, str, bytes, or an explicit PySNMP ASN.1 object (Integer32, OctetString, etc.).
         Returns: (success: bool, results: dict {oid: converted_val}, error_message: str)
         """
@@ -1072,20 +1166,21 @@ class SNMPClient:
         self._apply_rate_limit(clean_host)
 
         async def _do_set():
-            slim = Slim()
+            slim = None
+            v3_engine = None
             try:
                 varbinds_req = []
                 for oid_str, val in req_list:
                     c_oid = oid_str.strip('.')
-                    if isinstance(val, int):
-                        v_obj = Integer32(val)
-                    elif isinstance(val, (str, bytes)):
-                        v_obj = OctetString(val)
-                    else:
-                        v_obj = val
+                    v_obj = self.coerce_write_value(val, value_type=value_type)
                     varbinds_req.append(ObjectType(ObjectIdentity(c_oid), v_obj))
 
-                res = await slim.set(comm, clean_host, p, *varbinds_req, timeout=t, retries=r)
+                if v3_config is not None:
+                    v3_engine, user_data, target, ctx = self._build_v3_context(clean_host, p, t, r, v3_config)
+                    res = await setCmd(v3_engine, user_data, target, ctx, *varbinds_req)
+                else:
+                    slim = Slim()
+                    res = await slim.set(comm, clean_host, p, *varbinds_req, timeout=t, retries=r)
                 err_ind, err_stat, err_idx, var_binds = res
 
                 if err_ind:
@@ -1112,6 +1207,11 @@ class SNMPClient:
                 logger.warning(f"SNMP SET exception for {clean_host}:{p}: {redact_community(err_msg, comm)}")
                 return False, {}, err_msg
             finally:
+                if v3_engine:
+                    try:
+                        v3_engine.closeDispatcher()
+                    except Exception:
+                        pass
                 if slim:
                     try:
                         if hasattr(slim, 'snmpEngine') and slim.snmpEngine:
@@ -1134,10 +1234,11 @@ class SNMPClient:
         timeout: Optional[float] = None,
         retries: Optional[int] = None,
         max_rows: int = 2000,
-        cancellation_token: Optional[Any] = None
+        cancellation_token: Optional[Any] = None,
+        v3_config: Optional[SNMPv3Config] = None
     ) -> List[Tuple[str, Any]]:
         """
-        Execute iterative SNMP GETNEXT walk on the specified subtree.
+        Execute iterative SNMP GETNEXT walk on the specified subtree (SNMPv2c or SNMPv3).
         Exact integer-tuple boundary checking (Defect 172), monotonic loop prevention (Defect 173),
         depth limits (Defect 223), and cancellation token support (Defect 224).
         Returns: list of (oid_str, converted_value) tuples.
@@ -1152,7 +1253,15 @@ class SNMPClient:
         self._apply_rate_limit(clean_host)
 
         async def _do_walk():
-            slim = Slim()
+            slim = None
+            v3_engine = None
+            user_data = None
+            target = None
+            ctx = None
+            if v3_config is not None:
+                v3_engine, user_data, target, ctx = self._build_v3_context(clean_host, p, t, r, v3_config)
+            else:
+                slim = Slim()
             results = []
             recent_oids = collections.deque(maxlen=256)
             current_oid = clean_root
@@ -1163,7 +1272,10 @@ class SNMPClient:
                     if cancellation_token and getattr(cancellation_token, 'is_set', lambda: False)():
                         break
 
-                    res = await slim.next(comm, clean_host, p, ObjectType(ObjectIdentity(current_oid)), timeout=t, retries=r)
+                    if v3_config is not None:
+                        res = await nextCmd(v3_engine, user_data, target, ctx, ObjectType(ObjectIdentity(current_oid)))
+                    else:
+                        res = await slim.next(comm, clean_host, p, ObjectType(ObjectIdentity(current_oid)), timeout=t, retries=r)
                     err_ind, err_stat, err_idx, var_binds = res
 
                     if err_ind or err_stat or not var_binds:
@@ -1198,6 +1310,11 @@ class SNMPClient:
             except asyncio.CancelledError:
                 raise
             finally:
+                if v3_engine:
+                    try:
+                        v3_engine.closeDispatcher()
+                    except Exception:
+                        pass
                 if slim:
                     try:
                         if hasattr(slim, 'snmpEngine') and slim.snmpEngine:
@@ -1279,10 +1396,11 @@ class SNMPClient:
         timeout: Optional[float] = None,
         retries: Optional[int] = None,
         max_rows: int = 5000,
-        cancellation_token: Optional[Any] = None
+        cancellation_token: Optional[Any] = None,
+        v3_config: Optional[SNMPv3Config] = None
     ) -> List[Tuple[str, Any]]:
         """
-        High-performance SNMP GETBULK walk with adaptive backoff and GETNEXT fallback.
+        High-performance SNMP GETBULK walk with adaptive backoff and GETNEXT fallback (v2c or v3).
         Adaptive repetition reduction (Defect 175, 176), integer tuple boundary checks (Defect 172),
         varbind sorting (Defect 177), monotonic batch tracking (Defect 196), and cancellation (Defect 224).
         """
@@ -1298,7 +1416,15 @@ class SNMPClient:
         adaptive_repetitions = max(5, int(max_repetitions))
 
         async def _do_bulk(repetitions: int):
-            slim = Slim()
+            slim = None
+            v3_engine = None
+            user_data = None
+            target = None
+            ctx = None
+            if v3_config is not None:
+                v3_engine, user_data, target, ctx = self._build_v3_context(clean_host, p, t, r, v3_config)
+            else:
+                slim = Slim()
             results = []
             recent_oids = collections.deque(maxlen=512)
             current_oid = clean_root
@@ -1309,12 +1435,19 @@ class SNMPClient:
                     if cancellation_token and getattr(cancellation_token, 'is_set', lambda: False)():
                         break
 
-                    res = await slim.bulk(
-                        comm, clean_host, p,
-                        non_repeaters, repetitions,
-                        ObjectType(ObjectIdentity(current_oid)),
-                        timeout=t, retries=r
-                    )
+                    if v3_config is not None:
+                        res = await bulkCmd(
+                            v3_engine, user_data, target, ctx,
+                            non_repeaters, repetitions,
+                            ObjectType(ObjectIdentity(current_oid))
+                        )
+                    else:
+                        res = await slim.bulk(
+                            comm, clean_host, p,
+                            non_repeaters, repetitions,
+                            ObjectType(ObjectIdentity(current_oid)),
+                            timeout=t, retries=r
+                        )
                     err_ind, err_stat, err_idx, var_binds = res
 
                     if err_ind or err_stat or not var_binds:
@@ -1376,6 +1509,11 @@ class SNMPClient:
             except asyncio.CancelledError:
                 raise
             finally:
+                if v3_engine:
+                    try:
+                        v3_engine.closeDispatcher()
+                    except Exception:
+                        pass
                 if slim:
                     try:
                         if hasattr(slim, 'snmpEngine') and slim.snmpEngine:
@@ -1404,7 +1542,7 @@ class SNMPClient:
 
         # Fallback to GETNEXT walk if all bulk attempts failed
         logger.debug(f"SNMP bulk_walk on {clean_host}:{p} failed, falling back to iterative GETNEXT")
-        return self.walk(clean_host, comm, base_oid, p, t, r, max_rows, cancellation_token=cancellation_token)
+        return self.walk(clean_host, comm, base_oid, p, t, r, max_rows, cancellation_token=cancellation_token, v3_config=v3_config)
 
     # --------------------------------------------------------------------------
     # Diagnostics & Fleet Sweeps
@@ -1524,14 +1662,30 @@ class SNMPClient:
             ip_str = str(h_ip)
             diag = SNMPClient.test_full_connectivity(ip_str, community=community, port=port)
             if diag.get('is_online'):
-                return {
+                item = {
                     'ip_address': ip_str,
                     'status': diag.get('status', 'ONLINE'),
                     'icmp_online': diag.get('icmp_online', False),
                     'snmp_online': diag.get('snmp_online', False),
                     'latency_ms': diag.get('latency_ms', 0.0),
-                    'suggested_vendor': 'SyROtech' if diag.get('snmp_online') else 'Generic'
+                    'suggested_vendor': 'Generic',
+                    'suggested_category': 'other',
+                    'suggested_device_type': 'generic',
+                    'target_portal': '/portals/network/switches.html',
                 }
+                if diag.get('snmp_online'):
+                    try:
+                        from app.monitoring.v2.classifier import probe_and_classify_host
+                        cls = probe_and_classify_host(ip_str, community=community, port=port)
+                        item['suggested_vendor'] = cls.get('vendor') or 'Generic'
+                        item['suggested_category'] = cls.get('category') or 'other'
+                        item['suggested_device_type'] = cls.get('device_type') or 'generic'
+                        item['target_portal'] = cls.get('target_portal') or item['target_portal']
+                        if cls.get('sys_name'):
+                            item['sys_name'] = cls['sys_name']
+                    except Exception:
+                        pass
+                return item
             return None
 
         with ThreadPoolExecutor(max_workers=min(16, len(hosts) or 1)) as executor:

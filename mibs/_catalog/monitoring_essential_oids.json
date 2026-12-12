@@ -1,0 +1,3442 @@
+{
+  "standard": [
+    {
+      "oid": "1.3.6.1.2.1.15.1.0",
+      "name": "OID_BGP_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.2.0",
+      "name": "OID_BGP_LOCAL_ASN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.1",
+      "name": "OID_BGP_PEER_IDENTIFIER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.2",
+      "name": "OID_BGP_PEER_CONNECTION_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.3",
+      "name": "OID_BGP_PEER_ADMIN_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.4",
+      "name": "OID_BGP_PEER_NEGOTIATED_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.5",
+      "name": "OID_BGP_PEER_LOCAL_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.6",
+      "name": "OID_BGP_PEER_LOCAL_PORT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.7",
+      "name": "OID_BGP_PEER_REMOTE_ADDR",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.8",
+      "name": "OID_BGP_PEER_REMOTE_PORT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.9",
+      "name": "OID_BGP_PEER_REMOTE_ASN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.10",
+      "name": "OID_BGP_PEER_IN_UPDATES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.11",
+      "name": "OID_BGP_PEER_OUT_UPDATES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.12",
+      "name": "OID_BGP_PEER_IN_TOTAL_MESSAGES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.13",
+      "name": "OID_BGP_PEER_OUT_TOTAL_MESSAGES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.14",
+      "name": "OID_BGP_PEER_LAST_ERROR",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.15",
+      "name": "OID_BGP_PEER_FSM_ESTABLISHED_TRANSITIONS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.16",
+      "name": "OID_BGP_PEER_FSM_ESTABLISHED_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.17",
+      "name": "OID_BGP_PEER_CONNECT_RETRY_INTERVAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.18",
+      "name": "OID_BGP_PEER_HOLD_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.19",
+      "name": "OID_BGP_PEER_KEEP_ALIVE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.20",
+      "name": "OID_BGP_PEER_HOLD_TIME_CONFIGURED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.21",
+      "name": "OID_BGP_PEER_KEEP_ALIVE_CONFIGURED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.22",
+      "name": "OID_BGP_PEER_MIN_AS_ORIGINATION_INTERVAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.23",
+      "name": "OID_BGP_PEER_MIN_ROUTE_ADVERTISEMENT_INTERVAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.3.1.24",
+      "name": "OID_BGP_PEER_IN_UPDATE_ELAPSED_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.4.0",
+      "name": "OID_BGP_IDENTIFIER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.1",
+      "name": "OID_BGP_PATH_ATTR_PEER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.2",
+      "name": "OID_BGP_PATH_ATTR_ADDR_PREFIX_LENGTH",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.3",
+      "name": "OID_BGP_PATH_ATTR_ADDR_PREFIX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.4",
+      "name": "OID_BGP_PATH_ATTR_ORIGIN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.5",
+      "name": "OID_BGP_PATH_ATTR_AS_PATH_SEGMENT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.6",
+      "name": "OID_BGP_PATH_ATTR_NEXT_HOP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.7",
+      "name": "OID_BGP_PATH_ATTR_MED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.8",
+      "name": "OID_BGP_PATH_ATTR_LOCAL_PREF",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.9",
+      "name": "OID_BGP_PATH_ATTR_ATOMIC_AGGREGATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.10",
+      "name": "OID_BGP_PATH_ATTR_AGGREGATOR_AS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.11",
+      "name": "OID_BGP_PATH_ATTR_AGGREGATOR_ADDR",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.12",
+      "name": "OID_BGP_PATH_ATTR_CALC_LOCAL_PREF",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.13",
+      "name": "OID_BGP_PATH_ATTR_BEST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.6.1.14",
+      "name": "OID_BGP_PATH_ATTR_UNKNOWN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\BGP",
+      "file": "BGP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.17.1.4.1.2",
+      "name": "OID_BRIDGE_BASE_PORT_IF_INDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Bridge",
+      "file": "Bridge.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.17.4.3.1.1",
+      "name": "OID_BRIDGE_MAC_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Bridge",
+      "file": "Bridge.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.17.4.3.1.2",
+      "name": "OID_BRIDGE_MAC_ADDRESS_BASE_PORT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Bridge",
+      "file": "Bridge.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.2",
+      "name": "OID_ENTITY_PHYSICAL_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.3",
+      "name": "OID_ENTITY_PHYSICAL_VENDOR_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.4",
+      "name": "OID_ENTITY_PHYSICAL_CONTAINED_IN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.5",
+      "name": "OID_ENTITY_PHYSICAL_CLASS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.6",
+      "name": "OID_ENTITY_PHYSICAL_PARENT_REL_POS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.7",
+      "name": "OID_ENTITY_PHYSICAL_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.8",
+      "name": "OID_ENTITY_PHYSICAL_HARDWARE_REV",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.9",
+      "name": "OID_ENTITY_PHYSICAL_FIRMWARE_REV",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.10",
+      "name": "OID_ENTITY_PHYSICAL_SOFTWARE_REV",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.11",
+      "name": "OID_ENTITY_PHYSICAL_SERIALNUM",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.12",
+      "name": "OID_ENTITY_PHYSICAL_MFG_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.13",
+      "name": "OID_ENTITY_PHYSICAL_MODEL_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.14",
+      "name": "OID_ENTITY_PHYSICAL_ALIAS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.15",
+      "name": "OID_ENTITY_PHYSICAL_ASSET_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.1.1.1.1.16",
+      "name": "OID_ENTITY_PHYSICAL_IS_FRU",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Entity",
+      "file": "Entity.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.1.0",
+      "name": "OID_IF_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.1",
+      "name": "OID_IF_INDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.2",
+      "name": "OID_IF_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.3",
+      "name": "OID_IF_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.4",
+      "name": "OID_IF_MTU",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.5",
+      "name": "OID_IF_SPEED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6",
+      "name": "OID_IF_PHYS_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.7",
+      "name": "OID_IF_ADMIN_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.8",
+      "name": "OID_IF_OPER_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.9",
+      "name": "OID_IF_LAST_CHANGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.10",
+      "name": "OID_IF_IN_OCTETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.11",
+      "name": "OID_IF_IN_UNICAST_PACKETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.12",
+      "name": "OID_IF_IN_NON_UNICAST_PACKETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.13",
+      "name": "OID_IF_IN_DISCARDS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.14",
+      "name": "OID_IF_IN_ERRORS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.15",
+      "name": "OID_IF_IN_UNKNOWN_PROTOCOLS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.16",
+      "name": "OID_IF_OUT_OCTETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.17",
+      "name": "OID_IF_OUT_UNICAST_PACKETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.18",
+      "name": "OID_IF_OUT_NON_UNICAST_PACKETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.19",
+      "name": "OID_IF_OUT_DISCARDS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.20",
+      "name": "OID_IF_OUT_ERRORS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.21",
+      "name": "OID_IF_OUT_QUEUE_LENGTH",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.1",
+      "name": "OID_IF_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.2",
+      "name": "OID_IF_IN_MULTICAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.3",
+      "name": "OID_IF_IN_BROADCAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.4",
+      "name": "OID_IF_OUT_MULTICAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.5",
+      "name": "OID_IF_OUT_BROADCAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.6",
+      "name": "OID_IF_HC_IN_OCTETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.7",
+      "name": "OID_IF_HC_IN_UNICAST_PACKETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.8",
+      "name": "OID_IF_HC_IN_MULTICAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.9",
+      "name": "OID_IF_HC_IN_BROADCAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.10",
+      "name": "OID_IF_HC_OUT_OCTETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.11",
+      "name": "OID_IF_HC_OUT_UNICAST_PACKETS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.12",
+      "name": "OID_IF_HC_OUT_MULTICAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.13",
+      "name": "OID_IF_HC_OUT_BROADCAST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.14",
+      "name": "OID_IF_LINK_UP_DOWN_TRAP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.15",
+      "name": "OID_IF_HIGH_SPEED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.16",
+      "name": "OID_IF_PROMISCUOUS_MODE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.17",
+      "name": "OID_IF_CONNECTOR_PRESENT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.18",
+      "name": "OID_IF_ALIAS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.31.1.1.1.19",
+      "name": "OID_IF_COUNTER_DISCONTINUTIY",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Iface",
+      "file": "Iface.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.22.1.2",
+      "name": "OID_IP_NET_TO_MEDIA_PHY_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Ip",
+      "file": "Ip.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.20.1.1",
+      "name": "OID_IP_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Ip",
+      "file": "Ip.php"
+    },
+    {
+      "oid": "1.2.840.10006.300.43.1.2.1.1.13",
+      "name": "OID_LAG_PORT_ATTACHED_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LAG",
+      "file": "LAG.php"
+    },
+    {
+      "oid": "1.2.840.10006.300.43.1.2.1.1.24",
+      "name": "OID_LAG_AGGREGATE_OR_INDIVIDUAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LAG",
+      "file": "LAG.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.1.0",
+      "name": "OID_LLDP_LOC_CHASSIS_ID_SUBTYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.2.0",
+      "name": "OID_LLDP_LOC_CHASSIS_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.3.0",
+      "name": "OID_LLDP_LOC_SYS_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.4.0",
+      "name": "OID_LLDP_LOC_SYS_DESC",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.5.0",
+      "name": "OID_LLDP_LOC_SYS_CAP_SUPPORTED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.6.0",
+      "name": "OID_LLDP_LOC_SYS_CAP_ENABLED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.7.1.2",
+      "name": "OID_LLDP_LOC_PORT_ID_SUBTYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.7.1.3",
+      "name": "OID_LLDP_LOC_PORT_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.3.7.1.4",
+      "name": "OID_LLDP_LOC_PORT_DESC",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.4",
+      "name": "OID_LLDP_REM_CHASSIS_ID_SUBTYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.5",
+      "name": "OID_LLDP_REM_CHASSIS_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.6",
+      "name": "OID_LLDP_REM_PORT_ID_SUBTYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.7",
+      "name": "OID_LLDP_REM_PORT_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.8",
+      "name": "OID_LLDP_REM_PORT_DESC",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.9",
+      "name": "OID_LLDP_REM_SYS_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.10",
+      "name": "OID_LLDP_REM_SYS_DESC",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.11",
+      "name": "OID_LLDP_REM_SYS_CAP_SUPPORTED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.4.1.1.12",
+      "name": "OID_LLDP_REM_SYS_CAP_ENABLED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\LLDP",
+      "file": "LLDP.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.1",
+      "name": "OID_IF_INDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.3",
+      "name": "OID_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.4",
+      "name": "OID_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.5",
+      "name": "OID_MEDIA_AVAILABLE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.6",
+      "name": "OID_MEDIA_AVAILABLE_STATE_EXITS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.7",
+      "name": "OID_JABBER_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.8",
+      "name": "OID_JABBERING_STATE_ENTERS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.9",
+      "name": "OID_FALSE_CARRIERS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.11",
+      "name": "OID_DEFAULT_TYPES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.1.1.12",
+      "name": "OID_AUTONEG_SUPPORTED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2.2.1.2",
+      "name": "OID_JACK_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.5.1.1.1",
+      "name": "OID_AUTONEG_ADMIN_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.5.1.1.2",
+      "name": "OID_AUTONEG_REMOTE_SIGNALLING",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MAU",
+      "file": "MAU.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.3.1.1.2",
+      "name": "OID_RFC1213_PHYSADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\RFC1213",
+      "file": "RFC1213.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.1",
+      "name": "OID_ROUTE_ENTRY_DEST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.2",
+      "name": "OID_ROUTE_ENTRY_MASK",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.3",
+      "name": "OID_ROUTE_ENTRY_TOS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.4",
+      "name": "OID_ROUTE_ENTRY_NEXTHOP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.5",
+      "name": "OID_ROUTE_ENTRY_IFINDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.6",
+      "name": "OID_ROUTE_ENTRY_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.7",
+      "name": "OID_ROUTE_ENTRY_PROTO",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.8",
+      "name": "OID_ROUTE_ENTRY_AGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.9",
+      "name": "OID_ROUTE_ENTRY_INFO",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.10",
+      "name": "OID_ROUTE_ENTRY_NEXTHOPAS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.11",
+      "name": "OID_ROUTE_ENTRY_METRIC1",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.12",
+      "name": "OID_ROUTE_ENTRY_METRIC2",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.13",
+      "name": "OID_ROUTE_ENTRY_METRIC3",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.14",
+      "name": "OID_ROUTE_ENTRY_METRIC4",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.15",
+      "name": "OID_ROUTE_ENTRY_METRIC5",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.4.24.4.1.16",
+      "name": "OID_ROUTE_ENTRY_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Routes",
+      "file": "Routes.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.1.0",
+      "name": "OID_SYSTEM_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.2.0",
+      "name": "OID_SYSTEM_OBJECT_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "OID_SYSTEM_UPTIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.4.0",
+      "name": "OID_SYSTEM_CONTACT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.5.0",
+      "name": "OID_SYSTEM_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.6.0",
+      "name": "OID_SYSTEM_LOCATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.7.0",
+      "name": "OID_SYSTEM_SERVICES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\System",
+      "file": "System.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.1",
+      "name": "OID_XDSL2_LINE_CONFIG_TEMPLATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.2",
+      "name": "OID_XDSL2_LINE_CONFIG_FALLBACK_TEMPLATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.3",
+      "name": "OID_XDSL2_LINE_ALARM_CONFIG_TEMPLATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.4",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_PMSF",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.5",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_LDSF",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.6",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_LDSF_FAIL_REASON",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.7",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_BPSC",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.8",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_BPSC_FAIL_REASON",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.9",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_BPSC_REQUESTS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.10",
+      "name": "OID_XDSL2_LINE_AUTOMODE_COLD_START",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.11",
+      "name": "OID_XDSL2_LINE_COMMAND_CONF_RESET",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.12",
+      "name": "OID_XDSL2_LINE_STATUS_ACTUAL_TEMPLATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.13",
+      "name": "OID_XDSL2_LINE_STATUS_XTU_TRANSMISSION_SYSTEM",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.14",
+      "name": "OID_XDSL2_LINE_STATUS_POWER_MNG_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.15",
+      "name": "OID_XDSL2_LINE_STATUS_INIT_RESULT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.16",
+      "name": "OID_XDSL2_LINE_STATUS_LAST_STATE_DS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.17",
+      "name": "OID_XDSL2_LINE_STATUS_LAST_STATE_US",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.18",
+      "name": "OID_XDSL2_LINE_STATUS_XTUR",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.19",
+      "name": "OID_XDSL2_LINE_STATUS_XTUC",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.20",
+      "name": "OID_XDSL2_LINE_STATUS_ATTAINABLE_RATE_DS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.21",
+      "name": "OID_XDSL2_LINE_STATUS_ATTAINABLE_RATE_US",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.22",
+      "name": "OID_XDSL2_LINE_STATUS_ACT_PSD_DS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.23",
+      "name": "OID_XDSL2_LINE_STATUS_ACT_PSD_US",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.24",
+      "name": "OID_XDSL2_LINE_STATUS_ACT_ATP_DS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.1.1.25",
+      "name": "OID_XDSL2_LINE_STATUS_ACT_ATP_US",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.2.1.2",
+      "name": "OID_XDSL2_LINE_BAND_STATUS_LINE_ATENNUATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.1.2.1.4",
+      "name": "OID_XDSL2_LINE_BAND_STATUS_SNR_MGN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.1.2.2.1.2",
+      "name": "OID_XDSL2_CHANNEL_STATUS_ACTUAL_DATA_RATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Vdsl2Line",
+      "file": "Vdsl2Line.php"
+    },
+    {
+      "oid": "1.3.6.1.6.3.10.2.1.2.0",
+      "name": "OID_BOOTS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\SNMP\\Engine",
+      "file": "SNMP_Engine.php"
+    },
+    {
+      "oid": "1.3.6.1.6.3.10.2.1.3.0",
+      "name": "OID_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\SNMP\\Engine",
+      "file": "SNMP_Engine.php"
+    }
+  ],
+  "asterisk": [
+    {
+      "oid": "1.3.6.1.4.1.22736.1.1.1.0",
+      "name": "OID_ASTERISK_VERSION_STRING",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.1.2.0",
+      "name": "OID_ASTERISK_VERSION_TAG",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.2.1.0",
+      "name": "OID_ASTERISK_UP_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.2.2.0",
+      "name": "OID_ASTERISK_RELOAD_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.2.3.0",
+      "name": "OID_ASTERISK_PID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.2.4.0",
+      "name": "OID_ASTERISK_CONTROL_SOCKET",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.2.5.0",
+      "name": "OID_ASTERISK_CALLS_ACTIVE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.2.6.0",
+      "name": "OID_ASTERISK_CALLS_PROCESSED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.3.1.0",
+      "name": "OID_ASTERISK_MODULES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk",
+      "file": "Asterisk.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.1.0",
+      "name": "OID_ASTERISK_CHANNELS_ACTIVE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.3.0",
+      "name": "OID_ASTERISK_CHANNELS_SUPPORTED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.4.1.2",
+      "name": "OID_ASTERISK_CHANNEL_TYPE_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.4.1.3",
+      "name": "OID_ASTERISK_CHANNEL_TYPE_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.4.1.4",
+      "name": "OID_ASTERISK_CHANNEL_TYPE_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.4.1.5",
+      "name": "OID_ASTERISK_CHANNEL_TYPE_INDICATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.4.1.6",
+      "name": "OID_ASTERISK_CHANNEL_TYPE_TRANSFER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.4.1.7",
+      "name": "OID_ASTERISK_CHANNEL_TYPE_CHANNELS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.2",
+      "name": "OID_ASTERISK_CHANNEL_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.3",
+      "name": "OID_ASTERISK_CHANNEL_LANGUAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.4",
+      "name": "OID_ASTERISK_CHANNEL_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.5",
+      "name": "OID_ASTERISK_CHANNEL_MUSIC_CLASS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.6",
+      "name": "OID_ASTERISK_CHANNEL_BRIDGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.7",
+      "name": "OID_ASTERISK_CHANNEL_MASQ",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.8",
+      "name": "OID_ASTERISK_CHANNEL_MASQR",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.9",
+      "name": "OID_ASTERISK_CHANNEL_WHEN_HANGUP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.10",
+      "name": "OID_ASTERISK_CHANNEL_APP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.11",
+      "name": "OID_ASTERISK_CHANNEL_DATA",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.12",
+      "name": "OID_ASTERISK_CHANNEL_CONTEXT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.13",
+      "name": "OID_ASTERISK_CHANNEL_MACRO_CONTEXT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.14",
+      "name": "OID_ASTERISK_CHANNEL_MACRO_EXTEN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.15",
+      "name": "OID_ASTERISK_CHANNEL_MACRO_PRI",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.16",
+      "name": "OID_ASTERISK_CHANNEL_EXTEN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.17",
+      "name": "OID_ASTERISK_CHANNEL_PRI",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.18",
+      "name": "OID_ASTERISK_CHANNEL_ACCOUNT_CODE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.19",
+      "name": "OID_ASTERISK_CHANNEL_FORWARD_TO",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.20",
+      "name": "OID_ASTERISK_CHANNEL_UNQIUEID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.21",
+      "name": "OID_ASTERISK_CHANNEL_CALL_GROUP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.22",
+      "name": "OID_ASTERISK_CHANNEL_PICKUP_GROUP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.23",
+      "name": "OID_ASTERISK_CHANNEL_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.24",
+      "name": "OID_ASTERISK_CHANNEL_MUTED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.25",
+      "name": "OID_ASTERISK_CHANNEL_RINGS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.26",
+      "name": "OID_ASTERISK_CHANNEL_CID_DNID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.27",
+      "name": "OID_ASTERISK_CHANNEL_CID_NUM",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.28",
+      "name": "OID_ASTERISK_CHANNEL_CID_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.29",
+      "name": "OID_ASTERISK_CHANNEL_CID_ANI",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.30",
+      "name": "OID_ASTERISK_CHANNEL_CID_RDNIS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.31",
+      "name": "OID_ASTERISK_CHANNEL_CID_PRESENTATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.32",
+      "name": "OID_ASTERISK_CHANNEL_CID_ANI2",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.33",
+      "name": "OID_ASTERISK_CHANNEL_CID_TON",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.34",
+      "name": "OID_ASTERISK_CHANNEL_CID_TNS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.35",
+      "name": "OID_ASTERISK_CHANNEL_AMA_FLAGS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.36",
+      "name": "OID_ASTERISK_CHANNEL_ADSI",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.37",
+      "name": "OID_ASTERISK_CHANNEL_TONE_ZONE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.38",
+      "name": "OID_ASTERISK_CHANNEL_HANGUP_CAUSE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.39",
+      "name": "OID_ASTERISK_CHANNEL_VARIABLES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.40",
+      "name": "OID_ASTERISK_CHANNEL_FLAGS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.2.1.41",
+      "name": "OID_ASTERISK_CHANNEL_TRANSFER_CAP",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.5.5.1.0",
+      "name": "OID_ASTERISK_CHANNELS_BRIDGED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Channels",
+      "file": "Asterisk_Channels.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.4.1.0",
+      "name": "OID_ASTERISK_INDICATIONS_COUNT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Indications",
+      "file": "Asterisk_Indications.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.4.2.0",
+      "name": "OID_ASTERISK_DEFAULT_INDICATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Indications",
+      "file": "Asterisk_Indications.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.4.3.1.2",
+      "name": "OID_ASTERISK_INDICATIONS_COUNTRY",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Indications",
+      "file": "Asterisk_Indications.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.22736.1.4.3.1.4",
+      "name": "OID_ASTERISK_INDICATIONS_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Asterisk\\Indications",
+      "file": "Asterisk_Indications.php"
+    }
+  ],
+  "cisco": [
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.1.1.1.2",
+      "name": "OID_CDP_INTERFACE_ENABLED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.1.1.1.6",
+      "name": "OID_CDP_INTERFACE_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.3",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_ADDRESS_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.4",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.5",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.6",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.7",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_PORT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.8",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_PLATFORM",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.9",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_CAPABILITY",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.10",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_VTP_MGMT_DOMAIN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.11",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_NATIVE_VLAN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.12",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_DUPLEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.2.1.1.24",
+      "name": "OID_CDP_CACHE_NEIGHBOUR_LAST_CHANGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.3.1.0",
+      "name": "OID_CDP_GLOBAL_RUN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.3.2.0",
+      "name": "OID_CDP_GLOBAL_MESSAGE_INTERVAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.3.3.0",
+      "name": "OID_CDP_GLOBAL_HOLDTIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.3.4.0",
+      "name": "OID_CDP_GLOBAL_DEVICE_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.23.1.3.5.0",
+      "name": "OID_CDP_GLOBAL_LAST_CHANGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\CDP",
+      "file": "Cisco_CDP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.11.1.0",
+      "name": "OID_STP_X_MST_MAX_INSTANCE_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\MST",
+      "file": "Cisco_MST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.11.2.0",
+      "name": "OID_STP_X_MST_REGION_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\MST",
+      "file": "Cisco_MST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.11.3.0",
+      "name": "OID_STP_X_MST_REGION_REVISION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\MST",
+      "file": "Cisco_MST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.98.1.1.1.1.8",
+      "name": "OID_PAGP_GROUPIFINDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\PAGP",
+      "file": "Cisco_PAGP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.12.2.1.3",
+      "name": "OID_STP_X_RSTP_PORT_ROLE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\RSTP",
+      "file": "Cisco_RSTP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.1.0",
+      "name": "OID_STP_X_SMST_MAX_INSTANCES",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.2.0",
+      "name": "OID_STP_X_SMST_MAX_INSTANCE_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.3.0",
+      "name": "OID_STP_X_SMST_REGION_REVISION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.5.1.2",
+      "name": "OID_STP_X_SMST_INSTANCE_TABLE_VLANS_MAPPED_1K2K",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.5.1.3",
+      "name": "OID_STP_X_SMST_INSTANCE_TABLE_VLANS_MAPPED_3K4K",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.5.1.4",
+      "name": "OID_STP_X_SMST_REMAINING_HOP_COUNT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.5.1.5.0",
+      "name": "OID_STP_X_SMST_INSTANCE_CIST_REGIONAL_ROOT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.14.5.1.6.0",
+      "name": "OID_STP_X_SMST_INSTANCE_CIST_INT_ROOT_COST",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\SMST",
+      "file": "Cisco_SMST.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.46.1.3.1.1.2.1",
+      "name": "OID_VTP_VLAN_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VTP",
+      "file": "Cisco_VTP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.46.1.3.1.1.3.1",
+      "name": "OID_VTP_VLAN_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VTP",
+      "file": "Cisco_VTP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.46.1.3.1.1.4.1",
+      "name": "OID_VTP_VLAN_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VTP",
+      "file": "Cisco_VTP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.82.1.12.2.1.3",
+      "name": "OID_STP_X_RSTP_PORT_ROLE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VTP",
+      "file": "Cisco_VTP.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.68.1.2.2.1.1",
+      "name": "OID_VLAN_MEMBERSHIP_VLAN_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VlanMembership",
+      "file": "Cisco_VlanMembership.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.68.1.2.2.1.2",
+      "name": "OID_VLAN_MEMBERSHIP_VLAN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VlanMembership",
+      "file": "Cisco_VlanMembership.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.9.68.1.2.2.1.3",
+      "name": "OID_VLAN_MEMBERSHIP_PORT_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Cisco\\VlanMembership",
+      "file": "Cisco_VlanMembership.php"
+    }
+  ],
+  "ciscosb": [
+    {
+      "oid": "1.3.6.1.2.1.2.1.0",
+      "name": "Number of ports",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.10.X",
+      "name": "Port X traffic IN",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.16.X",
+      "name": "Port X traffic OUT",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.1.0",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.6.1.101.2.4.0",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Cisco-SF200",
+      "file": "Switch-Cisco-SF200.md"
+    }
+  ],
+  "dlink": [
+    {
+      "oid": "1.3.6.1.4.1.12823.1.3.9.23.1.0",
+      "name": "LTE signal quality (percent)",
+      "source": "SNMP-OIDs",
+      "device": "LTE-router-Dlink-DWR921",
+      "file": "LTE-router-Dlink-DWR921.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.9.1.1.5.1.1.4.1",
+      "name": "LTE signal quality (percent)",
+      "source": "SNMP-OIDs",
+      "device": "LTE-router-Dlink-DWR921",
+      "file": "LTE-router-Dlink-DWR921.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2021.10.1.3.2",
+      "name": "CPU load (percent)",
+      "source": "SNMP-OIDs",
+      "device": "LTE-router-Dlink-DWR921",
+      "file": "LTE-router-Dlink-DWR921.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "LTE-router-Dlink-DWR921",
+      "file": "LTE-router-Dlink-DWR921.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "LTE-router-Dlink-DWR921",
+      "file": "LTE-router-Dlink-DWR921.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.1.0",
+      "name": "Number of ports",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Dlink-DGS1100",
+      "file": "Switch-Dlink-DGS1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.10.X",
+      "name": "Port X traffic IN",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Dlink-DGS1100",
+      "file": "Switch-Dlink-DGS1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.16.X",
+      "name": "Port X traffic OUT",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Dlink-DGS1100",
+      "file": "Switch-Dlink-DGS1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.1.0",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Dlink-DGS1100",
+      "file": "Switch-Dlink-DGS1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Dlink-DGS1100",
+      "file": "Switch-Dlink-DGS1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Switch-Dlink-DGS1100",
+      "file": "Switch-Dlink-DGS1100.md"
+    }
+  ],
+  "epson": [
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.1",
+      "name": "Yellow toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.1",
+      "name": "Yellow toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.1",
+      "name": "Yellow toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.2",
+      "name": "Magenta toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.2",
+      "name": "Magenta toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.2",
+      "name": "Magenta toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.3",
+      "name": "Cyan toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.3",
+      "name": "Cyan toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.3",
+      "name": "Cyan toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.4",
+      "name": "Black toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.4",
+      "name": "Black toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.4",
+      "name": "Black toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.5",
+      "name": "Drum unit commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.5",
+      "name": "Drum unit nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.5",
+      "name": "Drum unit level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.10.2.1.4.1.1",
+      "name": "Impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.10.2.1.5.1.1",
+      "name": "Color impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.2.1",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.5.1.1.17.1",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.3.2.1.3.1",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.5.1",
+      "name": "Device memory size (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.6.1",
+      "name": "Device used memory (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-Aculaser-C1100",
+      "file": "Printer-Epson-Aculaser-C1100.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.1",
+      "name": "Black toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.1",
+      "name": "Black toner nominal capacity (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.1",
+      "name": "Black toner level (pages left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.2",
+      "name": "Drum unit commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.2",
+      "name": "Drum unit nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.2",
+      "name": "Drum unit level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.3",
+      "name": "Fuser unit commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.3",
+      "name": "Fuser unit nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.3",
+      "name": "Fuser unit level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.10.2.1.4.1.1",
+      "name": "Impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1248.1.2.2.27.1.1.3.1.1",
+      "name": "Impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.2.1",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.5.1.1.17.1",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1248.1.2.2.1.1.1.5.1",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.3.2.1.3.1",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1248.1.1.3.1.3.8.0",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.5.1",
+      "name": "Device memory size (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.6.1",
+      "name": "Device used memory (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-Epson-WorkForce-M300",
+      "file": "Printer-Epson-WorkForce-M300.md"
+    }
+  ],
+  "extreme": [
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.16.0",
+      "name": "OID_SYSTEM_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Chassis",
+      "file": "Extreme_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.4.14.1.1",
+      "name": "OID_PORT_CONG_DROP_PKTS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Port",
+      "file": "Extreme_Port.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.1",
+      "name": "OID_VLAN_IF_INDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.2",
+      "name": "OID_VLAN_IF_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.3",
+      "name": "OID_VLAN_IF_TYPE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.4",
+      "name": "OID_VLAN_IF_GLOBAL_IDENTIFIER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.6",
+      "name": "OID_VLAN_IF_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.9",
+      "name": "OID_VLAN_IF_LOOPBACK_MODE_FLAG",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.1.2.1.10",
+      "name": "OID_VLAN_IF_VLAN_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.6.1.1.1",
+      "name": "OID_VLAN_OPAQUE_TAGGED_PORTS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.2.6.1.1.2",
+      "name": "OID_VLAN_OPAQUE_UNTAGGED_PORTS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\Vlan",
+      "file": "Extreme_Vlan.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.32.1.2.0",
+      "name": "OID_TOTAL_UTILIZATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\SwMonitor\\Cpu",
+      "file": "Extreme_SwMonitor_Cpu.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.32.2.2.1.1",
+      "name": "OID_SYSTEM_SLOT_ID",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\SwMonitor\\Memory",
+      "file": "Extreme_SwMonitor_Memory.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.32.2.2.1.2",
+      "name": "OID_SYSTEM_TOTAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\SwMonitor\\Memory",
+      "file": "Extreme_SwMonitor_Memory.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.32.2.2.1.3",
+      "name": "OID_SYSTEM_FREE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\SwMonitor\\Memory",
+      "file": "Extreme_SwMonitor_Memory.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.32.2.2.1.4",
+      "name": "OID_SYSTEM_USAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\SwMonitor\\Memory",
+      "file": "Extreme_SwMonitor_Memory.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.32.2.2.1.5",
+      "name": "OID_USER_USAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\SwMonitor\\Memory",
+      "file": "Extreme_SwMonitor_Memory.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.7.0",
+      "name": "OID_OVER_TEMPERATURE_ALARM",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.8.0",
+      "name": "OID_CURRENT_TEMPERATURE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.9.1.1",
+      "name": "OID_FAN_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.9.1.2",
+      "name": "OID_FAN_OPERATIONAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.9.1.3",
+      "name": "OID_FAN_ENT_PHYSICAL_INDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.9.1.4",
+      "name": "OID_FAN_SPEED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.1",
+      "name": "OID_POWER_SUPPLY_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.2",
+      "name": "OID_POWER_SUPPLY_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.3",
+      "name": "OID_POWER_SUPPLY_INPUT_VOLTAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.4",
+      "name": "OID_POWER_SUPPLY_SERIAL_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.5",
+      "name": "OID_POWER_SUPPLY_ENT_PHYSICAL_INDEX",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.6",
+      "name": "OID_POWER_SUPPLY_FAN1_SPEED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.7",
+      "name": "OID_POWER_SUPPLY_FAN2_SPEED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.8",
+      "name": "OID_POWER_SUPPLY_SOURCE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.9",
+      "name": "OID_POWER_SUPPLY_INPUT_POWER_USAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.10",
+      "name": "OID_POWER_MON_SUPPLY_NUM_OUTPUT",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.27.1.11",
+      "name": "OID_POWER_SUPPLY_INPUT_POWER_USAGE_UNIT_MULTIPLIER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.36.0",
+      "name": "OID_SYSTEM_POWER_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1916.1.1.1.37.0",
+      "name": "OID_BOOT_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Extreme\\System\\Common",
+      "file": "Extreme_System_Common.php"
+    }
+  ],
+  "foundry": [
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.1.18.0",
+      "name": "OID_ACTUAL_TEMPERATURE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.1.19.0",
+      "name": "OID_WARNING_TEMPERATURE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.1.20.0",
+      "name": "OID_SHUTDOWN_TEMPERATURE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.2.1.1.2",
+      "name": "OID_PSU_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.2.1.1.3",
+      "name": "OID_PSU_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.3.1.1.2",
+      "name": "OID_FAN_DESCRIPTION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.3.1.1.3",
+      "name": "OID_FAN_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.50.0",
+      "name": "OID_CPU_1SEC_UTILISATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.51.0",
+      "name": "OID_CPU_5SEC_UTILISATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.52.0",
+      "name": "OID_CPU_1MIN_UTILISATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.53.0",
+      "name": "OID_MEMORY_UTILISATION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.54.0",
+      "name": "OID_MEMORY_TOTAL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.55.0",
+      "name": "OID_MEMORY_FREE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.30.0",
+      "name": "OID_GLOBAL_QUEUE_OVERFLOW",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.31.0",
+      "name": "OID_GLOBAL_BUFFER_SHORTAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.32.0",
+      "name": "OID_GLOBAL_DMA_FAILURE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.33.0",
+      "name": "OID_GLOBAL_RESOURCE_LOW",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.2.1.34.0",
+      "name": "OID_GLOBAL_EXCESSIVE_ERROR",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.1.1.1.1.2.0",
+      "name": "OID_SERIAL_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Foundry\\Chassis",
+      "file": "Foundry_Chassis.php"
+    }
+  ],
+  "hp": [
+    {
+      "oid": "1.3.6.1.4.1.11.2.36.1.1.2.9.0",
+      "name": "OID_SERIAL_NUMBER",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\HP\\ProCurve\\Chassis",
+      "file": "HP_ProCurve_Chassis.php"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.1",
+      "name": "Black toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.1",
+      "name": "Black toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.1",
+      "name": "Black toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.2",
+      "name": "Cyan toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.2",
+      "name": "Cyan toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.2",
+      "name": "Cyan toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.3",
+      "name": "Magenta toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.3",
+      "name": "Magenta toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.3",
+      "name": "Magenta toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.4",
+      "name": "Yellow toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.4",
+      "name": "Yellow toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.4",
+      "name": "Yellow toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.10.2.1.4.1.1",
+      "name": "Impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.11.2.3.9.4.2.1.4.1.2.6.0",
+      "name": "BW impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.11.2.3.9.4.2.1.4.1.2.7.0",
+      "name": "Color impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.11.2.3.9.4.2.1.1.3.6.0",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.5.1.1.17.1",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.3.2.1.3.1",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.5.1",
+      "name": "Device memory size (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.6.1",
+      "name": "Device used memory (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-ColorLaserJetPro-MFP-M479",
+      "file": "Printer-HP-ColorLaserJetPro-MFP-M479.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.6.1.1",
+      "name": "Black toner commercial name",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.8.1.1",
+      "name": "Black toner nominal capacity (percent)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.11.1.1.9.1.1",
+      "name": "Black toner level (percent left)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.10.2.1.4.1.1",
+      "name": "Impressions (pages)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.11.2.3.9.4.2.1.1.3.6.0",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.5.1.1.17.1",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.3.2.1.3.1",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.5.1",
+      "name": "Device memory size (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.25.2.3.1.6.1",
+      "name": "Device used memory (bytes)",
+      "source": "SNMP-OIDs",
+      "device": "Printer-HP-LaserJet-P2055",
+      "file": "Printer-HP-LaserJet-P2055.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.1.0",
+      "name": "Number of ports",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.10.X",
+      "name": "Port X traffic IN",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.16.X",
+      "name": "Port X traffic OUT",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.1.0",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.19.2.0",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.25506.2.6.1.2.1.1.2.1",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-1920G",
+      "file": "Switch-HP-1920G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.1.0",
+      "name": "Number of ports",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.10.X",
+      "name": "Port X traffic IN",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.16.X",
+      "name": "Port X traffic OUT",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.1.0",
+      "name": "Device model",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.1.3.0",
+      "name": "Device uptime",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.2.1.2.2.1.6.1",
+      "name": "Device LAN MAC address (xx:xx:xx:xx:xx:xx)",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.11.2.36.1.1.2.6.0",
+      "name": "Device firmware version",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    },
+    {
+      "oid": "1.3.6.1.4.1.11.2.36.1.1.2.9.0",
+      "name": "Device serial number",
+      "source": "SNMP-OIDs",
+      "device": "Switch-HP-ProCurve-1810G",
+      "file": "Switch-HP-ProCurve-1810G.md"
+    }
+  ],
+  "huawei": [
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.1.0",
+      "name": "OID_SYSTEM_IP_ADDRESS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.2.0",
+      "name": "OID_SYSTEM_IP_MASK",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.3.0",
+      "name": "OID_SYSTEM_SOFTWARE_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.4.0",
+      "name": "OID_SYSTEM_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.6.0",
+      "name": "OID_SYSTEM_AVERAGE_BUFFER_USED",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.7.0",
+      "name": "OID_SYSTEM_RSVED_VLAN",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.8.0",
+      "name": "OID_SYSTEM_RSVED_VLAN_DB",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.9.0",
+      "name": "OID_IO_PACKET_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.10.0",
+      "name": "OID_SYSTEM_WORK_SCENARIO",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.11.0",
+      "name": "OID_SYSTEM_TEMPERATURE_HIGH_THRESHOLD",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.12.0",
+      "name": "OID_SYSTEM_TEMPERATURE_LOW_THRESHOLD",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.13.0",
+      "name": "OID_SYSTEM_EXCHANGE_MODE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.14.0",
+      "name": "OID_SYSTEM_ACTIVE_PATCH_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.15.0",
+      "name": "OID_SYSTEM_DEACTIVE_PATCH_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.17.0",
+      "name": "OID_SYSTEM_ENERGY_SAVING_SWITCH",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.18.0",
+      "name": "OID_SYSTEM_ENCODING",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.21.0",
+      "name": "OID_SYSTEM_ADMIN_STATE_MODE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.22.0",
+      "name": "OID_SYSTEM_ADMIN_STATUS",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.1.999.0",
+      "name": "OID_SYSTEM_VERSION_VRCB",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.11.4.0",
+      "name": "OID_COMPATIBLE_PRODUCT_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.11.2.0",
+      "name": "OID_COMPATIBLE_VERSION",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2011.6.3.11.3.0",
+      "name": "OID_COMPATIBLE_VRCB",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Huawei\\System",
+      "file": "Huawei_System.php"
+    }
+  ],
+  "juniper": [
+    {
+      "oid": "1.3.6.1.4.1.2636.3.1.13.1.20.9.1.0.0",
+      "name": "OID_JNX_OPERATING_ENTRY_1MIN_LOAD_AVG",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.1.13.1.21.9.1.0.0",
+      "name": "OID_JNX_OPERATING_ENTRY_5MIN_LOAD_AVG",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.1.13.1.22.9.1.0.0",
+      "name": "OID_JNX_OPERATING_ENTRY_15MIN_LOAD_AVG",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.1.5.0",
+      "name": "OID_BOOT_TIME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.58.1.2.4.1.2.2.1.0.0",
+      "name": "OID_PSU1_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.58.1.2.4.1.2.2.2.0.0",
+      "name": "OID_PSU2_NAME",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.58.1.2.4.1.8.2.1.0.0",
+      "name": "OID_PSU1_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.58.1.2.4.1.8.2.2.0.0",
+      "name": "OID_PSU2_STATE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\Juniper",
+      "file": "Juniper.php"
+    }
+  ],
+  "mrv": [
+    {
+      "oid": "1.3.6.1.4.1.33.100.1.1.1.0",
+      "name": "OID_MRV_OS_IMAGE",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MRV\\System",
+      "file": "MRV_System.php"
+    },
+    {
+      "oid": "1.3.6.1.4.1.33.100.1.1.12.0",
+      "name": "OID_MRV_MODEL",
+      "source": "OSS_SNMP",
+      "class": "OSS_SNMP\\MIBS\\MRV\\System",
+      "file": "MRV_System.php"
+    }
+  ]
+}

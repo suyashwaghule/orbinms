@@ -3,7 +3,7 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v2';
+const CACHE_NAME = 'orbinms-v6';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
@@ -15,7 +15,11 @@ const STATIC_ASSETS = [
   '/assets/css/dashboard.css',
   '/assets/js/common.js',
   '/assets/js/auth.js',
-  '/assets/js/portal-selection.js'
+  '/assets/js/portal-selection.js',
+  '/assets/js/components/api-client.js',
+  '/assets/js/modules/routers.js',
+  '/assets/js/modules/category-devices.js',
+  '/assets/js/modules/workbench.js'
 ];
 
 self.addEventListener('install', (event) => {

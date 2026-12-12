@@ -460,7 +460,19 @@ class Collector:
             health_data['temperature'] = _guard_temperature(health_data['temperature'], device_id)
         _db_save_with_retry(Storage.save_health, app, device_id, health_data)
 
-        # Previous interface octets for throughput calculation
+        raw_ifs = cls._collect_and_save_interfaces(app, device_id, adapter, dev_info['community'])
+
+        return {
+            'success': True,
+            'status': new_status,
+            'message': f"Successfully polled switch: {len(raw_ifs)} ports synchronized",
+            'health': health_data,
+            'interfaces_count': len(raw_ifs)
+        }
+
+    @classmethod
+    def _collect_and_save_interfaces(cls, app, device_id: int, adapter: Any, community: str) -> List[Dict[str, Any]]:
+        """Shared IF-MIB interface sampler with 64-bit counter rollover math and DB persistence."""
         prev_samples = {}
         with app.app_context():
             try:
@@ -470,18 +482,17 @@ class Collector:
                         'in_bytes': st.in_octets or 0,
                         'out_bytes': st.out_octets or 0,
                         'timestamp': st.updated_at.timestamp() if st.updated_at else time.time(),
-                        'bits64': True  # Defect 257: prefer HC counter delta math
+                        'bits64': True
                     }
             except Exception:
                 pass
             finally:
                 db.session.remove()
 
-        raw_ifs = []
+        raw_ifs: List[Dict[str, Any]] = []
         if hasattr(adapter, 'get_interfaces'):
             try:
                 raw_ifs = adapter.get_interfaces(previous_samples=prev_samples)
-                # Defect 257 & Flaw 0204: apply rollover detection only if adapter has not already computed rates
                 for iface in raw_ifs:
                     if iface.get('rx_rate_mbps') is None or iface.get('tx_rate_mbps') is None:
                         prev = prev_samples.get(str(iface.get('if_index')))
@@ -494,23 +505,30 @@ class Collector:
                             iface['rx_rate_mbps'] = round(min(speed_cap, (delta_in * 8) / elapsed / 1e6), 2)
                             iface['tx_rate_mbps'] = round(min(speed_cap, (delta_out * 8) / elapsed / 1e6), 2)
             except Exception as e:
-                # Defect 280: redact community in error log
                 logger.error(
                     f"[Collector] #{device_id} interface SNMP query error "
-                    f"(community={_redact_community(dev_info['community'])}): {e}",
+                    f"(community={_redact_community(community)}): {e}",
                     exc_info=True
                 )
 
         if raw_ifs:
             _db_save_with_retry(Storage.save_switch_interfaces, app, device_id, raw_ifs)
+        return raw_ifs
 
-        return {
-            'success': True,
-            'status': new_status,
-            'message': f"Successfully polled switch: {len(raw_ifs)} ports synchronized",
-            'health': health_data,
-            'interfaces_count': len(raw_ifs)
-        }
+    @classmethod
+    def poll_device_interfaces(cls, app, device_id: int, snmp_client: Optional[SNMPClient] = None) -> List[Dict[str, Any]]:
+        """Scheduled interface & optics polling for all non-OLT categories (Switch, Router, Firewall, Wireless, Power, Server)."""
+        dev_info = cls.get_device_info(app, device_id)
+        if not dev_info or not dev_info['is_monitored']:
+            return []
+        with app.app_context():
+            device = db.session.get(NetworkDevice, device_id)
+            if not device or device.status == 'OFFLINE':
+                db.session.remove()
+                return []
+            adapter = get_vendor_adapter(device, snmp_client)
+            db.session.remove()
+        return cls._collect_and_save_interfaces(app, device_id, adapter, dev_info['community'])
 
     @classmethod
     def poll_pons(cls, app, device_id: int, snmp_client: Optional[SNMPClient] = None):

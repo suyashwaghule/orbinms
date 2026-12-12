@@ -15,14 +15,14 @@
     --border-color: #e2e8f0;
     --border-hover: #cbd5e1;
 
-    /* Color 2: Default Module Primary Accent (Electric Indigo) */
-    --primary: #4f46e5;
-    --primary-rgb: 79, 70, 229;
-    --primary-dark: #4338ca;
-    --primary-light: #eef2ff;
-    --primary-h: 243;
-    --primary-s: 75%;
-    --primary-l: 59%;
+    /* Color 2: OrbiNMS Brand Primary Accent (Orbital Violet from Logo) */
+    --primary: #8304f3;
+    --primary-rgb: 131, 4, 243;
+    --primary-dark: #6904ca;
+    --primary-light: #f3e8ff;
+    --primary-h: 272;
+    --primary-s: 97%;
+    --primary-l: 48%;
 
     /* Color 3: Controlled Semantic Status */
     --accent-success: #10b981;
@@ -78,76 +78,76 @@
     --border-color: #e2e8f0;
 }
 
-/* Dark Mode Variables - Height8 NMS Calibrated Navy Blue Architecture */
+/* Dark Mode Variables - OrbiNMS Orbital Violet Void Architecture */
 [data-theme="dark"] {
-    /* Tier 0: Stage/Canvas Deep Midnight Navy Space */
-    --bg-canvas: #090d15;
-    --bg-secondary: #090d15;
+    /* Tier 0: Stage/Canvas Deep Obsidian-Violet Void */
+    --bg-canvas: #080412;
+    --bg-secondary: #080412;
 
     /* Tier 1: Primary Surfaces, Main Cards & Table Containers */
-    --bg-surface: #111a2e;
-    --bg-primary: #111a2e;
+    --bg-surface: #100921;
+    --bg-primary: #100921;
 
     /* Tier 2: Mid Surfaces, Section Headers, Nested Panels, KPI Cards */
-    --bg-tertiary: #13203a;
+    --bg-tertiary: #170e2e;
 
     /* Tier 3: Elevated Surfaces, Modals, Dropdowns, Hovered Rows */
-    --bg-elevated: #182b4d;
+    --bg-elevated: #20153f;
 
     /* High-Contrast Technical Typography */
     --text-primary: #ffffff;
-    --text-secondary: #8e9db5;
-    --text-muted: #62748e;
+    --text-secondary: #c4b5d8;
+    --text-muted: #8876a6;
 
-    /* Precise Navy Hairline Borders */
-    --border-color: #1d2943;
-    --border-hover: #293a5e;
-    --border-focus: #2563eb;
+    /* Precise Violet-Slate Hairline Borders */
+    --border-color: #2b1e4d;
+    --border-hover: #432e78;
+    --border-focus: #8304f3;
 
     /* Form Controls */
-    --input-bg: #0b1120;
-    --input-border: #1d2943;
+    --input-bg: #0c0618;
+    --input-border: #2b1e4d;
     --input-color: #ffffff;
-    --input-placeholder: #62748e;
+    --input-placeholder: #8876a6;
 
     /* Dark Mode Glassmorphism & Elevation Shadows */
-    --glass-bg: rgba(17, 26, 46, 0.94);
-    --glass-border: #1d2943;
-    --shadow-sm: 0 1px 3px rgba(2, 6, 17, 0.45);
-    --shadow-md: 0 4px 16px rgba(2, 6, 17, 0.55);
-    --shadow-lg: 0 12px 32px rgba(2, 6, 17, 0.7);
-    --shadow-micro: 0 1px 2px rgba(2, 6, 17, 0.35);
+    --glass-bg: rgba(16, 9, 33, 0.94);
+    --glass-border: #2b1e4d;
+    --shadow-sm: 0 1px 3px rgba(4, 1, 12, 0.45);
+    --shadow-md: 0 4px 16px rgba(4, 1, 12, 0.55);
+    --shadow-lg: 0 12px 32px rgba(4, 1, 12, 0.7);
+    --shadow-micro: 0 1px 2px rgba(4, 1, 12, 0.35);
 }
 
 [data-theme="light"], :root:not([data-theme="dark"]) {
-    --bg-canvas: #f8fafc;
+    --bg-canvas: #faf8ff;
     --bg-surface: #ffffff;
     --bg-primary: #ffffff;
-    --bg-secondary: #f8fafc;
-    --bg-tertiary: #f1f5f9;
+    --bg-secondary: #faf8ff;
+    --bg-tertiary: #f3ecff;
     --bg-elevated: #ffffff;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #94a3b8;
-    --border-color: #e2e8f0;
-    --border-hover: #cbd5e1;
+    --text-primary: #140826;
+    --text-secondary: #4e3f69;
+    --text-muted: #8b7ca6;
+    --border-color: #e6dcf7;
+    --border-hover: #d1bdef;
     --input-bg: #ffffff;
-    --input-border: #e2e8f0;
-    --input-color: #0f172a;
-    --input-placeholder: #94a3b8;
+    --input-border: #e6dcf7;
+    --input-color: #140826;
+    --input-placeholder: #8b7ca6;
     --glass-bg: rgba(255, 255, 255, 0.95);
-    --glass-border: rgba(226, 232, 240, 0.8);
-    --shadow-micro: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --glass-border: rgba(230, 220, 247, 0.9);
+    --shadow-micro: 0 1px 2px rgba(105, 4, 202, 0.05);
 }
 
 /* ========================================
    Strict 2-3 Color Per-Portal Themes
    ======================================== */
 [data-portal="admin"] {
-    --primary: #4f46e5;
-    --primary-rgb: 79, 70, 229;
-    --primary-dark: #4338ca;
-    --primary-light: #eef2ff;
+    --primary: #8304f3;
+    --primary-rgb: 131, 4, 243;
+    --primary-dark: #6904ca;
+    --primary-light: #f3e8ff;
     --accent-status: #d97706;
     --status-rgb: 217, 119, 6;
 }
@@ -197,10 +197,10 @@
 }
 
 [data-portal="network"] {
-    --primary: #059669;
-    --primary-rgb: 5, 150, 105;
-    --primary-dark: #047857;
-    --primary-light: #ecfdf5;
+    --primary: #8304f3;
+    --primary-rgb: 131, 4, 243;
+    --primary-dark: #6904ca;
+    --primary-light: #f3e8ff;
     --accent-status: #ef4444;
     --status-rgb: 239, 68, 68;
 }
@@ -1234,14 +1234,14 @@ a:hover {
 }
 
 .portal-grid-item.portal-grid-item-active {
-    border: 1.5px solid #fc012e !important;
-    background: rgba(252, 1, 46, 0.04) !important;
-    box-shadow: 0 0 0 1px rgba(252, 1, 46, 0.2);
+    border: 1.5px solid #8304f3 !important;
+    background: rgba(131, 4, 243, 0.07) !important;
+    box-shadow: 0 0 0 1px rgba(131, 4, 243, 0.24);
 }
 
 [data-theme="dark"] .portal-grid-item.portal-grid-item-active {
-    background: rgba(252, 1, 46, 0.12) !important;
-    border-color: #fc012e !important;
+    background: rgba(131, 4, 243, 0.16) !important;
+    border-color: #8304f3 !important;
 }
 
 .quick-fab-container {
@@ -1269,7 +1269,7 @@ a:hover {
 .quick-fab-container.is-dragging .quick-fab-trigger {
     cursor: grabbing !important;
     transform: scale(1.08) !important;
-    box-shadow: 0 10px 28px rgba(0, 8, 51, 0.45), 0 0 22px rgba(252, 1, 46, 0.65) !important;
+    box-shadow: 0 10px 28px rgba(20, 8, 46, 0.45), 0 0 22px rgba(131, 4, 243, 0.65) !important;
     transition: none !important;
 }
 
@@ -1278,8 +1278,8 @@ a:hover {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    border: 1.5px solid rgba(252, 1, 46, 0.45);
+    background: linear-gradient(135deg, #6904ca 0%, #8304f3 100%);
+    border: 1.5px solid rgba(168, 85, 247, 0.6);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -1289,7 +1289,7 @@ a:hover {
     outline: none;
     padding: 0;
     pointer-events: auto !important;
-    box-shadow: 0 4px 16px rgba(0, 8, 51, 0.28), 0 0 12px rgba(252, 1, 46, 0.22);
+    box-shadow: 0 4px 16px rgba(20, 8, 46, 0.28), 0 0 14px rgba(131, 4, 243, 0.35);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
                 border-color 0.25s ease,
@@ -1297,9 +1297,9 @@ a:hover {
 }
 
 [data-theme="dark"] .quick-fab-trigger {
-    background: linear-gradient(135deg, #13203a 0%, #090d15 100%);
-    border-color: rgba(252, 1, 46, 0.55);
-    box-shadow: 0 4px 18px rgba(2, 6, 17, 0.6), 0 0 14px rgba(252, 1, 46, 0.3);
+    background: linear-gradient(135deg, #2b1259 0%, #14082e 100%);
+    border-color: rgba(131, 4, 243, 0.65);
+    box-shadow: 0 4px 18px rgba(4, 1, 12, 0.6), 0 0 16px rgba(131, 4, 243, 0.4);
 }
 
 .quick-fab-trigger-icon {
@@ -1309,37 +1309,37 @@ a:hover {
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
 }
 
-/* Crimson pulse notification indicator dot on trigger button */
+/* Orbital Violet pulse notification indicator dot on trigger button */
 .quick-fab-unread-dot {
     position: absolute;
     top: 2px;
     right: 2px;
     width: 11px;
     height: 11px;
-    background-color: #fc012e;
+    background-color: #a855f7;
     border: 2px solid #ffffff;
     border-radius: 50%;
     pointer-events: none;
-    box-shadow: 0 0 8px rgba(252, 1, 46, 0.8);
+    box-shadow: 0 0 8px rgba(131, 4, 243, 0.85);
     animation: quickFabDotPulse 2s infinite;
 }
 
 [data-theme="dark"] .quick-fab-unread-dot {
-    border-color: #0f172a;
+    border-color: #100921;
 }
 
 @keyframes quickFabDotPulse {
     0% {
         transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(252, 1, 46, 0.7);
+        box-shadow: 0 0 0 0 rgba(131, 4, 243, 0.7);
     }
     70% {
         transform: scale(1.1);
-        box-shadow: 0 0 0 6px rgba(252, 1, 46, 0);
+        box-shadow: 0 0 0 6px rgba(131, 4, 243, 0);
     }
     100% {
         transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(252, 1, 46, 0);
+        box-shadow: 0 0 0 0 rgba(131, 4, 243, 0);
     }
 }
 
@@ -1350,8 +1350,8 @@ a:hover {
 .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-trigger,
 .quick-fab-trigger:focus-visible {
     transform: scale(1.06);
-    border-color: #fc012e;
-    box-shadow: 0 6px 22px rgba(0, 8, 51, 0.35), 0 0 20px rgba(252, 1, 46, 0.55);
+    border-color: #8304f3;
+    box-shadow: 0 6px 22px rgba(20, 8, 46, 0.35), 0 0 22px rgba(131, 4, 243, 0.65);
 }
 
 .quick-fab-container:hover:not(.is-dragging) .quick-fab-trigger-icon,
@@ -1359,7 +1359,7 @@ a:hover {
 .quick-fab-container.is-open:not(.is-dragging) .quick-fab-trigger-icon,
 .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-trigger-icon {
     transform: rotate(90deg);
-    color: #ff2b52;
+    color: #e9d5ff;
 }
 
 /* Expandable Speed-Dial Menu (Hidden by default, reveals on top/above button) */
@@ -1522,10 +1522,10 @@ a:hover {
 
 [data-theme="dark"] .quick-fab-item-switch:hover,
 [data-theme="dark"] .quick-fab-item-switch:focus-visible {
-    background: #182b4d;
+    background: #20153f;
     color: #ffffff;
-    border-color: #fc012e;
-    box-shadow: 0 6px 20px rgba(2, 6, 17, 0.6);
+    border-color: #8304f3;
+    box-shadow: 0 6px 20px rgba(4, 1, 12, 0.6);
 }
 
 /* Logout Button Hover */
@@ -1683,4 +1683,92 @@ a:hover {
     .quick-fab-container.tray-open .quick-fab-tray-card {
         transform: translateY(0) scale(1);
     }
+}
+
+/* ========================================
+   OrbiNMS Orbital Violet Unified Theme Overrides
+   ======================================== */
+:root {
+    --bs-primary: #8304f3;
+    --bs-primary-rgb: 131, 4, 243;
+    --bs-link-color: #8304f3;
+    --bs-link-hover-color: #6904ca;
+    --bs-focus-ring-color: rgba(131, 4, 243, 0.25);
+}
+
+.btn-primary {
+    --bs-btn-bg: #8304f3;
+    --bs-btn-border-color: #8304f3;
+    --bs-btn-hover-bg: #6904ca;
+    --bs-btn-hover-border-color: #6904ca;
+    --bs-btn-active-bg: #5803ab;
+    --bs-btn-active-border-color: #5803ab;
+    background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
+    border-color: #8304f3 !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background: linear-gradient(135deg, #9322f8 0%, #7605e0 100%) !important;
+    border-color: #6904ca !important;
+    box-shadow: 0 4px 14px rgba(131, 4, 243, 0.35);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #8304f3;
+    --bs-btn-border-color: #8304f3;
+    --bs-btn-hover-bg: #8304f3;
+    --bs-btn-hover-border-color: #8304f3;
+    --bs-btn-hover-color: #ffffff;
+}
+
+.form-check-input:checked {
+    background-color: #8304f3;
+    border-color: #8304f3;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: rgba(131, 4, 243, 0.65);
+    box-shadow: 0 0 0 0.2rem rgba(131, 4, 243, 0.18);
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-item.active > .nav-link {
+    background: linear-gradient(90deg, rgba(131, 4, 243, 0.16) 0%, rgba(131, 4, 243, 0.04) 100%) !important;
+    color: #8304f3 !important;
+    border-left: 3px solid #8304f3 !important;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .sidebar .nav-link.active,
+[data-theme="dark"] .sidebar .nav-item.active > .nav-link {
+    background: linear-gradient(90deg, rgba(131, 4, 243, 0.28) 0%, rgba(131, 4, 243, 0.06) 100%) !important;
+    color: #e9d5ff !important;
+    border-left-color: #a855f7 !important;
+}
+
+body.bg-dark {
+    background-color: #080412 !important;
+}
+
+body.bg-dark .sidebar,
+body.bg-dark .header,
+body.bg-dark .modal-content.bg-dark {
+    background-color: #100921 !important;
+    border-color: rgba(168, 85, 247, 0.22) !important;
+}
+
+body.bg-dark .noc-kpi-card,
+body.bg-dark .noc-filter-bar,
+body.bg-dark .router-card,
+body.bg-dark .cat-card,
+body.bg-dark .table-dark-noc {
+    background-color: rgba(18, 10, 38, 0.86) !important;
+    border-color: rgba(168, 85, 247, 0.22) !important;
+}
+
+.sidebar-logo img,
+.sidebar-logo-img {
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(131, 4, 243, 0.35);
 }

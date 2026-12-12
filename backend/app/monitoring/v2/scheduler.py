@@ -343,8 +343,12 @@ class Scheduler:
                         last_runs[(d_id, 'health')] = now
                         self.dispatch(app, d_id, 'health', Collector.poll_health)
 
-                    # Non-OLTs only get availability & health/interfaces
+                    # 2b. Interfaces for all non-OLT SNMP categories (Switch, Router, Firewall, Wireless, Power, Server)
                     if not is_olt:
+                        if_int = max(60, dev.telemetry_interval or 60)
+                        if now - last_runs.get((d_id, 'interfaces'), 0) >= if_int:
+                            last_runs[(d_id, 'interfaces')] = now
+                            self.dispatch(app, d_id, 'interfaces', Collector.poll_device_interfaces)
                         continue
 
                     # 3. ONU Status (NORMAL priority, 60s)

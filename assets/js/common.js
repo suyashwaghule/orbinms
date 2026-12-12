@@ -93,10 +93,15 @@ var ORBINMS_NETWORK_NAV = window.ORBINMS_NETWORK_NAV = [
             { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC Dashboard' },
             { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT Management' },
             { href: 'switches.html', icon: 'bi-hdd-stack', label: 'Switches' },
+            { href: 'routers.html', icon: 'bi-signpost-split', label: 'Routers' },
+            { href: 'firewalls.html', icon: 'bi-shield-check', label: 'Firewalls & VPN' },
+            { href: 'wireless.html', icon: 'bi-wifi', label: 'Wireless & PtP' },
+            { href: 'power-ups.html', icon: 'bi-lightning-charge', label: 'Power & UPS' },
             { href: 'mikrotik-ccr.html', icon: 'bi-router', label: 'MikroTik CCR' },
             { href: 'servers.html', icon: 'bi-server', label: 'Servers' },
             { href: 'leased-lines.html', icon: 'bi-broadcast-pin', label: 'Leased Lines' },
             { href: 'ip-management.html', icon: 'bi-diagram-3', label: 'IPAM & Subnets' },
+            { href: 'auto-discovery.html', icon: 'bi-radar', label: 'Auto Discovery' },
             { href: 'gis-map.html', icon: 'bi-geo-alt', label: 'GIS & Fiber Map' },
             { href: 'downtime.html', icon: 'bi-exclamation-triangle', label: 'Downtime & Logs' },
             { href: 'alerts.html', icon: 'bi-bell', label: 'Active Alerts' }
@@ -728,8 +733,12 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
         // OrbiNMS module shortcuts
         const portals = [
             { key: 'dashboard.html', label: 'NOC Home', name: 'NOC Command', icon: 'bi-speedometer2', color: '#8b5cf6', url: '/portals/network/dashboard.html' },
-            { key: 'olt-details.html', label: 'OLTs', name: 'OLT Fleet', icon: 'bi-hdd-network', color: '#fc012e', url: '/portals/network/olt-details.html' },
+            { key: 'olt-details.html', label: 'OLTs', name: 'OLT Fleet', icon: 'bi-hdd-network', color: '#8304f3', url: '/portals/network/olt-details.html' },
             { key: 'switches.html', label: 'Switches', name: 'Switches', icon: 'bi-hdd-stack', color: '#3b82f6', url: '/portals/network/switches.html' },
+            { key: 'routers.html', label: 'Routers', name: 'Routers', icon: 'bi-signpost-split', color: '#8b5cf6', url: '/portals/network/routers.html' },
+            { key: 'firewalls.html', label: 'Firewalls', name: 'Firewalls & VPN', icon: 'bi-shield-check', color: '#ec4899', url: '/portals/network/firewalls.html' },
+            { key: 'wireless.html', label: 'Wireless', name: 'Wireless & PtP', icon: 'bi-wifi', color: '#06b6d4', url: '/portals/network/wireless.html' },
+            { key: 'power-ups.html', label: 'Power/UPS', name: 'Power & UPS', icon: 'bi-lightning-charge', color: '#eab308', url: '/portals/network/power-ups.html' },
             { key: 'mikrotik-ccr.html', label: 'MikroTik', name: 'MikroTik CCR', icon: 'bi-router', color: '#10b981', url: '/portals/network/mikrotik-ccr.html' },
             { key: 'servers.html', label: 'Servers', name: 'Servers', icon: 'bi-server', color: '#f59e0b', url: '/portals/network/servers.html' },
             { key: 'leased-lines.html', label: 'Leased Lines', name: 'Leased Lines', icon: 'bi-broadcast-pin', color: '#f97316', url: '/portals/network/leased-lines.html' },
@@ -1252,7 +1261,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             .quick-fab-container.is-dragging .quick-fab-trigger {
                 cursor: grabbing !important;
                 transform: scale(1.08) !important;
-                box-shadow: 0 10px 28px rgba(0, 8, 51, 0.45), 0 0 22px rgba(252, 1, 46, 0.65) !important;
+                box-shadow: 0 10px 28px rgba(20, 8, 46, 0.45), 0 0 22px rgba(131, 4, 243, 0.65) !important;
                 transition: none !important;
             }
 
@@ -1262,7 +1271,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 height: 48px;
                 border-radius: 50%;
                 background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-                border: 1.5px solid rgba(252, 1, 46, 0.45);
+                border: 1.5px solid rgba(131, 4, 243, 0.45);
                 color: #ffffff;
                 display: flex;
                 align-items: center;
@@ -1272,7 +1281,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 outline: none;
                 padding: 0;
                 pointer-events: auto !important;
-                box-shadow: 0 4px 16px rgba(0, 8, 51, 0.28), 0 0 12px rgba(252, 1, 46, 0.22);
+                box-shadow: 0 4px 16px rgba(20, 8, 46, 0.28), 0 0 12px rgba(131, 4, 243, 0.22);
                 transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
                             box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
                             border-color 0.25s ease,
@@ -1281,8 +1290,8 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
 
             [data-theme="dark"] .quick-fab-trigger {
                 background: linear-gradient(135deg, #13203a 0%, #090d15 100%);
-                border-color: rgba(252, 1, 46, 0.55);
-                box-shadow: 0 4px 18px rgba(2, 6, 17, 0.6), 0 0 14px rgba(252, 1, 46, 0.3);
+                border-color: rgba(131, 4, 243, 0.55);
+                box-shadow: 0 4px 18px rgba(2, 6, 17, 0.6), 0 0 14px rgba(131, 4, 243, 0.3);
             }
 
             .quick-fab-trigger-icon {
@@ -1299,11 +1308,11 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 right: 2px;
                 width: 11px;
                 height: 11px;
-                background-color: #fc012e;
+                background-color: #8304f3;
                 border: 2px solid #ffffff;
                 border-radius: 50%;
                 pointer-events: none;
-                box-shadow: 0 0 8px rgba(252, 1, 46, 0.8);
+                box-shadow: 0 0 8px rgba(131, 4, 243, 0.8);
                 animation: quickFabDotPulse 2s infinite;
             }
 
@@ -1314,15 +1323,15 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             @keyframes quickFabDotPulse {
                 0% {
                     transform: scale(0.95);
-                    box-shadow: 0 0 0 0 rgba(252, 1, 46, 0.7);
+                    box-shadow: 0 0 0 0 rgba(131, 4, 243, 0.7);
                 }
                 70% {
                     transform: scale(1.1);
-                    box-shadow: 0 0 0 6px rgba(252, 1, 46, 0);
+                    box-shadow: 0 0 0 6px rgba(131, 4, 243, 0);
                 }
                 100% {
                     transform: scale(0.95);
-                    box-shadow: 0 0 0 0 rgba(252, 1, 46, 0);
+                    box-shadow: 0 0 0 0 rgba(131, 4, 243, 0);
                 }
             }
 
@@ -1333,8 +1342,8 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-trigger,
             .quick-fab-trigger:focus-visible {
                 transform: scale(1.06);
-                border-color: #fc012e;
-                box-shadow: 0 6px 22px rgba(0, 8, 51, 0.35), 0 0 20px rgba(252, 1, 46, 0.55);
+                border-color: #8304f3;
+                box-shadow: 0 6px 22px rgba(20, 8, 46, 0.35), 0 0 20px rgba(131, 4, 243, 0.55);
             }
 
             .quick-fab-container:hover:not(.is-dragging) .quick-fab-trigger-icon,
@@ -1342,7 +1351,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             .quick-fab-container.is-open:not(.is-dragging) .quick-fab-trigger-icon,
             .quick-fab-container.tray-open:not(.is-dragging) .quick-fab-trigger-icon {
                 transform: rotate(90deg);
-                color: #ff2b52;
+                color: #c084fc;
             }
 
             /* Expandable Speed-Dial Menu (Hidden by default, reveals on top/above button) */
@@ -1494,7 +1503,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             .quick-fab-item-switch:focus-visible {
                 background: #0f172a;
                 color: #ffffff;
-                border-color: rgba(252, 1, 46, 0.6);
+                border-color: rgba(131, 4, 243, 0.6);
                 transform: translateX(-4px);
                 box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
             }
@@ -1507,7 +1516,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             [data-theme="dark"] .quick-fab-item-switch:focus-visible {
                 background: #182b4d;
                 color: #ffffff;
-                border-color: #fc012e;
+                border-color: #8304f3;
                 box-shadow: 0 6px 20px rgba(2, 6, 17, 0.6);
             }
 
@@ -1548,7 +1557,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 background: rgba(255, 255, 255, 0.98);
                 border: 1px solid rgba(226, 232, 240, 0.9);
                 border-radius: 16px;
-                box-shadow: 0 16px 48px rgba(0, 8, 51, 0.22), 0 2px 8px rgba(0, 0, 0, 0.06);
+                box-shadow: 0 16px 48px rgba(20, 8, 46, 0.22), 0 2px 8px rgba(0, 0, 0, 0.06);
                 backdrop-filter: blur(20px);
                 -webkit-backdrop-filter: blur(20px);
                 display: flex;
@@ -1568,7 +1577,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
             [data-theme="dark"] .quick-fab-tray-card {
                 background: rgba(15, 23, 42, 0.97);
                 border-color: #1e293b;
-                box-shadow: 0 16px 48px rgba(2, 6, 17, 0.7), 0 0 24px rgba(252, 1, 46, 0.15);
+                box-shadow: 0 16px 48px rgba(2, 6, 17, 0.7), 0 0 24px rgba(131, 4, 243, 0.15);
                 color: #f8fafc;
             }
 
@@ -1739,7 +1748,7 @@ var ReportExporter = window.ReportExporter = window.ReportExporter || {
                     <title>${title} - Joitex Fiber IVM</title>
                     <style>
                         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; color: #0f172a; margin: 0; }
-                        .header-bar { border-left: 4px solid #fc012e; padding-left: 12px; margin-bottom: 18px; }
+                        .header-bar { border-left: 4px solid #8304f3; padding-left: 12px; margin-bottom: 18px; }
                         h2 { margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: -0.01em; color: #0f172a; }
                         p.subtitle { color: #64748b; font-size: 11px; margin: 4px 0 0 0; }
                         table { width: 100%; border-collapse: collapse; margin-top: 12px; }

@@ -2,6 +2,7 @@
 <html lang="en" data-theme="light">
 
 <head>
+  <meta name="theme-color" content="#8304f3">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Operations Hub &bull; Joitex Fiber IVM</title>
@@ -46,9 +47,9 @@
     }
 
     :root {
-      --brand-crimson: #fc012e;
-      --brand-crimson-glow: rgba(252, 1, 46, 0.45);
-      --brand-navy: #000833;
+      --brand-crimson: #8304f3;
+      --brand-crimson-glow: rgba(131, 4, 243, 0.45);
+      --brand-navy: #14082e;
       --hub-size: 580px;
       --center-size: 184px;
       --node-size: 86px;
@@ -63,11 +64,11 @@
       --topbar-bg: rgba(255, 255, 255, 0.65);
       --card-bg: rgba(255, 255, 255, 0.78);
       --card-border: rgba(255, 255, 255, 0.9);
-      --card-shadow: 0 16px 36px -6px rgba(0, 8, 51, 0.08), 0 0 20px rgba(255, 255, 255, 0.7);
+      --card-shadow: 0 16px 36px -6px rgba(20, 8, 46, 0.08), 0 0 20px rgba(255, 255, 255, 0.7);
     }
 
     .dark, [data-theme="dark"] {
-      --text-primary: #f8fafc;
+      --text-primary: #faf8ff;
       --text-secondary: #cbd5e1;
       --text-muted: #64748b;
       --glass-bg: rgba(15, 23, 42, 0.84);
@@ -77,7 +78,7 @@
       --topbar-bg: rgba(2, 6, 23, 0.75);
       --card-bg: rgba(15, 23, 42, 0.82);
       --card-border: rgba(255, 255, 255, 0.12);
-      --card-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 25px rgba(252, 1, 46, 0.15);
+      --card-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 25px rgba(131, 4, 243, 0.15);
     }
 
     html, body {
@@ -87,11 +88,11 @@
       font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background: #f8fafc;
+      background: #faf8ff;
     }
 
     .dark html, .dark body, [data-theme="dark"] body {
-      background: #020617;
+      background: #080412;
     }
 
     /* ── Fullscreen Page Shell ── */
@@ -137,8 +138,8 @@
       align-items: center;
       justify-content: center;
       padding: 4px;
-      border: 1.5px solid rgba(252, 1, 46, 0.4);
-      box-shadow: 0 0 14px rgba(252, 1, 46, 0.2);
+      border: 1.5px solid rgba(131, 4, 243, 0.4);
+      box-shadow: 0 0 14px rgba(131, 4, 243, 0.2);
       flex-shrink: 0;
     }
 
@@ -351,7 +352,7 @@
       background: var(--brand-crimson);
       border-radius: 2px;
       margin-bottom: 24px;
-      box-shadow: 0 0 10px rgba(252, 1, 46, 0.4);
+      box-shadow: 0 0 10px rgba(131, 4, 243, 0.4);
     }
 
     .hero-sub {
@@ -408,7 +409,7 @@
       -webkit-backdrop-filter: blur(34px);
       border: 2.5px solid var(--glass-border);
       box-shadow:
-        0 18px 48px -8px rgba(0, 8, 51, 0.12),
+        0 18px 48px -8px rgba(20, 8, 46, 0.12),
         0 0 0 12px rgba(255, 255, 255, 0.35),
         0 0 0 24px rgba(255, 255, 255, 0.12),
         inset 0 1px 2px rgba(255, 255, 255, 0.95);
@@ -525,7 +526,7 @@
       width: calc(var(--node-size) + 48px);
       height: calc(var(--node-size) + 48px);
       border-radius: 50%;
-      background: radial-gradient(circle, var(--node-glow, rgba(252, 1, 46, 0.45)) 0%, rgba(255, 255, 255, 0) 70%);
+      background: radial-gradient(circle, var(--node-glow, rgba(131, 4, 243, 0.45)) 0%, rgba(255, 255, 255, 0) 70%);
       opacity: 0.6;
       filter: blur(14px);
       pointer-events: none;
@@ -551,7 +552,7 @@
       -webkit-backdrop-filter: blur(26px);
       border: 2.5px solid var(--glass-border);
       box-shadow:
-        0 8px 24px rgba(0, 8, 51, 0.09),
+        0 8px 24px rgba(20, 8, 46, 0.09),
         inset 0 1px 2px rgba(255, 255, 255, 0.95),
         0 0 0 1px rgba(255, 255, 255, 0.6);
       position: relative;
@@ -569,7 +570,7 @@
       border-color: var(--node-color, var(--brand-crimson));
       box-shadow:
         0 12px 32px -4px rgba(0, 0, 0, 0.16),
-        0 0 24px var(--node-color, rgba(252, 1, 46, 0.5)),
+        0 0 24px var(--node-color, rgba(131, 4, 243, 0.5)),
         inset 0 1px 2px rgba(255, 255, 255, 0.95);
     }
 
@@ -695,7 +696,7 @@
       background: var(--brand-crimson);
       border-radius: 2px;
       margin-top: 4px;
-      box-shadow: 0 0 8px rgba(252, 1, 46, 0.4);
+      box-shadow: 0 0 8px rgba(131, 4, 243, 0.4);
     }
 
     /* ── Bottom Optical Fiber Wave Highway Layer ── */
@@ -998,13 +999,13 @@
             <line x1="85" y1="50" x2="128" y2="38" stroke="currentColor" stroke-width="0.8" opacity="0.28" stroke-dasharray="3 3" />
             <line x1="85" y1="50" x2="112" y2="86" stroke="currentColor" stroke-width="0.8" opacity="0.28" stroke-dasharray="3 3" />
             <line x1="85" y1="50" x2="48" y2="82" stroke="currentColor" stroke-width="0.8" opacity="0.28" stroke-dasharray="3 3" />
-            <circle cx="32" cy="36" r="2.5" fill="#fc012e" opacity="0.45" />
-            <circle cx="128" cy="38" r="2.5" fill="#fc012e" opacity="0.45" />
-            <circle cx="112" cy="86" r="2.5" fill="#fc012e" opacity="0.45" />
-            <circle cx="48" cy="82" r="2.5" fill="#fc012e" opacity="0.45" />
-            <circle cx="85" cy="50" r="14" fill="none" stroke="#fc012e" class="beacon-wave-1" />
-            <circle cx="85" cy="50" r="8" fill="none" stroke="#fc012e" class="beacon-wave-2" />
-            <circle cx="85" cy="50" r="3.5" fill="#fc012e" />
+            <circle cx="32" cy="36" r="2.5" fill="#8304f3" opacity="0.45" />
+            <circle cx="128" cy="38" r="2.5" fill="#8304f3" opacity="0.45" />
+            <circle cx="112" cy="86" r="2.5" fill="#8304f3" opacity="0.45" />
+            <circle cx="48" cy="82" r="2.5" fill="#8304f3" opacity="0.45" />
+            <circle cx="85" cy="50" r="14" fill="none" stroke="#8304f3" class="beacon-wave-1" />
+            <circle cx="85" cy="50" r="8" fill="none" stroke="#8304f3" class="beacon-wave-2" />
+            <circle cx="85" cy="50" r="3.5" fill="#8304f3" />
           </svg>
 
           <div class="pune-content">
@@ -1032,9 +1033,9 @@
             <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95" />
           </linearGradient>
           <linearGradient id="laserGradRed" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#fc012e" stop-opacity="0.9" />
+            <stop offset="0%" stop-color="#8304f3" stop-opacity="0.9" />
             <stop offset="50%" stop-color="#ff4d6d" stop-opacity="1" />
-            <stop offset="100%" stop-color="#fc012e" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#8304f3" stop-opacity="0.85" />
           </linearGradient>
           <filter id="laserGlow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="6" result="blur" />

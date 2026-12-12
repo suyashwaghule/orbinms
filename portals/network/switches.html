@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Network Switches - OrbiNMS</title>
@@ -653,6 +654,16 @@
                                         <option value="v1">SNMPv1</option>
                                     </select>
                                 </div>
+                                <div class="col-6 mt-2">
+                                    <label class="form-label small text-muted mb-1">SNMP RW Community (Write)</label>
+                                    <input type="password" class="form-control form-control-sm" id="swSnmpRwCommunity" placeholder="Leave blank to keep existing">
+                                </div>
+                                <div class="col-6 mt-2 d-flex align-items-end">
+                                    <div class="form-check form-switch mb-1">
+                                        <input class="form-check-input" type="checkbox" id="swWritePrivilege">
+                                        <label class="form-check-label small fw-semibold" for="swWritePrivilege">Enable RW Operations (SET)</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -758,6 +769,16 @@
                                 <i class="bi bi-cpu me-1"></i>Hardware Health & Specs
                             </button>
                         </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold" id="tab-vlans" data-bs-toggle="tab" data-bs-target="#pane-vlans" type="button" role="tab" onclick="loadSwitchVlans()">
+                                <i class="bi bi-layers me-1"></i>VLANs
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-semibold" id="tab-poe" data-bs-toggle="tab" data-bs-target="#pane-poe" type="button" role="tab" onclick="loadSwitchPoe()">
+                                <i class="bi bi-lightning-charge me-1"></i>PoE Budget
+                            </button>
+                        </li>
                     </ul>
                 </div>
 
@@ -845,11 +866,12 @@
                                             <th style="min-width: 110px;">Errors</th>
                                             <th style="min-width: 140px;">Rate (Rx/Tx)</th>
                                             <th style="min-width: 130px;" class="text-end">Volume</th>
+                                            <th style="min-width: 110px;" class="text-end">RW Ops</th>
                                         </tr>
                                     </thead>
                                     <tbody id="modalPortsTableBody">
                                         <tr>
-                                            <td colspan="9" class="text-center p-4 text-muted">
+                                            <td colspan="10" class="text-center p-4 text-muted">
                                                 <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading interface telemetry...
                                             </td>
                                         </tr>
@@ -987,6 +1009,37 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: VLANS (Q-BRIDGE-MIB / CISCO-VTP-MIB) -->
+                        <div class="tab-pane fade" id="pane-vlans" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-light text-dark border" id="switchVlanCountBadge">0 VLANs</span>
+                                <button class="btn btn-sm btn-outline-primary" onclick="loadSwitchVlans()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh VLANs</button>
+                            </div>
+                            <div class="table-responsive bg-white rounded border shadow-sm" style="max-height: 420px;">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light sticky-top"><tr><th>VLAN ID</th><th>Name</th><th>Source MIB</th></tr></thead>
+                                    <tbody id="switchVlansTableBody"><tr><td colspan="3" class="text-center p-4 text-muted">Click VLANs tab to load configured VLANs.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TAB 5: POE BUDGET & PORT CONTROLS (POWER-ETHERNET-MIB) -->
+                        <div class="tab-pane fade" id="pane-poe" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-primary-subtle text-primary border" id="switchPoeBudgetBadge">Budget: -- W</span>
+                                    <span class="badge bg-success-subtle text-success border" id="switchPoeActiveBadge">Delivering: 0 ports</span>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary" onclick="loadSwitchPoe()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh PoE</button>
+                            </div>
+                            <div class="table-responsive bg-white rounded border shadow-sm" style="max-height: 420px;">
+                                <table class="table table-hover align-middle mb-0 small">
+                                    <thead class="table-light sticky-top"><tr><th>PSE Port Key</th><th>Admin State</th><th>Detection Status</th><th class="text-end">RW Control</th></tr></thead>
+                                    <tbody id="switchPoeTableBody"><tr><td colspan="4" class="text-center p-4 text-muted">Click PoE Budget tab to query POWER-ETHERNET-MIB.</td></tr></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -1523,6 +1576,8 @@
             document.getElementById('swSnmpCommunity').value = 'public';
             document.getElementById('swSnmpPort').value = '161';
             document.getElementById('swSnmpVersion').value = 'v2c';
+            if (document.getElementById('swSnmpRwCommunity')) document.getElementById('swSnmpRwCommunity').value = '';
+            if (document.getElementById('swWritePrivilege')) document.getElementById('swWritePrivilege').checked = false;
             document.getElementById('swLocation').value = '';
             document.getElementById('swDesc').value = '';
 
@@ -1552,6 +1607,8 @@
                     document.getElementById('swSnmpCommunity').value = s.snmp_community || 'public';
                     document.getElementById('swSnmpPort').value = s.snmp_port || 161;
                     document.getElementById('swSnmpVersion').value = s.snmp_version || 'v2c';
+                    if (document.getElementById('swSnmpRwCommunity')) document.getElementById('swSnmpRwCommunity').value = '';
+                    if (document.getElementById('swWritePrivilege')) document.getElementById('swWritePrivilege').checked = Boolean(s.write_privilege_enabled);
                     document.getElementById('swLocation').value = s.location || '';
                     document.getElementById('swDesc').value = s.description || '';
 
@@ -1604,6 +1661,18 @@
                 });
                 const data = await res.json();
                 if (res.ok) {
+                    const savedId = id || data.id;
+                    const rwEnabled = Boolean(document.getElementById('swWritePrivilege')?.checked);
+                    const rwComm = (document.getElementById('swSnmpRwCommunity')?.value || '').trim();
+                    if (savedId && (rwEnabled || rwComm || (existingSwitch && existingSwitch.write_privilege_enabled !== rwEnabled))) {
+                        const rwBody = { device_category: 'switch', write_privilege_enabled: rwEnabled };
+                        if (rwComm) rwBody.snmp_rw_community = rwComm;
+                        await fetch(`/api/network/devices/${savedId}/rw-credentials`, {
+                            method: 'PUT',
+                            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                            body: JSON.stringify(rwBody)
+                        }).catch(() => {});
+                    }
                     Toast.success(id ? 'Switch updated' : 'Switch added successfully');
                     bootstrap.Modal.getInstance(document.getElementById('switchModal'))?.hide();
                     await loadSwitches();
@@ -2152,8 +2221,129 @@
                     </td>
                     <td>${throughputHtml}</td>
                     <td>${volumeHtml}</td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-xs ${isAdminDown ? 'btn-outline-success' : 'btn-outline-danger'}" onclick="toggleSwitchPortAdmin(${p.if_index}, '${isAdminDown ? 'up' : 'down'}')" title="${isAdminDown ? 'Enable Port (no shut)' : 'Disable Port (shut)'}">
+                            <i class="bi ${isAdminDown ? 'bi-play-fill' : 'bi-pause-fill'}"></i>
+                        </button>
+                        <button class="btn btn-xs btn-outline-secondary ms-1" onclick="editSwitchPortAlias(${p.if_index}, '${escapeHtml(p.alias || '')}')" title="Edit Port Description (ifAlias)">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </td>
                 </tr>`;
             }).join('');
+        }
+
+        async function loadSwitchVlans() {
+            if (!activeSwitchForModal) return;
+            const tbody = document.getElementById('switchVlansTableBody');
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4 text-muted">Querying Q-BRIDGE-MIB...</td></tr>';
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/vlans`, { headers: getAuthHeaders() });
+                const data = await res.json();
+                const vlans = data.vlans || [];
+                document.getElementById('switchVlanCountBadge').textContent = `${vlans.length} VLANs`;
+                tbody.innerHTML = vlans.map(v => `
+                    <tr>
+                        <td><span class="badge bg-primary-subtle text-primary font-monospace">VLAN ${v.vlan_id}</span></td>
+                        <td class="fw-semibold">${escapeHtml(v.name)}</td>
+                        <td><code class="small">${escapeHtml(v.source || 'Q-BRIDGE-MIB')}</code></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="3" class="text-center p-4 text-muted">No VLANs returned by switch SNMP agent.</td></tr>';
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center p-4 text-danger">Failed to load VLANs.</td></tr>';
+            }
+        }
+
+        async function loadSwitchPoe() {
+            if (!activeSwitchForModal) return;
+            const tbody = document.getElementById('switchPoeTableBody');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4 text-muted">Querying POWER-ETHERNET-MIB...</td></tr>';
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/poe`, { headers: getAuthHeaders() });
+                const data = await res.json();
+                const sum = data.summary || {};
+                const ports = data.ports || [];
+                document.getElementById('switchPoeBudgetBadge').textContent = `Budget: ${sum.consumed_watts || 0} / ${sum.total_watts || 0} W`;
+                document.getElementById('switchPoeActiveBadge').textContent = `Delivering: ${sum.delivering_ports || 0} ports`;
+                tbody.innerHTML = ports.map(p => `
+                    <tr>
+                        <td><code>${escapeHtml(p.port_key)}</code></td>
+                        <td><span class="badge ${p.admin_enabled ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${p.admin_enabled ? 'Enabled' : 'Disabled'}</span></td>
+                        <td>${escapeHtml(p.detection_status)}</td>
+                        <td class="text-end">
+                            <button class="btn btn-xs ${p.admin_enabled ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="toggleSwitchPoePort('${escapeHtml(p.port_key)}', ${!p.admin_enabled})">
+                                ${p.admin_enabled ? 'Disable PoE' : 'Enable PoE'}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="4" class="text-center p-4 text-muted">Switch does not expose POWER-ETHERNET-MIB PoE ports.</td></tr>';
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4 text-danger">Failed to load PoE status.</td></tr>';
+            }
+        }
+
+        async function toggleSwitchPortAdmin(ifIndex, nextState) {
+            if (!activeSwitchForModal) return;
+            if (!confirm(`Set port #${ifIndex} administrative state to ${nextState.toUpperCase()} via SNMP SET?`)) return;
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/ports/${ifIndex}/admin`, {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ admin_status: nextState })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    Toast.success(`Port #${ifIndex} set to ${nextState.toUpperCase()}`);
+                    await loadSwitchInterfaces(activeSwitchForModal.id, false);
+                } else {
+                    Toast.error(data.error || 'SNMP SET failed');
+                }
+            } catch (e) {
+                Toast.error('Network error executing port toggle');
+            }
+        }
+
+        async function editSwitchPortAlias(ifIndex, currentAlias) {
+            if (!activeSwitchForModal) return;
+            const nextAlias = prompt(`New description (ifAlias) for port #${ifIndex}:`, currentAlias || '');
+            if (nextAlias === null) return;
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/ports/${ifIndex}/alias`, {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ alias: nextAlias })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    Toast.success(`Updated port #${ifIndex} description`);
+                    await loadSwitchInterfaces(activeSwitchForModal.id, false);
+                } else {
+                    Toast.error(data.error || 'SNMP SET alias failed');
+                }
+            } catch (e) {
+                Toast.error('Network error updating port alias');
+            }
+        }
+
+        async function toggleSwitchPoePort(portKey, enabled) {
+            if (!activeSwitchForModal) return;
+            if (!confirm(`${enabled ? 'Enable' : 'Disable'} PoE on port ${portKey} via SNMP SET?`)) return;
+            try {
+                const res = await fetch(`/api/network/switches/${activeSwitchForModal.id}/poe/${portKey}/admin`, {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ enabled })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    Toast.success(`PoE ${enabled ? 'enabled' : 'disabled'} on ${portKey}`);
+                    await loadSwitchPoe();
+                } else {
+                    Toast.error(data.error || 'PoE toggle failed');
+                }
+            } catch (e) {
+                Toast.error('Network error toggling PoE');
+            }
         }
     </script>
 </body>

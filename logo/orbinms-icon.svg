@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="OrbiNMS Icon">
+  <defs>
+    <!-- Primary diagonal aerodynamic almond wing (horizontal in -45 deg rotated frame) -->
+    <path id="core-wing" d="M -184 0 C -98 -122, 98 -122, 184 0 C 98 122, -98 122, -184 0 Z" />
+
+    <!-- Top-left sweeping razor crescent blade terminating cleanly on the x+y=0 diagonal -->
+    <path id="blade-tl" d="M -52 -152 C -158 -110, -168 18, -96 96 L -44 44 C -102 -12, -102 -102, -52 -152 Z" />
+
+    <!-- Open edge curves (without closing segment) for clean negative-space halo without notch -->
+    <path id="blade-tl-edges" d="M -96 96 C -168 18, -158 -110, -52 -152 C -102 -102, -102 -12, -44 44" />
+  </defs>
+
+  <!-- Solid Electric Violet Circular Badge -->
+  <circle cx="256" cy="256" r="248" fill="#6D28D9" />
+
+  <!-- 1. Core aerodynamic almond wings -->
+  <g transform="translate(256, 256) rotate(-45)">
+    <use href="#core-wing" fill="#FFFFFF" />
+  </g>
+
+  <!-- 2. Uniform negative-space clearance separating razor blades from core -->
+  <g transform="translate(256, 256)">
+    <use href="#blade-tl" fill="#6D28D9" />
+    <use href="#blade-tl-edges" fill="none" stroke="#6D28D9" stroke-width="18" stroke-linecap="butt" stroke-linejoin="round" />
+    <g transform="rotate(180)">
+      <use href="#blade-tl" fill="#6D28D9" />
+      <use href="#blade-tl-edges" fill="none" stroke="#6D28D9" stroke-width="18" stroke-linecap="butt" stroke-linejoin="round" />
+    </g>
+  </g>
+
+  <!-- 3. Interlocking 180-deg symmetric razor sickle blades -->
+  <g transform="translate(256, 256)">
+    <use href="#blade-tl" fill="#FFFFFF" />
+    <g transform="rotate(180)">
+      <use href="#blade-tl" fill="#FFFFFF" />
+    </g>
+  </g>
+
+  <!-- 4. Central tilted diamond aperture + 45-degree laser slash -->
+  <g transform="translate(256, 256) rotate(-45)">
+    <rect x="-46" y="-46" width="92" height="92" fill="#6D28D9" />
+    <line x1="-196" y1="0" x2="196" y2="0" stroke="#6D28D9" stroke-width="15" />
+  </g>
+</svg>

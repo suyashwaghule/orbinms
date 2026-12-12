@@ -1,0 +1,3052 @@
+{
+  "1.3.6.1.4.1.6530": {
+    "pen": 6530,
+    "vendor": "2n",
+    "iana_org": "2N spol. s r.o."
+  },
+  "1.3.6.1.4.1.52": {
+    "pen": 52,
+    "vendor": "saeurope",
+    "iana_org": "Enterasys Networks Inc."
+  },
+  "1.3.6.1.4.1.1166": {
+    "pen": 1166,
+    "vendor": "saeurope",
+    "iana_org": "General Instrument"
+  },
+  "1.3.6.1.4.1.4329": {
+    "pen": 4329,
+    "vendor": "siemens",
+    "iana_org": "Siemens AG"
+  },
+  "1.3.6.1.4.1.21529": {
+    "pen": 21529,
+    "vendor": "2wcom",
+    "iana_org": "2wcom GmbH"
+  },
+  "1.3.6.1.4.1.43": {
+    "pen": 43,
+    "vendor": "huawei",
+    "iana_org": "3Com"
+  },
+  "1.3.6.1.4.1.114": {
+    "pen": 114,
+    "vendor": "3com",
+    "iana_org": "Synernetics, Inc."
+  },
+  "1.3.6.1.4.1.170": {
+    "pen": 170,
+    "vendor": "3com",
+    "iana_org": "BICC"
+  },
+  "1.3.6.1.4.1.327": {
+    "pen": 327,
+    "vendor": "3com",
+    "iana_org": "Centrum Communications, Inc."
+  },
+  "1.3.6.1.4.1.429": {
+    "pen": 429,
+    "vendor": "3com",
+    "iana_org": "UTStarcom Incorporated"
+  },
+  "1.3.6.1.4.1.430": {
+    "pen": 430,
+    "vendor": "3com",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1916": {
+    "pen": 1916,
+    "vendor": "extreme",
+    "iana_org": "Extreme Networks"
+  },
+  "1.3.6.1.4.1.14817": {
+    "pen": 14817,
+    "vendor": "4rf",
+    "iana_org": "4RF"
+  },
+  "1.3.6.1.4.1.89": {
+    "pen": 89,
+    "vendor": "rnd",
+    "iana_org": "RND"
+  },
+  "1.3.6.1.4.1.207": {
+    "pen": 207,
+    "vendor": "veritas",
+    "iana_org": "Allied Telesis, Inc."
+  },
+  "1.3.6.1.4.1.231": {
+    "pen": 231,
+    "vendor": "fujitsu",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.326": {
+    "pen": 326,
+    "vendor": "fore",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.331": {
+    "pen": 331,
+    "vendor": "andrew",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.347": {
+    "pen": 347,
+    "vendor": "_unsorted",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1588": {
+    "pen": 1588,
+    "vendor": "foundry",
+    "iana_org": "Brocade Communications Systems, Inc."
+  },
+  "1.3.6.1.4.1.2007": {
+    "pen": 2007,
+    "vendor": "teldat",
+    "iana_org": "TELDAT, S.A."
+  },
+  "1.3.6.1.4.1.3174": {
+    "pen": 3174,
+    "vendor": "tiara",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3183": {
+    "pen": 3183,
+    "vendor": "intel",
+    "iana_org": "Wired for Management"
+  },
+  "1.3.6.1.4.1.3470": {
+    "pen": 3470,
+    "vendor": "_unsorted",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3582": {
+    "pen": 3582,
+    "vendor": "lsi",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3764": {
+    "pen": 3764,
+    "vendor": "adic",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6247": {
+    "pen": 6247,
+    "vendor": "comtech",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6408": {
+    "pen": 6408,
+    "vendor": "_unsorted",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7262": {
+    "pen": 7262,
+    "vendor": "dragonwave",
+    "iana_org": "DragonWave"
+  },
+  "1.3.6.1.4.1.8741": {
+    "pen": 8741,
+    "vendor": "sonicwall",
+    "iana_org": "SonicWALL, Inc."
+  },
+  "1.3.6.1.4.1.11898": {
+    "pen": 11898,
+    "vendor": "_unsorted",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12356": {
+    "pen": 12356,
+    "vendor": "fortinet",
+    "iana_org": "Fortinet, Inc."
+  },
+  "1.3.6.1.4.1.15007": {
+    "pen": 15007,
+    "vendor": "cisco",
+    "iana_org": "Metro Ethernet Forum"
+  },
+  "1.3.6.1.4.1.17534": {
+    "pen": 17534,
+    "vendor": "optc",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.20006": {
+    "pen": 20006,
+    "vendor": "nagios",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.20070": {
+    "pen": 20070,
+    "vendor": "_unsorted",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.29462": {
+    "pen": 29462,
+    "vendor": "_unsorted",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.29599": {
+    "pen": 29599,
+    "vendor": "torokina",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21839": {
+    "pen": 21839,
+    "vendor": "edgecore",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.22610": {
+    "pen": 22610,
+    "vendor": "cisco",
+    "iana_org": "A10 Networks (previously 'Raksha Networks Inc.')"
+  },
+  "1.3.6.1.4.1.53973": {
+    "pen": 53973,
+    "vendor": "abb",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.22420": {
+    "pen": 22420,
+    "vendor": "accedian",
+    "iana_org": "accedian, Inc."
+  },
+  "1.3.6.1.4.1.795": {
+    "pen": 795,
+    "vendor": "hp",
+    "iana_org": "Adaptec Inc."
+  },
+  "1.3.6.1.4.1.2014": {
+    "pen": 2014,
+    "vendor": "adc",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.664": {
+    "pen": 664,
+    "vendor": "adtran",
+    "iana_org": "Adtran"
+  },
+  "1.3.6.1.4.1.9": {
+    "pen": 9,
+    "vendor": "radlan",
+    "iana_org": "ciscoSystems"
+  },
+  "1.3.6.1.4.1.629": {
+    "pen": 629,
+    "vendor": "mrv",
+    "iana_org": "NBASE Switch Communication"
+  },
+  "1.3.6.1.4.1.2544": {
+    "pen": 2544,
+    "vendor": "cisco",
+    "iana_org": "ADVA AG Optical Networking"
+  },
+  "1.3.6.1.4.1.4515": {
+    "pen": 4515,
+    "vendor": "packetlight",
+    "iana_org": "PacketLight Networks Ltd."
+  },
+  "1.3.6.1.4.1.6926": {
+    "pen": 6926,
+    "vendor": "adva",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.10297": {
+    "pen": 10297,
+    "vendor": "advantech",
+    "iana_org": "Advantech Co., Ltd."
+  },
+  "1.3.6.1.4.1.30005": {
+    "pen": 30005,
+    "vendor": "bti",
+    "iana_org": "Raybit Systems korea, Inc"
+  },
+  "1.3.6.1.4.1.34592": {
+    "pen": 34592,
+    "vendor": "zmtel",
+    "iana_org": "Shenzhen C-Data Technology Co.,Ltd."
+  },
+  "1.3.6.1.4.1.42229": {
+    "pen": 42229,
+    "vendor": "perle",
+    "iana_org": "Nokia (formerly 'Coriant R&D GmbH')"
+  },
+  "1.3.6.1.4.1.26928": {
+    "pen": 26928,
+    "vendor": "aerohive",
+    "iana_org": "Aerohive Networks, Inc."
+  },
+  "1.3.6.1.4.1.3854": {
+    "pen": 3854,
+    "vendor": "kcp",
+    "iana_org": "KCP, Inc."
+  },
+  "1.3.6.1.4.1.10106": {
+    "pen": 10106,
+    "vendor": "albala",
+    "iana_org": "Albal\u00e1 Ingenieros, S.A"
+  },
+  "1.3.6.1.4.1.48690": {
+    "pen": 48690,
+    "vendor": "witchos",
+    "iana_org": "Teltonika"
+  },
+  "1.3.6.1.4.1.28087": {
+    "pen": 28087,
+    "vendor": "albentia",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.11": {
+    "pen": 11,
+    "vendor": "perle",
+    "iana_org": "Hewlett-Packard"
+  },
+  "1.3.6.1.4.1.637": {
+    "pen": 637,
+    "vendor": "nokia",
+    "iana_org": "Nokia (formerly 'Alcatel-Lucent')"
+  },
+  "1.3.6.1.4.1.6486": {
+    "pen": 6486,
+    "vendor": "nokia",
+    "iana_org": "Alcatel-Lucent Enterprise"
+  },
+  "1.3.6.1.4.1.6527": {
+    "pen": 6527,
+    "vendor": "nokia",
+    "iana_org": "Nokia (formerly 'Alcatel-Lucent')"
+  },
+  "1.3.6.1.4.1.7483": {
+    "pen": 7483,
+    "vendor": "nokia",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12140": {
+    "pen": 12140,
+    "vendor": "alcoma",
+    "iana_org": "ALCOMA, Ltd"
+  },
+  "1.3.6.1.4.1.49136": {
+    "pen": 49136,
+    "vendor": "algcom",
+    "iana_org": "ALGcom"
+  },
+  "1.3.6.1.4.1.353": {
+    "pen": 353,
+    "vendor": "cisco",
+    "iana_org": "ATM Forum"
+  },
+  "1.3.6.1.4.1.7309": {
+    "pen": 7309,
+    "vendor": "argus",
+    "iana_org": "Argus Technologies"
+  },
+  "1.3.6.1.4.1.13742": {
+    "pen": 13742,
+    "vendor": "raritan",
+    "iana_org": "Raritan Computer, Inc."
+  },
+  "1.3.6.1.4.1.26854": {
+    "pen": 26854,
+    "vendor": "alpha",
+    "iana_org": "Cherokee International Corporation"
+  },
+  "1.3.6.1.4.1.52326": {
+    "pen": 52326,
+    "vendor": "alpineoe",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.52248": {
+    "pen": 52248,
+    "vendor": "altergy",
+    "iana_org": "Altergy Systems"
+  },
+  "1.3.6.1.4.1.710": {
+    "pen": 710,
+    "vendor": "lannair",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2011": {
+    "pen": 2011,
+    "vendor": "huawei",
+    "iana_org": "HUAWEI Technology Co.,Ltd"
+  },
+  "1.3.6.1.4.1.8744": {
+    "pen": 8744,
+    "vendor": "hp",
+    "iana_org": "Colubris Networks Inc."
+  },
+  "1.3.6.1.4.1.12394": {
+    "pen": 12394,
+    "vendor": "alvarion",
+    "iana_org": "Alvarion Ltd."
+  },
+  "1.3.6.1.4.1.318": {
+    "pen": 318,
+    "vendor": "apc",
+    "iana_org": "American Power Conversion Corp."
+  },
+  "1.3.6.1.4.1.705": {
+    "pen": 705,
+    "vendor": "merlin",
+    "iana_org": "Merlin Gerin"
+  },
+  "1.3.6.1.4.1.5528": {
+    "pen": 5528,
+    "vendor": "apc",
+    "iana_org": "NetBotz"
+  },
+  "1.3.6.1.4.1.52674": {
+    "pen": 52674,
+    "vendor": "apc",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4325": {
+    "pen": 4325,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.29640": {
+    "pen": 29640,
+    "vendor": "apnederland",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.63": {
+    "pen": 63,
+    "vendor": "apple",
+    "iana_org": "Apple Computer, Inc."
+  },
+  "1.3.6.1.4.1.9694": {
+    "pen": 9694,
+    "vendor": "arbor",
+    "iana_org": "Arbor Networks"
+  },
+  "1.3.6.1.4.1.14752": {
+    "pen": 14752,
+    "vendor": "proware",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.18928": {
+    "pen": 18928,
+    "vendor": "areca",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.30065": {
+    "pen": 30065,
+    "vendor": "arista",
+    "iana_org": "Arista Networks, Inc. (formerly 'Arastra, Inc.')"
+  },
+  "1.3.6.1.4.1.7564": {
+    "pen": 7564,
+    "vendor": "arraynetworks",
+    "iana_org": "Clickarrray Networks, Inc."
+  },
+  "1.3.6.1.4.1.994": {
+    "pen": 994,
+    "vendor": "dantel",
+    "iana_org": "Dantel, Inc."
+  },
+  "1.3.6.1.4.1.2696": {
+    "pen": 2696,
+    "vendor": "arris",
+    "iana_org": "Digital Video Broadcasting (DVB)"
+  },
+  "1.3.6.1.4.1.4115": {
+    "pen": 4115,
+    "vendor": "arris",
+    "iana_org": "Arris Interactive LLC"
+  },
+  "1.3.6.1.4.1.4998": {
+    "pen": 4998,
+    "vendor": "arris",
+    "iana_org": "Cadant Inc."
+  },
+  "1.3.6.1.4.1.17163": {
+    "pen": 17163,
+    "vendor": "riverbed",
+    "iana_org": "Riverbed Technology, Inc."
+  },
+  "1.3.6.1.4.1.12028": {
+    "pen": 12028,
+    "vendor": "aruba",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14823": {
+    "pen": 14823,
+    "vendor": "aruba",
+    "iana_org": "Aruba, a Hewlett Packard Enterprise company"
+  },
+  "1.3.6.1.4.1.47196": {
+    "pen": 47196,
+    "vendor": "hpe",
+    "iana_org": "Hewlett Packard Enterprise"
+  },
+  "1.3.6.1.4.1.298": {
+    "pen": 298,
+    "vendor": "asante",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.27614": {
+    "pen": 27614,
+    "vendor": "ascom",
+    "iana_org": "Ascom Sweden AB"
+  },
+  "1.3.6.1.4.1.3052": {
+    "pen": 3052,
+    "vendor": "perle",
+    "iana_org": "Asentria Corporation"
+  },
+  "1.3.6.1.4.1.22736": {
+    "pen": 22736,
+    "vendor": "digium",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.27338": {
+    "pen": 27338,
+    "vendor": "ateme",
+    "iana_org": "ATEME"
+  },
+  "1.3.6.1.4.1.21317": {
+    "pen": 21317,
+    "vendor": "supermicro",
+    "iana_org": "ATEN INTERNATIONAL CO., LTD."
+  },
+  "1.3.6.1.4.1.37662": {
+    "pen": 37662,
+    "vendor": "ats",
+    "iana_org": "Ablerex Electronic Co., Ltd."
+  },
+  "1.3.6.1.4.1.4547": {
+    "pen": 4547,
+    "vendor": "atto",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.99": {
+    "pen": 99,
+    "vendor": "quanta",
+    "iana_org": "SNMP Research"
+  },
+  "1.3.6.1.4.1.5003": {
+    "pen": 5003,
+    "vendor": "audiocodes",
+    "iana_org": "AudioCodes LTD"
+  },
+  "1.3.6.1.4.1.15597": {
+    "pen": 15597,
+    "vendor": "avamar",
+    "iana_org": "Avamar"
+  },
+  "1.3.6.1.4.1.6889": {
+    "pen": 6889,
+    "vendor": "avaya",
+    "iana_org": "Avaya Communication"
+  },
+  "1.3.6.1.4.1.4331": {
+    "pen": 4331,
+    "vendor": "aventail",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2509": {
+    "pen": 2509,
+    "vendor": "aviat",
+    "iana_org": "Aviat Networks"
+  },
+  "1.3.6.1.4.1.10418": {
+    "pen": 10418,
+    "vendor": "dell",
+    "iana_org": "Avocent Corporation"
+  },
+  "1.3.6.1.4.1.20916": {
+    "pen": 20916,
+    "vendor": "avtech",
+    "iana_org": "AVTECH Software, Inc."
+  },
+  "1.3.6.1.4.1.368": {
+    "pen": 368,
+    "vendor": "axis",
+    "iana_org": "Axis Communications AB"
+  },
+  "1.3.6.1.4.1.23631": {
+    "pen": 23631,
+    "vendor": "azalea",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.53058": {
+    "pen": 53058,
+    "vendor": "baicells",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7312": {
+    "pen": 7312,
+    "vendor": "barco",
+    "iana_org": "BARCO Control Rooms"
+  },
+  "1.3.6.1.4.1.10704": {
+    "pen": 10704,
+    "vendor": "barracuda",
+    "iana_org": "Barracuda Networks AG (previous was 'phion Information Technologies')"
+  },
+  "1.3.6.1.4.1.20632": {
+    "pen": 20632,
+    "vendor": "barracuda",
+    "iana_org": "Barracuda Networks, Inc."
+  },
+  "1.3.6.1.4.1.674": {
+    "pen": 674,
+    "vendor": "quanta",
+    "iana_org": "Dell Inc."
+  },
+  "1.3.6.1.4.1.738": {
+    "pen": 738,
+    "vendor": "telco-systems",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.37069": {
+    "pen": 37069,
+    "vendor": "bats",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4779": {
+    "pen": 4779,
+    "vendor": "baytech",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3320": {
+    "pen": 3320,
+    "vendor": "nms",
+    "iana_org": "Shanghai Baud Data Communication Development Corp."
+  },
+  "1.3.6.1.4.1.11606": {
+    "pen": 11606,
+    "vendor": "pbn",
+    "iana_org": "Pacific Broadbank Networks"
+  },
+  "1.3.6.1.4.1.20884": {
+    "pen": 20884,
+    "vendor": "bdt",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.8886": {
+    "pen": 8886,
+    "vendor": "raisecom",
+    "iana_org": "Beijing Raisecom Scientific & Technology Development Co., Ltd."
+  },
+  "1.3.6.1.4.1.39406": {
+    "pen": 39406,
+    "vendor": "benu",
+    "iana_org": "Benu Networks, Inc."
+  },
+  "1.3.6.1.4.1.272": {
+    "pen": 272,
+    "vendor": "bintec",
+    "iana_org": "BinTec Communications GmbH"
+  },
+  "1.3.6.1.4.1.2238": {
+    "pen": 2238,
+    "vendor": "pfsense",
+    "iana_org": "The FreeBSD Project"
+  },
+  "1.3.6.1.4.1.27533": {
+    "pen": 27533,
+    "vendor": "bke",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7501": {
+    "pen": 7501,
+    "vendor": "bktel",
+    "iana_org": "HUBER+SUHNER BKtel GmbH (HFC)"
+  },
+  "1.3.6.1.4.1.42610": {
+    "pen": 42610,
+    "vendor": "bladeshelter",
+    "iana_org": "Powertek Limited"
+  },
+  "1.3.6.1.4.1.13315": {
+    "pen": 13315,
+    "vendor": "bluecat",
+    "iana_org": "BlueCat Networks"
+  },
+  "1.3.6.1.4.1.3417": {
+    "pen": 3417,
+    "vendor": "cache",
+    "iana_org": "CacheFlow Inc."
+  },
+  "1.3.6.1.4.1.14501": {
+    "pen": 14501,
+    "vendor": "bluecoat",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.9967": {
+    "pen": 9967,
+    "vendor": "bluesocket",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3967": {
+    "pen": 3967,
+    "vendor": "bosch",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6080": {
+    "pen": 6080,
+    "vendor": "bridgewave",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4413": {
+    "pen": 4413,
+    "vendor": "ubiquiti",
+    "iana_org": "Broadcom Limited"
+  },
+  "1.3.6.1.4.1.4526": {
+    "pen": 4526,
+    "vendor": "ubiquiti",
+    "iana_org": "Netgear"
+  },
+  "1.3.6.1.4.1.6431": {
+    "pen": 6431,
+    "vendor": "broadsoft",
+    "iana_org": "BroadSoft, Inc."
+  },
+  "1.3.6.1.4.1.1991": {
+    "pen": 1991,
+    "vendor": "foundry",
+    "iana_org": "Brocade Communication Systems, Inc. (formerly 'Foundry Networks, Inc.')"
+  },
+  "1.3.6.1.4.1.2435": {
+    "pen": 2435,
+    "vendor": "brother",
+    "iana_org": "Brother Industries, Ltd."
+  },
+  "1.3.6.1.4.1.9600": {
+    "pen": 9600,
+    "vendor": "williams",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.18070": {
+    "pen": 18070,
+    "vendor": "bti",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.43906": {
+    "pen": 43906,
+    "vendor": "tegile",
+    "iana_org": "Tegile Systems, Inc."
+  },
+  "1.3.6.1.4.1.18642": {
+    "pen": 18642,
+    "vendor": "ccpower",
+    "iana_org": "C&C Power, Inc."
+  },
+  "1.3.6.1.4.1.4491": {
+    "pen": 4491,
+    "vendor": "cisco",
+    "iana_org": "Cable Television Laboratories, Inc."
+  },
+  "1.3.6.1.4.1.97": {
+    "pen": 97,
+    "vendor": "sigma",
+    "iana_org": "Sigma Network Systems, Inc."
+  },
+  "1.3.6.1.4.1.173": {
+    "pen": 173,
+    "vendor": "netlink",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7505": {
+    "pen": 7505,
+    "vendor": "cisco",
+    "iana_org": "Calista Ltd."
+  },
+  "1.3.6.1.4.1.6066": {
+    "pen": 6066,
+    "vendor": "calix",
+    "iana_org": "Occam Networks, Inc."
+  },
+  "1.3.6.1.4.1.6321": {
+    "pen": 6321,
+    "vendor": "e5",
+    "iana_org": "Calix Networks"
+  },
+  "1.3.6.1.4.1.161": {
+    "pen": 161,
+    "vendor": "whisp",
+    "iana_org": "Motorola"
+  },
+  "1.3.6.1.4.1.2076": {
+    "pen": 2076,
+    "vendor": "cambium",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6404": {
+    "pen": 6404,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.17713": {
+    "pen": 17713,
+    "vendor": "montclair",
+    "iana_org": "Cambium Networks Limited (formerly 'PipingHot Networks Limited')"
+  },
+  "1.3.6.1.4.1.20301": {
+    "pen": 20301,
+    "vendor": "perle",
+    "iana_org": "IBM eServer X"
+  },
+  "1.3.6.1.4.1.9839": {
+    "pen": 9839,
+    "vendor": "dataaire",
+    "iana_org": "CAREL"
+  },
+  "1.3.6.1.4.1.20858": {
+    "pen": 20858,
+    "vendor": "casa",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.186420": {
+    "pen": 186420,
+    "vendor": "ccpower",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.17409": {
+    "pen": 17409,
+    "vendor": "nscrtv",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.22764": {
+    "pen": 22764,
+    "vendor": "cdata",
+    "iana_org": "SPIDCOM Technologies SA"
+  },
+  "1.3.6.1.4.1.33826": {
+    "pen": 33826,
+    "vendor": "cdata",
+    "iana_org": "Lutong Network Technology Co., ltd"
+  },
+  "1.3.6.1.4.1.2281": {
+    "pen": 2281,
+    "vendor": "giganet",
+    "iana_org": "Giganet Ltd"
+  },
+  "1.3.6.1.4.1.96": {
+    "pen": 96,
+    "vendor": "cern",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12551": {
+    "pen": 12551,
+    "vendor": "cet",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.30932": {
+    "pen": 30932,
+    "vendor": "chatsworth",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.94": {
+    "pen": 94,
+    "vendor": "checkpoint",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2620": {
+    "pen": 2620,
+    "vendor": "checkpoint",
+    "iana_org": "Check Point Software Technologies Ltd"
+  },
+  "1.3.6.1.4.1.6983": {
+    "pen": 6983,
+    "vendor": "checkpoint",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14125": {
+    "pen": 14125,
+    "vendor": "senao",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1872": {
+    "pen": 1872,
+    "vendor": "radware",
+    "iana_org": "Alteon Networks, Inc."
+  },
+  "1.3.6.1.4.1.5875": {
+    "pen": 5875,
+    "vendor": "fiberhome",
+    "iana_org": "China Advanced Info-Optical Network (CAINONET)"
+  },
+  "1.3.6.1.4.1.1271": {
+    "pen": 1271,
+    "vendor": "ciena",
+    "iana_org": "Ciena Corporation"
+  },
+  "1.3.6.1.4.1.6141": {
+    "pen": 6141,
+    "vendor": "ciena",
+    "iana_org": "World Wide Packets"
+  },
+  "1.3.6.1.4.1.9193": {
+    "pen": 9193,
+    "vendor": "cirpack",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2": {
+    "pen": 2,
+    "vendor": "ibm",
+    "iana_org": "IBM (https://w3.ibm.com/standards )"
+  },
+  "1.3.6.1.4.1.23": {
+    "pen": 23,
+    "vendor": "novell",
+    "iana_org": "Novell"
+  },
+  "1.3.6.1.4.1.119": {
+    "pen": 119,
+    "vendor": "cisco",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.224": {
+    "pen": 224,
+    "vendor": "lanoptics",
+    "iana_org": "LANOPTICS LTD., Israel"
+  },
+  "1.3.6.1.4.1.255": {
+    "pen": 255,
+    "vendor": "compatible",
+    "iana_org": "Compatible Systems Corp."
+  },
+  "1.3.6.1.4.1.351": {
+    "pen": 351,
+    "vendor": "cisco",
+    "iana_org": "Stratacom"
+  },
+  "1.3.6.1.4.1.437": {
+    "pen": 437,
+    "vendor": "cisco",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.494": {
+    "pen": 494,
+    "vendor": "cisco",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.522": {
+    "pen": 522,
+    "vendor": "cisco",
+    "iana_org": "Telesystems SLW Inc."
+  },
+  "1.3.6.1.4.1.711": {
+    "pen": 711,
+    "vendor": "cisco",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1229": {
+    "pen": 1229,
+    "vendor": "seh",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1429": {
+    "pen": 1429,
+    "vendor": "scientific-atlanta",
+    "iana_org": "Scientific-Atlanta, Inc."
+  },
+  "1.3.6.1.4.1.1570": {
+    "pen": 1570,
+    "vendor": "telesend",
+    "iana_org": "Telesend Inc."
+  },
+  "1.3.6.1.4.1.1869": {
+    "pen": 1869,
+    "vendor": "optical",
+    "iana_org": "Optical Transmission Labs, Inc."
+  },
+  "1.3.6.1.4.1.1890": {
+    "pen": 1890,
+    "vendor": "redlion",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2252": {
+    "pen": 2252,
+    "vendor": "wheel",
+    "iana_org": "WheelGroup Corporation Jonathan"
+  },
+  "1.3.6.1.4.1.3076": {
+    "pen": 3076,
+    "vendor": "cisco",
+    "iana_org": "Altiga Networks, Inc."
+  },
+  "1.3.6.1.4.1.3181": {
+    "pen": 3181,
+    "vendor": "microsens",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3607": {
+    "pen": 3607,
+    "vendor": "cisco",
+    "iana_org": "Cerent Corporation"
+  },
+  "1.3.6.1.4.1.5591": {
+    "pen": 5591,
+    "vendor": "teleste",
+    "iana_org": "SCTE"
+  },
+  "1.3.6.1.4.1.5655": {
+    "pen": 5655,
+    "vendor": "cisco",
+    "iana_org": "P-Cube Ltd."
+  },
+  "1.3.6.1.4.1.5951": {
+    "pen": 5951,
+    "vendor": "citrix",
+    "iana_org": "Netscaler"
+  },
+  "1.3.6.1.4.1.6574": {
+    "pen": 6574,
+    "vendor": "synology",
+    "iana_org": "Synology Inc."
+  },
+  "1.3.6.1.4.1.7185": {
+    "pen": 7185,
+    "vendor": "latitude",
+    "iana_org": "Latitude Communications"
+  },
+  "1.3.6.1.4.1.8691": {
+    "pen": 8691,
+    "vendor": "moxa",
+    "iana_org": "Moxa Technologies Co., Ltd."
+  },
+  "1.3.6.1.4.1.13464": {
+    "pen": 13464,
+    "vendor": "perle",
+    "iana_org": "GCOM Technologies Co.,Ltd. (formerly 'GREENNET TECHNOLOGY CO.,LTD.')"
+  },
+  "1.3.6.1.4.1.14179": {
+    "pen": 14179,
+    "vendor": "cisco",
+    "iana_org": "Airespace, Inc (formerly 'Black Storm Networks')"
+  },
+  "1.3.6.1.4.1.15497": {
+    "pen": 15497,
+    "vendor": "squid",
+    "iana_org": "IronPort Systems, Inc."
+  },
+  "1.3.6.1.4.1.17471": {
+    "pen": 17471,
+    "vendor": "cisco",
+    "iana_org": "Actona Technologies, Inc"
+  },
+  "1.3.6.1.4.1.27304": {
+    "pen": 27304,
+    "vendor": "dkt",
+    "iana_org": "DKT A/S"
+  },
+  "1.3.6.1.4.1.29671": {
+    "pen": 29671,
+    "vendor": "meraki",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.37950": {
+    "pen": 37950,
+    "vendor": "vsol",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.41916": {
+    "pen": 41916,
+    "vendor": "cisco",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.42359": {
+    "pen": 42359,
+    "vendor": "versa",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.52642": {
+    "pen": 52642,
+    "vendor": "rs",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3845": {
+    "pen": 3845,
+    "vendor": "citrix",
+    "iana_org": "Citrix Systems Inc."
+  },
+  "1.3.6.1.4.1.5089": {
+    "pen": 5089,
+    "vendor": "clavister",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.50114": {
+    "pen": 50114,
+    "vendor": "cloudgenix",
+    "iana_org": "CloudGenix"
+  },
+  "1.3.6.1.4.1.47421": {
+    "pen": 47421,
+    "vendor": "cohesity",
+    "iana_org": "Cohesity Inc."
+  },
+  "1.3.6.1.4.1.22626": {
+    "pen": 22626,
+    "vendor": "comet",
+    "iana_org": "COMET SYSTEM, s.r.o."
+  },
+  "1.3.6.1.4.1.791": {
+    "pen": 791,
+    "vendor": "computer",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2882": {
+    "pen": 2882,
+    "vendor": "comtrol",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14296": {
+    "pen": 14296,
+    "vendor": "confmon",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.28402": {
+    "pen": 28402,
+    "vendor": "conteg",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.17095": {
+    "pen": 17095,
+    "vendor": "serverscheck",
+    "iana_org": "Microchip Technology Inc."
+  },
+  "1.3.6.1.4.1.41036": {
+    "pen": 41036,
+    "vendor": "montclair",
+    "iana_org": "Corero Network Security"
+  },
+  "1.3.6.1.4.1.20992": {
+    "pen": 20992,
+    "vendor": "cradlepoint",
+    "iana_org": "CradlePoint, Inc."
+  },
+  "1.3.6.1.4.1.6848": {
+    "pen": 6848,
+    "vendor": "crossbeam",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.25868": {
+    "pen": 25868,
+    "vendor": "ctm",
+    "iana_org": "Last Mile Gear"
+  },
+  "1.3.6.1.4.1.9304": {
+    "pen": 9304,
+    "vendor": "cts",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.40310": {
+    "pen": 40310,
+    "vendor": "cumulus",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1425": {
+    "pen": 1425,
+    "vendor": "cxr-networks",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14250": {
+    "pen": 14250,
+    "vendor": "cxr-networks",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.28533": {
+    "pen": 28533,
+    "vendor": "cyan",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3808": {
+    "pen": 3808,
+    "vendor": "cyberpower",
+    "iana_org": "Cyber Power System Inc."
+  },
+  "1.3.6.1.4.1.38080": {
+    "pen": 38080,
+    "vendor": "cyberpower",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2925": {
+    "pen": 2925,
+    "vendor": "cyclades",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1004849": {
+    "pen": 1004849,
+    "vendor": "dahua",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.46651": {
+    "pen": 46651,
+    "vendor": "montclair",
+    "iana_org": "Dantherm Cooling A/S"
+  },
+  "1.3.6.1.4.1.466510": {
+    "pen": 466510,
+    "vendor": "dantherm",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6296": {
+    "pen": 6296,
+    "vendor": "dasan",
+    "iana_org": "DASAN Co.,LTD."
+  },
+  "1.3.6.1.4.1.3709": {
+    "pen": 3709,
+    "vendor": "datacom",
+    "iana_org": "Teracom Telematica Ltda."
+  },
+  "1.3.6.1.4.1.19746": {
+    "pen": 19746,
+    "vendor": "datadomain",
+    "iana_org": "Data Domain, Inc"
+  },
+  "1.3.6.1.4.1.1418": {
+    "pen": 1418,
+    "vendor": "dataprobe",
+    "iana_org": "Dataprobe Inc."
+  },
+  "1.3.6.1.4.1.1718": {
+    "pen": 1718,
+    "vendor": "servertech",
+    "iana_org": "Server Technology Inc."
+  },
+  "1.3.6.1.4.1.30155": {
+    "pen": 30155,
+    "vendor": "openbsd",
+    "iana_org": "OpenBSD Project"
+  },
+  "1.3.6.1.4.1.6339": {
+    "pen": 6339,
+    "vendor": "dcn",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.23263": {
+    "pen": 23263,
+    "vendor": "snr",
+    "iana_org": "EXCELIANCE"
+  },
+  "1.3.6.1.4.1.6894": {
+    "pen": 6894,
+    "vendor": "ddn",
+    "iana_org": "DataDirect Networks"
+  },
+  "1.3.6.1.4.1.343": {
+    "pen": 343,
+    "vendor": "dell",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3873": {
+    "pen": 3873,
+    "vendor": "dell",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6027": {
+    "pen": 6027,
+    "vendor": "force10",
+    "iana_org": "Force10 Networks, Inc."
+  },
+  "1.3.6.1.4.1.16139": {
+    "pen": 16139,
+    "vendor": "dell",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2254": {
+    "pen": 2254,
+    "vendor": "delta",
+    "iana_org": "Delta Electronics, Inc."
+  },
+  "1.3.6.1.4.1.20246": {
+    "pen": 20246,
+    "vendor": "delta",
+    "iana_org": "Delta Electronics (Switzerland) AG (formerly 'Delta Energy Systems (Sweden) AB')"
+  },
+  "1.3.6.1.4.1.35616": {
+    "pen": 35616,
+    "vendor": "deltanet",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.35833": {
+    "pen": 35833,
+    "vendor": "deva",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.332": {
+    "pen": 332,
+    "vendor": "digi",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.17420": {
+    "pen": 17420,
+    "vendor": "digipower",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.41809": {
+    "pen": 41809,
+    "vendor": "himoinsa",
+    "iana_org": "Dismuntel S.A.L."
+  },
+  "1.3.6.1.4.1.171": {
+    "pen": 171,
+    "vendor": "nortel",
+    "iana_org": "D-Link Systems, Inc."
+  },
+  "1.3.6.1.4.1.1038": {
+    "pen": 1038,
+    "vendor": "sagemcom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1751": {
+    "pen": 1751,
+    "vendor": "lucent",
+    "iana_org": "Lucent Technologies"
+  },
+  "1.3.6.1.4.1.2272": {
+    "pen": 2272,
+    "vendor": "rapidstream",
+    "iana_org": "Rapid City Communication"
+  },
+  "1.3.6.1.4.1.2682": {
+    "pen": 2682,
+    "vendor": "dpstelecom",
+    "iana_org": "DPS Inc."
+  },
+  "1.3.6.1.4.1.534": {
+    "pen": 534,
+    "vendor": "raritan",
+    "iana_org": "Eaton Corporation"
+  },
+  "1.3.6.1.4.1.935": {
+    "pen": 935,
+    "vendor": "powerwalker",
+    "iana_org": "Phoenixtec Power Co., Ltd."
+  },
+  "1.3.6.1.4.1.1918": {
+    "pen": 1918,
+    "vendor": "swichtec",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.259": {
+    "pen": 259,
+    "vendor": "ignitenet",
+    "iana_org": "ACCTON Technology"
+  },
+  "1.3.6.1.4.1.31440": {
+    "pen": 31440,
+    "vendor": "eds",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2440": {
+    "pen": 2440,
+    "vendor": "efficientip",
+    "iana_org": "Efficient IP"
+  },
+  "1.3.6.1.4.1.20044": {
+    "pen": 20044,
+    "vendor": "ekinops",
+    "iana_org": "Ekinops SAS"
+  },
+  "1.3.6.1.4.1.21067": {
+    "pen": 21067,
+    "vendor": "sophos",
+    "iana_org": "Elitecore Technologies Ltd."
+  },
+  "1.3.6.1.4.1.12148": {
+    "pen": 12148,
+    "vendor": "eltek",
+    "iana_org": "ELTEK Energy AS"
+  },
+  "1.3.6.1.4.1.13858": {
+    "pen": 13858,
+    "vendor": "eltek",
+    "iana_org": "Eltek Valere Inc. (formerly 'Valere Power Inc')"
+  },
+  "1.3.6.1.4.1.35265": {
+    "pen": 35265,
+    "vendor": "eltex",
+    "iana_org": "Eltex Enterprise, Ltd."
+  },
+  "1.3.6.1.4.1.1139": {
+    "pen": 1139,
+    "vendor": "emc",
+    "iana_org": "EMC Corp"
+  },
+  "1.3.6.1.4.1.1981": {
+    "pen": 1981,
+    "vendor": "emc",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12124": {
+    "pen": 12124,
+    "vendor": "emc",
+    "iana_org": "Isilon Ststems"
+  },
+  "1.3.6.1.4.1.19810": {
+    "pen": 19810,
+    "vendor": "emc",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.885": {
+    "pen": 885,
+    "vendor": "emerson",
+    "iana_org": "RELTEC Corporation"
+  },
+  "1.3.6.1.4.1.6302": {
+    "pen": 6302,
+    "vendor": "vertiv",
+    "iana_org": "Vertiv (formerly 'Emerson Energy Systems')"
+  },
+  "1.3.6.1.4.1.546": {
+    "pen": 546,
+    "vendor": "empire",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.18418": {
+    "pen": 18418,
+    "vendor": "endace",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.13827": {
+    "pen": 13827,
+    "vendor": "endrun",
+    "iana_org": "EndRun Technologies LLC"
+  },
+  "1.3.6.1.4.1.38446": {
+    "pen": 38446,
+    "vendor": "enlogic",
+    "iana_org": "nVent Electric PLC"
+  },
+  "1.3.6.1.4.1.520": {
+    "pen": 520,
+    "vendor": "enterasys",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.562": {
+    "pen": 562,
+    "vendor": "nortel",
+    "iana_org": "Northern Telecom, Ltd."
+  },
+  "1.3.6.1.4.1.970": {
+    "pen": 970,
+    "vendor": "enterasys",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5624": {
+    "pen": 5624,
+    "vendor": "enterasys",
+    "iana_org": "Enterasys Networks"
+  },
+  "1.3.6.1.4.1.12740": {
+    "pen": 12740,
+    "vendor": "equallogic",
+    "iana_org": "EqualLogic"
+  },
+  "1.3.6.1.4.1.11588": {
+    "pen": 11588,
+    "vendor": "era",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.193": {
+    "pen": 193,
+    "vendor": "ericsson",
+    "iana_org": "Ericsson AB"
+  },
+  "1.3.6.1.4.1.2352": {
+    "pen": 2352,
+    "vendor": "ericsson",
+    "iana_org": "Ericsson, Inc. (formerly 'RedBack Networks')"
+  },
+  "1.3.6.1.4.1.10923": {
+    "pen": 10923,
+    "vendor": "juniper",
+    "iana_org": "Ericsson AB - Packet Core Networks"
+  },
+  "1.3.6.1.4.1.18086": {
+    "pen": 18086,
+    "vendor": "protelevision",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14832": {
+    "pen": 14832,
+    "vendor": "nortel",
+    "iana_org": "ESO Consortium"
+  },
+  "1.3.6.1.4.1.2736": {
+    "pen": 2736,
+    "vendor": "etherwan",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14941": {
+    "pen": 14941,
+    "vendor": "exagrid",
+    "iana_org": "Inflection Systems"
+  },
+  "1.3.6.1.4.1.43296": {
+    "pen": 43296,
+    "vendor": "exalink-fusion",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.15397": {
+    "pen": 15397,
+    "vendor": "zhone",
+    "iana_org": "Sandvine Corporation"
+  },
+  "1.3.6.1.4.1.25651": {
+    "pen": 25651,
+    "vendor": "exalt",
+    "iana_org": "Exalt Communications"
+  },
+  "1.3.6.1.4.1.30320": {
+    "pen": 30320,
+    "vendor": "exeltech",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21091": {
+    "pen": 21091,
+    "vendor": "exinda",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.32015": {
+    "pen": 32015,
+    "vendor": "extrahop",
+    "iana_org": "ExtraHop Networks, Inc."
+  },
+  "1.3.6.1.4.1.388": {
+    "pen": 388,
+    "vendor": "motorola",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.838": {
+    "pen": 838,
+    "vendor": "xedia",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.19160": {
+    "pen": 19160,
+    "vendor": "extreme",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.19910": {
+    "pen": 19910,
+    "vendor": "extreme",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.23937": {
+    "pen": 23937,
+    "vendor": "extricom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3375": {
+    "pen": 3375,
+    "vendor": "keepalived",
+    "iana_org": "F5 Labs, Inc."
+  },
+  "1.3.6.1.4.1.12276": {
+    "pen": 12276,
+    "vendor": "f5",
+    "iana_org": "F5 Networks Inc"
+  },
+  "1.3.6.1.4.1.1768": {
+    "pen": 1768,
+    "vendor": "patton",
+    "iana_org": "Patton Electronics Company"
+  },
+  "1.3.6.1.4.1.3807": {
+    "pen": 3807,
+    "vendor": "hp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.11408": {
+    "pen": 11408,
+    "vendor": "fiberhome",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.56166": {
+    "pen": 56166,
+    "vendor": "smartbyte",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.29003": {
+    "pen": 29003,
+    "vendor": "fibernet",
+    "iana_org": "Fibernet International"
+  },
+  "1.3.6.1.4.1.4467": {
+    "pen": 4467,
+    "vendor": "fibrolan",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.24693": {
+    "pen": 24693,
+    "vendor": "firebrick",
+    "iana_org": "Firebrick Ltd."
+  },
+  "1.3.6.1.4.1.25597": {
+    "pen": 25597,
+    "vendor": "mcafee",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1369": {
+    "pen": 1369,
+    "vendor": "forcepoint",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.47565": {
+    "pen": 47565,
+    "vendor": "forcepoint",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.15983": {
+    "pen": 15983,
+    "vendor": "meru",
+    "iana_org": "Meru Networks"
+  },
+  "1.3.6.1.4.1.123560": {
+    "pen": 123560,
+    "vendor": "fortinet",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.27975": {
+    "pen": 27975,
+    "vendor": "fs",
+    "iana_org": "Centec Networks Inc."
+  },
+  "1.3.6.1.4.1.40989": {
+    "pen": 40989,
+    "vendor": "fs",
+    "iana_org": "GLsun Science and Tech Co.Ltd"
+  },
+  "1.3.6.1.4.1.211": {
+    "pen": 211,
+    "vendor": "fujitsu",
+    "iana_org": "Fujitsu Limited"
+  },
+  "1.3.6.1.4.1.2310": {
+    "pen": 2310,
+    "vendor": "fujitsu",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6050": {
+    "pen": 6050,
+    "vendor": "gamatronic",
+    "iana_org": "GAMATRONIC ELECTRONIC INDUSTRIES LTD"
+  },
+  "1.3.6.1.4.1.26384": {
+    "pen": 26384,
+    "vendor": "gandi",
+    "iana_org": "GANDI"
+  },
+  "1.3.6.1.4.1.16108": {
+    "pen": 16108,
+    "vendor": "garderos",
+    "iana_org": "Garderos GmbH"
+  },
+  "1.3.6.1.4.1.17373": {
+    "pen": 17373,
+    "vendor": "geist",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21239": {
+    "pen": 21239,
+    "vendor": "zmtel",
+    "iana_org": "Vertiv (formerly 'Geist Manufacturing, Inc')"
+  },
+  "1.3.6.1.4.1.4130": {
+    "pen": 4130,
+    "vendor": "gemds",
+    "iana_org": "Microwave Data Systems"
+  },
+  "1.3.6.1.4.1.9926": {
+    "pen": 9926,
+    "vendor": "genie",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.10520": {
+    "pen": 10520,
+    "vendor": "gepower",
+    "iana_org": "Marc Hirsch"
+  },
+  "1.3.6.1.4.1.26866": {
+    "pen": 26866,
+    "vendor": "gigamon",
+    "iana_org": "Gigamon Systems LLC"
+  },
+  "1.3.6.1.4.1.42397": {
+    "pen": 42397,
+    "vendor": "grandstream",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.35847": {
+    "pen": 35847,
+    "vendor": "greenbone",
+    "iana_org": "Greenbone AG"
+  },
+  "1.3.6.1.4.1.28507": {
+    "pen": 28507,
+    "vendor": "gude",
+    "iana_org": "Gude Analog- und Digitalsysteme GmbH"
+  },
+  "1.3.6.1.4.1.10072": {
+    "pen": 10072,
+    "vendor": "gwd",
+    "iana_org": "GW Technologies Co., Ltd."
+  },
+  "1.3.6.1.4.1.25506": {
+    "pen": 25506,
+    "vendor": "h3c",
+    "iana_org": "H3C"
+  },
+  "1.3.6.1.4.1.1242": {
+    "pen": 1242,
+    "vendor": "halcyon",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.33234": {
+    "pen": 33234,
+    "vendor": "halon",
+    "iana_org": "Halon Security"
+  },
+  "1.3.6.1.4.1.1694": {
+    "pen": 1694,
+    "vendor": "hcl",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.39165": {
+    "pen": 39165,
+    "vendor": "hikvision",
+    "iana_org": "Hikvision Digital Technology Co., Ltd."
+  },
+  "1.3.6.1.4.1.50001": {
+    "pen": 50001,
+    "vendor": "hikvision",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.28557": {
+    "pen": 28557,
+    "vendor": "hillstone",
+    "iana_org": "Hillstone Networks Inc"
+  },
+  "1.3.6.1.4.1.248": {
+    "pen": 248,
+    "vendor": "hirschmann",
+    "iana_org": "Richard Hirschmann GmbH & Co."
+  },
+  "1.3.6.1.4.1.116": {
+    "pen": 116,
+    "vendor": "hitachi",
+    "iana_org": "Hitachi, Ltd."
+  },
+  "1.3.6.1.4.1.16": {
+    "pen": 16,
+    "vendor": "timeplex",
+    "iana_org": "Timeplex"
+  },
+  "1.3.6.1.4.1.110": {
+    "pen": 110,
+    "vendor": "hp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.232": {
+    "pen": 232,
+    "vendor": "hp",
+    "iana_org": "Compaq"
+  },
+  "1.3.6.1.4.1.2320": {
+    "pen": 2320,
+    "vendor": "hp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12925": {
+    "pen": 12925,
+    "vendor": "hp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.34774": {
+    "pen": 34774,
+    "vendor": "huawei",
+    "iana_org": "Huawei Symantec Technologies Co.,Ltd"
+  },
+  "1.3.6.1.4.1.27894": {
+    "pen": 27894,
+    "vendor": "hubersuhner",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21796": {
+    "pen": 21796,
+    "vendor": "hwgroup",
+    "iana_org": "HW group s.r.o"
+  },
+  "1.3.6.1.4.1.40297": {
+    "pen": 40297,
+    "vendor": "hytera",
+    "iana_org": "Hytera Communications Co.,Ltd."
+  },
+  "1.3.6.1.4.1.1": {
+    "pen": 1,
+    "vendor": "ibm",
+    "iana_org": "NxNetworks"
+  },
+  "1.3.6.1.4.1.334": {
+    "pen": 334,
+    "vendor": "ibm",
+    "iana_org": "Lotus Development Corp."
+  },
+  "1.3.6.1.4.1.4484": {
+    "pen": 4484,
+    "vendor": "ibm",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14851": {
+    "pen": 14851,
+    "vendor": "ibm",
+    "iana_org": "Storage Networking Industry Association"
+  },
+  "1.3.6.1.4.1.26543": {
+    "pen": 26543,
+    "vendor": "ibm",
+    "iana_org": "Blade Network Technologies, Inc."
+  },
+  "1.3.6.1.4.1.29865": {
+    "pen": 29865,
+    "vendor": "icotera",
+    "iana_org": "Icotera A/S"
+  },
+  "1.3.6.1.4.1.30140": {
+    "pen": 30140,
+    "vendor": "icr-os",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.39145": {
+    "pen": 39145,
+    "vendor": "innovative",
+    "iana_org": "Innovative Circuit Technology Ltd."
+  },
+  "1.3.6.1.4.1.21362": {
+    "pen": 21362,
+    "vendor": "ifotec",
+    "iana_org": "IFOTEC"
+  },
+  "1.3.6.1.4.1.47307": {
+    "pen": 47307,
+    "vendor": "ignitenet",
+    "iana_org": "IgniteNet"
+  },
+  "1.3.6.1.4.1.2185": {
+    "pen": 2185,
+    "vendor": "imco",
+    "iana_org": "NetPartner s.r.o."
+  },
+  "1.3.6.1.4.1.33283": {
+    "pen": 33283,
+    "vendor": "imco",
+    "iana_org": "AN-D.cz"
+  },
+  "1.3.6.1.4.1.332830": {
+    "pen": 332830,
+    "vendor": "imco",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.818": {
+    "pen": 818,
+    "vendor": "imv",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.8708": {
+    "pen": 8708,
+    "vendor": "infinera",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7779": {
+    "pen": 7779,
+    "vendor": "infoblox",
+    "iana_org": "InfoBlox Inc."
+  },
+  "1.3.6.1.4.1.32": {
+    "pen": 32,
+    "vendor": "infoblox",
+    "iana_org": "Santa Cruz Operation"
+  },
+  "1.3.6.1.4.1.9999": {
+    "pen": 9999,
+    "vendor": "infoblox",
+    "iana_org": "Zerna, Koepper & Partner"
+  },
+  "1.3.6.1.4.1.1714": {
+    "pen": 1714,
+    "vendor": "infortrend",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2468": {
+    "pen": 2468,
+    "vendor": "ingrasys",
+    "iana_org": "Ingrasys"
+  },
+  "1.3.6.1.4.1.6666": {
+    "pen": 6666,
+    "vendor": "innovaphone",
+    "iana_org": "innovaphone GmbH"
+  },
+  "1.3.6.1.4.1.42111": {
+    "pen": 42111,
+    "vendor": "inovonics",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12919": {
+    "pen": 12919,
+    "vendor": "inteno",
+    "iana_org": "XAVi Technologies Corporation"
+  },
+  "1.3.6.1.4.1.40748": {
+    "pen": 40748,
+    "vendor": "ionodes",
+    "iana_org": "IONODES Inc."
+  },
+  "1.3.6.1.4.1.36673": {
+    "pen": 36673,
+    "vendor": "ipinfusion",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21296": {
+    "pen": 21296,
+    "vendor": "iqnos",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.19831": {
+    "pen": 19831,
+    "vendor": "rs",
+    "iana_org": "rbb Rundfunk Berlin Brandenburg"
+  },
+  "1.3.6.1.4.1.32620": {
+    "pen": 32620,
+    "vendor": "ixia",
+    "iana_org": "AnueSystems"
+  },
+  "1.3.6.1.4.1.50536": {
+    "pen": 50536,
+    "vendor": "ixsystems",
+    "iana_org": "iXsystems"
+  },
+  "1.3.6.1.4.1.19011": {
+    "pen": 19011,
+    "vendor": "jacarta",
+    "iana_org": "Jacarta Ltd."
+  },
+  "1.3.6.1.4.1.49759": {
+    "pen": 49759,
+    "vendor": "jacques",
+    "iana_org": "Jacques Technologies"
+  },
+  "1.3.6.1.4.1.34278": {
+    "pen": 34278,
+    "vendor": "janitza",
+    "iana_org": "Janitza electronics GmbH"
+  },
+  "1.3.6.1.4.1.342780": {
+    "pen": 342780,
+    "vendor": "janitza",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.35873": {
+    "pen": 35873,
+    "vendor": "jds",
+    "iana_org": "JDS Uniphase Corporation"
+  },
+  "1.3.6.1.4.1.2636": {
+    "pen": 2636,
+    "vendor": "juniper",
+    "iana_org": "Juniper Networks, Inc."
+  },
+  "1.3.6.1.4.1.3224": {
+    "pen": 3224,
+    "vendor": "juniper",
+    "iana_org": "NetScreen Technologies, Inc."
+  },
+  "1.3.6.1.4.1.4874": {
+    "pen": 4874,
+    "vendor": "juniper",
+    "iana_org": "Juniper Networks/Unisphere"
+  },
+  "1.3.6.1.4.1.8239": {
+    "pen": 8239,
+    "vendor": "peribit",
+    "iana_org": "Peribit Networks"
+  },
+  "1.3.6.1.4.1.14525": {
+    "pen": 14525,
+    "vendor": "trapeze",
+    "iana_org": "Trapeze Networks, Inc"
+  },
+  "1.3.6.1.4.1.45": {
+    "pen": 45,
+    "vendor": "nortel",
+    "iana_org": "SynOptics"
+  },
+  "1.3.6.1.4.1.9586": {
+    "pen": 9586,
+    "vendor": "keepalived",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12196": {
+    "pen": 12196,
+    "vendor": "one4net",
+    "iana_org": "one4net GmbH"
+  },
+  "1.3.6.1.4.1.24062": {
+    "pen": 24062,
+    "vendor": "korenix",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1347": {
+    "pen": 1347,
+    "vendor": "kyocera",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.77": {
+    "pen": 77,
+    "vendor": "microsoft",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2356": {
+    "pen": 2356,
+    "vendor": "lancom",
+    "iana_org": "LANCOM Systems"
+  },
+  "1.3.6.1.4.1.244": {
+    "pen": 244,
+    "vendor": "lantronix",
+    "iana_org": "Lantronix"
+  },
+  "1.3.6.1.4.1.11369": {
+    "pen": 11369,
+    "vendor": "lenovo",
+    "iana_org": "LenovoEMC Ltd (formerly 'Iomega')"
+  },
+  "1.3.6.1.4.1.19046": {
+    "pen": 19046,
+    "vendor": "lenovo",
+    "iana_org": "Lenovo Enterprise Business Group"
+  },
+  "1.3.6.1.4.1.60652": {
+    "pen": 60652,
+    "vendor": "librenms",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.476": {
+    "pen": 476,
+    "vendor": "vertiv",
+    "iana_org": "Vertiv (formerly 'Emerson Computer Power')"
+  },
+  "1.3.6.1.4.1.32750": {
+    "pen": 32750,
+    "vendor": "ligowave",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.32761": {
+    "pen": 32761,
+    "vendor": "ligowave",
+    "iana_org": "Deliberant"
+  },
+  "1.3.6.1.4.1.3955": {
+    "pen": 3955,
+    "vendor": "linksys",
+    "iana_org": "Linksys"
+  },
+  "1.3.6.1.4.1.9350": {
+    "pen": 9350,
+    "vendor": "logmaster",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.823": {
+    "pen": 823,
+    "vendor": "loop-telecom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5651": {
+    "pen": 5651,
+    "vendor": "maipu",
+    "iana_org": "Maipu Electric Industrial Co., Ltd"
+  },
+  "1.3.6.1.4.1.40865": {
+    "pen": 40865,
+    "vendor": "majorpower",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1230": {
+    "pen": 1230,
+    "vendor": "mcafee",
+    "iana_org": "McAFee Associates Inc."
+  },
+  "1.3.6.1.4.1.8962": {
+    "pen": 8962,
+    "vendor": "mcafee",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.13409": {
+    "pen": 13409,
+    "vendor": "megatec",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5597": {
+    "pen": 5597,
+    "vendor": "meinberg",
+    "iana_org": "Meinberg"
+  },
+  "1.3.6.1.4.1.33049": {
+    "pen": 33049,
+    "vendor": "mellanox",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.6368": {
+    "pen": 6368,
+    "vendor": "pegasus",
+    "iana_org": "Schmid Telecom AG"
+  },
+  "1.3.6.1.4.1.7146": {
+    "pen": 7146,
+    "vendor": "riverbed",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.19444": {
+    "pen": 19444,
+    "vendor": "metaswitch",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.170950": {
+    "pen": 170950,
+    "vendor": "serverscheck",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.601": {
+    "pen": 601,
+    "vendor": "microsemi",
+    "iana_org": "Bancomm"
+  },
+  "1.3.6.1.4.1.7428": {
+    "pen": 7428,
+    "vendor": "microsemi",
+    "iana_org": "PowerDsine"
+  },
+  "1.3.6.1.4.1.9070": {
+    "pen": 9070,
+    "vendor": "microsemi",
+    "iana_org": "Symmetricom"
+  },
+  "1.3.6.1.4.1.90700": {
+    "pen": 90700,
+    "vendor": "microsemi",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.311": {
+    "pen": 311,
+    "vendor": "microsoft",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14988": {
+    "pen": 14988,
+    "vendor": "mikrotik",
+    "iana_org": "MikroTik"
+  },
+  "1.3.6.1.4.1.43356": {
+    "pen": 43356,
+    "vendor": "mimosa",
+    "iana_org": "Mimosa Networks, Inc"
+  },
+  "1.3.6.1.4.1.1027": {
+    "pen": 1027,
+    "vendor": "mitel",
+    "iana_org": "Mitel, Corp."
+  },
+  "1.3.6.1.4.1.3323": {
+    "pen": 3323,
+    "vendor": "mni",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1385": {
+    "pen": 1385,
+    "vendor": "montclair",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3652": {
+    "pen": 3652,
+    "vendor": "pandacom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.33333": {
+    "pen": 33333,
+    "vendor": "morningstar",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.13842": {
+    "pen": 13842,
+    "vendor": "moser-baer",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4464": {
+    "pen": 4464,
+    "vendor": "mpb",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.33": {
+    "pen": 33,
+    "vendor": "mrv",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1608": {
+    "pen": 1608,
+    "vendor": "mylex",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14373": {
+    "pen": 14373,
+    "vendor": "mystro",
+    "iana_org": "MystroTV"
+  },
+  "1.3.6.1.4.1.4249": {
+    "pen": 4249,
+    "vendor": "nateks",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2021": {
+    "pen": 2021,
+    "vendor": "net-snmp",
+    "iana_org": "U.C. Davis, ECE Dept. Tom"
+  },
+  "1.3.6.1.4.1.8072": {
+    "pen": 8072,
+    "vendor": "net-snmp",
+    "iana_org": "net-snmp"
+  },
+  "1.3.6.1.4.1.15601": {
+    "pen": 15601,
+    "vendor": "net-snmp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.789": {
+    "pen": 789,
+    "vendor": "netapp",
+    "iana_org": "Network Appliance Corporation"
+  },
+  "1.3.6.1.4.1.7890": {
+    "pen": 7890,
+    "vendor": "netapp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.54268": {
+    "pen": 54268,
+    "vendor": "netelastic",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.164": {
+    "pen": 164,
+    "vendor": "rad",
+    "iana_org": "Rad Data Communications Ltd."
+  },
+  "1.3.6.1.4.1.2928": {
+    "pen": 2928,
+    "vendor": "netinsight",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3699": {
+    "pen": 3699,
+    "vendor": "nti",
+    "iana_org": "Network Technologies Inc"
+  },
+  "1.3.6.1.4.1.46242": {
+    "pen": 46242,
+    "vendor": "netonix",
+    "iana_org": "Netonix"
+  },
+  "1.3.6.1.4.1.25728": {
+    "pen": 25728,
+    "vendor": "netping",
+    "iana_org": "ZAO Light Communication"
+  },
+  "1.3.6.1.4.1.266": {
+    "pen": 266,
+    "vendor": "nexans",
+    "iana_org": "Aginode Germany GmbH"
+  },
+  "1.3.6.1.4.1.37447": {
+    "pen": 37447,
+    "vendor": "nimble",
+    "iana_org": "Nimble Storage"
+  },
+  "1.3.6.1.4.1.868": {
+    "pen": 868,
+    "vendor": "transition",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.18": {
+    "pen": 18,
+    "vendor": "nortel",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.930": {
+    "pen": 930,
+    "vendor": "nortel",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2505": {
+    "pen": 2505,
+    "vendor": "nortel",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4355": {
+    "pen": 4355,
+    "vendor": "rapidstream",
+    "iana_org": "RapidStream, Inc."
+  },
+  "1.3.6.1.4.1.30631": {
+    "pen": 30631,
+    "vendor": "terra",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.37778": {
+    "pen": 37778,
+    "vendor": "northerndesign",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.41263": {
+    "pen": 41263,
+    "vendor": "nutanix",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.26609": {
+    "pen": 26609,
+    "vendor": "nvent-hoffman",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.36602": {
+    "pen": 36602,
+    "vendor": "observium",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7342": {
+    "pen": 7342,
+    "vendor": "omnitron",
+    "iana_org": "Omnitron Systems Technology"
+  },
+  "1.3.6.1.4.1.1732": {
+    "pen": 1732,
+    "vendor": "oneaccess",
+    "iana_org": "Open Access Pty Ltd"
+  },
+  "1.3.6.1.4.1.13191": {
+    "pen": 13191,
+    "vendor": "oneaccess",
+    "iana_org": "OneAccess"
+  },
+  "1.3.6.1.4.1.25049": {
+    "pen": 25049,
+    "vendor": "opengear",
+    "iana_org": "Opengear Inc."
+  },
+  "1.3.6.1.4.1.250490": {
+    "pen": 250490,
+    "vendor": "opengear",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5813": {
+    "pen": 5813,
+    "vendor": "opennms",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.13891": {
+    "pen": 13891,
+    "vendor": "opennms",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.111": {
+    "pen": 111,
+    "vendor": "oracle",
+    "iana_org": "Oracle"
+  },
+  "1.3.6.1.4.1.9148": {
+    "pen": 9148,
+    "vendor": "oracle",
+    "iana_org": "Acme Packet"
+  },
+  "1.3.6.1.4.1.21111": {
+    "pen": 21111,
+    "vendor": "orvaldi",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.39324": {
+    "pen": 39324,
+    "vendor": "osnexus",
+    "iana_org": "OS NEXUS, Inc"
+  },
+  "1.3.6.1.4.1.2334": {
+    "pen": 2334,
+    "vendor": "packeteer",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.32050": {
+    "pen": 32050,
+    "vendor": "zhone",
+    "iana_org": "PacketFlux Technologies, Inc."
+  },
+  "1.3.6.1.4.1.9303": {
+    "pen": 9303,
+    "vendor": "waystream",
+    "iana_org": "Waystream AB (formerly 'PacketFront Network Products AB')"
+  },
+  "1.3.6.1.4.1.45150": {
+    "pen": 45150,
+    "vendor": "packetlight",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.33688": {
+    "pen": 33688,
+    "vendor": "packetpower",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.25461": {
+    "pen": 25461,
+    "vendor": "paloalto",
+    "iana_org": "PALO ALTO NETWORKS"
+  },
+  "1.3.6.1.4.1.258": {
+    "pen": 258,
+    "vendor": "panasonic",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.19536": {
+    "pen": 19536,
+    "vendor": "panduit",
+    "iana_org": "Panduit Corp."
+  },
+  "1.3.6.1.4.1.18248": {
+    "pen": 18248,
+    "vendor": "papouch",
+    "iana_org": "PaPouch elektronika"
+  },
+  "1.3.6.1.4.1.50224": {
+    "pen": 50224,
+    "vendor": "parks",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1070": {
+    "pen": 1070,
+    "vendor": "pbi",
+    "iana_org": "DMH Software"
+  },
+  "1.3.6.1.4.1.23695": {
+    "pen": 23695,
+    "vendor": "zmtel",
+    "iana_org": "PePLink Ltd."
+  },
+  "1.3.6.1.4.1.1966": {
+    "pen": 1966,
+    "vendor": "perle",
+    "iana_org": "Perle Systems Limited"
+  },
+  "1.3.6.1.4.1.12325": {
+    "pen": 12325,
+    "vendor": "pfsense",
+    "iana_org": "Fraunhofer FOKUS"
+  },
+  "1.3.6.1.4.1.35098": {
+    "pen": 35098,
+    "vendor": "pica8",
+    "iana_org": "PICA8 Inc."
+  },
+  "1.3.6.1.4.1.10456": {
+    "pen": 10456,
+    "vendor": "planet",
+    "iana_org": "PLANET Technology Corp."
+  },
+  "1.3.6.1.4.1.17022": {
+    "pen": 17022,
+    "vendor": "plugpower",
+    "iana_org": "Avista Labs Inc."
+  },
+  "1.3.6.1.4.1.13885": {
+    "pen": 13885,
+    "vendor": "polycom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.20095": {
+    "pen": 20095,
+    "vendor": "positron",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.22408": {
+    "pen": 22408,
+    "vendor": "primekey",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21222": {
+    "pen": 21222,
+    "vendor": "profline",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7933": {
+    "pen": 7933,
+    "vendor": "promise",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.79330": {
+    "pen": 79330,
+    "vendor": "promise",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.841": {
+    "pen": 841,
+    "vendor": "proxim",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.12532": {
+    "pen": 12532,
+    "vendor": "pulsesecure",
+    "iana_org": "Neoteris, Inc."
+  },
+  "1.3.6.1.4.1.40482": {
+    "pen": 40482,
+    "vendor": "purestorage",
+    "iana_org": "Pure Storage"
+  },
+  "1.3.6.1.4.1.24681": {
+    "pen": 24681,
+    "vendor": "qnap",
+    "iana_org": "QNAP SYSTEMS, INC"
+  },
+  "1.3.6.1.4.1.27514": {
+    "pen": 27514,
+    "vendor": "qtech",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3319": {
+    "pen": 3319,
+    "vendor": "quagga",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.34097": {
+    "pen": 34097,
+    "vendor": "racktivity",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.33555": {
+    "pen": 33555,
+    "vendor": "ray",
+    "iana_org": "RACOM s.r.o."
+  },
+  "1.3.6.1.4.1.890": {
+    "pen": 890,
+    "vendor": "zyxel",
+    "iana_org": "ZyXEL Communications Corp."
+  },
+  "1.3.6.1.4.1.4458": {
+    "pen": 4458,
+    "vendor": "radwin",
+    "iana_org": "Radwin Ltd."
+  },
+  "1.3.6.1.4.1.34861": {
+    "pen": 34861,
+    "vendor": "rajant",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.10728": {
+    "pen": 10728,
+    "vendor": "redline",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.107280": {
+    "pen": 107280,
+    "vendor": "redline",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.20540": {
+    "pen": 20540,
+    "vendor": "redlion",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.28381": {
+    "pen": 28381,
+    "vendor": "redlion",
+    "iana_org": "Red Lion Controls (N-Tron)"
+  },
+  "1.3.6.1.4.1.1286": {
+    "pen": 1286,
+    "vendor": "ribbon",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21695": {
+    "pen": 21695,
+    "vendor": "riedo",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.55108": {
+    "pen": 55108,
+    "vendor": "riedo",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5491": {
+    "pen": 5491,
+    "vendor": "riello",
+    "iana_org": "UPS Manufacturing"
+  },
+  "1.3.6.1.4.1.2606": {
+    "pen": 2606,
+    "vendor": "rittal",
+    "iana_org": "Rittal GmbH & Co. KG"
+  },
+  "1.3.6.1.4.1.2566": {
+    "pen": 2566,
+    "vendor": "rs",
+    "iana_org": "ROHDE & SCHWARZ GmbH & Co.KG"
+  },
+  "1.3.6.1.4.1.25053": {
+    "pen": 25053,
+    "vendor": "ruckus",
+    "iana_org": "Ruckus Wireless, Inc."
+  },
+  "1.3.6.1.4.1.15004": {
+    "pen": 15004,
+    "vendor": "ruggedcom",
+    "iana_org": "RuggedCom Inc."
+  },
+  "1.3.6.1.4.1.4881": {
+    "pen": 4881,
+    "vendor": "ruijie",
+    "iana_org": "Ruijie Networks Co., Ltd. (formerly 'Start Network Technology Co., Ltd.')"
+  },
+  "1.3.6.1.4.1.1482": {
+    "pen": 1482,
+    "vendor": "saeurope",
+    "iana_org": "Synamedia"
+  },
+  "1.3.6.1.4.1.7571": {
+    "pen": 7571,
+    "vendor": "saf",
+    "iana_org": "SAF tehnika"
+  },
+  "1.3.6.1.4.1.49075": {
+    "pen": 49075,
+    "vendor": "samlex",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.236": {
+    "pen": 236,
+    "vendor": "samsung",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4686": {
+    "pen": 4686,
+    "vendor": "sangoma",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.694": {
+    "pen": 694,
+    "vendor": "sap",
+    "iana_org": "SAP AG"
+  },
+  "1.3.6.1.4.1.16378": {
+    "pen": 16378,
+    "vendor": "sarian",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.31034": {
+    "pen": 31034,
+    "vendor": "schleifenbauer",
+    "iana_org": "Schleifenbauer Products BV"
+  },
+  "1.3.6.1.4.1.3833": {
+    "pen": 3833,
+    "vendor": "schneider",
+    "iana_org": "Schneider Electric"
+  },
+  "1.3.6.1.4.1.16174": {
+    "pen": 16174,
+    "vendor": "sensatronics",
+    "iana_org": "Sensatronics LLC"
+  },
+  "1.3.6.1.4.1.3373": {
+    "pen": 3373,
+    "vendor": "siae",
+    "iana_org": "SIAE Microelettronica S.p.A."
+  },
+  "1.3.6.1.4.1.1887": {
+    "pen": 1887,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5205": {
+    "pen": 5205,
+    "vendor": "signamax",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.31926": {
+    "pen": 31926,
+    "vendor": "siklu",
+    "iana_org": "Siklu Communication LTD"
+  },
+  "1.3.6.1.4.1.23867": {
+    "pen": 23867,
+    "vendor": "silverpeak",
+    "iana_org": "Silver Peak Systems, Inc."
+  },
+  "1.3.6.1.4.1.3711": {
+    "pen": 3711,
+    "vendor": "sinetica",
+    "iana_org": "SINETICA"
+  },
+  "1.3.6.1.4.1.59732": {
+    "pen": 59732,
+    "vendor": "swg",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.30826": {
+    "pen": 30826,
+    "vendor": "smartoptics",
+    "iana_org": "SmartOptics AS"
+  },
+  "1.3.6.1.4.1.40418": {
+    "pen": 40418,
+    "vendor": "snr",
+    "iana_org": "NAG LLC"
+  },
+  "1.3.6.1.4.1.4555": {
+    "pen": 4555,
+    "vendor": "socomec",
+    "iana_org": "Socomec Sicon Ups"
+  },
+  "1.3.6.1.4.1.51628": {
+    "pen": 51628,
+    "vendor": "solidoptics",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.2604": {
+    "pen": 2604,
+    "vendor": "sophos",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.18837": {
+    "pen": 18837,
+    "vendor": "spectracom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3495": {
+    "pen": 3495,
+    "vendor": "squid",
+    "iana_org": "National Laboratory for Applied Network Research"
+  },
+  "1.3.6.1.4.1.11256": {
+    "pen": 11256,
+    "vendor": "stormshield",
+    "iana_org": "Stormshield (formerly 'NETASQ')"
+  },
+  "1.3.6.1.4.1.39003": {
+    "pen": 39003,
+    "vendor": "sub10",
+    "iana_org": "Sub10 Systems Ltd."
+  },
+  "1.3.6.1.4.1.42": {
+    "pen": 42,
+    "vendor": "sun",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.10876": {
+    "pen": 10876,
+    "vendor": "supermicro",
+    "iana_org": "Super Micro Computer Inc."
+  },
+  "1.3.6.1.4.1.45065": {
+    "pen": 45065,
+    "vendor": "supervyse",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.9557": {
+    "pen": 9557,
+    "vendor": "synso",
+    "iana_org": "Synso Inc."
+  },
+  "1.3.6.1.4.1.57344": {
+    "pen": 57344,
+    "vendor": "tachyon",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5833": {
+    "pen": 5833,
+    "vendor": "tailyn",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3570": {
+    "pen": 3570,
+    "vendor": "zhone",
+    "iana_org": "Tait International Limited"
+  },
+  "1.3.6.1.4.1.51009": {
+    "pen": 51009,
+    "vendor": "tbs",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3715": {
+    "pen": 3715,
+    "vendor": "teleste",
+    "iana_org": "Teleste Corporation"
+  },
+  "1.3.6.1.4.1.38783": {
+    "pen": 38783,
+    "vendor": "teracom",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.25071": {
+    "pen": 25071,
+    "vendor": "teradici",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4096": {
+    "pen": 4096,
+    "vendor": "thales",
+    "iana_org": "Thales e-Security"
+  },
+  "1.3.6.1.4.1.54414": {
+    "pen": 54414,
+    "vendor": "timemachines",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.186": {
+    "pen": 186,
+    "vendor": "toshiba",
+    "iana_org": "Toshiba Corporation"
+  },
+  "1.3.6.1.4.1.11863": {
+    "pen": 11863,
+    "vendor": "tplink",
+    "iana_org": "TP-Link Systems Inc."
+  },
+  "1.3.6.1.4.1.5454": {
+    "pen": 5454,
+    "vendor": "trango",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.24350": {
+    "pen": 24350,
+    "vendor": "tranzeo",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.24575": {
+    "pen": 24575,
+    "vendor": "tranzeo",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.23180": {
+    "pen": 23180,
+    "vendor": "tredess",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.28866": {
+    "pen": 28866,
+    "vendor": "trendnet",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.850": {
+    "pen": 850,
+    "vendor": "tripplite",
+    "iana_org": "Tripp Lite"
+  },
+  "1.3.6.1.4.1.6853": {
+    "pen": 6853,
+    "vendor": "tsl",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.45621": {
+    "pen": 45621,
+    "vendor": "tycon",
+    "iana_org": "Tycon Systems Inc."
+  },
+  "1.3.6.1.4.1.10002": {
+    "pen": 10002,
+    "vendor": "ubiquiti",
+    "iana_org": "Frogfoot Networks"
+  },
+  "1.3.6.1.4.1.41112": {
+    "pen": 41112,
+    "vendor": "ubiquiti",
+    "iana_org": "Ubiquiti Networks, Inc."
+  },
+  "1.3.6.1.4.1.7800": {
+    "pen": 7800,
+    "vendor": "ubiquoss",
+    "iana_org": "Premier Network Co., Ltd"
+  },
+  "1.3.6.1.4.1.31218": {
+    "pen": 31218,
+    "vendor": "ucopia",
+    "iana_org": "UCOPIA Communications"
+  },
+  "1.3.6.1.4.1.8000": {
+    "pen": 8000,
+    "vendor": "uhp",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.21865": {
+    "pen": 21865,
+    "vendor": "unitrends",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.31023": {
+    "pen": 31023,
+    "vendor": "veeam",
+    "iana_org": "Veeam Software"
+  },
+  "1.3.6.1.4.1.3382": {
+    "pen": 3382,
+    "vendor": "venturi",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1302": {
+    "pen": 1302,
+    "vendor": "veritas",
+    "iana_org": "VERITAS Software Corp."
+  },
+  "1.3.6.1.4.1.48328": {
+    "pen": 48328,
+    "vendor": "veritas",
+    "iana_org": "Veritas Technologies LLC"
+  },
+  "1.3.6.1.4.1.13400": {
+    "pen": 13400,
+    "vendor": "vertiv",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.27993": {
+    "pen": 27993,
+    "vendor": "vigintos",
+    "iana_org": "Vigintos Elektronika"
+  },
+  "1.3.6.1.4.1.35424": {
+    "pen": 35424,
+    "vendor": "viprinet",
+    "iana_org": "Viprinet GmbH"
+  },
+  "1.3.6.1.4.1.6876": {
+    "pen": 6876,
+    "vendor": "vmware",
+    "iana_org": "VMware Inc."
+  },
+  "1.3.6.1.4.1.45346": {
+    "pen": 45346,
+    "vendor": "vmware",
+    "iana_org": "Velocloud Networks, Inc."
+  },
+  "1.3.6.1.4.1.68760": {
+    "pen": 68760,
+    "vendor": "vmware",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.34652": {
+    "pen": 34652,
+    "vendor": "volius",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.39052": {
+    "pen": 39052,
+    "vendor": "vutlan",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3097": {
+    "pen": 3097,
+    "vendor": "watchguard",
+    "iana_org": "WatchGuard Technologies Inc."
+  },
+  "1.3.6.1.4.1.16177": {
+    "pen": 16177,
+    "vendor": "westermo",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.15117": {
+    "pen": 15117,
+    "vendor": "westmountainradio",
+    "iana_org": "Protection One Inc."
+  },
+  "1.3.6.1.4.1.62821": {
+    "pen": 62821,
+    "vendor": "wis",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.7465": {
+    "pen": 7465,
+    "vendor": "wisi",
+    "iana_org": "WISI"
+  },
+  "1.3.6.1.4.1.6": {
+    "pen": 6,
+    "vendor": "wollongong",
+    "iana_org": "TWG"
+  },
+  "1.3.6.1.4.1.2634": {
+    "pen": 2634,
+    "vendor": "wti",
+    "iana_org": "Western Telematic, Inc."
+  },
+  "1.3.6.1.4.1.5040": {
+    "pen": 5040,
+    "vendor": "wut",
+    "iana_org": "Wiesemann & Theis GmbH"
+  },
+  "1.3.6.1.4.1.21013": {
+    "pen": 21013,
+    "vendor": "xirrus",
+    "iana_org": "Xirrus, Inc."
+  },
+  "1.3.6.1.4.1.21150": {
+    "pen": 21150,
+    "vendor": "xkl",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.683": {
+    "pen": 683,
+    "vendor": "zebra",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.10642": {
+    "pen": 10642,
+    "vendor": "zebra",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.26122": {
+    "pen": 26122,
+    "vendor": "zenitel",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.321": {
+    "pen": 321,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.1795": {
+    "pen": 1795,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.4253": {
+    "pen": 4253,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.5504": {
+    "pen": 5504,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.8059": {
+    "pen": 8059,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.14841": {
+    "pen": 14841,
+    "vendor": "zhone",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.38595": {
+    "pen": 38595,
+    "vendor": "zmtel",
+    "iana_org": ""
+  },
+  "1.3.6.1.4.1.3902": {
+    "pen": 3902,
+    "vendor": "zte",
+    "iana_org": "Zhongxing Telecom Co.,ltd. (abbr. ZTE)"
+  }
+}

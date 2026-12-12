@@ -26,6 +26,7 @@ from app.monitoring.v2.scheduler import monitoring_scheduler
 from app.monitoring.v2.retention import retention_pruner
 from app.monitoring.v2.trap_receiver import snmp_trap_receiver
 from app.monitoring.v2.syslog_collector import syslog_collector
+from app.modules.auto_discovery import discovery_scheduler
 
 # Configure structured logging
 logging.basicConfig(
@@ -97,6 +98,10 @@ def main():
     # 2. Start Rolling 30-day Historical Data Retention Pruner
     logger.info("Starting V2 Data Retention Pruner (30-day rolling window)...")
     retention_pruner.start(app)
+
+    # 2b. Start Independent Auto Discovery Scheduler & Recover Interrupted Jobs
+    logger.info("Starting Auto Discovery Scheduler...")
+    discovery_scheduler.start(app)
 
     # 3. Start Real-Time SNMP Trap Receiver & Syslog Collector (opt-out via env)
     if os.environ.get('DISABLE_TRAP_RECEIVER', '').lower() != 'true':

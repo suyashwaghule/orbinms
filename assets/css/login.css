@@ -3,12 +3,12 @@
    - Exact Visual Architecture matching Reference Design:
      * 3D Translucent Frosted Glass Card with Top Crimson Rim Glow
      * Rounded Pill Input Fields with Clear Icons
-     * Linear Gradient Capsule Submit Button (#000833 -> #FC012E)
+     * Linear Gradient Capsule Submit Button (#14082e -> #8304F3)
      * "STAY CONNECTED" Floor Sub-Divider Line
      * Seamless Light Studio & Dark Datacenter Support
      * Authentic Brand Palette:
-       - Crimson Red: #FC012E
-       - Datacenter Navy: #000833
+       - Crimson Red: #8304F3
+       - Datacenter Navy: #14082e
        - Studio Light / Pure White: #FCFCFC / #FFFFFF
        - Status Emerald: #10B981
    ========================================================================== */
@@ -30,22 +30,22 @@
     --topbar-bg: rgba(255, 255, 255, 0.65);
     --card-bg: rgba(255, 255, 255, 0.78);
     --card-border: rgba(255, 255, 255, 0.9);
-    --card-shadow: 0 16px 36px -6px rgba(0, 8, 51, 0.08), 0 0 20px rgba(255, 255, 255, 0.7);
+    --card-shadow: 0 16px 36px -6px rgba(20, 8, 46, 0.08), 0 0 20px rgba(255, 255, 255, 0.7);
     --input-bg: rgba(238, 242, 250, 0.85);
-    --input-border: rgba(0, 8, 51, 0.08);
-    --input-border-focus: rgba(252, 1, 46, 0.65);
-    --input-focus-ring: rgba(252, 1, 46, 0.12);
-    --btn-bg: linear-gradient(90deg, #000833 0%, #15092b 30%, #9e031e 70%, #fc012e 100%);
+    --input-border: rgba(20, 8, 46, 0.08);
+    --input-border-focus: rgba(131, 4, 243, 0.65);
+    --input-focus-ring: rgba(131, 4, 243, 0.12);
+    --btn-bg: linear-gradient(90deg, #14082e 0%, #15092b 30%, #6904ca 70%, #8304f3 100%);
     --btn-text: #ffffff;
-    --btn-hover: linear-gradient(90deg, #00124f 0%, #200d3d 30%, #b80424 70%, #ff1a43 100%);
-    --btn-shadow: 0 6px 20px rgba(252, 1, 46, 0.32);
-    --brand-navy: #000833;
+    --btn-hover: linear-gradient(90deg, #210c4a 0%, #200d3d 30%, #7404e0 70%, #9d32ff 100%);
+    --btn-shadow: 0 6px 20px rgba(131, 4, 243, 0.32);
+    --brand-navy: #14082e;
     --brand-white: #ffffff;
-    --brand-crimson: #fc012e;
-    --brand-crimson-faded: rgba(252, 1, 46, 0.12);
-    --brand-crimson-border: rgba(252, 1, 46, 0.3);
-    --laser-gradient: linear-gradient(90deg, rgba(252, 1, 46, 0.1) 0%, rgba(252, 1, 46, 0.85) 50%, rgba(252, 1, 46, 0.1) 100%);
-    --divider-line: rgba(0, 8, 51, 0.18);
+    --brand-crimson: #8304f3;
+    --brand-crimson-faded: rgba(131, 4, 243, 0.12);
+    --brand-crimson-border: rgba(131, 4, 243, 0.3);
+    --laser-gradient: linear-gradient(90deg, rgba(131, 4, 243, 0.1) 0%, rgba(131, 4, 243, 0.85) 50%, rgba(131, 4, 243, 0.1) 100%);
+    --divider-line: rgba(20, 8, 46, 0.18);
     --divider-text: #64748b;
     --glare-opacity: 0.08;
 }
@@ -53,7 +53,7 @@
 /* Dark Theme (Datacenter Void Mode) */
 [data-theme="dark"],
 .dark {
-    --bg-base: #020617;
+    --bg-base: #080412;
     --text-primary: #f8fafc;
     --text-secondary: #cbd5e1;
     --text-muted: #64748b;
@@ -64,21 +64,21 @@
     --topbar-bg: rgba(2, 6, 23, 0.75);
     --card-bg: rgba(15, 23, 42, 0.82);
     --card-border: rgba(255, 255, 255, 0.12);
-    --card-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 25px rgba(252, 1, 46, 0.15);
+    --card-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 25px rgba(131, 4, 243, 0.15);
     --input-bg: rgba(255, 255, 255, 0.07);
     --input-border: rgba(255, 255, 255, 0.14);
-    --input-border-focus: rgba(252, 1, 46, 0.8);
-    --input-focus-ring: rgba(252, 1, 46, 0.2);
-    --btn-bg: linear-gradient(90deg, #000833 0%, #170a30 25%, #a80320 70%, #fc012e 100%);
+    --input-border-focus: rgba(131, 4, 243, 0.8);
+    --input-focus-ring: rgba(131, 4, 243, 0.2);
+    --btn-bg: linear-gradient(90deg, #14082e 0%, #170a30 25%, #6904ca 70%, #8304f3 100%);
     --btn-text: #ffffff;
-    --btn-hover: linear-gradient(90deg, #00124f 0%, #220e44 25%, #c40428 70%, #ff1a43 100%);
-    --btn-shadow: 0 6px 25px rgba(252, 1, 46, 0.45);
-    --brand-navy: #000833;
+    --btn-hover: linear-gradient(90deg, #210c4a 0%, #220e44 25%, #7404e0 70%, #9d32ff 100%);
+    --btn-shadow: 0 6px 25px rgba(131, 4, 243, 0.45);
+    --brand-navy: #14082e;
     --brand-white: #ffffff;
-    --brand-crimson: #fc012e;
-    --brand-crimson-faded: rgba(252, 1, 46, 0.2);
-    --brand-crimson-border: rgba(252, 1, 46, 0.4);
-    --laser-gradient: linear-gradient(90deg, transparent 0%, rgba(252, 1, 46, 0.9) 50%, transparent 100%);
+    --brand-crimson: #8304f3;
+    --brand-crimson-faded: rgba(131, 4, 243, 0.2);
+    --brand-crimson-border: rgba(131, 4, 243, 0.4);
+    --laser-gradient: linear-gradient(90deg, transparent 0%, rgba(131, 4, 243, 0.9) 50%, transparent 100%);
     --divider-line: rgba(255, 255, 255, 0.14);
     --divider-text: #94a3b8;
     --glare-opacity: 0.14;
@@ -111,7 +111,7 @@ body.login-body {
 }
 
 .dark html, .dark body.login-body, [data-theme="dark"] body.login-body {
-    background: #020617;
+    background: #080412;
 }
 
 /* Fullscreen Background 3D Canvas */
@@ -140,7 +140,7 @@ body.login-body {
     padding: 0 3.5rem;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1.5px solid rgba(0, 8, 51, 0.08);
+    border-bottom: 1.5px solid rgba(20, 8, 46, 0.08);
     background: rgba(255, 255, 255, 0.72);
     flex-shrink: 0;
 }
@@ -162,13 +162,13 @@ body.login-body {
     height: 48px;
     min-width: 48px;
     border-radius: 50%;
-    background: #000833;
-    border: 2px solid rgba(252, 1, 46, 0.75);
+    background: #14082e;
+    border: 2px solid rgba(131, 4, 243, 0.75);
     padding: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 16px rgba(252, 1, 46, 0.45);
+    box-shadow: 0 0 16px rgba(131, 4, 243, 0.45);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -201,7 +201,7 @@ body.login-body {
 }
 
 .brand-accent {
-    color: #fc012e;
+    color: #8304f3;
 }
 
 .brand-platform-pill {
@@ -252,7 +252,7 @@ body.login-body {
     align-items: center;
     gap: 0.45rem;
     background: rgba(255, 255, 255, 0.65);
-    border: 1px solid rgba(0, 8, 51, 0.08);
+    border: 1px solid rgba(20, 8, 46, 0.08);
     padding: 0.28rem 0.75rem;
     border-radius: 9999px;
     font-size: 0.72rem;
@@ -287,7 +287,7 @@ body.login-body {
     align-items: center;
     gap: 0.5rem;
     background: rgba(255, 255, 255, 0.65);
-    border: 1px solid rgba(0, 8, 51, 0.08);
+    border: 1px solid rgba(20, 8, 46, 0.08);
     padding: 0.28rem 0.75rem;
     border-radius: 9999px;
     color: var(--text-primary);
@@ -304,8 +304,8 @@ body.login-body {
 }
 
 .theme-toggle-3d:hover {
-    border-color: rgba(252, 1, 46, 0.4);
-    box-shadow: 0 0 10px rgba(252, 1, 46, 0.15);
+    border-color: rgba(131, 4, 243, 0.4);
+    box-shadow: 0 0 10px rgba(131, 4, 243, 0.15);
 }
 
 .toggle-icon-wrap {
@@ -379,8 +379,8 @@ body.login-body {
     align-items: center;
     justify-content: center;
     padding: 4px;
-    border: 1.5px solid rgba(252, 1, 46, 0.4);
-    box-shadow: 0 0 14px rgba(252, 1, 46, 0.2);
+    border: 1.5px solid rgba(131, 4, 243, 0.4);
+    box-shadow: 0 0 14px rgba(131, 4, 243, 0.2);
     flex-shrink: 0;
 }
 
@@ -483,7 +483,7 @@ body.login-body {
     background: var(--brand-crimson);
     border-radius: 2px;
     margin-bottom: 24px;
-    box-shadow: 0 0 10px rgba(252, 1, 46, 0.4);
+    box-shadow: 0 0 10px rgba(131, 4, 243, 0.4);
 }
 
 .hero-sub {
@@ -522,7 +522,7 @@ body.login-body {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 20px;
-    box-shadow: 0 16px 36px -6px rgba(0, 8, 51, 0.08), 0 0 0 1px var(--card-border);
+    box-shadow: 0 16px 36px -6px rgba(20, 8, 46, 0.08), 0 0 0 1px var(--card-border);
     backdrop-filter: blur(28px);
     -webkit-backdrop-filter: blur(28px);
     padding: 2.2rem 2.2rem 1.6rem 2.2rem;
@@ -633,7 +633,7 @@ body.login-body {
     background: var(--brand-crimson);
     border-radius: 2px;
     margin-top: 4px;
-    box-shadow: 0 0 8px rgba(252, 1, 46, 0.4);
+    box-shadow: 0 0 8px rgba(131, 4, 243, 0.4);
 }
 
 /* -- FOOTER -- */
@@ -745,7 +745,7 @@ body.login-body {
     left: 25%;
     right: 25%;
     height: 2px;
-    background: linear-gradient(90deg, transparent, #fc012e, transparent);
+    background: linear-gradient(90deg, transparent, #8304f3, transparent);
     border-radius: 9999px;
     z-index: 3;
 }
@@ -785,9 +785,9 @@ body.login-body {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: #000833;
-    border: 1.5px solid rgba(252, 1, 46, 0.55);
-    box-shadow: 0 4px 14px rgba(252, 1, 46, 0.22);
+    background: #14082e;
+    border: 1.5px solid rgba(131, 4, 243, 0.55);
+    box-shadow: 0 4px 14px rgba(131, 4, 243, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -798,7 +798,7 @@ body.login-body {
 
 .brand-emblem-minimal:hover {
     transform: scale(1.06);
-    box-shadow: 0 6px 20px rgba(252, 1, 46, 0.35);
+    box-shadow: 0 6px 20px rgba(131, 4, 243, 0.35);
 }
 
 .brand-emblem-minimal img {
@@ -819,7 +819,7 @@ body.login-body {
 }
 
 .brand-title .text-fiber {
-    color: #fc012e;
+    color: #8304f3;
 }
 
 .brand-subtitle {
@@ -860,8 +860,8 @@ body.login-body {
 }
 
 .interactive-input-wrap:focus-within {
-    border-color: #fc012e;
-    box-shadow: 0 0 0 3px rgba(252, 1, 46, 0.12);
+    border-color: #8304f3;
+    box-shadow: 0 0 0 3px rgba(131, 4, 243, 0.12);
     background: var(--card-bg);
 }
 
@@ -879,7 +879,7 @@ body.login-body {
 }
 
 .interactive-input-wrap:focus-within .input-icon {
-    color: #fc012e;
+    color: #8304f3;
 }
 
 .styled-input {
@@ -978,13 +978,13 @@ body.login-body {
 }
 
 .modern-checkbox input:checked + .checkbox-box {
-    background: #000833;
-    border-color: #000833;
+    background: #14082e;
+    border-color: #14082e;
 }
 
 [data-theme="dark"] .modern-checkbox input:checked + .checkbox-box {
-    background: #fc012e;
-    border-color: #fc012e;
+    background: #8304f3;
+    border-color: #8304f3;
 }
 
 .modern-checkbox input:checked + .checkbox-box i {
@@ -1007,7 +1007,7 @@ body.login-body {
 }
 
 .forgot-link:hover {
-    color: #fc012e;
+    color: #8304f3;
     text-decoration: underline;
 }
 
@@ -1019,8 +1019,8 @@ body.login-body {
     width: 100%;
     height: 42px;
     padding: 0.55rem 1.25rem;
-    background: #000833;
-    border: 1px solid rgba(0, 8, 51, 0.9);
+    background: #14082e;
+    border: 1px solid rgba(20, 8, 46, 0.9);
     border-radius: 10px;
     color: #ffffff;
     font-family: inherit;
@@ -1029,7 +1029,7 @@ body.login-body {
     letter-spacing: 0.01em;
     cursor: pointer;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 8, 51, 0.15);
+    box-shadow: 0 4px 12px rgba(20, 8, 46, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1037,21 +1037,21 @@ body.login-body {
 }
 
 .btn-animated-primary:hover {
-    background: #fc012e;
-    border-color: #fc012e;
-    box-shadow: 0 6px 18px rgba(252, 1, 46, 0.32);
+    background: #8304f3;
+    border-color: #8304f3;
+    box-shadow: 0 6px 18px rgba(131, 4, 243, 0.32);
     transform: translateY(-1px);
 }
 
 [data-theme="dark"] .btn-animated-primary {
-    background: #fc012e;
-    border-color: #fc012e;
-    box-shadow: 0 4px 16px rgba(252, 1, 46, 0.35);
+    background: #8304f3;
+    border-color: #8304f3;
+    box-shadow: 0 4px 16px rgba(131, 4, 243, 0.35);
 }
 
 [data-theme="dark"] .btn-animated-primary:hover {
     background: #e00129;
-    box-shadow: 0 6px 22px rgba(252, 1, 46, 0.5);
+    box-shadow: 0 6px 22px rgba(131, 4, 243, 0.5);
 }
 
 .btn-animated-primary:active {
@@ -1159,7 +1159,7 @@ body.login-body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fc012e;
+    color: #8304f3;
     font-size: 1.1rem;
 }
 

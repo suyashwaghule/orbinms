@@ -101,6 +101,7 @@ class NetworkDevice(BaseModel):
     description = db.Column(db.Text)
     parent_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id'), nullable=True, index=True)
     device_type = db.Column(db.String(50), default='olt') # olt, switch, router, server
+    device_category = db.Column(db.String(40), nullable=True, index=True) # olt, switch, router, firewall, wireless, power, server, other
     role = db.Column(db.String(100)) # Switch role (Core, Distribution, Access) or Server role (RADIUS, DNS, Web, DB, etc.)
     total_ports = db.Column(db.Integer, default=24) # for switches
     os_platform = db.Column(db.String(100)) # for servers / switches
@@ -111,6 +112,7 @@ class NetworkDevice(BaseModel):
     # SNMP Configuration
     snmp_version = db.Column(db.String(10), default='v2c') # v1, v2c, v3
     _snmp_community = db.Column('snmp_community', db.String(500), default=lambda: encrypt_credential('public'))
+    _snmp_rw_community = db.Column('snmp_rw_community', db.String(500), nullable=True)
     snmp_port = db.Column(db.Integer, default=161)
 
     def _get_snmp_community(self):
@@ -121,6 +123,15 @@ class NetworkDevice(BaseModel):
         self._snmp_community = encrypt_credential(val or 'public')
 
     snmp_community = db.synonym('_snmp_community', descriptor=property(_get_snmp_community, _set_snmp_community))
+
+    def _get_snmp_rw_community(self):
+        val = getattr(self, '_snmp_rw_community', None)
+        return decrypt_credential(val) if val else ''
+
+    def _set_snmp_rw_community(self, val):
+        self._snmp_rw_community = encrypt_credential(val) if val else None
+
+    snmp_rw_community = db.synonym('_snmp_rw_community', descriptor=property(_get_snmp_rw_community, _set_snmp_rw_community))
     
     # Monitoring controls
     is_monitored = db.Column(db.Boolean, default=True, nullable=False)
@@ -529,6 +540,7 @@ class NetworkDevice(BaseModel):
             'site': getattr(self, 'site', '') or '',
             'description': getattr(self, 'description', '') or '',
             'device_type': self.device_type,
+            'device_category': getattr(self, 'device_category', None) or (self.device_type or 'olt'),
             'role': getattr(self, 'role', '') or '',
             'total_ports': getattr(self, 'total_ports', 24) or 24,
             'os_platform': getattr(self, 'os_platform', '') or '',
@@ -537,6 +549,11 @@ class NetworkDevice(BaseModel):
             'disk_specs': getattr(self, 'disk_specs', '') or '',
             'snmp_version': (getattr(self.credentials, 'snmp_version', None) if getattr(self, 'credentials', None) else None) or getattr(self, 'snmp_version', 'v2c') or 'v2c',
             'snmp_community': '••••••••' if not include_sensitive else ((getattr(self.credentials, 'community', None) if getattr(self, 'credentials', None) else None) or getattr(self, 'snmp_community', 'public')),
+            'has_rw_community': bool(
+                (getattr(self.credentials, 'rw_community', None) if getattr(self, 'credentials', None) else None)
+                or getattr(self, 'snmp_rw_community', '')
+            ),
+            'write_privilege_enabled': bool(getattr(self, 'write_privilege_enabled', False)),
             'snmp_port': getattr(self, 'snmp_port', 161) or 161,
             'is_monitored': getattr(self, 'is_monitored', True),
             'monitoring_interval': getattr(self, 'monitoring_interval', 60) or 60,
@@ -618,6 +635,7 @@ class OLTCredential(BaseModel):
     olt_id = db.Column(db.Integer, db.ForeignKey('network_devices.id'), nullable=False, unique=True)
     snmp_version = db.Column(db.String(10), default='v2c') # v1, v2c, v3
     _community = db.Column('community', db.String(500), default=lambda: encrypt_credential('public'))
+    _rw_community = db.Column('rw_community', db.String(500), nullable=True)
     v3_username = db.Column(db.String(100))
     v3_auth_proto = db.Column(db.String(20), default='SHA') # MD5, SHA, SHA256
     _v3_auth_password = db.Column('v3_auth_password', db.String(500))
@@ -635,6 +653,15 @@ class OLTCredential(BaseModel):
         self._community = encrypt_credential(val or 'public')
 
     community = db.synonym('_community', descriptor=property(_get_community, _set_community))
+
+    def _get_rw_community(self):
+        val = getattr(self, '_rw_community', None)
+        return decrypt_credential(val) if val else ''
+
+    def _set_rw_community(self, val):
+        self._rw_community = encrypt_credential(val) if val else None
+
+    rw_community = db.synonym('_rw_community', descriptor=property(_get_rw_community, _set_rw_community))
 
     def _get_v3_auth_password(self):
         val = getattr(self, '_v3_auth_password', None)
@@ -2828,18 +2855,26 @@ class SyntheticProbe(BaseModel):
 
 
 class TopologyLink(BaseModel):
-    """Discovered LLDP/CDP or manual L2/L3 adjacency links between network devices."""
+    """Discovered LLDP/CDP/Bridge/ARP L2/L3 adjacency links between network devices."""
     __tablename__ = 'topology_links'
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
-    source_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=False, index=True)
+    source_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=True, index=True)
     target_device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    source_discovered_device_id = db.Column(db.Integer, nullable=True, index=True)
+    target_discovered_device_id = db.Column(db.Integer, nullable=True, index=True)
+    discovery_job_id = db.Column(db.Integer, nullable=True, index=True)
     source_port = db.Column(db.String(100), nullable=True)
     target_port = db.Column(db.String(100), nullable=True)
     target_sysname = db.Column(db.String(150), nullable=False)
-    protocol = db.Column(db.String(16), default='LLDP')
+    protocol = db.Column(db.String(24), default='LLDP')
+    link_type = db.Column(db.String(32), default='physical_neighbor')  # physical_neighbor|bridge_forwarding|arp_inferred|routing_inferred
+    confidence = db.Column(db.Float, default=0.95)
+    is_confirmed = db.Column(db.Boolean, default=True, nullable=False)
+    metadata_json = db.Column(db.Text, nullable=True)
     discovered_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    last_verified_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_deleted = db.Column(db.Boolean, default=False, nullable=False)
     deleted_at = db.Column(db.DateTime, nullable=True)
 
@@ -2853,11 +2888,18 @@ class TopologyLink(BaseModel):
             'source_device_name': self.source_device.name if self.source_device else None,
             'target_device_id': self.target_device_id,
             'target_device_name': self.target_device.name if self.target_device else self.target_sysname,
+            'source_discovered_device_id': self.source_discovered_device_id,
+            'target_discovered_device_id': self.target_discovered_device_id,
+            'discovery_job_id': self.discovery_job_id,
             'source_port': self.source_port or '',
             'target_port': self.target_port or '',
             'target_sysname': self.target_sysname,
             'protocol': self.protocol or 'LLDP',
+            'link_type': self.link_type or ('physical_neighbor' if self.is_confirmed else 'arp_inferred'),
+            'confidence': safe_round(self.confidence, 2) if self.confidence is not None else 0.95,
+            'is_confirmed': bool(self.is_confirmed if self.is_confirmed is not None else True),
             'discovered_at': safe_isoformat(self.discovered_at),
+            'last_verified_at': safe_isoformat(self.last_verified_at or self.discovered_at),
         }
 
 
@@ -2890,6 +2932,53 @@ class TenantBranding(BaseModel):
             'custom_domain': self.custom_domain or '',
             'updated_at': safe_isoformat(self.updated_at),
         }
+
+
+class DeviceWriteAuditLog(BaseModel):
+    """Immutable audit log for all multi-vendor RW operations (SNMP SET, SSH CLI, REST API)."""
+    __tablename__ = 'device_write_audit_logs'
+    __table_args__ = (
+        db.Index('idx_write_audit_dev_time', 'device_id', 'created_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    device_name = db.Column(db.String(120), nullable=True)
+    device_ip = db.Column(db.String(64), nullable=True)
+    user_id = db.Column(db.Integer, nullable=True)
+    user_name = db.Column(db.String(120), default='System')
+    transport = db.Column(db.String(30), default='snmp_set') # snmp_set, ssh_cli, rest_api
+    operation = db.Column(db.String(80), nullable=False)
+    target_oid = db.Column(db.String(160), nullable=True)
+    mib_symbol = db.Column(db.String(180), nullable=True)
+    value_type = db.Column(db.String(40), nullable=True)
+    old_value = db.Column(db.Text, nullable=True)
+    new_value = db.Column(db.Text, nullable=True)
+    status = db.Column(db.String(30), default='success') # success, failed, dry_run, blocked
+    error_message = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'device_id': self.device_id,
+            'device_name': self.device_name or '',
+            'device_ip': self.device_ip or '',
+            'user_id': self.user_id,
+            'user_name': self.user_name or 'System',
+            'transport': self.transport or 'snmp_set',
+            'operation': self.operation,
+            'target_oid': self.target_oid or '',
+            'mib_symbol': self.mib_symbol or '',
+            'value_type': self.value_type or '',
+            'old_value': self.old_value,
+            'new_value': self.new_value,
+            'status': self.status,
+            'error_message': self.error_message or '',
+            'created_at': safe_isoformat(self.created_at),
+        }
+
 
 
 

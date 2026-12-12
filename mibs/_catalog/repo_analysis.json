@@ -1,0 +1,18 @@
+{
+  "total_canonical_mibs": 11632,
+  "standard_mibs": 638,
+  "vendor_mibs": 10994,
+  "total_vendors": 520,
+  "total_extracted_oids": 1661148,
+  "standard_oids": 42577,
+  "vendor_oids": 1618571,
+  "total_trap_oids": 81895,
+  "monitoring_essential_oids": 488,
+  "source_repo_mib_scans": {
+    "cisco-mibs": 3504,
+    "pysnmp-mibs": 6935,
+    "netdisco-mibs": 4837,
+    "SNMP-MIBs": 10826
+  },
+  "elapsed_seconds": 678.25
+}

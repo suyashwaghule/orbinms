@@ -1,0 +1,316 @@
+"""Unit and Integration Tests for OrbiNMS Automatic Network Discovery & Topology Engine."""
+
+from unittest.mock import patch
+
+from app import db
+from app.models_network import NetworkDevice, OLTCredential, TopologyLink
+from app.modules.auto_discovery.device_identifier import classify_device
+from app.modules.auto_discovery.device_synchronizer import import_discovered_device
+from app.modules.auto_discovery.discovery_scheduler import discovery_scheduler
+from app.modules.auto_discovery.discovery_tasks import launch_discovery_job
+from app.modules.auto_discovery.discovery_utils import (
+    extract_candidate_subnets_from_routes,
+    parse_target_specifications,
+    verify_authorized_scope,
+)
+from app.modules.auto_discovery.models import DiscoveredDevice, DiscoveryCredential, DiscoveryJob
+from app.modules.auto_discovery.topology_builder import correlate_and_build_topology, get_cytoscape_topology
+from app.modules.auto_discovery.vendor_detector import detect_vendor
+from app.monitoring.v2.snmp_client import SNMPClient, SNMPv3Config
+
+
+class _FakeSNMPClient:
+    """Deterministic multi-device SNMP simulator for MikroTik, Huawei OLT, ZTE OLT, Switches & Neighbors."""
+
+    def __init__(self, devices):
+        self.devices = devices
+
+    def get_single(self, ip_address, community=None, oid='', port=161, timeout=None, retries=None, v3_config=None):
+        host = self.devices.get(ip_address)
+        if not host:
+            return False, oid, None, 0.0
+        if host.get('timeout'):
+            return False, oid, None, 0.0
+        scalars = host.get('scalars', {})
+        val = scalars.get(oid)
+        if val is not None:
+            return True, oid, val, 2.5
+        return False, oid, None, 0.0
+
+    def get_multiple(self, ip_address, community=None, oids=None, port=161, timeout=None, retries=None, v3_config=None):
+        host = self.devices.get(ip_address)
+        if not host or host.get('timeout'):
+            return {}
+        scalars = host.get('scalars', {})
+        return {o: scalars[o] for o in (oids or []) if o in scalars}
+
+    def bulk_walk(self, ip_address, community=None, base_oid='', port=161, timeout=None, retries=None, max_rows=2000, v3_config=None):
+        host = self.devices.get(ip_address)
+        if not host or host.get('timeout'):
+            return []
+        walks = host.get('walks', {})
+        prefix = base_oid + '.'
+        return sorted([(k, v) for k, v in walks.items() if k.startswith(prefix) or k == base_oid])
+
+
+def _sim_devices():
+    return {
+        '10.10.1.1': {
+            'scalars': {
+                '1.3.6.1.2.1.1.1.0': 'RouterOS CCR1036-8G-2S+',
+                '1.3.6.1.2.1.1.2.0': '1.3.6.1.4.1.14988.1',
+                '1.3.6.1.2.1.1.5.0': 'CORE-CCR-01',
+                '1.3.6.1.2.1.1.3.0': 8640000,
+                '1.3.6.1.2.1.4.1.0': 1,  # ipForwarding=1
+            },
+            'walks': {
+                '1.3.6.1.2.1.31.1.1.1.1.1': 'sfp-sfpplus1',
+                '1.3.6.1.2.1.2.2.1.2.1': 'sfp-sfpplus1',
+                '1.3.6.1.2.1.2.2.1.6.1': '4c:5e:0c:11:22:33',
+                '1.3.6.1.2.1.2.2.1.7.1': '1',
+                '1.3.6.1.2.1.2.2.1.8.1': '1',
+                '1.3.6.1.2.1.31.1.1.1.15.1': 10000,
+                # LLDP neighbor -> Cisco Switch
+                '1.0.8802.1.1.2.1.3.7.1.3.1': 'sfp-sfpplus1',
+                '1.0.8802.1.1.2.1.4.1.1.9.100.1.1': 'DIST-SW-01',
+                '1.0.8802.1.1.2.1.4.1.1.5.100.1.1': '00:1a:a1:aa:bb:cc',
+                '1.0.8802.1.1.2.1.4.1.1.8.100.1.1': 'GigabitEthernet1/0/24',
+                '1.0.8802.1.1.2.1.4.2.1.4.100.1.1.1.4.10.10.1.2': 1,
+                # ARP entry -> ZTE OLT (inferred L3)
+                '1.3.6.1.2.1.4.22.1.2.1.10.10.1.4': '00:19:c6:44:55:66',
+                '1.3.6.1.2.1.4.22.1.4.1.10.10.1.4': '3',
+                # Routing table -> connected private subnet 10.20.0.0/24 & default 0.0.0.0
+                '1.3.6.1.2.1.4.21.1.1.0.0.0.0': '0.0.0.0',
+                '1.3.6.1.2.1.4.21.1.11.0.0.0.0': '0.0.0.0',
+                '1.3.6.1.2.1.4.21.1.8.0.0.0.0': '4',
+                '1.3.6.1.2.1.4.21.1.1.10.20.0.0': '10.20.0.0',
+                '1.3.6.1.2.1.4.21.1.11.10.20.0.0': '255.255.255.0',
+                '1.3.6.1.2.1.4.21.1.8.10.20.0.0': '3',
+            },
+        },
+        '10.10.1.2': {
+            'scalars': {
+                '1.3.6.1.2.1.1.1.0': 'Cisco IOS Software, C2960X Software',
+                '1.3.6.1.2.1.1.2.0': '1.3.6.1.4.1.9.1.1208',
+                '1.3.6.1.2.1.1.5.0': 'DIST-SW-01',
+                '1.3.6.1.2.1.17.1.1.0': '00:1a:a1:aa:bb:cc',
+            },
+            'walks': {
+                '1.3.6.1.2.1.31.1.1.1.1.10': 'GigabitEthernet1/0/1',
+                '1.3.6.1.2.1.2.2.1.2.10': 'GigabitEthernet1/0/1',
+                '1.3.6.1.2.1.2.2.1.6.10': '00:1a:a1:aa:bb:cc',
+                '1.3.6.1.2.1.2.2.1.8.10': '1',
+                # CDP neighbor -> Huawei OLT
+                '1.3.6.1.4.1.9.9.23.1.2.1.1.6.10.1': 'HW-OLT-01',
+                '1.3.6.1.4.1.9.9.23.1.2.1.1.7.10.1': 'GE0/1/0',
+                '1.3.6.1.4.1.9.9.23.1.2.1.1.4.10.1': '10.10.1.3',
+                '1.3.6.1.4.1.9.9.23.1.2.1.1.9.10.1': '00000008',
+                # BRIDGE-MIB FDB mapping switch port 10 -> ZTE OLT MAC
+                '1.3.6.1.2.1.17.1.4.1.2.10': 10,
+                '1.3.6.1.2.1.17.7.1.2.2.1.2.100.0.25.198.68.85.102': 10,
+            },
+        },
+        '10.10.1.3': {
+            'scalars': {
+                '1.3.6.1.2.1.1.1.0': 'Huawei SmartAX MA5800-X7 GPON OLT',
+                '1.3.6.1.2.1.1.2.0': '1.3.6.1.4.1.2011.2.170',
+                '1.3.6.1.2.1.1.5.0': 'HW-OLT-01',
+            },
+            'walks': {
+                '1.3.6.1.2.1.2.2.1.2.1': 'GPON 0/1/0',
+                '1.3.6.1.2.1.2.2.1.6.1': '00:e0:fc:77:88:99',
+                '1.3.6.1.2.1.2.2.1.8.1': '1',
+            },
+        },
+        '10.10.1.4': {
+            'scalars': {
+                '1.3.6.1.2.1.1.1.0': 'ZTE ZXA10 C320 OLT',
+                '1.3.6.1.2.1.1.2.0': '1.3.6.1.4.1.3902.1012',
+                '1.3.6.1.2.1.1.5.0': 'ZTE-OLT-01',
+            },
+            'walks': {
+                '1.3.6.1.2.1.2.2.1.2.1': 'gpon-olt_1/1/1',
+                '1.3.6.1.2.1.2.2.1.6.1': '00:19:c6:44:55:66',
+                '1.3.6.1.2.1.2.2.1.8.1': '1',
+            },
+        },
+        '10.10.1.5': {
+            'timeout': True,  # Reachable by ping/TCP, SNMP times out -> Unknown Device
+        },
+    }
+
+
+def test_vendor_detection_and_oui_guard():
+    # Multi-vendor coverage
+    assert detect_vendor('1.3.6.1.4.1.14988.1', 'RouterOS CCR1036-8G-2S+')['vendor'] == 'MikroTik'
+    assert detect_vendor('1.3.6.1.4.1.2011.2.170', 'Huawei SmartAX MA5800-X7')['vendor'] == 'Huawei'
+    assert detect_vendor('1.3.6.1.4.1.3902.1012', 'ZTE ZXA10 C320')['vendor'] == 'ZTE'
+    assert detect_vendor('1.3.6.1.4.1.5875.800', 'FiberHome AN5516-06')['vendor'] == 'FiberHome'
+    assert detect_vendor('1.3.6.1.4.1.37950.1', 'V-SOL V1600G1-B')['vendor'] == 'VSOL'
+    assert detect_vendor('1.3.6.1.4.1.11863.6', 'TP-Link JetStream TL-SG3428')['vendor'] == 'TP-Link'
+    assert detect_vendor('1.3.6.1.4.1.41112.1', 'Ubiquiti EdgeRouter ER-8')['vendor'] == 'Ubiquiti'
+    assert detect_vendor('1.3.6.1.4.1.2636.1', 'Juniper Networks EX4300-48T Junos')['vendor'] == 'Juniper'
+    assert detect_vendor('1.3.6.1.4.1.6527.1', 'Nokia 7360 ISAM FX-8')['vendor'] == 'Nokia'
+
+    # Rule: MAC OUI alone MUST NOT classify vendor or invent confidence >= 0.30
+    oui_only = detect_vendor(sys_object_id='', sys_descr='', mac_address='00:0C:42:11:22:33')
+    assert oui_only['vendor'] == 'Unknown'
+    cls_unknown = classify_device(oui_only, sys_descr='', sys_object_id='')
+    assert cls_unknown['device_type'] == 'Unknown Device'
+
+
+def test_target_parser_and_scope_security():
+    ips, norm = parse_target_specifications('192.168.10.1-192.168.10.4, 10.0.0.0/30')
+    assert ips == ['192.168.10.1', '192.168.10.2', '192.168.10.3', '192.168.10.4', '10.0.0.1', '10.0.0.2']
+    assert len(norm) == 2
+
+    ok, blocked = verify_authorized_scope(['192.168.1.5', '10.0.0.1'], [])
+    assert ok and blocked == []
+
+    ok_pub, blocked_pub = verify_authorized_scope(['8.8.8.8'], [])
+    assert not ok_pub and blocked_pub == ['8.8.8.8']
+
+    # Controlled route expansion blocks default route 0.0.0.0 and external public networks
+    cands = extract_candidate_subnets_from_routes(
+        [
+            {'dest': '0.0.0.0', 'mask': '0.0.0.0', 'next_hop': '1.2.3.4'},
+            {'dest': '8.8.8.0', 'mask': '255.255.255.0', 'next_hop': '1.2.3.4'},
+            {'dest': '10.20.0.0', 'mask': '255.255.255.0', 'next_hop': '10.10.1.1'},
+        ],
+        authorized_cidrs=['10.0.0.0/8'],
+        already_known_cidrs=['10.10.1.0/24'],
+    )
+    assert len(cands) == 1
+    assert cands[0]['cidr'] == '10.20.0.0/24'
+    assert cands[0]['authorized'] is True
+
+
+def test_snmpv3_usm_context_builder():
+    v3 = SNMPv3Config(
+        username='nocv3',
+        auth_key='authSecret123',
+        auth_protocol='SHA256',
+        priv_key='privSecret123',
+        priv_protocol='AES128',
+        security_level='authPriv',
+    )
+    engine, user_data, target, ctx = SNMPClient._build_v3_context('10.10.1.1', 161, 2.0, 1, v3)
+    try:
+        assert str(user_data.userName) == 'nocv3'
+        assert target is not None and ctx is not None
+    finally:
+        engine.closeDispatcher()
+        v3.wipe_credentials()
+        assert v3.auth_key is None and v3.priv_key is None
+
+
+def test_full_e2e_discovery_topology_and_sync(app, client, admin_headers):
+    # 1. Store encrypted SNMPv2c and SNMPv3 credentials via API & confirm secrets never leak
+    r_c2 = client.post('/api/auto-discovery/credentials', headers=admin_headers, json={
+        'name': 'ISP-v2c', 'snmp_version': 'v2c', 'community': 'super-secret-comm', 'is_default': True
+    })
+    assert r_c2.status_code == 201
+    assert 'super-secret-comm' not in r_c2.get_data(as_text=True)
+
+    r_c3 = client.post('/api/auto-discovery/credentials', headers=admin_headers, json={
+        'name': 'Core-v3', 'snmp_version': 'v3', 'v3_username': 'orbi_v3',
+        'v3_sec_level': 'authPriv', 'v3_auth_proto': 'SHA256', 'v3_auth_password': 'AuthPassword99',
+        'v3_priv_proto': 'AES128', 'v3_priv_password': 'PrivPassword99',
+    })
+    assert r_c3.status_code == 201
+    raw_c3 = r_c3.get_data(as_text=True)
+    assert 'AuthPassword99' not in raw_c3 and 'PrivPassword99' not in raw_c3
+
+    # Reject arbitrary public internet scan
+    r_bad = client.post('/api/auto-discovery/start', headers=admin_headers, json={'targets': '8.8.8.8'})
+    assert r_bad.status_code == 403
+
+    fake_snmp = _FakeSNMPClient(_sim_devices())
+    with app.app_context():
+        job = DiscoveryJob(name='Lab Sweep', snmp_version='v2c', timeout_sec=1.0, retries=0, max_concurrency=4, auto_expand_subnets=True)
+        job.targets = ['10.10.1.1-10.10.1.5']
+        db.session.add(job)
+        db.session.commit()
+        jid = job.id
+
+    with patch('app.modules.auto_discovery.discovery_controller.scan_ip_list') as mock_scan:
+        mock_scan.return_value = {
+            f'10.10.1.{i}': {
+                'ip_address': f'10.10.1.{i}', 'reachable': True,
+                'availability': 'ONLINE', 'latency_ms': 1.2, 'method': 'ICMP',
+            }
+            for i in range(1, 6)
+        }
+        res = launch_discovery_job(app, jid, run_sync=True, snmp_client=fake_snmp)
+        assert res['status'] == 'COMPLETED'
+        assert res['snmp_responsive'] == 4  # 1..4 responded, .5 timed out
+
+    # Re-run same subnet -> verify deduplication (still 5 DiscoveredDevices, zero duplicates)
+    with app.app_context():
+        job2 = DiscoveryJob(name='Lab Sweep 2', snmp_version='v2c', timeout_sec=1.0, retries=0, max_concurrency=4)
+        job2.targets = ['10.10.1.1-10.10.1.5']
+        db.session.add(job2)
+        db.session.commit()
+        jid2 = job2.id
+
+    with patch('app.modules.auto_discovery.discovery_controller.scan_ip_list') as mock_scan2:
+        mock_scan2.return_value = {
+            f'10.10.1.{i}': {
+                'ip_address': f'10.10.1.{i}', 'reachable': True,
+                'availability': 'ONLINE', 'latency_ms': 1.0, 'method': 'ICMP',
+            }
+            for i in range(1, 6)
+        }
+        launch_discovery_job(app, jid2, run_sync=True, snmp_client=fake_snmp)
+
+    # Verify discovered devices, classifications, unknown timeout device
+    r_devs = client.get('/api/auto-discovery/devices?per_page=20', headers=admin_headers)
+    assert r_devs.status_code == 200
+    devs = {d['ip_address']: d for d in r_devs.get_json()['devices']}
+    assert len(devs) == 5
+    assert devs['10.10.1.1']['vendor'] == 'MikroTik' and devs['10.10.1.1']['device_type'] == 'Router'
+    assert devs['10.10.1.2']['vendor'] == 'Cisco' and devs['10.10.1.2']['device_type'] == 'Switch'
+    assert devs['10.10.1.3']['vendor'] == 'Huawei' and devs['10.10.1.3']['device_type'] == 'OLT'
+    assert devs['10.10.1.4']['vendor'] == 'ZTE' and devs['10.10.1.4']['device_type'] == 'OLT'
+    assert devs['10.10.1.5']['device_type'] == 'Unknown Device'
+
+    # Verify LLDP, CDP, Bridge MIB & ARP relationships and Confirmed vs Inferred links
+    r_topo = client.get('/api/auto-discovery/topology', headers=admin_headers)
+    assert r_topo.status_code == 200
+    topo = r_topo.get_json()
+    protos = {e['data']['protocol']: e['data'] for e in topo['edges']}
+    assert 'LLDP' in protos and protos['LLDP']['is_confirmed'] is True
+    assert 'CDP' in protos and protos['CDP']['is_confirmed'] is True
+    assert 'BRIDGE_MIB' in protos
+    assert 'ARP' in protos and protos['ARP']['is_confirmed'] is False
+
+    # Verify connected subnet expansion captured 10.20.0.0/24 from MikroTik routing table
+    r_subs = client.get('/api/auto-discovery/subnets', headers=admin_headers)
+    cidrs = {s['cidr'] for s in r_subs.get_json()['subnets']}
+    assert '10.20.0.0/24' in cidrs
+
+    # Import into NetworkDevice monitoring & prevent duplicates if imported twice
+    hw_id = devs['10.10.1.3']['id']
+    r_imp1 = client.post(f'/api/auto-discovery/devices/{hw_id}/import', headers=admin_headers, json={'is_monitored': True})
+    assert r_imp1.status_code == 200
+    assert r_imp1.get_json()['already_existed'] is False
+
+    r_imp2 = client.post(f'/api/auto-discovery/devices/{hw_id}/import', headers=admin_headers, json={'is_monitored': True})
+    assert r_imp2.status_code == 200
+    assert r_imp2.get_json()['already_existed'] is True
+
+    # Recover interrupted job state
+    with app.app_context():
+        stale_job = DiscoveryJob(name='Crash Test', snmp_version='v2c', status='RUNNING', current_phase='IP_SCAN')
+        stale_job.targets = ['10.10.1.1']
+        db.session.add(stale_job)
+        db.session.commit()
+        sj_id = stale_job.id
+    recovered = discovery_scheduler.recover_interrupted_jobs(app)
+    assert recovered >= 1
+    r_sj = client.get(f'/api/auto-discovery/jobs/{sj_id}', headers=admin_headers)
+    assert r_sj.get_json()['job']['status'] == 'INTERRUPTED'
+
+    # Verify core existing OrbiNMS endpoints remain healthy
+    assert client.get('/api/healthz').status_code == 200
+    assert client.get('/api/network/topology', headers=admin_headers).status_code == 200

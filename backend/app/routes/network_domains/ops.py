@@ -401,11 +401,25 @@ def global_search_api():
         NetworkDevice,
     ).limit(8).all()
     for d in dev_q:
+        dt_l = (d.device_type or '').lower()
+        dc_l = (getattr(d, 'device_category', None) or '').lower()
+        if dt_l in ('olt', 'gpon_olt', 'epon_olt'):
+            dev_url = '/portals/network/olt-details.html'
+        elif dc_l == 'router' or dt_l in ('router', 'mikrotik_ccr', 'core_router', 'edge_router', 'bras'):
+            dev_url = '/portals/network/routers.html'
+        elif dc_l == 'firewall' or dt_l in ('firewall', 'fw', 'utm', 'ngfw', 'vpn_concentrator'):
+            dev_url = '/portals/network/firewalls.html'
+        elif dc_l == 'wireless' or dt_l in ('wireless', 'ap', 'wifi', 'ptp', 'ptmp', 'wlc', 'radio'):
+            dev_url = '/portals/network/wireless.html'
+        elif dc_l in ('power', 'power_ups', 'ups') or dt_l in ('ups', 'pdu', 'power', 'power_ups'):
+            dev_url = '/portals/network/power-ups.html'
+        else:
+            dev_url = '/portals/network/switches.html'
         results.append({
             'kind': 'device',
             'title': d.name,
             'subtitle': f"{d.device_type or 'olt'} • {d.ip_address} • {d.status}",
-            'url': '/portals/network/olt-details.html' if (d.device_type or '').lower() in ('olt', 'gpon_olt', 'epon_olt') else '/portals/network/switches.html',
+            'url': dev_url,
             'id': d.id,
         })
 
@@ -442,6 +456,10 @@ def global_search_api():
         ('NOC Dashboard', '/portals/network/dashboard.html'),
         ('OLT Management', '/portals/network/olt-details.html'),
         ('Switches', '/portals/network/switches.html'),
+        ('Routers (Multi-Vendor)', '/portals/network/routers.html'),
+        ('Firewalls & VPN', '/portals/network/firewalls.html'),
+        ('Wireless & PtP Radios', '/portals/network/wireless.html'),
+        ('Power, UPS & PDUs', '/portals/network/power-ups.html'),
         ('MikroTik CCR', '/portals/network/mikrotik-ccr.html'),
         ('IPAM & Subnets', '/portals/network/ip-management.html'),
         ('GIS Fiber Map', '/portals/network/gis-map.html'),

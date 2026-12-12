@@ -1,0 +1,5535 @@
+{
+  "count": 790,
+  "traps": [
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.1",
+      "symbol": "coldStart",
+      "module": "SNMPv2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.2",
+      "symbol": "warmStart",
+      "module": "SNMPv2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.5",
+      "symbol": "authenticationFailure",
+      "module": "SNMPv2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.86.2.0.1",
+      "symbol": "frAtmIwfConnStatusChange",
+      "module": "FR-ATM-PVC-SERVICE-IWF-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.64.2.0.1",
+      "symbol": "smScriptAbort",
+      "module": "DISMAN-SCRIPT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.64.2.0.2",
+      "symbol": "smScriptResult",
+      "module": "DISMAN-SCRIPT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.64.2.0.3",
+      "symbol": "smScriptException",
+      "module": "DISMAN-SCRIPT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.53.2.0.1",
+      "symbol": "vgRptrHealth",
+      "module": "DOT12-RPTR-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.53.2.0.2",
+      "symbol": "vgRptrResetEvent",
+      "module": "DOT12-RPTR-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.3.0.1",
+      "symbol": "mplsTunnelUp",
+      "module": "MPLS-TE-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.3.0.2",
+      "symbol": "mplsTunnelDown",
+      "module": "MPLS-TE-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.3.0.3",
+      "symbol": "mplsTunnelRerouted",
+      "module": "MPLS-TE-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.3.0.4",
+      "symbol": "mplsTunnelReoptimized",
+      "module": "MPLS-TE-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.13.0.1",
+      "symbol": "gmplsTunnelDown",
+      "module": "GMPLS-TE-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.172.0.1",
+      "symbol": "pimBsrElectedBSRLostElection",
+      "module": "PIM-BSR-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.172.0.2",
+      "symbol": "pimBsrCandidateBSRWinElection",
+      "module": "PIM-BSR-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.9.0.1",
+      "symbol": "tn3270eRtExceeded",
+      "module": "TN3270E-RT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.9.0.2",
+      "symbol": "tn3270eRtOkay",
+      "module": "TN3270E-RT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.9.0.3",
+      "symbol": "tn3270eRtCollStart",
+      "module": "TN3270E-RT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.9.0.4",
+      "symbol": "tn3270eRtCollEnd",
+      "module": "TN3270E-RT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2021.13.9900.17",
+      "symbol": "demoTrap",
+      "module": "TRAP-TEST-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2021.13.991.17",
+      "symbol": "demoNotif",
+      "module": "TRAP-TEST-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.105.0.1",
+      "symbol": "pethPsePortOnOffNotification",
+      "module": "POWER-ETHERNET-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.105.0.2",
+      "symbol": "pethMainPowerUsageOnNotification",
+      "module": "POWER-ETHERNET-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.105.0.3",
+      "symbol": "pethMainPowerUsageOffNotification",
+      "module": "POWER-ETHERNET-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.81.0.1",
+      "symbol": "traceRoutePathChange",
+      "module": "DISMAN-TRACEROUTE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.81.0.2",
+      "symbol": "traceRouteTestFailed",
+      "module": "DISMAN-TRACEROUTE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.81.0.3",
+      "symbol": "traceRouteTestCompleted",
+      "module": "DISMAN-TRACEROUTE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.4874.3.2.1.1.1.1.0.1",
+      "symbol": "dvmrpNeighborLoss",
+      "module": "DVMRP-STD-MIB-UNI",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.4874.3.2.1.1.1.1.0.2",
+      "symbol": "dvmrpNeighborNotPruning",
+      "module": "DVMRP-STD-MIB-UNI",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.30.15.0.1",
+      "symbol": "dsx3LineStatusChange",
+      "module": "DS3-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.3.90.2.0.1",
+      "symbol": "xgcpUpDownNotification",
+      "module": "XGCP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.3.5.1.0.1",
+      "symbol": "bgp4V2EstablishedNotification",
+      "module": "BGP4V2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1991.3.5.1.0.2",
+      "symbol": "bgp4V2BackwardTransitionNotification",
+      "module": "BGP4V2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.44.2.1",
+      "symbol": "frPVCConnectStatusChange",
+      "module": "FRNETSERV-MIB",
+      "nodetype": "notificationtype",
+      "status": "deprecated"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.44.2.0.2",
+      "symbol": "frPVCConnectStatusNotif",
+      "module": "FRNETSERV-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.7.1",
+      "symbol": "bgpEstablished",
+      "module": "BGP4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.7.2",
+      "symbol": "bgpBackwardTransition",
+      "module": "BGP4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.3.61.1.0.1",
+      "symbol": "pimNeighborLoss",
+      "module": "PIM-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.0.1",
+      "symbol": "appnIsrAccountingDataTrap",
+      "module": "APPN-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.0.2",
+      "symbol": "appnLocalTgOperStateChangeTrap",
+      "module": "APPN-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.0.3",
+      "symbol": "appnLocalTgCpCpChangeTrap",
+      "module": "APPN-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.0.4",
+      "symbol": "appnPortOperStateChangeTrap",
+      "module": "APPN-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.0.5",
+      "symbol": "appnLsOperStateChangeTrap",
+      "module": "APPN-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.0.6",
+      "symbol": "dlurDlusStateChangeTrap",
+      "module": "APPN-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.18.15.0.1",
+      "symbol": "dsx1LineStatusChange",
+      "module": "DS1-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.13.0.0.1",
+      "symbol": "lldpV2RemTablesChange",
+      "module": "LLDP-V2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.3.62.1.1.11.1",
+      "symbol": "dvmrpNeighborLoss",
+      "module": "DVMRP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.3.62.1.1.11.2",
+      "symbol": "dvmrpNeighborNotPruning",
+      "module": "DVMRP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.1",
+      "symbol": "adsl2LinePerfFECSThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.2",
+      "symbol": "adsl2LinePerfFECSThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.3",
+      "symbol": "adsl2LinePerfESThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.4",
+      "symbol": "adsl2LinePerfESThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.5",
+      "symbol": "adsl2LinePerfSESThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.6",
+      "symbol": "adsl2LinePerfSESThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.7",
+      "symbol": "adsl2LinePerfLOSSThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.8",
+      "symbol": "adsl2LinePerfLOSSThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.9",
+      "symbol": "adsl2LinePerfUASThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.10",
+      "symbol": "adsl2LinePerfUASThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.11",
+      "symbol": "adsl2LinePerfCodingViolationsThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.12",
+      "symbol": "adsl2LinePerfCodingViolationsThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.13",
+      "symbol": "adsl2LinePerfCorrectedThreshAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.14",
+      "symbol": "adsl2LinePerfCorrectedThreshAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.15",
+      "symbol": "adsl2LinePerfFailedFullInitThresh",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.16",
+      "symbol": "adsl2LinePerfFailedShortInitThresh",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.17",
+      "symbol": "adsl2LineStatusChangeAtuc",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.238.1.0.18",
+      "symbol": "adsl2LineStatusChangeAtur",
+      "module": "ADSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.1",
+      "symbol": "ospfVirtIfStateChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.2",
+      "symbol": "ospfNbrStateChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.3",
+      "symbol": "ospfVirtNbrStateChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.4",
+      "symbol": "ospfIfConfigError",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.5",
+      "symbol": "ospfVirtIfConfigError",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.6",
+      "symbol": "ospfIfAuthFailure",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.7",
+      "symbol": "ospfVirtIfAuthFailure",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.8",
+      "symbol": "ospfIfRxBadPacket",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.9",
+      "symbol": "ospfVirtIfRxBadPacket",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.10",
+      "symbol": "ospfTxRetransmit",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.11",
+      "symbol": "ospfVirtIfTxRetransmit",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.12",
+      "symbol": "ospfOriginateLsa",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.13",
+      "symbol": "ospfMaxAgeLsa",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.14",
+      "symbol": "ospfLsdbOverflow",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.15",
+      "symbol": "ospfLsdbApproachingOverflow",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.16",
+      "symbol": "ospfIfStateChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.17",
+      "symbol": "ospfNssaTranslatorStatusChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.18",
+      "symbol": "ospfRestartStatusChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.19",
+      "symbol": "ospfNbrRestartHelperStatusChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.14.16.2.20",
+      "symbol": "ospfVirtNbrRestartHelperStatusChange",
+      "module": "OSPF-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.131.0.1",
+      "symbol": "entStateOperEnabled",
+      "module": "ENTITY-STATE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.131.0.2",
+      "symbol": "entStateOperDisabled",
+      "module": "ENTITY-STATE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.110.0",
+      "symbol": "coldStart",
+      "module": "RFC1215-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.110.1",
+      "symbol": "warmStart",
+      "module": "RFC1215-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.110.2",
+      "symbol": "linkDown",
+      "module": "RFC1215-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.110.3",
+      "symbol": "linkUp",
+      "module": "RFC1215-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.110.4",
+      "symbol": "authenticationFailure",
+      "module": "RFC1215-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.110.5",
+      "symbol": "egpNeighborLoss",
+      "module": "RFC1215-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.10",
+      "symbol": "lineLinkDown",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.11",
+      "symbol": "lineLinkUp",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.1.2.2.2.1.10.12",
+      "symbol": "deviceLinkDown",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.1.2.2.2.1.10.13",
+      "symbol": "deviceLinkUp",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.1.2.1.10.17",
+      "symbol": "warmStart",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.18",
+      "symbol": "urgentAlarm",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.19",
+      "symbol": "nonUrgentAlarm",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.22",
+      "symbol": "noAlarm",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.25",
+      "symbol": "loopChange",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.26",
+      "symbol": "accessChange",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.27",
+      "symbol": "perform15min",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.28",
+      "symbol": "perform24h",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.29",
+      "symbol": "rebootPlus",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.30",
+      "symbol": "berMeasurement",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.31",
+      "symbol": "flashErased",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.1887.1.1.3.2.2.1.1.10.32",
+      "symbol": "extendedTrap",
+      "module": "TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.275.0.1",
+      "symbol": "vplsLdpPwBindMacTableFull",
+      "module": "VPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.3.92.1.1.0.1",
+      "symbol": "msdpEstablished",
+      "module": "MSDP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.3.92.1.1.0.2",
+      "symbol": "msdpBackwardTransition",
+      "module": "MSDP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.178.0.1",
+      "symbol": "t11FcSpPoNotifyActivation",
+      "module": "T11-FC-SP-POLICY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.178.0.2",
+      "symbol": "t11FcSpPoNotifyActivateFail",
+      "module": "T11-FC-SP-POLICY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.178.0.3",
+      "symbol": "t11FcSpPoNotifyDeactivation",
+      "module": "T11-FC-SP-POLICY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.178.0.4",
+      "symbol": "t11FcSpPoNotifyDeactivateFail",
+      "module": "T11-FC-SP-POLICY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.177.0.1",
+      "symbol": "t11FcSpZsFabricJoinSuccessNotify",
+      "module": "T11-FC-SP-ZONING-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.177.0.2",
+      "symbol": "t11FcSpZsFabricJoinFailureNotify",
+      "module": "T11-FC-SP-ZONING-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.161.0.1",
+      "symbol": "t11FcRscnElsRejectReqNotify",
+      "module": "T11-FC-RSCN-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.161.0.2",
+      "symbol": "t11FcRscnIlsRejectReqNotify",
+      "module": "T11-FC-RSCN-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.176.0.1",
+      "symbol": "t11FcSpAuRejectSentNotify",
+      "module": "T11-FC-SP-AUTHENTICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.176.0.2",
+      "symbol": "t11FcSpAuRejectReceivedNotify",
+      "module": "T11-FC-SP-AUTHENTICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.246.0.1",
+      "symbol": "pwDown",
+      "module": "PW-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.246.0.2",
+      "symbol": "pwUp",
+      "module": "PW-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.246.0.3",
+      "symbol": "pwDeleted",
+      "module": "PW-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.150.1",
+      "symbol": "bgpEstablished",
+      "module": "RFC1269-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.150.2",
+      "symbol": "bgpBackwardTransition",
+      "module": "RFC1269-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.4.0.1",
+      "symbol": "mplsLdpInitSessionThresholdExceeded",
+      "module": "MPLS-LDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.4.0.2",
+      "symbol": "mplsLdpPathVectorLimitMismatch",
+      "module": "MPLS-LDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.4.0.3",
+      "symbol": "mplsLdpSessionUp",
+      "module": "MPLS-LDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.4.0.4",
+      "symbol": "mplsLdpSessionDown",
+      "module": "MPLS-LDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.1",
+      "symbol": "xdsl2LinePerfFECSThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.2",
+      "symbol": "xdsl2LinePerfFECSThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.3",
+      "symbol": "xdsl2LinePerfESThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.4",
+      "symbol": "xdsl2LinePerfESThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.5",
+      "symbol": "xdsl2LinePerfSESThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.6",
+      "symbol": "xdsl2LinePerfSESThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.7",
+      "symbol": "xdsl2LinePerfLOSSThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.8",
+      "symbol": "xdsl2LinePerfLOSSThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.9",
+      "symbol": "xdsl2LinePerfUASThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.10",
+      "symbol": "xdsl2LinePerfUASThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.11",
+      "symbol": "xdsl2LinePerfCodingViolationsThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.12",
+      "symbol": "xdsl2LinePerfCodingViolationsThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.13",
+      "symbol": "xdsl2LinePerfCorrectedThreshXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.14",
+      "symbol": "xdsl2LinePerfCorrectedThreshXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.15",
+      "symbol": "xdsl2LinePerfFailedFullInitThresh",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.16",
+      "symbol": "xdsl2LinePerfFailedShortInitThresh",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.17",
+      "symbol": "xdsl2LineStatusChangeXtuc",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.251.0.18",
+      "symbol": "xdsl2LineStatusChangeXtur",
+      "module": "VDSL2-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.122.0.1",
+      "symbol": "teTunnelUp",
+      "module": "TE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.122.0.2",
+      "symbol": "teTunnelDown",
+      "module": "TE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.122.0.3",
+      "symbol": "teTunnelChanged",
+      "module": "TE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.122.0.4",
+      "symbol": "teTunnelRerouted",
+      "module": "TE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.149.0.1",
+      "symbol": "sipCommonStatusCodeNotif",
+      "module": "SIP-COMMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.149.0.2",
+      "symbol": "sipCommonStatusCodeThreshExceededInNotif",
+      "module": "SIP-COMMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.149.0.3",
+      "symbol": "sipCommonStatusCodeThreshExceededOutNotif",
+      "module": "SIP-COMMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.149.0.4",
+      "symbol": "sipCommonServiceColdStart",
+      "module": "SIP-COMMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.149.0.5",
+      "symbol": "sipCommonServiceWarmStart",
+      "module": "SIP-COMMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.149.0.6",
+      "symbol": "sipCommonServiceStatusChanged",
+      "module": "SIP-COMMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.1",
+      "symbol": "adslAtucPerfLofsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.2",
+      "symbol": "adslAtucPerfLossThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.3",
+      "symbol": "adslAtucPerfLprsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.4",
+      "symbol": "adslAtucPerfESsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.5",
+      "symbol": "adslAtucRateChangeTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.6",
+      "symbol": "adslAtucPerfLolsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.1.0.7",
+      "symbol": "adslAtucInitFailureTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.2.0.1",
+      "symbol": "adslAturPerfLofsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.2.0.2",
+      "symbol": "adslAturPerfLossThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.2.0.3",
+      "symbol": "adslAturPerfLprsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.2.0.4",
+      "symbol": "adslAturPerfESsThreshTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.1.2.2.0.5",
+      "symbol": "adslAturRateChangeTrap",
+      "module": "ADSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.57.0.1",
+      "symbol": "marsFaultTrap",
+      "module": "IPATM-IPMC-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.0.1",
+      "symbol": "bgpEstablishedNotification",
+      "module": "BGP4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.15.0.2",
+      "symbol": "bgpBackwardTransNotification",
+      "module": "BGP4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.39.2.1",
+      "symbol": "rdbmsStateChange",
+      "module": "RDBMS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.39.2.2",
+      "symbol": "rdbmsOutOfSpace",
+      "module": "RDBMS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.179.0.1",
+      "symbol": "t11FcSpSaNotifyAuthFailure",
+      "module": "T11-FC-SP-SA-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.179.0.2",
+      "symbol": "t11FcSpSaNotifyLifeExceeded",
+      "module": "T11-FC-SP-SA-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.1",
+      "symbol": "tripConnectionEstablished",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.2",
+      "symbol": "tripConnectionDropped",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.3",
+      "symbol": "tripFSM",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.4",
+      "symbol": "tripOpenMessageError",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.5",
+      "symbol": "tripUpdateMessageError",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.6",
+      "symbol": "tripHoldTimerExpired",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.7",
+      "symbol": "tripConnectionCollision",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.8",
+      "symbol": "tripCease",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.116.0.9",
+      "symbol": "tripNotificationErr",
+      "module": "TRIP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.31.0.1",
+      "symbol": "raqmonSessionAlarm",
+      "module": "RAQMON-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.32.0.1",
+      "symbol": "raqmonDsStaticNotification",
+      "module": "RAQMON-RDS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.32.0.2",
+      "symbol": "raqmonDsDynamicNotification",
+      "module": "RAQMON-RDS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.32.0.3",
+      "symbol": "raqmonDsByeNotification",
+      "module": "RAQMON-RDS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.4.1",
+      "symbol": "mplsLspUp",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "deprecated"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.4.2",
+      "symbol": "mplsLspDown",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "deprecated"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.4.3",
+      "symbol": "mplsLspChange",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "deprecated"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.4.4",
+      "symbol": "mplsLspPathDown",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "deprecated"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.4.5",
+      "symbol": "mplsLspPathUp",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "deprecated"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.0.1",
+      "symbol": "mplsLspInfoUp",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.0.2",
+      "symbol": "mplsLspInfoDown",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.0.3",
+      "symbol": "mplsLspInfoChange",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.0.4",
+      "symbol": "mplsLspInfoPathDown",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.3.2.0.5",
+      "symbol": "mplsLspInfoPathUp",
+      "module": "MPLS-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.204.0.1",
+      "symbol": "mplsFrrFacilityInitialBackupTunnelInvoked",
+      "module": "MPLS-FRR-FACILITY-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.204.0.2",
+      "symbol": "mplsFrrFacilityFinalTunnelRestored",
+      "module": "MPLS-FRR-FACILITY-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.21.0.1",
+      "symbol": "mplsOamIdDefectCondition",
+      "module": "MPLS-OAM-ID-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.227.0.1",
+      "symbol": "pcePcepSessUp",
+      "module": "PCE-PCEP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.227.0.2",
+      "symbol": "pcePcepSessDown",
+      "module": "PCE-PCEP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.227.0.3",
+      "symbol": "pcePcepSessLocalOverload",
+      "module": "PCE-PCEP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.227.0.4",
+      "symbol": "pcePcepSessLocalOverloadClear",
+      "module": "PCE-PCEP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.227.0.5",
+      "symbol": "pcePcepSessPeerOverload",
+      "module": "PCE-PCEP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.227.0.6",
+      "symbol": "pcePcepSessPeerOverloadClear",
+      "module": "PCE-PCEP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.238.0.1",
+      "symbol": "trillOamFaultAlarm",
+      "module": "TRILL-OAM-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.240.0.1",
+      "symbol": "dsliteTunnelNumAlarm",
+      "module": "DSLite-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.240.0.2",
+      "symbol": "dsliteAFTRUserSessionNumAlarm",
+      "module": "DSLite-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.240.0.3",
+      "symbol": "dsliteAFTRPortUsageOfSpecificIpAlarm",
+      "module": "DSLite-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.206.0.1",
+      "symbol": "pmip6MagHomeTunnelEstablished",
+      "module": "PMIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.206.0.2",
+      "symbol": "pmip6MagHomeTunnelReleased",
+      "module": "PMIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.206.0.3",
+      "symbol": "pmip6LmaHomeTunnelEstablished",
+      "module": "PMIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.206.0.4",
+      "symbol": "pmip6LmaHomeTunnelReleased",
+      "module": "PMIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.243.0.1",
+      "symbol": "mvpnMvrfActionTaken",
+      "module": "BGP-MPLS-LAYER3-VPN-MULTICAST-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.1",
+      "symbol": "batteryChargingStateNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.2",
+      "symbol": "batteryLowNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.3",
+      "symbol": "batteryCriticalNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.4",
+      "symbol": "batteryTemperatureNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.5",
+      "symbol": "batteryAgingNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.6",
+      "symbol": "batteryConnectedNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.233.0.7",
+      "symbol": "batteryDisconnectedNotification",
+      "module": "BATTERY-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.3",
+      "symbol": "linkDown",
+      "module": "SNMP-SMIv2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.4",
+      "symbol": "linkUp",
+      "module": "SNMP-SMIv2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.6",
+      "symbol": "egpNeighborLoss",
+      "module": "SNMP-SMIv2-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.311.1.1.3.1.20.0",
+      "symbol": "rfc1157ColdStart",
+      "module": "RFC1157",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.311.1.1.3.1.20.0",
+      "symbol": "rfc1157WarmStart",
+      "module": "RFC1157",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.311.1.1.3.1.20.0",
+      "symbol": "rfc1157LinkDown",
+      "module": "RFC1157",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.311.1.1.3.1.20.0",
+      "symbol": "rfc1157LinkUp",
+      "module": "RFC1157",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.311.1.1.3.1.20.0",
+      "symbol": "rfc1157AuthenticationFailure",
+      "module": "RFC1157",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.311.1.1.3.1.20.0",
+      "symbol": "rfc1157EGPNeighborLost",
+      "module": "RFC1157",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.0.1",
+      "symbol": "risingAlarm",
+      "module": "RMON-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.0.2",
+      "symbol": "fallingAlarm",
+      "module": "RMON-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.17.0.1",
+      "symbol": "newRoot",
+      "module": "BRIDGE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.17.0.2",
+      "symbol": "topologyChange",
+      "module": "BRIDGE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.22.0.1",
+      "symbol": "rptrHealth",
+      "module": "SNMP-REPEATER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.22.0.2",
+      "symbol": "rptrGroupChange",
+      "module": "SNMP-REPEATER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.22.0.3",
+      "symbol": "rptrResetEvent",
+      "module": "SNMP-REPEATER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.22.0.4",
+      "symbol": "rptrInfoHealth",
+      "module": "SNMP-REPEATER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.22.0.5",
+      "symbol": "rptrInfoResetEvent",
+      "module": "SNMP-REPEATER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.47.2.0.1",
+      "symbol": "entConfigChange",
+      "module": "ENTITY-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.68.0.1",
+      "symbol": "vrrpTrapNewMaster",
+      "module": "VRRP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.68.0.2",
+      "symbol": "vrrpTrapAuthFailure",
+      "module": "VRRP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.80.0.1",
+      "symbol": "pingProbeFailed",
+      "module": "DISMAN-PING-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.80.0.2",
+      "symbol": "pingTestFailed",
+      "module": "DISMAN-PING-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.80.0.3",
+      "symbol": "pingTestCompleted",
+      "module": "DISMAN-PING-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.49.2.0.1",
+      "symbol": "apsEventSwitchover",
+      "module": "APS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.49.2.0.2",
+      "symbol": "apsEventModeMismatch",
+      "module": "APS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.49.2.0.3",
+      "symbol": "apsEventChannelMismatch",
+      "module": "APS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.49.2.0.4",
+      "symbol": "apsEventPSBF",
+      "module": "APS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.49.2.0.5",
+      "symbol": "apsEventFEPLF",
+      "module": "APS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.51.3.0.1",
+      "symbol": "newFlow",
+      "module": "RSVP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.51.3.0.2",
+      "symbol": "lostFlow",
+      "module": "RSVP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.63.2.0.1",
+      "symbol": "schedActionFailure",
+      "module": "DISMAN-SCHEDULE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.158.0.1",
+      "symbol": "dot3OamThresholdEvent",
+      "module": "DOT3-OAM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.158.0.2",
+      "symbol": "dot3OamNonThresholdEvent",
+      "module": "DOT3-OAM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.95.3.0.1",
+      "symbol": "mplsTunnelUp",
+      "module": "MPLS-TE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.95.3.0.2",
+      "symbol": "mplsTunnelDown",
+      "module": "MPLS-TE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.95.3.0.3",
+      "symbol": "mplsTunnelRerouted",
+      "module": "MPLS-TE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.96.2.1",
+      "symbol": "mplsInSegmentUp",
+      "module": "MPLS-LSR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.96.2.2",
+      "symbol": "mplsInSegmentDown",
+      "module": "MPLS-LSR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.96.2.3",
+      "symbol": "mplsOutSegmentUp",
+      "module": "MPLS-LSR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.96.2.4",
+      "symbol": "mplsOutSegmentDown",
+      "module": "MPLS-LSR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.96.2.5",
+      "symbol": "mplsXCUp",
+      "module": "MPLS-LSR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.96.2.6",
+      "symbol": "mplsXCDown",
+      "module": "MPLS-LSR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.0.1",
+      "symbol": "mplsLdpFailedInitSessionThresholdExceeded",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.0.2",
+      "symbol": "mplsLdpPathVectorLimitMismatch",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.0.3",
+      "symbol": "mplsLdpSessionUp",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.0.4",
+      "symbol": "mplsLdpSessionDown",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.0.5",
+      "symbol": "mplsLdpLibLspUp",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.0.6",
+      "symbol": "mplsLdpLibLspDown",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.5.0.1",
+      "symbol": "x25Restart",
+      "module": "RFC1382-MIB",
+      "nodetype": "traptype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.20.2.0.1",
+      "symbol": "isdnMibCallInformation",
+      "module": "ISDN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.32.0.1",
+      "symbol": "frDLCIStatusChange",
+      "module": "FRAME-RELAY-DTE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.2.0.1",
+      "symbol": "mplsXCUp",
+      "module": "MPLS-LSR-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.2.0.2",
+      "symbol": "mplsXCDown",
+      "module": "MPLS-LSR-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.11.0.1",
+      "symbol": "mplsL3VpnVrfUp",
+      "module": "MPLS-L3VPN-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.11.0.2",
+      "symbol": "mplsL3VpnVrfDown",
+      "module": "MPLS-L3VPN-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.11.0.3",
+      "symbol": "mplsL3VpnVrfRouteMidThreshExceeded",
+      "module": "MPLS-L3VPN-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.11.0.4",
+      "symbol": "mplsL3VpnVrfNumVrfRouteMaxThreshExceeded",
+      "module": "MPLS-L3VPN-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.11.0.5",
+      "symbol": "mplsL3VpnNumVrfSecIllglLblThrshExcd",
+      "module": "MPLS-L3VPN-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.11.0.6",
+      "symbol": "mplsL3VpnNumVrfRouteMaxThreshCleared",
+      "module": "MPLS-L3VPN-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.0.1",
+      "symbol": "rpMauJabberTrap",
+      "module": "MAU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.0.2",
+      "symbol": "ifMauJabberTrap",
+      "module": "MAU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.118.0.1",
+      "symbol": "mplsVrfIfUp",
+      "module": "MPLS-VPN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.118.0.2",
+      "symbol": "mplsVrfIfDown",
+      "module": "MPLS-VPN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.118.0.3",
+      "symbol": "mplsNumVrfRouteMidThreshExceeded",
+      "module": "MPLS-VPN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.118.0.4",
+      "symbol": "mplsNumVrfRouteMaxThreshExceeded",
+      "module": "MPLS-VPN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.118.0.5",
+      "symbol": "mplsNumVrfSecIllegalLabelThreshExceeded",
+      "module": "MPLS-VPN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.157.0.1",
+      "symbol": "pimNeighborLoss",
+      "module": "PIM-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.157.0.2",
+      "symbol": "pimInvalidRegister",
+      "module": "PIM-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.157.0.3",
+      "symbol": "pimInvalidJoinPrune",
+      "module": "PIM-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.157.0.4",
+      "symbol": "pimRPMappingChange",
+      "module": "PIM-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.157.0.5",
+      "symbol": "pimInterfaceElection",
+      "module": "PIM-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.207.0.1",
+      "symbol": "vrrpv3NewMaster",
+      "module": "VRRPV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.207.0.2",
+      "symbol": "vrrpv3ProtoError",
+      "module": "VRRPV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.274.0.1",
+      "symbol": "vplsStatusChanged",
+      "module": "VPLS-GENERIC-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.274.0.2",
+      "symbol": "vplsFwdFullAlarmRaised",
+      "module": "VPLS-GENERIC-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.274.0.3",
+      "symbol": "vplsFwdFullAlarmCleared",
+      "module": "VPLS-GENERIC-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.135.0.1",
+      "symbol": "t11NsRejectRegNotify",
+      "module": "T11-FC-NAME-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.137.0.1",
+      "symbol": "t11FamDomainIdNotAssignedNotify",
+      "module": "T11-FC-FABRIC-ADDR-MGR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.137.0.2",
+      "symbol": "t11FamNewPrincipalSwitchNotify",
+      "module": "T11-FC-FABRIC-ADDR-MGR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.137.0.3",
+      "symbol": "t11FamFabricChangeNotify",
+      "module": "T11-FC-FABRIC-ADDR-MGR-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.160.0.1",
+      "symbol": "t11ZsRequestRejectNotify",
+      "module": "T11-FC-ZONE-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.160.0.2",
+      "symbol": "t11ZsMergeFailureNotify",
+      "module": "T11-FC-ZONE-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.160.0.3",
+      "symbol": "t11ZsMergeSuccessNotify",
+      "module": "T11-FC-ZONE-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.160.0.4",
+      "symbol": "t11ZsDefZoneChangeNotify",
+      "module": "T11-FC-ZONE-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.160.0.5",
+      "symbol": "t11ZsActivateNotify",
+      "module": "T11-FC-ZONE-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.1",
+      "symbol": "ospfv3VirtIfStateChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.2",
+      "symbol": "ospfv3NbrStateChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.3",
+      "symbol": "ospfv3VirtNbrStateChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.4",
+      "symbol": "ospfv3IfConfigError",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.5",
+      "symbol": "ospfv3VirtIfConfigError",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.6",
+      "symbol": "ospfv3IfRxBadPacket",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.7",
+      "symbol": "ospfv3VirtIfRxBadPacket",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.8",
+      "symbol": "ospfv3LsdbOverflow",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.9",
+      "symbol": "ospfv3LsdbApproachingOverflow",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.10",
+      "symbol": "ospfv3IfStateChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.11",
+      "symbol": "ospfv3NssaTranslatorStatusChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.12",
+      "symbol": "ospfv3RestartStatusChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.13",
+      "symbol": "ospfv3NbrRestartHelperStatusChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.191.0.14",
+      "symbol": "ospfv3VirtNbrRestartHelperStatusChange",
+      "module": "OSPFV3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.222.0.1",
+      "symbol": "bfdSessUp",
+      "module": "BFD-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.222.0.2",
+      "symbol": "bfdSessDown",
+      "module": "BFD-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.0.8802.1.1.3.0.1",
+      "symbol": "dot1agCfmFaultAlarm",
+      "module": "IEEE802171-CFM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.118.0.2",
+      "symbol": "alarmActiveState",
+      "module": "ALARM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.118.0.3",
+      "symbol": "alarmClearState",
+      "module": "ALARM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.1.1.1.0.1",
+      "symbol": "jnxBgpM2Established",
+      "module": "BGP4-V2-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.1.1.1.0.2",
+      "symbol": "jnxBgpM2BackwardTransition",
+      "module": "BGP4-V2-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.1",
+      "symbol": "jnxOspfv3VirtIfStateChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.2",
+      "symbol": "jnxOspfv3NbrStateChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.3",
+      "symbol": "jnxOspfv3VirtNbrStateChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.4",
+      "symbol": "jnxOspfv3IfConfigError",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.5",
+      "symbol": "jnxOspfv3VirtIfConfigError",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.6",
+      "symbol": "jnxOspfv3IfRxBadPacket",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.7",
+      "symbol": "jnxOspfv3VirtIfRxBadPacket",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.8",
+      "symbol": "jnxOspfv3LsdbOverflow",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.9",
+      "symbol": "jnxOspfv3LsdbApproachingOverflow",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.10",
+      "symbol": "jnxOspfv3IfStateChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.11",
+      "symbol": "jnxOspfv3NssaTranslatorStatusChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.12",
+      "symbol": "jnxOspfv3RestartStatusChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.13",
+      "symbol": "jnxOspfv3NbrRestartHelperStatusChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.4.1.0.14",
+      "symbol": "jnxOspfv3VirtNbrRestartHelperStatusChange",
+      "module": "OSPFV3-MIB-JUNIPER",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.13.1.0.1",
+      "symbol": "mplsMldpFecUp",
+      "module": "MPLS-MLDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.13.1.0.2",
+      "symbol": "mplsMldpFecDown",
+      "module": "MPLS-MLDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.2636.5.13.1.0.3",
+      "symbol": "mplsMldpMoFrrStatusChange",
+      "module": "MPLS-MLDP-STD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.1",
+      "symbol": "hdsl2ShdslLoopAttenCrossing",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.2",
+      "symbol": "hdsl2ShdslSNRMarginCrossing",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.3",
+      "symbol": "hdsl2ShdslPerfESThresh",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.4",
+      "symbol": "hdsl2ShdslPerfSESThresh",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.5",
+      "symbol": "hdsl2ShdslPerfCRCanomaliesThresh",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.6",
+      "symbol": "hdsl2ShdslPerfLOSWSThresh",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.7",
+      "symbol": "hdsl2ShdslPerfUASThresh",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.8",
+      "symbol": "hdsl2ShdslSpanInvalidNumRepeaters",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.9",
+      "symbol": "hdsl2ShdslLoopbackFailure",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.10",
+      "symbol": "hdsl2ShdslpowerBackoff",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.11",
+      "symbol": "hdsl2ShdsldeviceFault",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.12",
+      "symbol": "hdsl2ShdsldcContinuityFault",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.13",
+      "symbol": "hdsl2ShdslconfigInitFailure",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.14",
+      "symbol": "hdsl2ShdslprotocolInitFailure",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.15",
+      "symbol": "hdsl2ShdslnoNeighborPresent",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.48.0.16",
+      "symbol": "hdsl2ShdslLocalPowerLoss",
+      "module": "HDSL2-SHDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.46.2.0.1",
+      "symbol": "ipoaMtuExceeded",
+      "module": "IPOA-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.46.2.0.2",
+      "symbol": "ipoaDuplicateIpAddress",
+      "module": "IPOA-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.46.2.0.3",
+      "symbol": "ipoaLisCreate",
+      "module": "IPOA-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.46.2.0.4",
+      "symbol": "ipoaLisDelete",
+      "module": "IPOA-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.3.1.24.1.0.1",
+      "symbol": "adslAtucFailedFastRThreshTrap",
+      "module": "ADSL-LINE-EXT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.3.1.24.1.0.2",
+      "symbol": "adslAtucSesLThreshTrap",
+      "module": "ADSL-LINE-EXT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.3.1.24.1.0.3",
+      "symbol": "adslAtucUasLThreshTrap",
+      "module": "ADSL-LINE-EXT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.3.1.24.2.0.1",
+      "symbol": "adslAturSesLThreshTrap",
+      "module": "ADSL-LINE-EXT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.94.3.1.24.2.0.2",
+      "symbol": "adslAturUasLThreshTrap",
+      "module": "ADSL-LINE-EXT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.95.0.1",
+      "symbol": "l2tpTunnelAuthFailure",
+      "module": "L2TP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.1",
+      "symbol": "vdslPerfLofsThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.2",
+      "symbol": "vdslPerfLossThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.3",
+      "symbol": "vdslPerfLprsThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.4",
+      "symbol": "vdslPerfLolsThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.5",
+      "symbol": "vdslPerfESsThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.6",
+      "symbol": "vdslPerfSESsThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.7",
+      "symbol": "vdslPerfUASsThreshNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.8",
+      "symbol": "vdslDownMaxSnrMgnNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.9",
+      "symbol": "vdslDownMinSnrMgnNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.10",
+      "symbol": "vdslUpMaxSnrMgnNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.11",
+      "symbol": "vdslUpMinSnrMgnNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.97.1.0.12",
+      "symbol": "vdslInitFailureNotification",
+      "module": "VDSL-LINE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.1",
+      "symbol": "mplsLpsEventSwitchover",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.2",
+      "symbol": "mplsLpsEventRevertiveMismatch",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.3",
+      "symbol": "mplsLpsEventProtecTypeMismatch",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.4",
+      "symbol": "mplsLpsEventCapabilitiesMismatch",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.5",
+      "symbol": "mplsLpsEventPathConfigMismatch",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.6",
+      "symbol": "mplsLpsEventFopNoResponse",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.166.22.0.7",
+      "symbol": "mplsLpsEventFopTimeout",
+      "module": "MPLS-LPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.1",
+      "symbol": "lmpTeLinkPropertyMismatch",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.2",
+      "symbol": "lmpDataLinkPropertyMismatch",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.3",
+      "symbol": "lmpUnprotected",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.4",
+      "symbol": "lmpControlChannelUp",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.5",
+      "symbol": "lmpControlChannelDown",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.6",
+      "symbol": "lmpTeLinkDegraded",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.7",
+      "symbol": "lmpTeLinkNotDegraded",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.227.0.8",
+      "symbol": "lmpDataLinkVerificationFailure",
+      "module": "LMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.273.0.1",
+      "symbol": "tedStatusChange",
+      "module": "TED-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.273.0.2",
+      "symbol": "tedEntryCreated",
+      "module": "TED-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.10.273.0.3",
+      "symbol": "tedEntryDeleted",
+      "module": "TED-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.23.0.1",
+      "symbol": "apmTransactionResponsivenessAlarm",
+      "module": "APM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.23.0.2",
+      "symbol": "apmTransactionUnsuccessfulAlarm",
+      "module": "APM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.29.2.0.1",
+      "symbol": "hcRisingAlarm",
+      "module": "HC-ALARM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.16.29.2.0.2",
+      "symbol": "hcFallingAlarm",
+      "module": "HC-ALARM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.33.2.1",
+      "symbol": "upsTrapOnBattery",
+      "module": "UPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.33.2.2",
+      "symbol": "upsTrapTestCompleted",
+      "module": "UPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.33.2.3",
+      "symbol": "upsTrapAlarmEntryAdded",
+      "module": "UPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.33.2.4",
+      "symbol": "upsTrapAlarmEntryRemoved",
+      "module": "UPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.34.4.2.1",
+      "symbol": "alertTrap",
+      "module": "APPN-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.43.18.2.0.1",
+      "symbol": "printerV2Alert",
+      "module": "Printer-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.60.2.0.1",
+      "symbol": "acctngFileNearlyFull",
+      "module": "ACCOUNTING-CONTROL-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.60.2.0.2",
+      "symbol": "acctngFileFull",
+      "module": "ACCOUNTING-CONTROL-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.0.1",
+      "symbol": "mteTriggerFired",
+      "module": "DISMAN-EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.0.2",
+      "symbol": "mteTriggerRising",
+      "module": "DISMAN-EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.0.3",
+      "symbol": "mteTriggerFalling",
+      "module": "DISMAN-EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.0.4",
+      "symbol": "mteTriggerFailure",
+      "module": "DISMAN-EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.0.5",
+      "symbol": "mteEventSetFailure",
+      "module": "DISMAN-EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.1",
+      "symbol": "gsmpSessionDown",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.2",
+      "symbol": "gsmpSessionUp",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.3",
+      "symbol": "gsmpSentFailureInd",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.4",
+      "symbol": "gsmpReceivedFailureInd",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.5",
+      "symbol": "gsmpPortUpEvent",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.6",
+      "symbol": "gsmpPortDownEvent",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.7",
+      "symbol": "gsmpInvalidLabelEvent",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.8",
+      "symbol": "gsmpNewPortEvent",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.9",
+      "symbol": "gsmpDeadPortEvent",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.98.0.10",
+      "symbol": "gsmpAdjacencyUpdateEvent",
+      "module": "GSMP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.123.0.1",
+      "symbol": "natPacketDiscard",
+      "module": "NAT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.124.0.1",
+      "symbol": "pmNewRoleNotification",
+      "module": "POLICY-BASED-MANAGEMENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.124.0.2",
+      "symbol": "pmNewCapabilityNotification",
+      "module": "POLICY-BASED-MANAGEMENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.124.0.3",
+      "symbol": "pmAbnormalTermNotification",
+      "module": "POLICY-BASED-MANAGEMENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.133.0.1",
+      "symbol": "mip6MnRegistered",
+      "module": "MOBILEIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.133.0.2",
+      "symbol": "mip6MnDeRegistered",
+      "module": "MOBILEIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.133.0.3",
+      "symbol": "mip6MnCOAChanged",
+      "module": "MOBILEIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.133.0.4",
+      "symbol": "mip6MnBindingExpiredAtHA",
+      "module": "MOBILEIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.133.0.5",
+      "symbol": "mip6MnBindingExpiredAtCN",
+      "module": "MOBILEIPV6-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.139.0.0.1",
+      "symbol": "scsiTgtDeviceStatusChanged",
+      "module": "SCSI-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.139.0.0.2",
+      "symbol": "scsiLuStatusChanged",
+      "module": "SCSI-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.140.0.1",
+      "symbol": "pktcMtaDevProvisioningEnrollment",
+      "module": "PKTC-IETF-MTA-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.140.0.2",
+      "symbol": "pktcMtaDevProvisioningStatus",
+      "module": "PKTC-IETF-MTA-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.142.0.1",
+      "symbol": "iscsiTgtLoginFailure",
+      "module": "ISCSI-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.142.0.2",
+      "symbol": "iscsiIntrLoginFailure",
+      "module": "ISCSI-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.142.0.3",
+      "symbol": "iscsiInstSessionFailure",
+      "module": "ISCSI-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.143.0.1",
+      "symbol": "t11FspfNbrStateChangNotify",
+      "module": "T11-FC-FSPF-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.153.2.0.1",
+      "symbol": "spdActionNotification",
+      "module": "IPSEC-SPD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.153.2.0.2",
+      "symbol": "spdPacketNotification",
+      "module": "IPSEC-SPD-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.156.0.1",
+      "symbol": "tcpEStatsEstablishNotification",
+      "module": "TCP-ESTATS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.156.0.2",
+      "symbol": "tcpEStatsCloseNotification",
+      "module": "TCP-ESTATS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.162.0.1",
+      "symbol": "t11FcsRqRejectNotification",
+      "module": "T11-FC-FABRIC-CONFIG-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.162.0.2",
+      "symbol": "t11FcsDiscoveryCompleteNotify",
+      "module": "T11-FC-FABRIC-CONFIG-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.162.0.3",
+      "symbol": "t11FcsMgmtAddrChangeNotify",
+      "module": "T11-FC-FABRIC-CONFIG-SERVER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.163.0.1",
+      "symbol": "isnsServerStart",
+      "module": "ISNS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.163.0.2",
+      "symbol": "isnsServerShutdown",
+      "module": "ISNS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.167.1.1.0.1",
+      "symbol": "efmCuLowRateCrossing",
+      "module": "EFM-CU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.167.1.2.0.1",
+      "symbol": "efmCuPmeLineAtnCrossing",
+      "module": "EFM-CU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.167.1.2.0.2",
+      "symbol": "efmCuPmeSnrMgnCrossing",
+      "module": "EFM-CU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.167.1.2.0.3",
+      "symbol": "efmCuPmeDeviceFault",
+      "module": "EFM-CU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.167.1.2.0.4",
+      "symbol": "efmCuPmeConfigInitFailure",
+      "module": "EFM-CU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.167.1.2.0.5",
+      "symbol": "efmCuPmeProtocolInitFailure",
+      "module": "EFM-CU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.171.0.1",
+      "symbol": "midcomUnsolicitedRuleEvent",
+      "module": "MIDCOM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.171.0.2",
+      "symbol": "midcomSolicitedRuleEvent",
+      "module": "MIDCOM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.171.0.3",
+      "symbol": "midcomSolicitedGroupEvent",
+      "module": "MIDCOM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.182.0.1",
+      "symbol": "pktcEventNotification",
+      "module": "PKTC-IETF-EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.184.0.1",
+      "symbol": "nemoHomeTunnelEstablished",
+      "module": "NEMO-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.184.0.2",
+      "symbol": "nemoHomeTunnelReleased",
+      "module": "NEMO-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.187.0.1",
+      "symbol": "forcesAssociationEntryUp",
+      "module": "FORCES-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.187.0.2",
+      "symbol": "forcesAssociationEntryDown",
+      "module": "FORCES-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.187.0.3",
+      "symbol": "forcesAssociationEntryUpStats",
+      "module": "FORCES-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.187.0.4",
+      "symbol": "forcesAssociationEntryDownStats",
+      "module": "FORCES-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.192.0.1",
+      "symbol": "syslogMsgNotification",
+      "module": "SYSLOG-MSG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.1",
+      "symbol": "capwapBaseChannelUp",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.2",
+      "symbol": "capwapBaseChannelDown",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.3",
+      "symbol": "capwapBaseDecryptErrorReport",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.4",
+      "symbol": "capwapBaseJoinFailure",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.5",
+      "symbol": "capwapBaseImageUpgradeFailure",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.6",
+      "symbol": "capwapBaseConfigMsgError",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.7",
+      "symbol": "capwapBaseRadioOperableStatus",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.196.0.8",
+      "symbol": "capwapBaseAuthenFailure",
+      "module": "CAPWAP-BASE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.1",
+      "symbol": "ntpEntNotifModeChange",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.2",
+      "symbol": "ntpEntNotifStratumChange",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.3",
+      "symbol": "ntpEntNotifSyspeerChanged",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.4",
+      "symbol": "ntpEntNotifAddAssociation",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.5",
+      "symbol": "ntpEntNotifRemoveAssociation",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.6",
+      "symbol": "ntpEntNotifConfigChanged",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.7",
+      "symbol": "ntpEntNotifLeapSecondAnnounced",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.197.0.8",
+      "symbol": "ntpEntNotifHeartbeat",
+      "module": "NTPv4-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.198.0.1",
+      "symbol": "snmpTlstmServerCertificateUnknown",
+      "module": "SNMP-TLS-TM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.198.0.2",
+      "symbol": "snmpTlstmServerInvalidCertificate",
+      "module": "SNMP-TLS-TM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.208.1.1.0.1",
+      "symbol": "g9981UpDiffDelayToleranceExceeded",
+      "module": "G9981-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.208.1.1.0.2",
+      "symbol": "g9981DnDiffDelayToleranceExceeded",
+      "module": "G9981-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.210.1.1.0.1",
+      "symbol": "g9983SvcUp",
+      "module": "G9983-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.210.1.1.0.2",
+      "symbol": "g9983SvcDown",
+      "module": "G9983-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.1",
+      "symbol": "gBondLowUpRateCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.2",
+      "symbol": "gBondLowDnRateCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.3",
+      "symbol": "gBondPmTca15MinESCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.4",
+      "symbol": "gBondPmTca15MinSESCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.5",
+      "symbol": "gBondPmTca15MinUASCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.6",
+      "symbol": "gBondPmTca1DayESCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.7",
+      "symbol": "gBondPmTca1DaySESCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.211.1.1.0.8",
+      "symbol": "gBondPmTca1DayUASCrossing",
+      "module": "GBOND-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.213.0.0.1",
+      "symbol": "nhdpNbrStateChange",
+      "module": "NHDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.213.0.0.2",
+      "symbol": "nhdp2HopNbrStateChange",
+      "module": "NHDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.213.0.0.3",
+      "symbol": "nhdpIfStateChange",
+      "module": "NHDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.214.0.1",
+      "symbol": "rbridgeBaseNewDrb",
+      "module": "RBRIDGE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.214.0.2",
+      "symbol": "rbridgeBaseTopologyChange",
+      "module": "RBRIDGE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.218.0.1",
+      "symbol": "rpkiRtrCacheServerConnectionStateChange",
+      "module": "RPKI-ROUTER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.218.0.2",
+      "symbol": "rpkiRtrCacheServerConnectionToGoStale",
+      "module": "RPKI-ROUTER-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.219.0.0.1",
+      "symbol": "olsrv2RouterStatusChange",
+      "module": "OLSRv2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.219.0.0.2",
+      "symbol": "olsrv2OrigIpAddrChange",
+      "module": "OLSRv2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.219.0.0.3",
+      "symbol": "olsrv2RoutingSetRecalculationCountChange",
+      "module": "OLSRv2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.219.0.0.4",
+      "symbol": "olsrv2MPRSetRecalculationCountChange",
+      "module": "OLSRv2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.234.0.1",
+      "symbol": "natv2NotificationPoolUsageLow",
+      "module": "NATV2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.234.0.2",
+      "symbol": "natv2NotificationPoolUsageHigh",
+      "module": "NATV2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.234.0.3",
+      "symbol": "natv2NotificationInstanceAddressMapEntriesHigh",
+      "module": "NATV2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.234.0.4",
+      "symbol": "natv2NotificationInstancePortMapEntriesHigh",
+      "module": "NATV2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.234.0.5",
+      "symbol": "natv2NotificationSubscriberPortMappingEntriesHigh",
+      "module": "NATV2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.1",
+      "symbol": "vmRunning",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.2",
+      "symbol": "vmShuttingdown",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.3",
+      "symbol": "vmShutdown",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.4",
+      "symbol": "vmPaused",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.5",
+      "symbol": "vmSuspending",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.6",
+      "symbol": "vmSuspended",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.7",
+      "symbol": "vmResuming",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.8",
+      "symbol": "vmMigrating",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.9",
+      "symbol": "vmCrashed",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.10",
+      "symbol": "vmDeleted",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.11",
+      "symbol": "vmBulkRunning",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.12",
+      "symbol": "vmBulkShuttingdown",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.13",
+      "symbol": "vmBulkShutdown",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.14",
+      "symbol": "vmBulkPaused",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.15",
+      "symbol": "vmBulkSuspending",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.16",
+      "symbol": "vmBulkSuspended",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.17",
+      "symbol": "vmBulkResuming",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.18",
+      "symbol": "vmBulkMigrating",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.19",
+      "symbol": "vmBulkCrashed",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.236.0.20",
+      "symbol": "vmBulkDeleted",
+      "module": "VM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.1",
+      "symbol": "slapmMonitoredEventNotAchieved",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.2",
+      "symbol": "slapmMonitoredEventOkay",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.3",
+      "symbol": "slapmPolicyProfileDeleted",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.4",
+      "symbol": "slapmPolicyMonitorDeleted",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.5",
+      "symbol": "slapmSubcomponentMonitoredEventNotAchieved",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.6",
+      "symbol": "slapmSubcomponentMonitoredEventOkay",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.7",
+      "symbol": "slapmPolicyRuleMonNotOkay",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.8",
+      "symbol": "slapmPolicyRuleMonOkay",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.9",
+      "symbol": "slapmPolicyRuleDeleted",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.10",
+      "symbol": "slapmPolicyRuleMonDeleted",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.11",
+      "symbol": "slapmSubcMonitorNotOkay",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.88.0.12",
+      "symbol": "slapmSubcMonitorOkay",
+      "module": "SLAPM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.126.0.0.1",
+      "symbol": "smfNotifAdminStatusChange",
+      "module": "SMF-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.126.0.0.2",
+      "symbol": "smfNotifConfiguredOpModeChange",
+      "module": "SMF-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.126.0.0.3",
+      "symbol": "smfNotifIfAdminStatusChange",
+      "module": "SMF-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.3.126.0.0.4",
+      "symbol": "smfNotifDpdMemoryOverflowEvent",
+      "module": "SMF-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.6.3.2.1.1.3.1",
+      "symbol": "snmpRisingAlarm",
+      "module": "SNMPv2-M2M-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.6.3.2.1.1.3.2",
+      "symbol": "snmpFallingAlarm",
+      "module": "SNMPv2-M2M-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.6.3.2.1.1.3.3",
+      "symbol": "snmpObjectUnavailableAlarm",
+      "module": "SNMPv2-M2M-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.3.0.1",
+      "symbol": "ieee8021SpanningTreeNewRoot",
+      "module": "IEEE8021-SPANNING-TREE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.3.0.2",
+      "symbol": "ieee8021SpanningTreeTopologyChange",
+      "module": "IEEE8021-SPANNING-TREE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.10.0.1",
+      "symbol": "ieee8021PbbTeProtectionGroupAdminFailure",
+      "module": "IEEE8021-PBBTE-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.24.0.1",
+      "symbol": "ieee8021TeipsIpgAdminFailure",
+      "module": "IEEE8021-TEIPS-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.27.0.1",
+      "symbol": "ieee8021TeipsV2IpgAdminFailure",
+      "module": "IEEE8021-TEIPS-V2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.1",
+      "symbol": "mteTriggerFired",
+      "module": "EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.2",
+      "symbol": "mteTriggerRising",
+      "module": "EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.3",
+      "symbol": "mteTriggerFalling",
+      "module": "EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.4",
+      "symbol": "mteTriggerFailure",
+      "module": "EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.88.2.5",
+      "symbol": "mteEventSetFailure",
+      "module": "EVENT-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.1",
+      "symbol": "mplsLdpInitSesThresholdExceeded",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.9.10.65.2.2",
+      "symbol": "mplsLdpPVLMismatch",
+      "module": "MPLS-LDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.44.2.1",
+      "symbol": "mipAuthFailure",
+      "module": "RFC2006-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.1",
+      "symbol": "rpMauJabberTrap",
+      "module": "RFC2668-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2",
+      "symbol": "ifMauJabberTrap",
+      "module": "RFC2668-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.6.3.1.1.5.5",
+      "symbol": "egpNeighborLoss",
+      "module": "SNMPv2-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.200.1",
+      "symbol": "syslogStatusChanged",
+      "module": "SYSLOG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.123.0.2",
+      "symbol": "natNotifPoolWatermarkLow",
+      "module": "NAT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.123.0.3",
+      "symbol": "natNotifPoolWatermarkHigh",
+      "module": "NAT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.123.0.4",
+      "symbol": "natNotifMappings",
+      "module": "NAT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.123.0.5",
+      "symbol": "natNotifAddrMappings",
+      "module": "NAT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.123.0.6",
+      "symbol": "natNotifSubscriberMappings",
+      "module": "NAT-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.50.1.10.1.1.200.1",
+      "symbol": "notifyPasswdChanged",
+      "module": "DNS-340L-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.50.1.10.1.1.200.2",
+      "symbol": "notifyFirmwareUpgraded",
+      "module": "DNS-340L-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.50.1.10.1.1.200.3",
+      "symbol": "notifyNetworkChanged",
+      "module": "DNS-340L-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.50.1.10.1.1.200.4",
+      "symbol": "notifyTemperatureExceeded",
+      "module": "DNS-340L-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.12.23.5.0.1",
+      "symbol": "swIpMacBindingViolationTrap",
+      "module": "IP-MAC-BIND-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.12.23.5.0.2",
+      "symbol": "swIpMacBindingStopLearningTrap",
+      "module": "IP-MAC-BIND-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.12.23.5.0.3",
+      "symbol": "swIpMacBindingRecoverLearningTrap",
+      "module": "IP-MAC-BIND-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.12.23.5.0.4",
+      "symbol": "swIpMacBindingIPv6ViolationTrap",
+      "module": "IP-MAC-BIND-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.12.23.5.0.5",
+      "symbol": "swIpMacBindingShutdownTrap",
+      "module": "IP-MAC-BIND-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.171.12.23.5.0.6",
+      "symbol": "swIpMacBindingRecoveryTrap",
+      "module": "IP-MAC-BIND-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1588.2.1.1.1.0.4",
+      "symbol": "swEventTrap",
+      "module": "SYSTEM-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.1588.2.1.1.1.0.12",
+      "symbol": "swStateChangeTrap",
+      "module": "SYSTEM-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.4795.0.1",
+      "symbol": "lldpXMedTopologyChangeDetected",
+      "module": "LLDP-EXT-MED-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.0.0.1",
+      "symbol": "lldpRemTablesChange",
+      "module": "LLDP-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.2.840.10006.300.43.0.1",
+      "symbol": "dot3adAggLinkUpNotification",
+      "module": "IEEE8023-LAG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.2.840.10006.300.43.0.2",
+      "symbol": "dot3adAggLinkDownNotification",
+      "module": "IEEE8023-LAG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.111.2.802.1.1.8.0.1",
+      "symbol": "dot1agCfmFaultAlarm",
+      "module": "IEEE8021-CFM-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.2.840.10036.1.6.0.1",
+      "symbol": "dot11Disassociate",
+      "module": "IEEE802dot11-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.2.840.10036.1.6.0.2",
+      "symbol": "dot11Deauthenticate",
+      "module": "IEEE802dot11-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.2.840.10036.1.6.0.3",
+      "symbol": "dot11AuthenticateFail",
+      "module": "IEEE802dot11-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.1",
+      "symbol": "rpMauJabberTrap",
+      "module": "DOT3-MAU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.2.1.26.2",
+      "symbol": "ifMauJabberTrap",
+      "module": "DOT3-MAU-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.4795.2.1.1.8",
+      "symbol": "lldpXMedTopologyChangeDetected",
+      "module": "LLDP-EXT-MED-CAMBIUM-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.1",
+      "symbol": "lldpXdcbxMiscControlError",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.2",
+      "symbol": "lldpXdcbxMiscFeatureError",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.3",
+      "symbol": "lldpXdcbxMultiplePeers",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.4",
+      "symbol": "lldpXdcbxLldpTxDisabled",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.5",
+      "symbol": "lldpXdcbxLldpRxDisabled",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.6",
+      "symbol": "lldpXdcbxDupControlTlv",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.7",
+      "symbol": "lldpXdcbxDupFeatureTlv",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.8",
+      "symbol": "lldpXdcbxPeerNoFeat",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.9",
+      "symbol": "lldpXdcbxPeerNoResp",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.0.8802.1.1.2.1.5.6945.0.10",
+      "symbol": "lldpXdcbxPeerConfigMismatch",
+      "module": "LLDP-EXT-DCBX-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.1",
+      "symbol": "docsDevCmInitTLVUnknownTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.2",
+      "symbol": "docsDevCmDynServReqFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.3",
+      "symbol": "docsDevCmDynServRspFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.4",
+      "symbol": "docsDevCmDynServAckFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.5",
+      "symbol": "docsDevCmBpiInitTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.6",
+      "symbol": "docsDevCmBPKMTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.7",
+      "symbol": "docsDevCmDynamicSATrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.8",
+      "symbol": "docsDevCmDHCPFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.9",
+      "symbol": "docsDevCmSwUpgradeInitTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.10",
+      "symbol": "docsDevCmSwUpgradeFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.11",
+      "symbol": "docsDevCmSwUpgradeSuccessTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.12",
+      "symbol": "docsDevCmSwUpgradeCVCFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.13",
+      "symbol": "docsDevCmTODFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.14",
+      "symbol": "docsDevCmDCCReqFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.15",
+      "symbol": "docsDevCmDCCRspFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.2.0.16",
+      "symbol": "docsDevCmDCCAckFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.1",
+      "symbol": "docsDevCmtsInitRegReqFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.2",
+      "symbol": "docsDevCmtsInitRegRspFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.3",
+      "symbol": "docsDevCmtsInitRegAckFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.4",
+      "symbol": "docsDevCmtsDynServReqFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.5",
+      "symbol": "docsDevCmtsDynServRspFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.6",
+      "symbol": "docsDevCmtsDynServAckFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.7",
+      "symbol": "docsDevCmtsBpiInitTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.8",
+      "symbol": "docsDevCmtsBPKMTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.9",
+      "symbol": "docsDevCmtsDynamicSATrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.10",
+      "symbol": "docsDevCmtsDCCReqFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.11",
+      "symbol": "docsDevCmtsDCCRspFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.69.2.1.3.0.12",
+      "symbol": "docsDevCmtsDCCAckFailTrap",
+      "module": "DOCS-CABLE-DEVICE-TRAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.1",
+      "symbol": "docsDevCmInitTLVUnknownNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.2",
+      "symbol": "docsDevCmDynServReqFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.3",
+      "symbol": "docsDevCmDynServRspFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.4",
+      "symbol": "docsDevCmDynServAckFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.5",
+      "symbol": "docsDevCmBpiInitNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.6",
+      "symbol": "docsDevCmBPKMNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.7",
+      "symbol": "docsDevCmDynamicSANotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.8",
+      "symbol": "docsDevCmDHCPFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.9",
+      "symbol": "docsDevCmSwUpgradeInitNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.10",
+      "symbol": "docsDevCmSwUpgradeFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.11",
+      "symbol": "docsDevCmSwUpgradeSuccessNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.12",
+      "symbol": "docsDevCmSwUpgradeCVCFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.13",
+      "symbol": "docsDevCmTODFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.14",
+      "symbol": "docsDevCmDCCReqFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.15",
+      "symbol": "docsDevCmDCCRspFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.2.0.16",
+      "symbol": "docsDevCmDCCAckFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.1",
+      "symbol": "docsDevCmtsInitRegReqFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.2",
+      "symbol": "docsDevCmtsInitRegRspFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.3",
+      "symbol": "docsDevCmtsInitRegAckFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.4",
+      "symbol": "docsDevCmtsDynServReqFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.5",
+      "symbol": "docsDevCmtsDynServRspFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.6",
+      "symbol": "docsDevCmtsDynServAckFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.7",
+      "symbol": "docsDevCmtsBpiInitNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.8",
+      "symbol": "docsDevCmtsBPKMNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.9",
+      "symbol": "docsDevCmtsDynamicSANotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.10",
+      "symbol": "docsDevCmtsDCCReqFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.11",
+      "symbol": "docsDevCmtsDCCRspFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.2.1.132.3.0.12",
+      "symbol": "docsDevCmtsDCCAckFailNotif",
+      "module": "DOCS-IETF-CABLE-DEVICE-NOTIFICATION-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.5.1.2.1.0.1",
+      "symbol": "atmSoftPvcCallFailuresTrap",
+      "module": "ATM-SOFT-PVC-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.1.9.0.1",
+      "symbol": "docsDiagLogSizeHighThrshldReached",
+      "module": "DOCS-DIAG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.1.9.0.2",
+      "symbol": "docsDiagLogSizeLowThrshldReached",
+      "module": "DOCS-DIAG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.1.9.0.3",
+      "symbol": "docsDiagLogSizeFull",
+      "module": "DOCS-DIAG-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.1.20.0.1",
+      "symbol": "docsIf3CmtsEventNotif",
+      "module": "DOCS-IF3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.1.20.0.2",
+      "symbol": "docsIf3CmEventNotif",
+      "module": "DOCS-IF3-MIB",
+      "nodetype": "notificationtype",
+      "status": ""
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.2.9.1.1.0.1",
+      "symbol": "pktcESTapMibActive",
+      "module": "PKTC-ES-TAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.2.9.1.1.0.2",
+      "symbol": "pktcESTapMediationTimedOut",
+      "module": "PKTC-ES-TAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.2.9.1.1.0.3",
+      "symbol": "pktcESTapMediationDebug",
+      "module": "PKTC-ES-TAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.2.9.1.1.0.4",
+      "symbol": "pktcESTapStreamDebug",
+      "module": "PKTC-ES-TAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.4491.2.2.9.1.1.0.5",
+      "symbol": "pktcESTapSwitchover",
+      "module": "PKTC-ES-TAP-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.0.2",
+      "symbol": "atmfVpcChange",
+      "module": "ATM-FORUM-ILMI40-MIB",
+      "nodetype": "traptype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.1",
+      "symbol": "atmfM4IfAisAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.2",
+      "symbol": "atmfM4IfLcdAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.3",
+      "symbol": "atmfM4IfLofAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.4",
+      "symbol": "atmfM4IfLopAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.5",
+      "symbol": "atmfM4IfLosAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.6",
+      "symbol": "atmfM4IfPayloadMismatchAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.7",
+      "symbol": "atmfM4IfXmissionErrAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.8",
+      "symbol": "atmfM4IfPathTraceMismatchAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.9",
+      "symbol": "atmfM4IfRdiAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.10",
+      "symbol": "atmfM4IfSignalLabelMismatchAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.23",
+      "symbol": "atmfM4HwLineCardAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.25",
+      "symbol": "atmfM4HwPowerAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.29",
+      "symbol": "atmfM4HwPIUnitMissingAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.30",
+      "symbol": "atmfM4HwPIUnitProbAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.31",
+      "symbol": "atmfM4HwPIUnitMismatchAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.32",
+      "symbol": "atmfM4HwTimingProbAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.39",
+      "symbol": "atmfM4HwSwDownloadFailAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.40",
+      "symbol": "atmfM4HwVersionMismatchAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.41",
+      "symbol": "atmfM4HwFanFailAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.44",
+      "symbol": "atmfM4HwHighTempAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.45",
+      "symbol": "atmfM4SwVersionMismatchAlarm",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.54",
+      "symbol": "atmfM4HwUnitUp",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.55",
+      "symbol": "atmfM4HwUnitDown",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.56",
+      "symbol": "atmfM4AtmCellIfCreated",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.57",
+      "symbol": "atmfM4AtmCellIfDeleted",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.66",
+      "symbol": "atmfM4HwUnitCreated",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.67",
+      "symbol": "atmfM4HwUnitDeleted",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.100.2.70",
+      "symbol": "atmfM4IfChanged",
+      "module": "ATM-FORUM-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.1",
+      "symbol": "atmfM4IfAisAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.2",
+      "symbol": "atmfM4IfLcdAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.3",
+      "symbol": "atmfM4IfLofAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.4",
+      "symbol": "atmfM4IfLopAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.5",
+      "symbol": "atmfM4IfLosAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.6",
+      "symbol": "atmfM4IfPayloadMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.7",
+      "symbol": "atmfM4IfXmissionErrAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.8",
+      "symbol": "atmfM4IfPathTraceMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.9",
+      "symbol": "atmfM4IfRdiAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.10",
+      "symbol": "atmfM4IfSignalLabelMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.11",
+      "symbol": "atmfM4VplTpAisAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.12",
+      "symbol": "atmfM4VplTpRdiAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.13",
+      "symbol": "atmfM4VpcTpAisAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.14",
+      "symbol": "atmfM4VpcTpRdiAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.15",
+      "symbol": "atmfM4VclTpAisAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.16",
+      "symbol": "atmfM4VclTpRdiAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.17",
+      "symbol": "atmfM4VccTpAisAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.18",
+      "symbol": "atmfM4VccTpRdiAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.19",
+      "symbol": "atmfM4HwBackPlaneAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.20",
+      "symbol": "atmfM4HwCallEstErrAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.21",
+      "symbol": "atmfM4HwCongestionAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.22",
+      "symbol": "atmfM4HwExtIfDevProbAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.23",
+      "symbol": "atmfM4HwLineCardAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.24",
+      "symbol": "atmfM4HwMultiplexerAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.25",
+      "symbol": "atmfM4HwPowerAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.26",
+      "symbol": "atmfM4HwProcessorAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.27",
+      "symbol": "atmfM4HwProtectionPathAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.28",
+      "symbol": "atmfM4HwReceiverFailAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.29",
+      "symbol": "atmfM4HwPIUnitMissingAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.30",
+      "symbol": "atmfM4HwPIUnitProbAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.31",
+      "symbol": "atmfM4HwPIUnitMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.32",
+      "symbol": "atmfM4HwTimingProbAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.33",
+      "symbol": "atmfM4HwXmitterFailAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.34",
+      "symbol": "atmfM4HwTrunkCardAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.35",
+      "symbol": "atmfM4HwStorageCapacityAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.36",
+      "symbol": "atmfM4HwMemoryMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.37",
+      "symbol": "atmfM4HwCorruptDataAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.38",
+      "symbol": "atmfM4HwSwEnvironAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.39",
+      "symbol": "atmfM4HwSwDownloadFailAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.40",
+      "symbol": "atmfM4HwVersionMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.41",
+      "symbol": "atmfM4HwFanFailAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.42",
+      "symbol": "atmfM4HwDoorOpenAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.43",
+      "symbol": "atmfM4HwFuseFailAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.44",
+      "symbol": "atmfM4HwHighTempAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.45",
+      "symbol": "atmfM4SwVersionMismatchAlarm",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.46",
+      "symbol": "atmfM4VplTpUp",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.47",
+      "symbol": "atmfM4VplTpDown",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.48",
+      "symbol": "atmfM4VclTpUp",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.49",
+      "symbol": "atmfM4VclTpDown",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.50",
+      "symbol": "atmfM4VplXConnUp",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.51",
+      "symbol": "atmfM4VplXConnDown",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.52",
+      "symbol": "atmfM4VclXConnUp",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.53",
+      "symbol": "atmfM4VclXConnDown",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.54",
+      "symbol": "atmfM4HwUnitUp",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.55",
+      "symbol": "atmfM4HwUnitDown",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.56",
+      "symbol": "atmfM4AtmCellIfCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.57",
+      "symbol": "atmfM4AtmCellIfDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.58",
+      "symbol": "atmfM4VpcTpCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.59",
+      "symbol": "atmfM4VpcTpDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.60",
+      "symbol": "atmfM4VccTpCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.61",
+      "symbol": "atmfM4VccTpDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.62",
+      "symbol": "atmfM4VplXConnCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.63",
+      "symbol": "atmfM4VplXConnDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.64",
+      "symbol": "atmfM4VclXConnCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.65",
+      "symbol": "atmfM4VclXConnDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.66",
+      "symbol": "atmfM4HwUnitCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.67",
+      "symbol": "atmfM4HwUnitDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.68",
+      "symbol": "atmfM4InstalledSwCreated",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.69",
+      "symbol": "atmfM4InstalledSwDeleted",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.70",
+      "symbol": "atmfM4IfChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.71",
+      "symbol": "atmfM4VplTpChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.72",
+      "symbol": "atmfM4VclTpChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.73",
+      "symbol": "atmfM4VplXConnChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.74",
+      "symbol": "atmfM4VclXConnChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.75",
+      "symbol": "atmfM4HwUnitChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    },
+    {
+      "oid": "1.3.6.1.4.1.353.5.1.3.1.2.0.76",
+      "symbol": "atmfM4InstalledSwChanged",
+      "module": "ATM-FORUM-SNMP-M4-MIB",
+      "nodetype": "notificationtype",
+      "status": "current"
+    }
+  ]
+}

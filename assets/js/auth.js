@@ -85,8 +85,8 @@ function getNavigationPath(relativePath) {
 
 // Role configurations with relative paths
 window.ROLE_CONFIG = window.ROLE_CONFIG || {
-    admin: { name: 'Admin', color: '#4f46e5', dashboard: 'portals/network/dashboard.html' },
-    network: { name: 'Network Admin', color: '#059669', dashboard: 'portals/network/dashboard.html' }
+    admin: { name: 'Admin', color: '#8304f3', dashboard: 'portals/network/dashboard.html' },
+    network: { name: 'Network Admin', color: '#6904ca', dashboard: 'portals/network/dashboard.html' }
 };
 var ROLE_CONFIG = window.ROLE_CONFIG;
 
@@ -97,10 +97,15 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
         { id: 'dashboard', file: 'dashboard.html', readKey: 'network:dashboard:read', writeKey: 'network:dashboard:write' },
         { id: 'olt_details', file: 'olt-details.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write', extraKey: 'network:reboot_onu' },
         { id: 'switches', file: 'switches.html', readKey: 'network:switches:read', writeKey: 'network:switches:write' },
+        { id: 'routers', file: 'routers.html', readKey: 'network:read', writeKey: 'network:write' },
+        { id: 'firewalls', file: 'firewalls.html', readKey: 'network:read', writeKey: 'network:write' },
+        { id: 'wireless', file: 'wireless.html', readKey: 'network:read', writeKey: 'network:write' },
+        { id: 'power_ups', file: 'power-ups.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'mikrotik_ccr', file: 'mikrotik-ccr.html', readKey: 'network:mikrotik_ccr:read', writeKey: 'network:mikrotik_ccr:write' },
         { id: 'servers', file: 'servers.html', readKey: 'network:servers:read', writeKey: 'network:servers:write' },
         { id: 'leased_lines', file: 'leased-lines.html', readKey: 'network:leased_lines:read', writeKey: 'network:leased_lines:write' },
         { id: 'ip_management', file: 'ip-management.html', readKey: 'network:ip_management:read', writeKey: 'network:ip_management:write' },
+        { id: 'auto_discovery', file: 'auto-discovery.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'gis_map', file: 'gis-map.html', readKey: 'network:gis_map:read', writeKey: 'network:gis_map:write' },
         { id: 'downtime', file: 'downtime.html', readKey: 'network:downtime:read', writeKey: 'network:downtime:write' },
         { id: 'services', file: 'services.html', readKey: 'network:services:read', writeKey: 'network:services:write' },

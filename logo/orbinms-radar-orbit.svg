@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="OrbiNMS Signal Orbit Icon">
+  <!-- Solid Electric Violet Circular Badge -->
+  <circle cx="256" cy="256" r="248" fill="#6D28D9" />
+
+  <g transform="translate(256, 256)">
+    <!-- 1. Asymmetric Tapered Upper-Left Orbital Sweep Arc (needle tail -> muscular curve -> crisp bevel) -->
+    <path d="M -118 82 C -174 -4, -138 -124, -18 -150 C 22 -159, 54 -152, 76 -142 L 66 -122 C 42 -128, 12 -128, -22 -116 C -114 -84, -142 12, -104 72 Z"
+          fill="#FFFFFF" />
+
+    <!-- 2. Asymmetric Tapered Lower-Right Orbital Sweep Arc (mirrors along 45-deg axis with crisp bottom-left gap) -->
+    <path d="M 142 -76 C 152 -54, 159 -22, 150 18 C 124 138, 4 174, -82 118 L -72 104 C -12 142, 84 114, 116 22 C 128 -12, 128 -42, 122 -66 Z"
+          fill="#FFFFFF" />
+
+    <!-- 3. Upper-Right Faceted Hexagonal Satellite Node -->
+    <g transform="translate(108, -108) rotate(45)">
+      <polygon points="0,-33 25,-15 25,15 0,33 -25,15 -25,-15" fill="#FFFFFF" />
+    </g>
+
+    <!-- 4. Central Beveled Octagonal Telemetry Core + Clean Signal-Lock Wedge -->
+    <g>
+      <polygon points="-28,-68 28,-68 68,-28 68,28 28,68 -28,68 -68,28 -68,-28" fill="#FFFFFF" />
+      <polygon points="-13,-31 13,-31 31,-13 31,13 13,31 -13,31 -31,13 -31,-13" fill="#6D28D9" />
+      <!-- Signal-lock beam aimed directly at (108, -108); outer vertices extend cleanly past perimeter -->
+      <polygon points="0,0 14,-86 86,-14" fill="#6D28D9" />
+    </g>
+  </g>
+</svg>

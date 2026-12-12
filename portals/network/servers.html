@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+    <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Infrastructure Servers - OrbiNMS</title>
@@ -888,6 +889,7 @@
                                     </a>
                                 </div>
                                 <div class="d-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-info" onclick="inspectServer(${s.id})" title="SNMP Compute &amp; Storage"><i class="bi bi-sliders"></i></button>
                                     <button class="btn btn-sm btn-outline-secondary" onclick="editServer(${s.id})" title="Edit Server"><i class="bi bi-pencil"></i></button>
                                     <button class="btn btn-sm btn-outline-danger" onclick="deleteServer(${s.id}, '${escapeHtml(s.name)}')" title="Delete Server"><i class="bi bi-trash"></i></button>
                                 </div>
@@ -955,6 +957,7 @@
                                 <button class="btn btn-sm btn-outline-primary py-0.5 px-2" id="btnPingSrvTable_${s.id}" onclick="pingSingleServer(${s.id})" title="Ping Server">
                                     <i class="bi bi-activity"></i>
                                 </button>
+                                <button class="btn btn-sm btn-outline-info py-0.5 px-2" onclick="inspectServer(${s.id})" title="SNMP Compute &amp; Storage"><i class="bi bi-sliders"></i></button>
                                 <button class="btn btn-sm btn-outline-secondary py-0.5 px-2" onclick="editServer(${s.id})"><i class="bi bi-pencil"></i></button>
                                 <button class="btn btn-sm btn-outline-danger py-0.5 px-2" onclick="deleteServer(${s.id}, '${escapeHtml(s.name)}')"><i class="bi bi-trash"></i></button>
                             </div>
@@ -1190,6 +1193,105 @@
                 }
             }
         }
+
+        let activeInspectedServerId = null;
+        async function inspectServer(id) {
+            activeInspectedServerId = id;
+            const modalEl = document.getElementById('serverSnmpModal');
+            if (!modalEl) return;
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            await loadServerDiagnostics(id);
+        }
+
+        async function loadServerDiagnostics(id) {
+            const titleEl = document.getElementById('srvSnmpTitle');
+            const summaryEl = document.getElementById('srvSnmpSummary');
+            const volEl = document.getElementById('srvSnmpVolumes');
+            const diskEl = document.getElementById('srvSnmpDisks');
+            const ifEl = document.getElementById('srvSnmpIfaces');
+            summaryEl.textContent = 'Querying HOST-RESOURCES / UCD-SNMP / Storage MIBs...';
+            try {
+                const res = await fetch(`/api/network/servers/${id}/diagnostics`, { headers: getAuthHeaders() });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                const d = data.diagnostics || {};
+                const cs = d.compute_storage || {};
+                const h = d.health || {};
+                titleEl.textContent = `${data.device_name || 'Server #' + id} - SNMP Compute & Storage`;
+                const loads = (cs.load_averages || []).join(', ') || '-';
+                summaryEl.innerHTML = `CPU Avg: <strong>${cs.cpu_avg_pct ?? h.cpu_usage ?? '-'}%</strong> (${(cs.cpu_cores || []).length} cores) &middot; Memory: <strong>${cs.memory_pct ?? h.memory_usage ?? '-'}%</strong> &middot; Load Avg: <strong>${escapeHtml(loads)}</strong> &middot; Processes: <strong>${cs.processes ?? '-'}</strong>`;
+
+                const vols = cs.volumes || [];
+                volEl.innerHTML = vols.length ? vols.map(v => `
+                    <tr><td>${escapeHtml(v.name)}</td><td>${v.used_gb} GB / ${v.total_gb} GB</td><td><span class="badge ${v.used_pct > 85 ? 'bg-danger' : 'bg-info text-dark'}">${v.used_pct}%</span></td></tr>
+                `).join('') : '<tr><td colspan="3" class="text-muted text-center">No hrStorageTable entries reported.</td></tr>';
+
+                const disks = cs.disks || [];
+                const raids = cs.raid_arrays || [];
+                diskEl.innerHTML = (disks.length || raids.length) ? [
+                    ...raids.map(r => `<tr><td>RAID: ${escapeHtml(r.name)}</td><td>-</td><td><span class="badge ${r.status === 'normal' ? 'bg-success' : 'bg-warning text-dark'}">${escapeHtml(r.status)}</span></td></tr>`),
+                    ...disks.map(dk => `<tr><td>${escapeHtml(dk.model)}</td><td>${dk.temperature_c != null ? dk.temperature_c + ' C' : '-'}</td><td><span class="badge ${dk.status === 'normal' ? 'bg-success' : 'bg-warning text-dark'}">${escapeHtml(dk.status)}</span></td></tr>`)
+                ].join('') : '<tr><td colspan="3" class="text-muted text-center">No NAS disk/RAID MIB entries reported.</td></tr>';
+
+                const ifaces = d.interfaces || [];
+                ifEl.innerHTML = ifaces.length ? ifaces.map(i => `
+                    <tr>
+                        <td><code>${escapeHtml(i.if_index)}</code></td>
+                        <td>${escapeHtml(i.name || '-')} <small class="text-muted">${escapeHtml(i.alias || '')}</small></td>
+                        <td><span class="badge ${i.oper_status === 'up' ? 'bg-success' : 'bg-danger'}">${escapeHtml(i.admin_status)} / ${escapeHtml(i.oper_status)}</span></td>
+                        <td>${i.speed_mbps ? i.speed_mbps + 'M' : '-'}</td>
+                    </tr>
+                `).join('') : '<tr><td colspan="4" class="text-muted text-center">No network interfaces returned.</td></tr>';
+            } catch (err) {
+                summaryEl.innerHTML = `<span class="text-danger">${escapeHtml(err.message)}</span>`;
+            }
+        }
+
+        async function pollActiveServerNow() {
+            if (!activeInspectedServerId) return;
+            try {
+                const res = await fetch(`/api/network/servers/${activeInspectedServerId}/poll`, { method: 'POST', headers: getAuthHeaders() });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Poll failed');
+                Toast.success(`Polled ${data.interfaces_count || 0} interfaces`);
+                await loadServerDiagnostics(activeInspectedServerId);
+                await loadServers();
+            } catch (err) {
+                Toast.error(err.message);
+            }
+        }
     </script>
+
+    <!-- Server SNMP Diagnostics Modal -->
+    <div class="modal fade" id="serverSnmpModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="srvSnmpTitle">Server SNMP Compute &amp; Storage</h5>
+                    <div class="ms-auto d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pollActiveServerNow()"><i class="bi bi-arrow-repeat me-1"></i>Live Poll</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-light border small mb-3" id="srvSnmpSummary">Loading...</div>
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <h6 class="fw-bold small text-uppercase text-muted">Storage &amp; Memory Volumes (HOST-RESOURCES-MIB)</h6>
+                            <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Volume</th><th>Used / Total</th><th>Usage</th></tr></thead><tbody id="srvSnmpVolumes"></tbody></table></div>
+                        </div>
+                        <div class="col-lg-6">
+                            <h6 class="fw-bold small text-uppercase text-muted">NAS Disks &amp; RAID Arrays</h6>
+                            <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Drive / Array</th><th>Temp</th><th>Status</th></tr></thead><tbody id="srvSnmpDisks"></tbody></table></div>
+                        </div>
+                        <div class="col-12">
+                            <h6 class="fw-bold small text-uppercase text-muted">Network Interfaces (IF-MIB)</h6>
+                            <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Idx</th><th>Interface / Alias</th><th>Admin / Oper</th><th>Speed</th></tr></thead><tbody id="srvSnmpIfaces"></tbody></table></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

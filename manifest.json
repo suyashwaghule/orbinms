@@ -4,8 +4,8 @@
   "description": "Standalone ISP Network Monitoring & OLT Telemetry System",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1e293b",
+  "background_color": "#8304f3",
+  "theme_color": "#8304f3",
   "icons": [
     {
       "src": "/favicon_io/android-chrome-192x192.png",

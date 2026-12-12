@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wireless APs &amp; PtP Radios | OrbiNMS</title>
+    <meta name="theme-color" content="#8304f3">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <style>
+        .noc-kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+        @media (max-width: 991px) { .noc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .noc-kpi-card { background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 12px; padding: 1rem 1.15rem; }
+        .noc-kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 0.35rem; }
+        .noc-kpi-value { font-size: 1.55rem; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+        .noc-filter-bar { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+        .cat-card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 14px; padding: 1.1rem; transition: border-color 0.2s ease; }
+        .cat-card:hover { border-color: rgba(6, 182, 212, 0.55); }
+        .cat-metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.85rem 0; padding: 0.65rem; background: rgba(2, 6, 23, 0.48); border-radius: 8px; }
+        .cat-metric-item small { display: block; font-size: 0.7rem; color: #94a3b8; }
+        .cat-metric-item span { font-weight: 600; font-size: 0.9rem; color: #e2e8f0; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .table-dark-noc { --bs-table-bg: rgba(15, 23, 42, 0.72); --bs-table-border-color: rgba(148, 163, 184, 0.16); color: #e2e8f0; }
+        .nav-tabs .nav-link { color: #94a3b8; }
+        .nav-tabs .nav-link.active { background-color: rgba(6, 182, 212, 0.18); border-color: rgba(6, 182, 212, 0.45); color: #f8fafc; }
+    </style>
+</head>
+
+<body class="bg-dark text-light">
+    <div class="d-flex min-vh-100">
+        <aside class="sidebar"></aside>
+        <div class="main-content flex-grow-1 d-flex flex-column">
+            <header class="header d-flex align-items-center justify-content-between px-4 py-3 border-bottom border-secondary border-opacity-25">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" id="sidebarToggleBtn"><i class="bi bi-list"></i></button>
+                    <div>
+                        <h4 class="mb-0 fw-semibold">Wireless APs &amp; PtP Backhaul Radios</h4>
+                        <small class="text-secondary">Ubiquiti UniFi/AirMAX, MikroTik Wireless, Cisco WLC, Cambium &amp; Mimosa</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-info btn-sm" id="btn-ping-all"><i class="bi bi-activity me-1"></i>Ping All</button>
+                    <button class="btn btn-primary btn-sm" id="btn-add-device"><i class="bi bi-plus-lg me-1"></i>Add Wireless Node</button>
+                </div>
+            </header>
+
+            <main class="p-4 flex-grow-1">
+                <div class="noc-kpi-strip">
+                    <div class="noc-kpi-card"><div class="noc-kpi-label">Total Wireless Nodes</div><div class="noc-kpi-value" id="kpi-total">0</div></div>
+                    <div class="noc-kpi-card"><div class="noc-kpi-label">Online</div><div class="noc-kpi-value text-success" id="kpi-online">0</div></div>
+                    <div class="noc-kpi-card"><div class="noc-kpi-label">Offline / Degraded</div><div class="noc-kpi-value text-warning" id="kpi-offline">0</div></div>
+                    <div class="noc-kpi-card"><div class="noc-kpi-label">RW Control Enabled</div><div class="noc-kpi-value text-info" id="kpi-rw">0</div></div>
+                </div>
+
+                <div class="noc-filter-bar">
+                    <div class="flex-grow-1" style="min-width: 220px;">
+                        <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="filter-search" placeholder="Search AP name, IP, vendor, site...">
+                    </div>
+                    <select class="form-select form-select-sm bg-dark text-light border-secondary" id="filter-vendor" style="width: 170px;">
+                        <option value="">All Vendors</option>
+                        <option value="Ubiquiti">Ubiquiti</option>
+                        <option value="MikroTik">MikroTik</option>
+                        <option value="Cisco">Cisco WLC</option>
+                        <option value="Cambium">Cambium</option>
+                        <option value="Ruckus">Ruckus</option>
+                        <option value="Mimosa">Mimosa</option>
+                    </select>
+                    <select class="form-select form-select-sm bg-dark text-light border-secondary" id="filter-status" style="width: 140px;">
+                        <option value="">All Status</option>
+                        <option value="online">Online</option>
+                        <option value="degraded">Degraded</option>
+                        <option value="offline">Offline</option>
+                    </select>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-secondary active" id="view-grid-btn"><i class="bi bi-grid-3x3-gap"></i></button>
+                        <button type="button" class="btn btn-outline-secondary" id="view-table-btn"><i class="bi bi-table"></i></button>
+                    </div>
+                </div>
+
+                <div id="cat-devices-container"><div class="text-center py-5 text-secondary">Loading wireless nodes...</div></div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal fade" id="catDeviceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="catModalTitle">Add Wireless Node</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="catDeviceForm">
+                        <input type="hidden" id="dev-id">
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label small text-secondary">Name *</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-name" required></div>
+                            <div class="col-md-6"><label class="form-label small text-secondary">Management IP *</label><input type="text" class="form-control bg-dark text-light border-secondary mono" id="dev-ip" required></div>
+                            <div class="col-md-4"><label class="form-label small text-secondary">Vendor</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-vendor" list="wl-vendors"><datalist id="wl-vendors"><option value="Ubiquiti"></option><option value="MikroTik"></option><option value="Cisco"></option><option value="Cambium"></option><option value="Ruckus"></option><option value="Mimosa"></option></datalist></div>
+                            <div class="col-md-4"><label class="form-label small text-secondary">Model</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-model" placeholder="U6-Pro, PowerBeam AC"></div>
+                            <div class="col-md-4"><label class="form-label small text-secondary">OS Platform</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-os" placeholder="AirOS, UniFi, RouterOS"></div>
+                            <div class="col-md-4"><label class="form-label small text-secondary">Role</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-role" value="Access Point / Radio"></div>
+                            <div class="col-md-4"><label class="form-label small text-secondary">Site / Tower</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-site"></div>
+                            <div class="col-md-4"><label class="form-label small text-secondary">Location</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-location"></div>
+                            <div class="col-md-3"><label class="form-label small text-secondary">SNMP Version</label><select class="form-select bg-dark text-light border-secondary" id="dev-snmp-ver"><option value="v2c">SNMPv2c</option><option value="v1">SNMPv1</option><option value="v3">SNMPv3</option></select></div>
+                            <div class="col-md-3"><label class="form-label small text-secondary">SNMP Port</label><input type="number" class="form-control bg-dark text-light border-secondary" id="dev-snmp-port" value="161"></div>
+                            <div class="col-md-3"><label class="form-label small text-secondary">SSH / Mgmt Port</label><input type="number" class="form-control bg-dark text-light border-secondary" id="dev-mgmt-port" value="22"></div>
+                            <div class="col-md-3"><label class="form-label small text-secondary">RO Community</label><input type="text" class="form-control bg-dark text-light border-secondary" id="dev-ro-comm" value="public"></div>
+                            <div class="col-md-6"><label class="form-label small text-secondary">SNMP RW Community</label><input type="password" class="form-control bg-dark text-light border-secondary" id="dev-rw-comm" placeholder="Leave blank to keep unchanged"></div>
+                            <div class="col-md-6 d-flex align-items-center pt-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="dev-rw-enabled"><label class="form-check-label" for="dev-rw-enabled">Enable SNMP Write Privilege</label></div></div>
+                            <div class="col-12"><label class="form-label small text-secondary">Description</label><textarea class="form-control bg-dark text-light border-secondary" id="dev-desc" rows="2"></textarea></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btn-save-device">Save Node</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="catInspectorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <div>
+                        <h5 class="modal-title mb-0" id="inspectorTitle">Wireless Diagnostics</h5>
+                        <small class="text-secondary mono" id="inspectorSubtitle"></small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 ms-auto me-2">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="inspector-dry-run">
+                            <label class="form-check-label small text-warning" for="inspector-dry-run">Dry-Run RW</label>
+                        </div>
+                        <button class="btn btn-outline-info btn-sm" id="btn-inspector-poll"><i class="bi bi-arrow-repeat me-1"></i>Live Poll</button>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-specialty" type="button">Radios, SSIDs &amp; RF</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-ifaces" type="button">Interfaces RO/RW</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-health" type="button">Hardware Health</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-audit" type="button">RW Audit Log</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tab-specialty"><div id="inspector-specialty-body"></div></div>
+                        <div class="tab-pane fade" id="tab-ifaces">
+                            <div class="table-responsive"><table class="table table-sm table-dark-noc align-middle"><thead><tr><th>Idx</th><th>Interface / Alias</th><th>Admin / Oper</th><th>Speed</th><th>Rx / Tx</th><th class="text-end">RW Ops</th></tr></thead><tbody id="inspector-ifaces-body"></tbody></table></div>
+                        </div>
+                        <div class="tab-pane fade" id="tab-health"><div id="inspector-health-body" class="row g-3"></div></div>
+                        <div class="tab-pane fade" id="tab-audit">
+                            <div class="table-responsive"><table class="table table-sm table-dark-noc align-middle"><thead><tr><th>Time</th><th>Operator</th><th>Operation</th><th>OID / Symbol</th><th>Old -&gt; New</th><th>Status</th></tr></thead><tbody id="inspector-audit-body"></tbody></table></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="catToastContainer"></div>
+    <script>
+        window.ORBI_CATEGORY_CONFIG = {
+            kind: 'wireless',
+            slug: 'wireless',
+            singularLabel: 'Wireless Node',
+            pluralLabel: 'wireless nodes',
+            defaultVendor: 'Ubiquiti',
+            defaultRole: 'Access Point / Radio',
+            defaultMgmtPort: 22,
+            icon: 'bi-wifi'
+        };
+    </script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/components/api-client.js"></script>
+    <script src="../../assets/js/components/command-palette.js"></script>
+    <script src="../../assets/js/modules/category-devices.js?v=2.6.0"></script>
+</body>
+
+</html>
