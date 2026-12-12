@@ -2398,6 +2398,12 @@
                         </ul>
 
                         <button
+                            class="btn btn-sm btn-outline-primary text-nowrap py-1 px-2.5 rounded-2 fw-semibold d-inline-flex align-items-center gap-1"
+                            type="button" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('olt')"
+                            style="font-size: 0.74rem;">
+                            <i class="bi bi-book"></i><span>Setup Guide</span>
+                        </button>
+                        <button
                             class="btn btn-sm btn-danger text-nowrap py-1 px-2.5 rounded-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-1"
                             data-bs-toggle="modal" data-bs-target="#addOLTModal"
                             style="background:#fc012e; border-color:#fc012e; font-size: 0.74rem;">
@@ -13510,6 +13516,7 @@
         </div>
     </div>
     <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.0.0"></script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 
 </html>

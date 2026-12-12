@@ -6,6 +6,7 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Added interactive **Setup Guide** button & shared modal (`assets/js/modules/device-guide.js`) across all 10 device/discovery pages (`olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`, `auto-discovery.html`), showing vendor SNMP Web UI/CLI steps with copyable snippets, OrbiNMS portal configuration steps, displayed metrics/graphs/RW capabilities, and troubleshooting checklists.
 - Hardened Auto-Discovery & `SNMPClient` for `GeventWebSocketWorker` and SyROtech/V-SOL OLTs (`backend/app/monitoring/v2/snmp_client.py`, `backend/app/modules/auto_discovery/snmp_discovery.py`, `discovery_controller.py`):
   - Dispatches `asyncio` `pysnmp` operations via `gevent.get_hub().threadpool` (with isolated loop lock fallback) when `gevent.monkey` is active so concurrent Gunicorn workers do not collide on thread-level `_asyncio` event loops.
   - Added `sysUpTime` / SyROtech enterprise scalar probe fallbacks, individual scalar fallback when embedded SNMP agents reject multi-OID batches, monitored `NetworkDevice` credential fallback in scans/rescans, and redacted `snmp_error` evidence diagnostics.

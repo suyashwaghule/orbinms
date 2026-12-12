@@ -431,6 +431,11 @@
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <button type="button"
                                 class="btn btn-outline-light btn-sm fw-semibold d-inline-flex align-items-center gap-1"
+                                onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('onu')">
+                                <i class="bi bi-book"></i><span>Setup Guide</span>
+                            </button>
+                            <button type="button"
+                                class="btn btn-outline-light btn-sm fw-semibold d-inline-flex align-items-center gap-1"
                                 id="btnTopFetchLive" onclick="fetchLiveConfig()">
                                 <i class="bi bi-arrow-repeat"></i><span>Fetch Live Settings</span>
                             </button>
@@ -3903,6 +3908,7 @@
             }
         }
     </script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 
 </html>

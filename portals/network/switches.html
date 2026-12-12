@@ -450,6 +450,9 @@
                         <p class="content-subtitle mb-0">Core, distribution &amp; access switches</p>
                     </div>
                     <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('switch')">
+                            <i class="bi bi-book"></i><span>Setup Guide</span>
+                        </button>
                         <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllSwitches" onclick="pingAllSwitches()">
                             <i class="bi bi-broadcast"></i><span>Ping All</span>
                         </button>
@@ -2346,5 +2349,6 @@
             }
         }
     </script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 </html>

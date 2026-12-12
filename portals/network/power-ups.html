@@ -64,6 +64,7 @@
             </div>
             <div class="header-right d-flex align-items-center gap-2">
                 <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('power')"><i class="bi bi-book me-1"></i>Setup Guide</button>
                 <button class="btn btn-outline-primary btn-sm" id="btn-ping-all"><i class="bi bi-activity me-1"></i>Ping All</button>
                 <button class="btn btn-primary btn-sm" id="btn-add-device"><i class="bi bi-plus-lg me-1"></i>Add UPS / PDU</button>
             </div>
@@ -200,6 +201,7 @@
     <script src="../../assets/js/components/api-client.js"></script>
     <script src="../../assets/js/components/command-palette.js"></script>
     <script src="../../assets/js/modules/category-devices.js?v=2.6.0"></script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 
 </html>

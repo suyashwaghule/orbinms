@@ -58,7 +58,7 @@ Head revision chain (oldest -> newest):
 - Category pages: `olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`
 - Discovery & Topology: `auto-discovery.html`, `gis-map.html`
 - Operations & Admin: `dashboard.html`, `alerts.html`, `downtime.html`, `ip-management.html`, `leased-lines.html`, `services.html`, `workbench.html`, `notifications.html`, `settings.html`
-- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`
+- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`, `assets/js/modules/device-guide.js`
 
 ### Vendor MIB Library (`mibs/`)
 - Structured vendor MIBs under `mibs/vendors/`, standard RFC MIBs under `mibs/_standards/`, and catalog metadata under `mibs/_catalog/`.
