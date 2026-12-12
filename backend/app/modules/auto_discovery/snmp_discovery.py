@@ -22,6 +22,7 @@ OID_SYS_CONTACT = '1.3.6.1.2.1.1.4.0'
 OID_SYS_NAME = '1.3.6.1.2.1.1.5.0'
 OID_SYS_LOCATION = '1.3.6.1.2.1.1.6.0'
 OID_SYS_SERVICES = '1.3.6.1.2.1.1.7.0'
+OID_SYROTECH_SYS = '1.3.6.1.4.1.37950.1.1.5.10.12.5.11.0'
 
 # IF-MIB Tables
 OID_IF_DESCR = '1.3.6.1.2.1.2.2.1.2'
@@ -141,6 +142,8 @@ def probe_and_collect_snmp_device(
     matched_profile = None
     scalars: Dict[str, Any] = {}
     latency_ms = 0.0
+    last_error = ''
+    probe_oids = (OID_SYS_OBJECT_ID, OID_SYS_DESCR, OID_SYS_UPTIME, OID_SYROTECH_SYS)
 
     for prof in credential_profiles:
         port = int(prof.get('port') or 161)
@@ -148,30 +151,44 @@ def probe_and_collect_snmp_device(
         v3_cfg = prof.get('v3_config')
         secrets = prof.get('secrets') or []
         try:
-            ok, _, oid_val, lat = snmp_client.get_single(
-                host, community=comm, oid=OID_SYS_OBJECT_ID,
-                port=port, timeout=timeout, retries=retries, v3_config=v3_cfg
-            )
-            if not ok:
-                ok, _, oid_val, lat = snmp_client.get_single(
-                    host, community=comm, oid=OID_SYS_DESCR,
+            ok = False
+            lat = 0.0
+            for probe_oid in probe_oids:
+                ok, _, _oid_val, lat = snmp_client.get_single(
+                    host, community=comm, oid=probe_oid,
                     port=port, timeout=timeout, retries=retries, v3_config=v3_cfg
                 )
+                if ok:
+                    break
+                err_txt = getattr(snmp_client, 'last_error', '') or ''
+                if err_txt:
+                    last_error = redact_secrets(err_txt, secrets)
             if ok:
                 matched_profile = prof
                 latency_ms = lat or 0.0
                 scalars = snmp_client.get_multiple(
                     host, community=comm, oids=scalar_oids,
                     port=port, timeout=timeout, retries=retries, v3_config=v3_cfg
-                )
+                ) or {}
+                if not scalars:
+                    # Fallback for embedded SNMP agents (e.g. SyROtech/V-SOL) that reject multi-OID batch if one scalar is absent
+                    for f_oid in (OID_SYS_DESCR, OID_SYS_OBJECT_ID, OID_SYS_NAME, OID_SYS_UPTIME, OID_SYS_LOCATION):
+                        f_ok, _, f_val, _ = snmp_client.get_single(
+                            host, community=comm, oid=f_oid,
+                            port=port, timeout=timeout, retries=retries, v3_config=v3_cfg
+                        )
+                        if f_ok and f_val is not None:
+                            scalars[f_oid] = f_val
                 break
         except Exception as exc:
-            logger.debug(f"SNMP probe failed on {host}: {redact_secrets(str(exc), secrets)}")
+            last_error = redact_secrets(str(exc), secrets)
+            logger.debug(f"SNMP probe failed on {host}: {last_error}")
 
     if not matched_profile:
         return {
             'snmp_ok': False,
             'snmp_status': 'UNREACHABLE',
+            'snmp_error': last_error or f"No SNMP response on {host} across {len(credential_profiles)} profile(s)",
             'interfaces': [],
             'mac_addresses': [],
         }

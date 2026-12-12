@@ -300,6 +300,39 @@ def _upsert_discovered_device(
     return disc
 
 
+def _load_monitored_fallback_profiles(ip_list: List[str]) -> Dict[str, List[Dict[str, Any]]]:
+    """Pre-load configured NetworkDevice / OLTCredential SNMP settings for known monitored IPs inside app context."""
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    if not ip_list:
+        return out
+    try:
+        from app.models_network import NetworkDevice
+        devs = NetworkDevice.query.filter(
+            NetworkDevice.ip_address.in_(list(set(ip_list))),
+            NetworkDevice.is_deleted == False,
+        ).all()
+        for dev in devs:
+            comm = None
+            if getattr(dev, 'credentials', None) and getattr(dev.credentials, 'community', None):
+                comm = dev.credentials.community
+            elif getattr(dev, 'snmp_community', None):
+                comm = dev.snmp_community
+            if not comm:
+                continue
+            port = int(getattr(dev, 'snmp_port', 161) or 161)
+            out.setdefault(dev.ip_address, []).append({
+                'credential_id': None,
+                'snmp_version': 'v2c',
+                'port': port,
+                'community': comm,
+                'v3_config': None,
+                'secrets': [comm],
+            })
+    except Exception:
+        pass
+    return out
+
+
 def _probe_single_host_full(
     snmp_client: SNMPClient,
     ip_address: str,
@@ -308,9 +341,19 @@ def _probe_single_host_full(
     methods: set,
     timeout_sec: float,
     retries: int,
+    extra_profiles: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Run SNMP identification, IF-MIB walk, and L2/L3 neighbor walks for one host."""
     all_secrets = [s for p in credential_profiles for s in (p.get('secrets') or [])]
+    effective_profiles = list(credential_profiles)
+    for ep in (extra_profiles or []):
+        if not any(
+            (p.get('community') == ep.get('community') and int(p.get('port') or 161) == int(ep.get('port') or 161))
+            for p in effective_profiles
+        ):
+            effective_profiles.append(ep)
+            all_secrets.extend(ep.get('secrets') or [])
+
     snmp_data: Dict[str, Any] = {'snmp_ok': False, 'snmp_status': 'UNREACHABLE', 'interfaces': [], 'mac_addresses': []}
     neighbors: List[Dict[str, Any]] = []
     routes: List[Dict[str, Any]] = []
@@ -321,13 +364,15 @@ def _probe_single_host_full(
             snmp_data = probe_and_collect_snmp_device(
                 snmp_client,
                 ip_address,
-                credential_profiles=credential_profiles,
+                credential_profiles=effective_profiles,
                 timeout=timeout_sec,
                 retries=retries,
                 collect_interfaces=True,
             )
         except Exception as exc:
-            logger.debug(f"SNMP collect error on {ip_address}: {redact_secrets(str(exc), all_secrets)}")
+            err_msg = redact_secrets(str(exc), all_secrets)
+            snmp_data['snmp_error'] = err_msg
+            logger.debug(f"SNMP collect error on {ip_address}: {err_msg}")
 
     if snmp_data.get('snmp_ok'):
         prof = snmp_data.get('matched_profile') or {}
@@ -406,6 +451,10 @@ def _probe_single_host_full(
         has_ip_forwarding=bool(snmp_data.get('has_ip_forwarding')),
         route_count=len(routes),
     )
+    if (not snmp_data.get('snmp_ok')) and snmp_data.get('snmp_error'):
+        ev_list = list(class_info.get('evidence') or [])
+        ev_list.append({'signal': 'snmp_error', 'value': str(snmp_data['snmp_error'])[:180], 'weight': 0.0})
+        class_info['evidence'] = ev_list
 
     return {
         'ip_address': ip_address,
@@ -517,6 +566,7 @@ def execute_discovery_job(
             db.session.commit()
             discovery_controller.emit_progress(job)
 
+            monitored_map = _load_monitored_fallback_profiles(candidates)
             probed_results: List[Dict[str, Any]] = []
             max_workers = max(1, min(job.max_concurrency, len(candidates) or 1, 24))
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
@@ -524,7 +574,7 @@ def execute_discovery_job(
                     executor.submit(
                         _probe_single_host_full,
                         client, ip_s, reach_map.get(ip_s, {'ip_address': ip_s, 'reachable': False}),
-                        cred_profiles, methods, job.timeout_sec, job.retries
+                        cred_profiles, methods, job.timeout_sec, job.retries, monitored_map.get(ip_s)
                     ): ip_s
                     for ip_s in candidates
                 }
@@ -683,13 +733,14 @@ def rescan_discovered_device(
             max_concurrency=1,
         )
         cred_profiles = _load_credential_profiles(pseudo_job)
+        monitored_map = _load_monitored_fallback_profiles([disc.ip_address])
         reach_map = scan_ip_list([disc.ip_address], scan_methods=['icmp', 'arp', 'tcp'], timeout_sec=1.5, max_concurrency=1)
         reach = reach_map.get(disc.ip_address, {'ip_address': disc.ip_address, 'reachable': False})
 
         res = _probe_single_host_full(
             client, disc.ip_address, reach, cred_profiles,
             {'icmp', 'arp', 'tcp', 'snmp', 'lldp', 'cdp', 'bridge', 'routing'},
-            timeout_sec=2.0, retries=1,
+            timeout_sec=2.0, retries=1, extra_profiles=monitored_map.get(disc.ip_address),
         )
         updated = _upsert_discovered_device(
             job=pseudo_job,

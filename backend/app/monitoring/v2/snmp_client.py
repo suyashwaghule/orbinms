@@ -12,6 +12,7 @@ Addresses Category C Defects 156-225 in OLT_EPON_SNMP_500_DEEP_ENGINEERING_AUDIT
 
 import os
 import re
+import sys
 import time
 import socket
 import struct
@@ -63,11 +64,53 @@ def _get_thread_event_loop() -> asyncio.AbstractEventLoop:
     return loop
 
 
+def _is_gevent_monkey_patched() -> bool:
+    """Return True when running inside a gevent-monkey-patched worker (e.g. Gunicorn GeventWebSocketWorker)."""
+    gm = sys.modules.get('gevent.monkey')
+    if gm and hasattr(gm, 'is_module_patched'):
+        try:
+            return bool(gm.is_module_patched('socket') or gm.is_module_patched('threading'))
+        except Exception:
+            return False
+    return False
+
+
+_gevent_asyncio_lock = threading.Lock()
+
+
+def _run_in_isolated_loop(coro):
+    loop = asyncio.new_event_loop()
+    try:
+        asyncio.set_event_loop(loop)
+        return loop.run_until_complete(coro)
+    finally:
+        try:
+            loop.close()
+        except Exception:
+            pass
+        try:
+            asyncio.set_event_loop(None)
+        except Exception:
+            pass
+
+
 def _run_async(coro):
     """
-    Execute an async coroutine using the thread-local event loop.
-    Safely handles running loops without blocking or recreating thread pools.
+    Execute an async coroutine safely across standard threads, running loops,
+    and gevent-monkey-patched Gunicorn workers.
     """
+    if _is_gevent_monkey_patched():
+        try:
+            gevent_mod = sys.modules.get('gevent')
+            hub = gevent_mod.get_hub() if gevent_mod and hasattr(gevent_mod, 'get_hub') else None
+            tpool = getattr(hub, 'threadpool', None) if hub else None
+            if tpool is not None:
+                return tpool.spawn(_run_in_isolated_loop, coro).get()
+        except Exception as exc:
+            logger.debug(f"gevent threadpool async dispatch fallback: {exc}")
+        with _gevent_asyncio_lock:
+            return _run_in_isolated_loop(coro)
+
     try:
         active_loop = asyncio.get_running_loop()
     except RuntimeError:
@@ -717,6 +760,7 @@ class SNMPClient:
         self._rtt_stats_lock = threading.Lock()
         self._rtt_stats: Dict[str, List[float]] = {}
         self._socket_drops: int = 0
+        self.last_error: str = ''
 
     def _apply_rate_limit(self, host: str):
         """Defect 181: Host-level request pacing to protect low-resource microcontrollers."""
@@ -994,14 +1038,19 @@ class SNMPClient:
 
                 # Defect 169: Diagnostic logging for SNMP error status and indications
                 if err_ind:
+                    self.last_error = f"SNMP {err_ind} on {clean_host}:{p}"
                     logger.debug(f"SNMP GET error indication for {clean_host}:{p}: {err_ind}")
                     return False, {}, latency_ms
                 if err_stat:
+                    err_str = err_stat.prettyPrint() if hasattr(err_stat, 'prettyPrint') else str(err_stat)
+                    self.last_error = f"SNMP {err_str} at index {err_idx} on {clean_host}:{p}"
                     logger.debug(
                         f"SNMP GET error status for {clean_host}:{p}: "
-                        f"{err_stat.prettyPrint() if hasattr(err_stat, 'prettyPrint') else err_stat} at index {err_idx}"
+                        f"{err_str} at index {err_idx}"
                     )
                     return False, {}, latency_ms
+
+                self.last_error = ''
 
                 out_dict = {}
                 for vb in var_binds:
@@ -1048,10 +1097,14 @@ class SNMPClient:
         try:
             ok, results_dict, lat = _run_async(_do_all_chunks())
         except (PySnmpError, OSError, socket.error) as se:
-            logger.debug(f"SNMP GET socket/PySNMP error for {clean_host}:{p}: {redact_community(str(se), comm)}")
+            msg = redact_community(str(se), comm)
+            self.last_error = f"SNMP socket/PySNMP error on {clean_host}:{p}: {msg}"
+            logger.warning(f"SNMP GET socket/PySNMP error for {clean_host}:{p}: {msg}")
             ok, results_dict, lat = False, {}, 0.0
         except Exception as e:
-            logger.debug(f"SNMP GET unexpected exception for {clean_host}:{p}: {redact_community(str(e), comm)}")
+            msg = redact_community(str(e), comm)
+            self.last_error = f"SNMP unexpected error on {clean_host}:{p}: {msg}"
+            logger.warning(f"SNMP GET unexpected exception for {clean_host}:{p}: {msg}")
             ok, results_dict, lat = False, {}, 0.0
 
         if single_mode:

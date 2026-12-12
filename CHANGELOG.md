@@ -6,6 +6,9 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Hardened Auto-Discovery & `SNMPClient` for `GeventWebSocketWorker` and SyROtech/V-SOL OLTs (`backend/app/monitoring/v2/snmp_client.py`, `backend/app/modules/auto_discovery/snmp_discovery.py`, `discovery_controller.py`):
+  - Dispatches `asyncio` `pysnmp` operations via `gevent.get_hub().threadpool` (with isolated loop lock fallback) when `gevent.monkey` is active so concurrent Gunicorn workers do not collide on thread-level `_asyncio` event loops.
+  - Added `sysUpTime` / SyROtech enterprise scalar probe fallbacks, individual scalar fallback when embedded SNMP agents reject multi-OID batches, monitored `NetworkDevice` credential fallback in scans/rescans, and redacted `snmp_error` evidence diagnostics.
 - Removed forced dark-mode utility classes (`bg-dark text-light`, `btn-close-white`, hardcoded dark-navy inline styles) on `portals/network/routers.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `assets/js/modules/routers.js`, and `assets/js/modules/category-devices.js`; added Light-mode default styling, `[data-theme="dark"]` dark overrides, and `#themeToggle` header buttons matching OrbiNMS Orbital Violet Light/Dark theme switching.
 - Enhanced Auto-Discovery ignored device workflow (`portals/network/auto-discovery.html`, `backend/app/modules/auto_discovery/routes.py`, `discovery_controller.py`): added `Ignored` import filter, `Show Ignored` toggle with count badge, row/modal **Restore** button (`ignored: false`), and a **Re-include previously ignored IPs** switch on discovery scans.
 - Added end-to-end OLT/PON & ONU Telemetry Graphs pipeline (`a2b4c6d8e0f2_pon_onu_telemetry_graphs.py`):

@@ -393,3 +393,104 @@ def test_ignore_restore_and_reinclude_on_rescan(app, client, admin_headers):
     assert r_rest.status_code == 200
     assert r_rest.get_json()['device']['ignored'] is False
     assert r_rest.get_json()['device']['import_status'] == 'NEW'
+
+
+def test_snmp_probe_fallbacks_monitored_creds_and_gevent_dispatch(app):
+    """Verify SyROtech/sysUpTime fallback, partial scalar fallback, monitored device cred fallback, and gevent threadpool dispatch."""
+    from types import SimpleNamespace
+    from app.modules.auto_discovery.discovery_controller import (
+        _load_monitored_fallback_profiles,
+        _probe_single_host_full,
+    )
+    from app.modules.auto_discovery.snmp_discovery import probe_and_collect_snmp_device
+    from app.monitoring.v2.snmp_client import _run_async
+
+    # 1. SyROtech enterprise OID & batch-rejection fallback
+    class _PartialOltSNMP:
+        def __init__(self):
+            self.last_error = ''
+
+        def get_single(self, ip, community=None, oid='', **_kw):
+            if community != 'space':
+                self.last_error = f'Timeout on {ip}:161'
+                return False, oid, None, 0.0
+            vals = {
+                '1.3.6.1.4.1.37950.1.1.5.10.12.5.11.0': 'V1600G0',
+                '1.3.6.1.2.1.1.1.0': 'VSOL GPON OLT V1600G0',
+                '1.3.6.1.2.1.1.5.0': 'DHAYRI-OLT-66',
+                '1.3.6.1.2.1.1.3.0': 420000,
+            }
+            if oid in vals:
+                return True, oid, vals[oid], 5.2
+            return False, oid, None, 0.0
+
+        def get_multiple(self, *_a, **_kw):
+            # Simulate embedded agent returning noSuchName when ipForwarding is in batch
+            return {}
+
+        def bulk_walk(self, *_a, **_kw):
+            return []
+
+    snmp_res = probe_and_collect_snmp_device(
+        _PartialOltSNMP(),
+        '103.153.167.66',
+        credential_profiles=[{'credential_id': 1, 'snmp_version': 'v2c', 'port': 161, 'community': 'space', 'v3_config': None, 'secrets': ['space']}],
+        collect_interfaces=False,
+    )
+    assert snmp_res['snmp_ok'] is True
+    assert snmp_res['sys_name'] == 'DHAYRI-OLT-66'
+    assert 'V1600G0' in snmp_res['sys_descr']
+
+    # 2. Failure includes redacted diagnostic error in evidence
+    fail_res = _probe_single_host_full(
+        _PartialOltSNMP(),
+        '103.153.167.66',
+        {'ip_address': '103.153.167.66', 'reachable': True, 'availability': 'ONLINE', 'method': 'ICMP'},
+        [{'credential_id': 9, 'snmp_version': 'v2c', 'port': 161, 'community': 'wrongsecret', 'v3_config': None, 'secrets': ['wrongsecret']}],
+        {'icmp', 'snmp'},
+        timeout_sec=1.0,
+        retries=0,
+    )
+    assert fail_res['snmp_data']['snmp_ok'] is False
+    assert any(e.get('signal') == 'snmp_error' for e in fail_res['class_info']['evidence'])
+
+    # 3. Monitored NetworkDevice credential fallback resolves host SNMP
+    with app.app_context():
+        mon_olt = NetworkDevice(
+            name='Dhayri OLT 66',
+            ip_address='103.153.167.66',
+            device_type='gpon_olt',
+            vendor='SyROtech',
+            snmp_community='space',
+            snmp_port=161,
+        )
+        db.session.add(mon_olt)
+        db.session.commit()
+        fb_map = _load_monitored_fallback_profiles(['103.153.167.66'])
+        assert len(fb_map['103.153.167.66']) == 1
+        assert fb_map['103.153.167.66'][0]['community'] == 'space'
+
+    ok_res = _probe_single_host_full(
+        _PartialOltSNMP(),
+        '103.153.167.66',
+        {'ip_address': '103.153.167.66', 'reachable': True, 'availability': 'ONLINE', 'method': 'ICMP'},
+        [{'credential_id': 9, 'snmp_version': 'v2c', 'port': 161, 'community': 'wrongsecret', 'v3_config': None, 'secrets': ['wrongsecret']}],
+        {'icmp', 'snmp'},
+        timeout_sec=1.0,
+        retries=0,
+        extra_profiles=fb_map['103.153.167.66'],
+    )
+    assert ok_res['snmp_data']['snmp_ok'] is True
+    assert ok_res['vendor_info']['vendor'] == 'VSOL'
+
+    # 4. Gevent monkey-patched dispatch uses gevent hub threadpool cleanly
+    async def _ping_coro():
+        return 'ok-from-threadpool'
+
+    spawned = []
+    fake_tpool = SimpleNamespace(spawn=lambda fn, *a: spawned.append((fn, a)) or SimpleNamespace(get=lambda: fn(*a)))
+    fake_gevent = SimpleNamespace(get_hub=lambda: SimpleNamespace(threadpool=fake_tpool))
+    fake_gm = SimpleNamespace(is_module_patched=lambda mod: mod == 'socket')
+    with patch.dict('sys.modules', {'gevent': fake_gevent, 'gevent.monkey': fake_gm}):
+        assert _run_async(_ping_coro()) == 'ok-from-threadpool'
+        assert len(spawned) == 1
