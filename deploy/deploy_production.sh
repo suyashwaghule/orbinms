@@ -11,9 +11,8 @@ set -e
 
 APP_DIR="/var/www/orbinms"
 VENV_DIR="${APP_DIR}/venv"
-DB_NAME="orbinms"
-DB_USER="orbinms_user"
-DB_PASS="${ORBINMS_DB_PASS:-change_me}"
+APP_PORT="${ORBINMS_PORT:-5004}"
+DOMAIN="${ORBINMS_DOMAIN:-orbi.shyamsundarwaghule.online}"
 
 echo "================================================================="
 echo "[OrbiNMS] Starting Production Deployment..."
@@ -32,6 +31,9 @@ echo "[STEP 2/6] Configuring file permissions for deployment user and www-data..
 DEPLOY_USER=$(id -un)
 sudo chown -R "${DEPLOY_USER}:www-data" "${APP_DIR}"
 sudo chmod -R 775 "${APP_DIR}"
+if [ -f "${APP_DIR}/backend/.env" ]; then
+    sudo chmod 640 "${APP_DIR}/backend/.env"
+fi
 sudo chmod +x "${APP_DIR}/deploy/"*.sh 2>/dev/null || true
 
 # 4. Activate virtual environment and update python packages
@@ -55,9 +57,15 @@ fi
 if [ -f "deploy/orbinms-monitor.service" ]; then
     sudo cp deploy/orbinms-monitor.service /etc/systemd/system/orbinms-monitor.service
 fi
-if [ -f "deploy/nginx_orbinms.conf" ] && [ -d "/etc/nginx/sites-available" ]; then
-    sudo cp deploy/nginx_orbinms.conf /etc/nginx/sites-available/orbinms
-    sudo ln -sf /etc/nginx/sites-available/orbinms /etc/nginx/sites-enabled/orbinms 2>/dev/null || true
+if [ -d "/etc/nginx/sites-available" ]; then
+    if [ ! -f "/etc/nginx/sites-available/orbinms" ] || [ "${OVERWRITE_NGINX:-false}" = "true" ]; then
+        if [ -f "deploy/nginx_orbinms.conf" ]; then
+            sudo cp deploy/nginx_orbinms.conf /etc/nginx/sites-available/orbinms
+            sudo ln -sf /etc/nginx/sites-available/orbinms /etc/nginx/sites-enabled/orbinms 2>/dev/null || true
+        fi
+    else
+        echo "[INFO] Preserving existing /etc/nginx/sites-available/orbinms (set OVERWRITE_NGINX=true to replace)."
+    fi
 fi
 sudo systemctl daemon-reload
 
@@ -94,15 +102,18 @@ echo "[OrbiNMS] Running Post-Deployment Health Check..."
 echo "================================================================="
 sleep 2
 
-HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5003/ || true)
+HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:${APP_PORT}/api/healthz" || true)
+HEALTH_JSON=$(curl -s "http://127.0.0.1:${APP_PORT}/api/healthz" || true)
 echo "Application HTTP Response Code: ${HTTP_CODE}"
+echo "Health Payload: ${HEALTH_JSON}"
 
 if [ "${HTTP_CODE}" -eq 200 ] || [ "${HTTP_CODE}" -eq 302 ]; then
-    echo "[SUCCESS] OrbiNMS is running healthy on port 5003!"
+    echo "[SUCCESS] OrbiNMS is running healthy on port ${APP_PORT}!"
 else
     echo "[NOTICE] Backend returned HTTP ${HTTP_CODE}. Review journal logs with: journalctl -u orbinms -n 50 --no-pager"
 fi
 
 echo "================================================================="
 echo "[OrbiNMS] Deployment Completed Successfully."
+echo "Access Platform: https://${DOMAIN}/"
 echo "================================================================="

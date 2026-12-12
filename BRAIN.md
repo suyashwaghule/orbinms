@@ -1,0 +1,79 @@
+# OrbiNMS - Persistent Project Brain & Architecture Memory
+
+**Last Updated:** 2026-12-13  
+**Production Domain:** `https://orbi.shyamsundarwaghule.online`  
+**VPS Host:** `joitex@103.153.167.202` (`Ubuntu 24.04.4 LTS`, `/var/www/orbinms`)  
+**GitHub Repository:** `https://github.com/suyashwaghule/orbinms.git` (`main`)
+
+---
+
+## 1. Platform Identity & Origin
+- **OrbiNMS** is a standalone multi-vendor Network Management System extracted from `joitex_IVM` (`1ebc4c9`) and hardened for multi-device SNMP RO/RW monitoring, auto-discovery, L2/L3 topology mapping, GPON/EPON OLT telemetry, alerting, and PWA support.
+- **Branding & Theme:** Orbital Violet visual theme with custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon*.png`, `favicon.ico`, `apple-touch-icon.png`, `android-chrome-*.png`) across `assets/css/style.css`, `assets/css/login.css`, and `assets/css/interactive-bg.css`.
+
+---
+
+## 2. Core Runtime Architecture
+
+| Layer | Technology / Path | Notes |
+| :--- | :--- | :--- |
+| Web API & WebSocket Server | Flask + Flask-SocketIO (`backend/run.py`, `backend/app/__init__.py`) | Served on `127.0.0.1:5004` via Gunicorn (`--workers 1`, `GeventWebSocketWorker`) |
+| Monitoring Daemon | `backend/monitor_service.py` (`orbinms-monitor.service`) | Runs scheduler, SNMP polling, trap receiver, syslog independently of API process |
+| Production DB | PostgreSQL (`orbinms` DB, `orbinms_user`) | Co-exists on VPS without touching `joitex_ivm`, `examhub`, `ratadgaon_gp` |
+| Dev / CI DB | SQLite (`backend/networkeye.db`) | Used for local runs and `.github/workflows/ci.yml` |
+| Reverse Proxy | Nginx (`/etc/nginx/sites-available/orbinms`) | SSL via Let's Encrypt for `orbi.shyamsundarwaghule.online` -> `127.0.0.1:5004` |
+| Container Stack (Alt) | `docker-compose.yml` | `timescale/timescaledb:latest-pg16`, `redis:7-alpine`, `api`, `monitor` |
+
+---
+
+## 3. Database Schema & Alembic Chain (`backend/migrations/versions/`)
+
+Head revision chain (oldest -> newest):
+1. `a0b29cc03e86` (`a0b29cc03e86_initial_schema.py`) — Core tables (`network_devices`, `olt_credentials`, `olt_alarms`, `olt_events`, `olt_downtime_logs`, auth/users, IPAM, notifications)
+2. `b1d4e8f2a901` (`b1d4e8f2a901_phase2_ops_and_timescaledb.py`) — Ops tables, suppression/escalation, config changes (`51995e5` fixed PG boolean defaults)
+3. `c4e91f3b7208` (`c4e91f3b7208_phase3_multitenant_rbac.py`) — Multi-tenant & RBAC schema
+4. `d7f3a2c19e04` (`d7f3a2c19e04_phase4_enterprise_ecosystem.py`) — Enterprise locale/timezone, webhooks, API tokens, integrations
+5. `e9a1c4b28f10` (`e9a1c4b28f10_auto_discovery_and_topology.py`) — Auto-discovery credentials, scopes, jobs, discovered devices, interfaces, links
+6. `f1a2b3c4d5e6` (`f1a2b3c4d5e6_phase1_rw_creds_and_device_audit.py`) — `network_devices.device_category`, `network_devices.snmp_rw_community`, `olt_credentials.rw_community`, `device_write_audit_logs`
+
+---
+
+## 4. Major Functional Subsystems
+
+### Backend Modules
+- **Core Routes (`backend/app/routes/`):** `admin.py`, `auth.py`, `auth_utils.py`, `network.py`, `notifications.py`
+- **Network Domain Blueprints (`backend/app/routes/network_domains/`):**
+  - `category_devices.py` — Unified category endpoints (Switches, Routers, Firewalls, Wireless, Power/UPS, Servers)
+  - `mib_ops.py` — MIB browser, OID lookup, SNMP GET/SET read-write operations with `device_write_audit_logs`
+  - `ops.py` — Operational tools
+- **Auto-Discovery (`backend/app/modules/auto_discovery/`):**
+  - Scanners & protocols: `ip_scanner.py`, `icmp_scanner.py`, `snmp_discovery.py`, `arp_discovery.py`, `bridge_mib_discovery.py`, `cdp_discovery.py`, `lldp_discovery.py`
+  - Pipeline: `vendor_detector.py`, `device_identifier.py`, `device_synchronizer.py`, `topology_builder.py`, `discovery_controller.py`, `discovery_scheduler.py`, `discovery_tasks.py`
+- **Monitoring Engine V2 (`backend/app/monitoring/v2/`):**
+  - Core: `collector.py`, `classifier.py`, `scheduler.py`, `snmp_client.py`, `trap_receiver.py`, `mib_catalog.py`
+  - Drivers (`vendors/`): `base.py`, `generic.py`, `syrotech.py`, `switch.py`, `switch_fingerprint.py`, `router.py`, `firewall.py`, `power.py`, `server.py`, `wireless.py`
+
+### Frontend Category Portals (`portals/network/`)
+- Category pages: `olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`
+- Discovery & Topology: `auto-discovery.html`, `gis-map.html`
+- Operations & Admin: `dashboard.html`, `alerts.html`, `downtime.html`, `ip-management.html`, `leased-lines.html`, `services.html`, `workbench.html`, `notifications.html`, `settings.html`
+- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`
+
+### Vendor MIB Library (`mibs/`)
+- Structured vendor MIBs under `mibs/vendors/`, standard RFC MIBs under `mibs/_standards/`, and catalog metadata under `mibs/_catalog/`.
+- Documentation: [mibs/README.md](mibs/README.md), [mibs/VENDOR_MATRIX.md](mibs/VENDOR_MATRIX.md), [mibs/MIB_OID_ANALYSIS_REPORT.md](mibs/MIB_OID_ANALYSIS_REPORT.md).
+
+---
+
+## 5. Test Suite (`backend/tests/`)
+- `test_auth_and_admin.py`
+- `test_auto_discovery.py`
+- `test_mikrotik_mib.py`
+- `test_monitoring_v2.py`
+- `test_network_crud_ipam_gis.py`
+- `test_phase1_security_and_migrations.py`, `test_phase1_mib_catalog_and_rw.py`
+- `test_phase2_ops_and_collectors.py`, `test_phase2_switches_and_routers.py`
+- `test_phase3_vendors_radius_rbac.py`, `test_phase3_category_devices.py`
+- `test_phase4_enterprise_ecosystem.py`, `test_phase4_discovery_servers_and_olt_rw.py`
+- `test_phase5_e2e_scheduler_and_pwa.py`
+- `test_snmpsim_integration.py`

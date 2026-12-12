@@ -1,0 +1,43 @@
+# OrbiNMS Changelog
+
+All notable repository milestones on `main` (`https://github.com/suyashwaghule/orbinms.git`).
+
+---
+
+## [Unreleased] - 2026-12-13
+### Fixed & Added
+- Aligned [deploy/orbinms.service](deploy/orbinms.service) (`127.0.0.1:5004`, `AUTO_RUN_MIGRATIONS=false`), [deploy/orbinms-monitor.service](deploy/orbinms-monitor.service) (`CAP_NET_BIND_SERVICE` / `CAP_NET_RAW`), and [deploy/nginx_orbinms.conf](deploy/nginx_orbinms.conf) (`orbi.shyamsundarwaghule.online`, port `5004`) with live production.
+- Hardened [deploy/deploy_production.sh](deploy/deploy_production.sh) to preserve live Nginx SSL configurations unless `OVERWRITE_NGINX=true`, preserve `640` permissions on `backend/.env`, run Alembic upgrades idempotently, and verify `http://127.0.0.1:5004/api/healthz`.
+- Added persistent project documentation: [AGENTS.md](AGENTS.md), [BRAIN.md](BRAIN.md), [CHANGELOG.md](CHANGELOG.md), and [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
+
+---
+
+## `c2cde23` - 2026-12-13
+**Implement Phases 1-5 multi-vendor NMS RW/RO categories, MIB catalog, Orbital Violet theme & favicons**
+- Phase 1: Added Alembic migration `f1a2b3c4d5e6_phase1_rw_creds_and_device_audit.py` (`device_category`, `snmp_rw_community`, `rw_community`, `device_write_audit_logs`), `backend/app/monitoring/v2/mib_catalog.py`, and `backend/app/routes/network_domains/mib_ops.py` with SNMP RW client enhancements.
+- Phase 2: Added multi-vendor `router.py` & enhanced `switch.py` drivers plus `portals/network/routers.html` and `assets/js/modules/routers.js`.
+- Phase 3: Added dedicated device category drivers (`firewall.py`, `power.py`, `wireless.py`), unified category API (`category_devices.py`), shared UI controller (`category-devices.js`), and category portals (`firewalls.html`, `wireless.html`, `power-ups.html`, `workbench.html`).
+- Phase 4: Added `auto_discovery` module (`e9a1c4b28f10_auto_discovery_and_topology.py`, `arp/cdp/lldp/bridge_mib/icmp/snmp` scanners, `topology_builder.py`, `portals/network/auto-discovery.html`), `server.py` driver, and vendored `cytoscape.min.js`.
+- Phase 5: Added `mib` catalog documentation (`mibs/README.md`, `mibs/VENDOR_MATRIX.md`, `mibs/MIB_OID_ANALYSIS_REPORT.md`), Orbital Violet theme updates, and OrbiNMS logo/favicon assets.
+- Tests: Added `test_auto_discovery.py` and `test_phase1_mib_catalog_and_rw.py` through `test_phase5_e2e_scheduler_and_pwa.py`.
+
+## `15a59e2` - 2026-12-08
+**Fetch SyROtech ONU descriptions/models and live per-ONU traffic via MIB OIDs**
+
+## `5b4b8c5` - 2026-12-08
+**Compact Connected ONUs columns, add Online/Offline badges, remove Circuit ID**
+
+## `620620c` - 2026-12-08
+**Redesign Connected ONUs table with enterprise styling, pagination, and column controls**
+
+## `51995e5` - 2026-12-08
+**Fix PostgreSQL boolean defaults in phase2 migration**
+- Updated Boolean column `server_default` expressions in `b1d4e8f2a901` for strict PostgreSQL compatibility.
+
+## `2e9897d` - 2026-12-08
+**Prepare OrbiNMS codebase for production deployment**
+- Added initial systemd, Nginx, and automated deployment templates under `deploy/`.
+
+## `1ebc4c9` - 2026-11-29
+**Initial import of network monitoring module**
+- Extracted OrbiNMS monitoring backend, V2 telemetry engine, and network portals into standalone repository.
