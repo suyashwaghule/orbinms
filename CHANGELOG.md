@@ -6,6 +6,7 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Updated favicon set (`favicon_io/*`, root `favicon.ico`), PWA icons, and sidebar/login/portal brand logos (`assets/images/orbinms-icon.png`, `orbinms-logo.png`, `joitex-icon.png`, `joitex-logo.png`, `logo.png`), plus favicons in `dashboard.html` and bumped ServiceWorker cache (`orbinms-v7`).
 - Restored accidentally deleted closing lines of `formatOnuBytes()` and initial entries of `ONU_TABLE_COLUMNS` in `portals/network/olt-details.html` (fixing `Uncaught SyntaxError: Unexpected token ':'` at line 8744).
 - Removed stale non-existent `<link href="/assets/css/orbinms-clean.css">` and `<script src="/assets/js/components/ui-shell.js">` references from `portals/network/gis-map.html`, `ip-management.html`, `notifications.html`, and `olt-details.html`.
 - Added `--no-control-socket` to [deploy/orbinms.service](deploy/orbinms.service) to prevent Gunicorn 27 `PermissionError` on `/var/www/.gunicorn`.
