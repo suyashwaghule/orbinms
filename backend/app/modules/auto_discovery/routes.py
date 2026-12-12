@@ -57,9 +57,11 @@ def get_discovery_overview():
     """Overview KPI counters for Discovery Dashboard HUD."""
     tenant_id = _tenant_for_user()
     dq = DiscoveredDevice.query.filter_by(is_deleted=False, ignored=False)
+    iq = DiscoveredDevice.query.filter_by(is_deleted=False, ignored=True)
     jq = DiscoveryJob.query.filter_by(is_deleted=False)
     if tenant_id is not None:
         dq = dq.filter(or_(DiscoveredDevice.tenant_id == tenant_id, DiscoveredDevice.tenant_id.is_(None)))
+        iq = iq.filter(or_(DiscoveredDevice.tenant_id == tenant_id, DiscoveredDevice.tenant_id.is_(None)))
         jq = jq.filter(or_(DiscoveryJob.tenant_id == tenant_id, DiscoveryJob.tenant_id.is_(None)))
 
     devices = dq.all()
@@ -82,6 +84,7 @@ def get_discovery_overview():
             'online_devices': online,
             'offline_devices': offline,
             'new_devices': new_cnt,
+            'ignored_devices': iq.count(),
             'unknown_devices': unknown_cnt,
             'vendors_count': len(vendors),
             'vendors': vendors,
@@ -160,7 +163,10 @@ def start_discovery_job():
     )
     job.targets = cfg['targets']
     job.scan_methods = cfg['scan_methods']
-    job.auto_import_policy = cfg['auto_import_policy']
+    policy = dict(cfg['auto_import_policy'] or {})
+    if data.get('reinclude_ignored'):
+        policy['reinclude_ignored'] = True
+    job.auto_import_policy = policy
 
     db.session.add(job)
     db.session.commit()
@@ -247,6 +253,9 @@ def list_discovered_devices():
         q = q.filter(or_(DiscoveredDevice.tenant_id == tenant_id, DiscoveredDevice.tenant_id.is_(None)))
 
     include_ignored = str(request.args.get('include_ignored', 'false')).lower() == 'true'
+    import_status_filter = (request.args.get('import_status') or '').strip().upper()
+    if import_status_filter == 'IGNORED':
+        include_ignored = True
     if not include_ignored:
         q = q.filter(DiscoveredDevice.ignored.is_(False))
 

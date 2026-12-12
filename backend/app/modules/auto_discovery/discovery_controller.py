@@ -197,6 +197,9 @@ def _upsert_discovered_device(
         disc.last_job_id = job.id
         disc.last_discovered_at = now
         disc.last_rescan_at = now
+        if disc.ignored and (job.auto_import_policy or {}).get('reinclude_ignored'):
+            disc.ignored = False
+            disc.import_status = 'IMPORTED' if disc.monitoring_device_id else 'NEW'
 
     if primary_mac:
         disc.mac_address = primary_mac

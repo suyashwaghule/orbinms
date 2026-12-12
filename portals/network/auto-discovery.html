@@ -332,7 +332,12 @@
                                     <option value="NEW">New</option>
                                     <option value="IMPORTED">Imported</option>
                                     <option value="SYNCED">Synced</option>
+                                    <option value="IGNORED">Ignored</option>
                                 </select>
+                                <div class="form-check form-switch mb-0 ms-1 align-self-center">
+                                    <input class="form-check-input" type="checkbox" id="devShowIgnored" onchange="resetPageAndLoadDevices()">
+                                    <label class="form-check-label small fw-semibold" for="devShowIgnored">Show Ignored <span class="badge bg-secondary ms-1 d-none" id="devIgnoredCountBadge">0</span></label>
+                                </div>
                             </div>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-success btn-sm fw-semibold" onclick="bulkImportSelected()">
@@ -445,9 +450,13 @@
                                             <input type="number" min="5" class="form-control form-control-sm" id="scanScheduleMins" placeholder="Manual">
                                         </div>
                                     </div>
-                                    <div class="form-check form-switch mb-3">
+                                    <div class="form-check form-switch mb-2">
                                         <input class="form-check-input" type="checkbox" id="scanAutoExpand">
                                         <label class="form-check-label small" for="scanAutoExpand">Record &amp; authorize connected subnets discovered via router routing tables</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="scanReincludeIgnored">
+                                        <label class="form-check-label small" for="scanReincludeIgnored">Re-include previously ignored IPs if discovered in this scan</label>
                                     </div>
                                     <button type="submit" class="btn btn-primary w-100 fw-semibold">
                                         <i class="bi bi-play-circle me-1"></i>Launch Discovery Scan
@@ -673,6 +682,12 @@
             document.getElementById('kpiLinks').textContent = `${o.total_connections} (${o.confirmed_connections} confirmed)`;
             document.getElementById('kpiActiveJobs').textContent = o.active_jobs;
             document.getElementById('kpiLastScan').textContent = o.last_discovery_at ? new Date(o.last_discovery_at).toLocaleString() : 'Never';
+            const ignBadge = document.getElementById('devIgnoredCountBadge');
+            if (ignBadge) {
+                const ignCount = Number(o.ignored_devices || 0);
+                ignBadge.textContent = ignCount;
+                ignBadge.classList.toggle('d-none', ignCount <= 0);
+            }
         }
 
         async function loadCredentials() {
@@ -794,6 +809,7 @@
                 max_concurrency: parseInt(document.getElementById('scanConcurrency').value || '32', 10),
                 schedule_interval_minutes: schedRaw ? parseInt(schedRaw, 10) : null,
                 auto_expand_subnets: document.getElementById('scanAutoExpand').checked,
+                reinclude_ignored: document.getElementById('scanReincludeIgnored').checked,
             };
             const r = await fetch('/api/auto-discovery/start', {
                 method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify(body)
@@ -873,6 +889,9 @@
         }
 
         async function loadDevices() {
+            const importStatusVal = document.getElementById('devImportFilter').value;
+            const showIgnoredEl = document.getElementById('devShowIgnored');
+            const includeIgnored = (showIgnoredEl && showIgnoredEl.checked) || importStatusVal === 'IGNORED';
             const params = new URLSearchParams({
                 page: currentPage,
                 per_page: 25,
@@ -882,7 +901,8 @@
                 vendor: document.getElementById('devVendorFilter').value,
                 device_type: document.getElementById('devTypeFilter').value,
                 availability: document.getElementById('devAvailFilter').value,
-                import_status: document.getElementById('devImportFilter').value,
+                import_status: importStatusVal,
+                include_ignored: includeIgnored ? 'true' : 'false',
             });
             const r = await fetch(`/api/auto-discovery/devices?${params}`, { headers: apiHeaders(), credentials: 'include' });
             const j = await r.json();
@@ -892,13 +912,17 @@
             tb.innerHTML = j.devices.length ? j.devices.map(d => {
                 const availBadge = d.availability === 'ONLINE' ? 'disc-badge-online' : (d.availability === 'PING_UNAVAILABLE' ? 'disc-badge-warn' : 'disc-badge-offline');
                 const snmpBadge = d.snmp_status === 'RESPONSIVE' ? 'disc-badge-online' : 'disc-badge-neutral';
+                const ignoredBadge = d.ignored ? '<span class="badge bg-secondary ms-1">Ignored</span>' : '';
                 const impBtn = d.monitoring_device_id
                     ? `<span class="badge disc-badge-info me-1" title="Linked Monitoring #${d.monitoring_device_id}">Monitored</span>`
                     : `<button class="btn btn-outline-success btn-sm" onclick="importDevice(${d.id})" title="Add to Monitoring"><i class="bi bi-plus-circle"></i></button>`;
+                const ignoreOrRestoreBtn = d.ignored
+                    ? `<button class="btn btn-outline-warning btn-sm" onclick="restoreDevice(${d.id})" title="Restore to Scanned Devices"><i class="bi bi-arrow-counterclockwise"></i></button>`
+                    : `<button class="btn btn-outline-danger btn-sm" onclick="ignoreDevice(${d.id})" title="Ignore Device"><i class="bi bi-eye-slash"></i></button>`;
                 return `
-                    <tr>
+                    <tr class="${d.ignored ? 'opacity-75' : ''}">
                         <td><input type="checkbox" class="form-check-input dev-row-chk" value="${d.id}"></td>
-                        <td class="fw-semibold">${esc(d.hostname)}</td>
+                        <td class="fw-semibold">${esc(d.hostname)}${ignoredBadge}</td>
                         <td class="disc-mono">${esc(d.ip_address)}</td>
                         <td class="disc-mono">${esc(d.mac_address || '-')}</td>
                         <td>${esc(d.vendor)}</td>
@@ -913,7 +937,7 @@
                             <button class="btn btn-outline-primary btn-sm" onclick="viewDeviceDetails(${d.id})" title="View Details"><i class="bi bi-eye"></i></button>
                             <button class="btn btn-outline-secondary btn-sm" onclick="rescanDevice(${d.id})" title="Re-scan"><i class="bi bi-arrow-clockwise"></i></button>
                             <button class="btn btn-outline-info btn-sm" onclick="focusDeviceInTopology(${d.id})" title="View in Topology"><i class="bi bi-diagram-3"></i></button>
-                            <button class="btn btn-outline-danger btn-sm" onclick="ignoreDevice(${d.id})" title="Ignore"><i class="bi bi-eye-slash"></i></button>
+                            ${ignoreOrRestoreBtn}
                         </td>
                     </tr>`;
             }).join('') : '<tr><td colspan="12" class="text-center p-4 text-muted">No discovered devices match the current filters.</td></tr>';
@@ -958,13 +982,20 @@
             if (r.ok) { loadDevices(); loadTopology(); loadOverview(); }
         }
 
-        async function ignoreDevice(id) {
+        async function ignoreDevice(id, ignored = true) {
             await fetch(`/api/auto-discovery/devices/${id}/ignore`, {
-                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ ignored: true })
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ ignored: Boolean(ignored) })
             });
             loadDevices();
             loadOverview();
             loadTopology();
+            if (typeof Toast !== 'undefined' && Toast.info) {
+                Toast.info(ignored ? "Device hidden (ignored). Toggle 'Show Ignored' to view or restore it." : "Device restored to scanned devices list.");
+            }
+        }
+
+        async function restoreDevice(id) {
+            return ignoreDevice(id, false);
         }
 
         async function viewDeviceDetails(id) {
@@ -1004,9 +1035,12 @@
                 <div class="table-responsive mb-3" style="max-height:210px;"><table class="table table-sm network-tech-table"><thead><tr><th>Idx</th><th>Name</th><th>IP</th><th>MAC</th><th>Status</th><th>Speed</th></tr></thead><tbody>${ifRows}</tbody></table></div>
                 <h6 class="fw-bold">Discovered Neighbors (${(d.neighbors || []).length})</h6>
                 <div class="table-responsive" style="max-height:200px;"><table class="table table-sm network-tech-table"><thead><tr><th>Protocol</th><th>Local Port</th><th>Remote Node</th><th>Remote Port</th><th>Confidence</th></tr></thead><tbody>${nbrRows}</tbody></table></div>`;
+            const restoreModalBtn = d.ignored
+                ? `<button class="btn btn-warning btn-sm" onclick="restoreDevice(${d.id})" data-bs-dismiss="modal">Restore Device</button>`
+                : '';
             document.getElementById('devModalFooter').innerHTML = d.monitoring_device_id
-                ? `<span class="badge disc-badge-info me-auto">Linked to Monitoring Device #${d.monitoring_device_id}</span><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`
-                : `<button class="btn btn-success btn-sm" onclick="importDevice(${d.id})" data-bs-dismiss="modal">Add to Monitoring</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`;
+                ? `<span class="badge disc-badge-info me-auto">Linked to Monitoring Device #${d.monitoring_device_id}</span>${restoreModalBtn}<button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`
+                : `${restoreModalBtn}<button class="btn btn-success btn-sm" onclick="importDevice(${d.id})" data-bs-dismiss="modal">Add to Monitoring</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`;
             new bootstrap.Modal(document.getElementById('deviceDetailsModal')).show();
         }
 

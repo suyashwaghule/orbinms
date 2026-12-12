@@ -314,3 +314,82 @@ def test_full_e2e_discovery_topology_and_sync(app, client, admin_headers):
     # Verify core existing OrbiNMS endpoints remain healthy
     assert client.get('/api/healthz').status_code == 200
     assert client.get('/api/network/topology', headers=admin_headers).status_code == 200
+
+
+def test_ignore_restore_and_reinclude_on_rescan(app, client, admin_headers):
+    """Ignored IPs can be listed via IGNORED/include_ignored, manually restored, or re-included by a scan."""
+    with app.app_context():
+        dev = DiscoveredDevice(
+            ip_address='10.50.0.10',
+            hostname='EDGE-SW-10',
+            scope_key='global',
+            vendor='Cisco',
+            device_type='Switch',
+            snmp_status='RESPONSIVE',
+            availability='ONLINE',
+            discovery_method='ICMP+SNMPV2C',
+            import_status='NEW',
+            ignored=False,
+        )
+        db.session.add(dev)
+        db.session.commit()
+        dev_id = dev.id
+
+    # Ignore device
+    r_ign = client.post(f'/api/auto-discovery/devices/{dev_id}/ignore', headers=admin_headers, json={'ignored': True})
+    assert r_ign.status_code == 200
+    assert r_ign.get_json()['device']['ignored'] is True
+    assert r_ign.get_json()['device']['import_status'] == 'IGNORED'
+
+    # Hidden from default list, visible via import_status=IGNORED and counted in overview
+    assert client.get('/api/auto-discovery/devices', headers=admin_headers).get_json()['pagination']['total'] == 0
+    r_ign_list = client.get('/api/auto-discovery/devices?import_status=IGNORED', headers=admin_headers)
+    assert r_ign_list.status_code == 200
+    assert r_ign_list.get_json()['pagination']['total'] == 1
+    assert r_ign_list.get_json()['devices'][0]['ip_address'] == '10.50.0.10'
+    r_ov = client.get('/api/auto-discovery/overview', headers=admin_headers)
+    assert r_ov.get_json()['overview']['ignored_devices'] == 1
+
+    # Normal scan keeps persistent ignore
+    with app.app_context():
+        job_keep = DiscoveryJob(name='Keep Ignored Scan', snmp_version='v2c', timeout_sec=1.0, retries=0, max_concurrency=2)
+        job_keep.targets = ['10.50.0.10']
+        db.session.add(job_keep)
+        db.session.commit()
+        jid_keep = job_keep.id
+
+    fake_snmp = _FakeSNMPClient({'10.50.0.10': {'scalars': {'1.3.6.1.2.1.1.5.0': 'EDGE-SW-10'}}})
+    with patch('app.modules.auto_discovery.discovery_controller.scan_ip_list') as mock_scan:
+        mock_scan.return_value = {'10.50.0.10': {'ip_address': '10.50.0.10', 'reachable': True, 'availability': 'ONLINE', 'latency_ms': 1.0, 'method': 'ICMP'}}
+        launch_discovery_job(app, jid_keep, run_sync=True, snmp_client=fake_snmp)
+    assert client.get('/api/auto-discovery/devices', headers=admin_headers).get_json()['pagination']['total'] == 0
+
+    # Scan with reinclude_ignored=True restores the IP automatically
+    with app.app_context():
+        job_reinc = DiscoveryJob(
+            name='Reinclude Scan',
+            snmp_version='v2c',
+            timeout_sec=1.0,
+            retries=0,
+            max_concurrency=2,
+            auto_import_policy_json='{"reinclude_ignored": true}',
+        )
+        job_reinc.targets = ['10.50.0.10']
+        db.session.add(job_reinc)
+        db.session.commit()
+        jid_reinc = job_reinc.id
+
+    with patch('app.modules.auto_discovery.discovery_controller.scan_ip_list') as mock_scan2:
+        mock_scan2.return_value = {'10.50.0.10': {'ip_address': '10.50.0.10', 'reachable': True, 'availability': 'ONLINE', 'latency_ms': 1.0, 'method': 'ICMP'}}
+        launch_discovery_job(app, jid_reinc, run_sync=True, snmp_client=fake_snmp)
+    r_vis = client.get('/api/auto-discovery/devices', headers=admin_headers).get_json()
+    assert r_vis['pagination']['total'] == 1
+    assert r_vis['devices'][0]['ignored'] is False
+    assert r_vis['devices'][0]['import_status'] == 'NEW'
+
+    # Manual restore endpoint also works
+    client.post(f'/api/auto-discovery/devices/{dev_id}/ignore', headers=admin_headers, json={'ignored': True})
+    r_rest = client.post(f'/api/auto-discovery/devices/{dev_id}/ignore', headers=admin_headers, json={'ignored': False})
+    assert r_rest.status_code == 200
+    assert r_rest.get_json()['device']['ignored'] is False
+    assert r_rest.get_json()['device']['import_status'] == 'NEW'

@@ -6,6 +6,7 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Enhanced Auto-Discovery ignored device workflow (`portals/network/auto-discovery.html`, `backend/app/modules/auto_discovery/routes.py`, `discovery_controller.py`): added `Ignored` import filter, `Show Ignored` toggle with count badge, row/modal **Restore** button (`ignored: false`), and a **Re-include previously ignored IPs** switch on discovery scans.
 - Added end-to-end OLT/PON & ONU Telemetry Graphs pipeline (`a2b4c6d8e0f2_pon_onu_telemetry_graphs.py`):
   - Models: Added `ONUTrafficMetric` (`onu_traffic_metrics`), `OLTPonPerfMetric` (`olt_pon_perf_metrics`), ONU speed/peak/PPS columns on `OLTOnu`, and `bias_current` on `ONUOpticalMetric` (`backend/app/models_network.py`).
   - Driver & Collector: Extended `SyrotechAdapter` (`get_onu_traffic_metrics()`, `get_pon_performance()`, optical `bias_current`), `Storage.save_onus()` / `save_optical()` / `save_pon_performance()`, `Collector.poll_traffic()`, and `RetentionPruner.prune()`.
