@@ -6,6 +6,8 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Removed stale non-existent `<link href="/assets/css/orbinms-clean.css">` and `<script src="/assets/js/components/ui-shell.js">` references from `portals/network/gis-map.html`, `ip-management.html`, `notifications.html`, and `olt-details.html`.
+- Added `--no-control-socket` to [deploy/orbinms.service](deploy/orbinms.service) to prevent Gunicorn 27 `PermissionError` on `/var/www/.gunicorn`.
 - Aligned [deploy/orbinms.service](deploy/orbinms.service) (`127.0.0.1:5004`, `AUTO_RUN_MIGRATIONS=false`), [deploy/orbinms-monitor.service](deploy/orbinms-monitor.service) (`CAP_NET_BIND_SERVICE` / `CAP_NET_RAW`), and [deploy/nginx_orbinms.conf](deploy/nginx_orbinms.conf) (`orbi.shyamsundarwaghule.online`, port `5004`) with live production.
 - Hardened [deploy/deploy_production.sh](deploy/deploy_production.sh) to preserve live Nginx SSL configurations unless `OVERWRITE_NGINX=true`, preserve `640` permissions on `backend/.env`, run Alembic upgrades idempotently, and verify `http://127.0.0.1:5004/api/healthz`.
 - Added persistent project documentation: [AGENTS.md](AGENTS.md), [BRAIN.md](BRAIN.md), [CHANGELOG.md](CHANGELOG.md), and [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).

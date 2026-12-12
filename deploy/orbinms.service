@@ -10,7 +10,7 @@ Environment="PATH=/var/www/orbinms/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/
 Environment="AUTO_RUN_MIGRATIONS=false"
 EnvironmentFile=/var/www/orbinms/backend/.env
 # Single worker is strictly required for GeventWebSocketWorker without Redis message queue to prevent cross-worker Socket.IO session mismatches
-ExecStart=/var/www/orbinms/venv/bin/gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker --workers 1 --timeout 300 --bind 127.0.0.1:5004 run:app
+ExecStart=/var/www/orbinms/venv/bin/gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker --workers 1 --timeout 300 --no-control-socket --bind 127.0.0.1:5004 run:app
 Restart=always
 RestartSec=5
 
