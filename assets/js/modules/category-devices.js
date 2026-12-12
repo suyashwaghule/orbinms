@@ -98,7 +98,7 @@
 
         if (!items.length) {
             container.innerHTML = `
-                <div class="text-center py-5 border border-secondary border-opacity-25 rounded-3 bg-dark bg-opacity-50">
+                <div class="noc-empty-card text-center py-5">
                     <i class="bi ${esc(state.cfg.icon || 'bi-hdd-network')} fs-1 text-secondary d-block mb-2"></i>
                     <p class="text-secondary mb-3">No ${esc(state.cfg.pluralLabel)} matched your filters.</p>
                     <button class="btn btn-sm btn-primary" onclick="OrbiCategoryDevices.openCreateModal()">Add ${esc(state.cfg.singularLabel)}</button>
@@ -459,16 +459,16 @@
         if (healthBody) {
             healthBody.innerHTML = `
                 <div class="col-md-6">
-                    <div class="p-3 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
-                        <h6 class="text-info">System Identity</h6>
+                    <div class="p-3 rounded cat-health-panel">
+                        <h6 class="text-primary">System Identity</h6>
                         <div class="small mb-1"><strong>sysName:</strong> ${esc(sys.sys_name || '-')}</div>
                         <div class="small mb-1"><strong>Vendor:</strong> ${esc(sys.vendor || device?.vendor || '-')}</div>
                         <div class="small"><strong>Description:</strong> ${esc(sys.sys_descr || '-')}</div>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="p-3 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
-                        <h6 class="text-info">Hardware Metrics</h6>
+                    <div class="p-3 rounded cat-health-panel">
+                        <h6 class="text-primary">Hardware Metrics</h6>
                         <div class="small mb-1"><strong>CPU / Load:</strong> ${h.cpu_usage ?? h.load_pct ?? '-'}%</div>
                         <div class="small mb-1"><strong>Memory:</strong> ${h.memory_usage ?? '-'}%</div>
                         <div class="small mb-1"><strong>Temperature:</strong> ${h.temperature ?? '-'} C</div>

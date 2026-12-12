@@ -109,7 +109,7 @@
 
         if (!items.length) {
             container.innerHTML = `
-                <div class="text-center py-5 border border-secondary border-opacity-25 rounded-3 bg-dark bg-opacity-50">
+                <div class="noc-empty-card text-center py-5">
                     <i class="bi bi-router fs-1 text-secondary d-block mb-2"></i>
                     <p class="text-secondary mb-3">No routers matched your filters.</p>
                     <button class="btn btn-sm btn-primary" onclick="OrbiRouters.openCreateModal()">Add Router</button>
@@ -418,8 +418,8 @@
         const fp = diag.fingerprint || {};
         document.getElementById('inspector-health-body').innerHTML = `
             <div class="col-md-6">
-                <div class="p-3 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
-                    <h6 class="text-info">System Identity</h6>
+                <div class="p-3 rounded cat-health-panel">
+                    <h6 class="text-primary">System Identity</h6>
                     <div class="small mb-1"><strong>sysName:</strong> ${esc(sys.sys_name || '-')}</div>
                     <div class="small mb-1"><strong>sysObjectID:</strong> <span class="mono">${esc(fp.sys_object_id || sys.sys_object_id || '-')}</span></div>
                     <div class="small mb-1"><strong>Vendor / OS:</strong> ${esc(sys.vendor || fp.vendor || '-')} (${esc(sys.os_family || fp.os_family || '-')})</div>
@@ -427,8 +427,8 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="p-3 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
-                    <h6 class="text-info">Telemetry &amp; Routing Summary</h6>
+                <div class="p-3 rounded cat-health-panel">
+                    <h6 class="text-primary">Telemetry &amp; Routing Summary</h6>
                     <div class="small mb-1"><strong>CPU / Memory:</strong> ${h.cpu_usage ?? '-'}% / ${h.memory_usage ?? '-'}%</div>
                     <div class="small mb-1"><strong>Temperature / Voltage:</strong> ${h.temperature ?? '-'} C / ${h.voltage_v ?? '-'} V</div>
                     <div class="small mb-1"><strong>Uptime:</strong> ${formatUptime(sys.uptime_seconds)}</div>
