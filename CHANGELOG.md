@@ -6,6 +6,12 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Added end-to-end OLT/PON & ONU Telemetry Graphs pipeline (`a2b4c6d8e0f2_pon_onu_telemetry_graphs.py`):
+  - Models: Added `ONUTrafficMetric` (`onu_traffic_metrics`), `OLTPonPerfMetric` (`olt_pon_perf_metrics`), ONU speed/peak/PPS columns on `OLTOnu`, and `bias_current` on `ONUOpticalMetric` (`backend/app/models_network.py`).
+  - Driver & Collector: Extended `SyrotechAdapter` (`get_onu_traffic_metrics()`, `get_pon_performance()`, optical `bias_current`), `Storage.save_onus()` / `save_optical()` / `save_pon_performance()`, `Collector.poll_traffic()`, and `RetentionPruner.prune()`.
+  - APIs: Added `GET /api/network/onus/<id>/traffic-history` (live/peak Mbps, PPS/peak PPS, Hourly/Daily/Monthly GB usage) and `GET /api/network/olts/<id>/pon-performance-history` (speed, max burst, % utilization, data/packet mix, CRC errors, drops, collisions), plus laser health fields (`temperature`, `voltage`, `bias_current`, `has_laser_health`) in `GET /api/network/onus/<id>/optical-history`.
+  - Frontend: Added Chart.js module `assets/js/modules/olt-telemetry-charts.js` and wired all 7 ONU + Per-PON telemetry charts into `portals/network/olt-details.html` with dark/light theme sync and IST timestamps.
+  - Tests: Added `backend/tests/test_pon_onu_telemetry_graphs.py`.
 - Updated favicon set (`favicon_io/*`, root `favicon.ico`), PWA icons, and sidebar/login/portal brand logos (`assets/images/orbinms-icon.png`, `orbinms-logo.png`, `joitex-icon.png`, `joitex-logo.png`, `logo.png`), plus favicons in `dashboard.html` and bumped ServiceWorker cache (`orbinms-v7`).
 - Restored accidentally deleted closing lines of `formatOnuBytes()` and initial entries of `ONU_TABLE_COLUMNS` in `portals/network/olt-details.html` (fixing `Uncaught SyntaxError: Unexpected token ':'` at line 8744).
 - Removed stale non-existent `<link href="/assets/css/orbinms-clean.css">` and `<script src="/assets/js/components/ui-shell.js">` references from `portals/network/gis-map.html`, `ip-management.html`, `notifications.html`, and `olt-details.html`.

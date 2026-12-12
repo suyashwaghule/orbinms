@@ -626,6 +626,14 @@ class Collector:
 
         _db_save_with_retry(Storage.save_traffic, app, device_id, traffic_list)
 
+        if hasattr(adapter, 'get_pon_performance'):
+            try:
+                pon_perf_list = adapter.get_pon_performance()
+                if pon_perf_list:
+                    _db_save_with_retry(Storage.save_pon_performance, app, device_id, pon_perf_list)
+            except Exception as e_pon_perf:
+                logger.debug(f"PON performance snapshot note on device #{device_id}: {e_pon_perf}")
+
     @classmethod
     def poll_mac_table(cls, app, device_id: int, pon_id: Optional[int] = None, snmp_client: Optional[SNMPClient] = None) -> Dict[str, Any]:
         """Poll PON MAC address forwarding table from hardware."""

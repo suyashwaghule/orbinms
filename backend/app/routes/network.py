@@ -9,7 +9,7 @@ import uuid
 import ipaddress
 from datetime import datetime, timedelta
 from typing import Optional, Tuple, Dict, Any, List, Union
-from flask import Blueprint, jsonify, request, Response
+from flask import Blueprint, jsonify, request, Response, current_app
 from werkzeug.exceptions import NotFound, HTTPException
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ from app.models_network import (
     OLTAuditLog, IPPool, IPSubPool, IPAllocation, NetworkIncident,
     ONUOpticalMetric, ONUEvent, LeasedLine, DeviceInterfaceState,
     DeviceMetricHistory, InterfaceMetricHistory, ONUDowntimeLog, OLTMacOfflineLog,
-    FiberJunction, FiberRoute, safe_round, safe_float, safe_int
+    FiberJunction, FiberRoute, ONUTrafficMetric, OLTPonPerfMetric, safe_round, safe_float, safe_int
 )
 from app.utils_network import parse_host_and_port, format_host_and_port
 from app.utils_time import now_ist, safe_isoformat
@@ -960,6 +960,10 @@ def delete_olt(id):
             ONUOpticalMetric.query.filter(
                 or_(ONUOpticalMetric.olt_id == id, ONUOpticalMetric.onu_id.in_(onu_subquery))
             ).delete(synchronize_session=False)
+            ONUTrafficMetric.query.filter(
+                or_(ONUTrafficMetric.olt_id == id, ONUTrafficMetric.onu_id.in_(onu_subquery))
+            ).delete(synchronize_session=False)
+            OLTPonPerfMetric.query.filter_by(olt_id=id).delete(synchronize_session=False)
             ONUEvent.query.filter(
                 or_(ONUEvent.olt_id == id, ONUEvent.onu_id.in_(onu_subquery))
             ).delete(synchronize_session=False)
@@ -1791,6 +1795,12 @@ def get_olt_sfp_transceivers(id):
         if hasattr(adapter, 'get_pon_performance'):
             try:
                 pon_perf = adapter.get_pon_performance()
+                if pon_perf:
+                    try:
+                        from app.monitoring.v2.storage import Storage
+                        Storage.save_pon_performance(current_app._get_current_object(), olt.id, pon_perf)
+                    except Exception:
+                        pass
             except Exception as e_perf:
                 logger.warning(f"Error querying PON performance for OLT {id}: {e_perf}")
 
@@ -2881,6 +2891,10 @@ def get_onu_optical_history(id):
     max_points = max(50, min(request.args.get('max_points', 200, type=int), 500))
     raw_points_count = len(metrics)
 
+    def _avg_opt(items, attr, digits=2):
+        vals = [getattr(m, attr, None) for m in items if getattr(m, attr, None) is not None]
+        return round(sum(vals) / len(vals), digits) if vals else None
+
     # Perform time bucket downsampling if raw points exceed max_points (Defect 444)
     if raw_points_count > max_points:
         import math
@@ -2890,16 +2904,16 @@ def get_onu_optical_history(id):
             bucket = metrics[i:i + step]
             if not bucket:
                 continue
-            rx_vals = [m.rx_power_dbm for m in bucket if m.rx_power_dbm is not None]
-            tx_vals = [m.tx_power_dbm for m in bucket if m.tx_power_dbm is not None]
-            avg_rx = round(sum(rx_vals) / len(rx_vals), 2) if rx_vals else None
-            avg_tx = round(sum(tx_vals) / len(tx_vals), 2) if tx_vals else None
             mid_pt = bucket[len(bucket) // 2]
             aggregated.append({
                 'id': mid_pt.id,
                 'onu_id': id,
-                'rx_power_dbm': avg_rx,
-                'tx_power_dbm': avg_tx,
+                'rx_power_dbm': _avg_opt(bucket, 'rx_power_dbm', 2),
+                'tx_power_dbm': _avg_opt(bucket, 'tx_power_dbm', 2),
+                'olt_rx_power_dbm': _avg_opt(bucket, 'olt_rx_power_dbm', 2),
+                'temperature': _avg_opt(bucket, 'temperature', 1),
+                'voltage': _avg_opt(bucket, 'voltage', 2),
+                'bias_current': _avg_opt(bucket, 'bias_current', 1),
                 'created_at': safe_isoformat(mid_pt.created_at),
                 'aggregated': True
             })
@@ -2909,15 +2923,297 @@ def get_onu_optical_history(id):
         history = [m.to_dict() for m in metrics]
         is_downsampled = False
 
+    has_laser_health = any(
+        h.get('temperature') is not None or h.get('voltage') is not None or h.get('bias_current') is not None
+        for h in history
+    )
+
     return jsonify({
         'onu_id': id,
         'timeframe': timeframe,
         'current': onu.to_dict(),
         'history': history,
         'has_historical_data': len(history) > 0,
+        'has_laser_health': has_laser_health,
         'points_count': len(history),
         'raw_points_count': raw_points_count,
         'is_downsampled': is_downsampled
+    })
+
+
+@network_bp.route('/onus/<int:id>/traffic-history', methods=['GET'])
+@limiter.limit("60 per minute")
+@jwt_required()
+def get_onu_traffic_history(id):
+    """Retrieve per-ONU live/peak Mbps, PPS/peak PPS timeseries and Hourly/Daily/Monthly GB usage."""
+    if not validate_id_range(id):
+        return jsonify({'error': 'Invalid ID parameter range'}), 400
+    onu = OLTOnu.query.get_or_404(id)
+    timeframe = request.args.get('timeframe', '24h')
+    granularity = (request.args.get('granularity', 'hourly') or 'hourly').lower()
+    if granularity not in ('hourly', 'daily', 'monthly'):
+        granularity = 'hourly'
+
+    hours_map = {'1h': 1, '6h': 6, '24h': 24, '7d': 168, '30d': 720}
+    hours = hours_map.get(timeframe, 24)
+    now = datetime.utcnow()
+    cutoff = now - timedelta(hours=hours)
+
+    metrics = ONUTrafficMetric.query.filter(
+        ONUTrafficMetric.onu_id == id,
+        ONUTrafficMetric.created_at >= cutoff
+    ).order_by(ONUTrafficMetric.created_at.asc()).all()
+
+    max_points = max(50, min(request.args.get('max_points', 200, type=int), 500))
+    raw_count = len(metrics)
+
+    def _serialize_speed_pt(m):
+        return {
+            'rx_rate_mbps': safe_round(m.rx_rate_mbps, 3) or 0.0,
+            'tx_rate_mbps': safe_round(m.tx_rate_mbps, 3) or 0.0,
+            'rx_peak_mbps': safe_round(m.rx_peak_mbps, 3) or 0.0,
+            'tx_peak_mbps': safe_round(m.tx_peak_mbps, 3) or 0.0,
+            'rx_pps': int(m.rx_pps or 0),
+            'tx_pps': int(m.tx_pps or 0),
+            'rx_peak_pps': int(m.rx_peak_pps or 0),
+            'tx_peak_pps': int(m.tx_peak_pps or 0),
+            'created_at': safe_isoformat(m.created_at),
+        }
+
+    if raw_count > max_points:
+        import math
+        step = math.ceil(raw_count / max_points)
+        speed_series = []
+        for i in range(0, raw_count, step):
+            b = metrics[i:i + step]
+            if not b:
+                continue
+            mid = b[len(b) // 2]
+            n = float(len(b))
+            speed_series.append({
+                'rx_rate_mbps': round(sum((x.rx_rate_mbps or 0.0) for x in b) / n, 3),
+                'tx_rate_mbps': round(sum((x.tx_rate_mbps or 0.0) for x in b) / n, 3),
+                'rx_peak_mbps': round(max((x.rx_peak_mbps or x.rx_rate_mbps or 0.0) for x in b), 3),
+                'tx_peak_mbps': round(max((x.tx_peak_mbps or x.tx_rate_mbps or 0.0) for x in b), 3),
+                'rx_pps': int(round(sum((x.rx_pps or 0) for x in b) / n)),
+                'tx_pps': int(round(sum((x.tx_pps or 0) for x in b) / n)),
+                'rx_peak_pps': max((int(x.rx_peak_pps or x.rx_pps or 0) for x in b), default=0),
+                'tx_peak_pps': max((int(x.tx_peak_pps or x.tx_pps or 0) for x in b), default=0),
+                'created_at': safe_isoformat(mid.created_at),
+            })
+    else:
+        speed_series = [_serialize_speed_pt(m) for m in metrics]
+
+    usage_lookback_hours = {'hourly': 24, 'daily': 720, 'monthly': 8760}[granularity]
+    usage_rows = ONUTrafficMetric.query.filter(
+        ONUTrafficMetric.onu_id == id,
+        ONUTrafficMetric.created_at >= (now - timedelta(hours=usage_lookback_hours))
+    ).order_by(ONUTrafficMetric.created_at.asc()).all()
+
+    buckets: Dict[str, Dict[str, int]] = {}
+    ist_offset = timedelta(hours=5, minutes=30)
+    prev_rx_tot = None
+    prev_tx_tot = None
+    for row in usage_rows:
+        ts = (row.created_at or now) + ist_offset
+        if granularity == 'hourly':
+            key = ts.strftime('%d %b %H:00')
+        elif granularity == 'daily':
+            key = ts.strftime('%d %b')
+        else:
+            key = ts.strftime('%b %Y')
+        drx = int(row.rx_delta_bytes or 0)
+        dtx = int(row.tx_delta_bytes or 0)
+        if drx == 0 and prev_rx_tot is not None and (row.rx_bytes or 0) > prev_rx_tot:
+            drx = int(row.rx_bytes) - prev_rx_tot
+        if dtx == 0 and prev_tx_tot is not None and (row.tx_bytes or 0) > prev_tx_tot:
+            dtx = int(row.tx_bytes) - prev_tx_tot
+        if row.rx_bytes is not None:
+            prev_rx_tot = int(row.rx_bytes)
+        if row.tx_bytes is not None:
+            prev_tx_tot = int(row.tx_bytes)
+        entry = buckets.setdefault(key, {'rx': 0, 'tx': 0})
+        entry['rx'] += max(0, drx)
+        entry['tx'] += max(0, dtx)
+
+    usage_series = [
+        {
+            'label': k,
+            'rx_gb': round(v['rx'] / (1024 ** 3), 4),
+            'tx_gb': round(v['tx'] / (1024 ** 3), 4),
+            'total_gb': round((v['rx'] + v['tx']) / (1024 ** 3), 4),
+            'rx_mb': round(v['rx'] / (1024 ** 2), 2),
+            'tx_mb': round(v['tx'] / (1024 ** 2), 2),
+        }
+        for k, v in buckets.items()
+    ]
+
+    return jsonify({
+        'onu_id': id,
+        'timeframe': timeframe,
+        'granularity': granularity,
+        'current': onu.to_dict(),
+        'history': speed_series,
+        'usage': usage_series,
+        'has_historical_data': len(speed_series) > 0,
+        'points_count': len(speed_series),
+    })
+
+
+@network_bp.route('/olts/<int:id>/pon-performance-history', methods=['GET'])
+@limiter.limit("60 per minute")
+@jwt_required()
+def get_olt_pon_performance_history(id):
+    """Retrieve per-PON historical speed, max burst, % utilization, data mix, and CRC/drop/collision metrics."""
+    if not validate_id_range(id):
+        return jsonify({'error': 'Invalid ID parameter range'}), 400
+    olt = NetworkDevice.query.get_or_404(id)
+    timeframe = request.args.get('timeframe', '24h')
+    pon_index_raw = (request.args.get('pon_index', 'all') or 'all').strip().lower()
+    do_refresh = str(request.args.get('refresh', 'false')).lower() == 'true'
+
+    if do_refresh:
+        try:
+            adapter = get_vendor_adapter(olt)
+            if hasattr(adapter, 'get_pon_performance'):
+                pon_perf = adapter.get_pon_performance()
+                if pon_perf:
+                    from app.monitoring.v2.storage import Storage
+                    Storage.save_pon_performance(current_app._get_current_object(), id, pon_perf)
+        except Exception as e_ref:
+            logger.debug(f"On-demand PON performance refresh note on OLT #{id}: {e_ref}")
+
+    hours_map = {'1h': 1, '6h': 6, '24h': 24, '7d': 168, '30d': 720}
+    hours = hours_map.get(timeframe, 24)
+    cutoff = datetime.utcnow() - timedelta(hours=hours)
+
+    q = OLTPonPerfMetric.query.filter(
+        OLTPonPerfMetric.olt_id == id,
+        OLTPonPerfMetric.created_at >= cutoff
+    )
+    selected_pon = None
+    if pon_index_raw != 'all' and pon_index_raw.isdigit():
+        selected_pon = int(pon_index_raw)
+        q = q.filter(OLTPonPerfMetric.pon_index == selected_pon)
+
+    rows = q.order_by(OLTPonPerfMetric.created_at.asc(), OLTPonPerfMetric.pon_index.asc()).all()
+
+    # Combine per timestamp bucket (supports single PON or sum/max aggregate across All PONs)
+    by_ts: Dict[str, Dict[str, Any]] = {}
+    for r in rows:
+        ts_key = (r.created_at or datetime.utcnow()).strftime('%Y-%m-%dT%H:%M:%S')
+        # Collapse samples within same 10-second sweep when viewing All PONs
+        bucket_key = ts_key[:18] if selected_pon is None else ts_key
+        slot = by_ts.setdefault(bucket_key, {
+            'created_at': safe_isoformat(r.created_at),
+            'down_speed_mbps': 0.0,
+            'up_speed_mbps': 0.0,
+            'down_max_mbps': 0.0,
+            'up_max_mbps': 0.0,
+            'down_util_pct': 0.0,
+            'up_util_pct': 0.0,
+            'down_delta_bytes': 0,
+            'up_delta_bytes': 0,
+            'unicast_pkts': 0,
+            'broadcast_pkts': 0,
+            'multicast_pkts': 0,
+            'crc_errors': 0,
+            'drops': 0,
+            'collisions': 0,
+        })
+        slot['down_speed_mbps'] += float(r.down_speed_mbps or 0.0)
+        slot['up_speed_mbps'] += float(r.up_speed_mbps or 0.0)
+        slot['down_max_mbps'] += float(r.down_max_mbps or 0.0)
+        slot['up_max_mbps'] += float(r.up_max_mbps or 0.0)
+        slot['down_util_pct'] = max(slot['down_util_pct'], float(r.down_util_pct or 0.0))
+        slot['up_util_pct'] = max(slot['up_util_pct'], float(r.up_util_pct or 0.0))
+        slot['down_delta_bytes'] += int(r.down_delta_bytes or 0)
+        slot['up_delta_bytes'] += int(r.up_delta_bytes or 0)
+        slot['unicast_pkts'] += int(r.unicast_pkts_delta or 0)
+        slot['broadcast_pkts'] += int(r.broadcast_pkts_delta or 0)
+        slot['multicast_pkts'] += int(r.multicast_pkts_delta or 0)
+        slot['crc_errors'] += int(r.crc_errors_delta or 0)
+        slot['drops'] += int(r.drops_delta or 0)
+        slot['collisions'] += int(r.collisions_delta or 0)
+
+    timeline = list(by_ts.values())
+    max_points = max(50, min(request.args.get('max_points', 200, type=int), 500))
+    if len(timeline) > max_points:
+        import math
+        step = math.ceil(len(timeline) / max_points)
+        downsampled = []
+        for i in range(0, len(timeline), step):
+            b = timeline[i:i + step]
+            if not b:
+                continue
+            n = float(len(b))
+            mid = b[len(b) // 2]
+            downsampled.append({
+                'created_at': mid['created_at'],
+                'down_speed_mbps': round(sum(x['down_speed_mbps'] for x in b) / n, 3),
+                'up_speed_mbps': round(sum(x['up_speed_mbps'] for x in b) / n, 3),
+                'down_max_mbps': round(max(x['down_max_mbps'] for x in b), 3),
+                'up_max_mbps': round(max(x['up_max_mbps'] for x in b), 3),
+                'down_util_pct': round(max(x['down_util_pct'] for x in b), 2),
+                'up_util_pct': round(max(x['up_util_pct'] for x in b), 2),
+                'down_delta_bytes': sum(x['down_delta_bytes'] for x in b),
+                'up_delta_bytes': sum(x['up_delta_bytes'] for x in b),
+                'unicast_pkts': sum(x['unicast_pkts'] for x in b),
+                'broadcast_pkts': sum(x['broadcast_pkts'] for x in b),
+                'multicast_pkts': sum(x['multicast_pkts'] for x in b),
+                'crc_errors': sum(x['crc_errors'] for x in b),
+                'drops': sum(x['drops'] for x in b),
+                'collisions': sum(x['collisions'] for x in b),
+            })
+        timeline = downsampled
+
+    history = [
+        {
+            'created_at': x['created_at'],
+            'down_speed_mbps': round(x['down_speed_mbps'], 3),
+            'up_speed_mbps': round(x['up_speed_mbps'], 3),
+            'down_max_mbps': round(x['down_max_mbps'], 3),
+            'up_max_mbps': round(x['up_max_mbps'], 3),
+            'down_util_pct': round(x['down_util_pct'], 2),
+            'up_util_pct': round(x['up_util_pct'], 2),
+            'down_mb': round(x['down_delta_bytes'] / (1024 ** 2), 3),
+            'up_mb': round(x['up_delta_bytes'] / (1024 ** 2), 3),
+            'unicast_pkts': x['unicast_pkts'],
+            'broadcast_pkts': x['broadcast_pkts'],
+            'multicast_pkts': x['multicast_pkts'],
+            'crc_errors': x['crc_errors'],
+            'drops': x['drops'],
+            'collisions': x['collisions'],
+        }
+        for x in timeline
+    ]
+
+    port_choices = [
+        {'pon_index': p.port_id, 'name': p.name}
+        for p in sorted(olt.pon_ports or [], key=lambda x: x.port_id or 0)
+        if p.port_id and 'ONU' not in (p.name or '').upper()
+    ]
+
+    totals = {
+        'down_gb': round(sum(x['down_delta_bytes'] for x in timeline) / (1024 ** 3), 4),
+        'up_gb': round(sum(x['up_delta_bytes'] for x in timeline) / (1024 ** 3), 4),
+        'unicast_pkts': sum(x['unicast_pkts'] for x in timeline),
+        'broadcast_pkts': sum(x['broadcast_pkts'] for x in timeline),
+        'multicast_pkts': sum(x['multicast_pkts'] for x in timeline),
+        'crc_errors': sum(x['crc_errors'] for x in timeline),
+        'drops': sum(x['drops'] for x in timeline),
+        'collisions': sum(x['collisions'] for x in timeline),
+    }
+
+    return jsonify({
+        'olt_id': id,
+        'timeframe': timeframe,
+        'pon_index': selected_pon if selected_pon is not None else 'all',
+        'ports': port_choices,
+        'history': history,
+        'totals': totals,
+        'has_historical_data': len(history) > 0,
+        'points_count': len(history),
     })
 
 @network_bp.route('/onus/<int:id>/events', methods=['GET'])
@@ -5319,9 +5615,12 @@ def purge_mock_data():
     """Explicitly purge all mock telemetry, ONUs, PON ports, and fake alarms."""
     try:
         from ..models_network import (
-            ONUOpticalMetric, ONUEvent, OLTOnu, OLTAlarm, OLTEvent, 
-            OLTHealthMetric, OLTDowntimeLog, OLTPonPort, ONUDowntimeLog, OLTMacOfflineLog
+            ONUOpticalMetric, ONUEvent, OLTOnu, OLTAlarm, OLTEvent,
+            OLTHealthMetric, OLTDowntimeLog, OLTPonPort, ONUDowntimeLog, OLTMacOfflineLog,
+            ONUTrafficMetric, OLTPonPerfMetric
         )
+        ONUTrafficMetric.query.delete()
+        OLTPonPerfMetric.query.delete()
         ONUOpticalMetric.query.delete()
         ONUEvent.query.delete()
         OLTOnu.query.delete()

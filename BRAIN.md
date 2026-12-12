@@ -35,6 +35,7 @@ Head revision chain (oldest -> newest):
 4. `d7f3a2c19e04` (`d7f3a2c19e04_phase4_enterprise_ecosystem.py`) — Enterprise locale/timezone, webhooks, API tokens, integrations
 5. `e9a1c4b28f10` (`e9a1c4b28f10_auto_discovery_and_topology.py`) — Auto-discovery credentials, scopes, jobs, discovered devices, interfaces, links
 6. `f1a2b3c4d5e6` (`f1a2b3c4d5e6_phase1_rw_creds_and_device_audit.py`) — `network_devices.device_category`, `network_devices.snmp_rw_community`, `olt_credentials.rw_community`, `device_write_audit_logs`
+7. `a2b4c6d8e0f2` (`a2b4c6d8e0f2_pon_onu_telemetry_graphs.py`) — ONU traffic telemetry (`rx_peak_mbps`, `tx_peak_mbps`, `rx_pps`, `tx_pps`, `rx_peak_pps`, `tx_peak_pps`, `rx_packets`, `tx_packets`), `onu_optical_metrics.bias_current`, `onu_traffic_metrics`, and `olt_pon_perf_metrics`
 
 ---
 
@@ -57,7 +58,7 @@ Head revision chain (oldest -> newest):
 - Category pages: `olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`
 - Discovery & Topology: `auto-discovery.html`, `gis-map.html`
 - Operations & Admin: `dashboard.html`, `alerts.html`, `downtime.html`, `ip-management.html`, `leased-lines.html`, `services.html`, `workbench.html`, `notifications.html`, `settings.html`
-- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`
+- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`
 
 ### Vendor MIB Library (`mibs/`)
 - Structured vendor MIBs under `mibs/vendors/`, standard RFC MIBs under `mibs/_standards/`, and catalog metadata under `mibs/_catalog/`.
@@ -76,4 +77,5 @@ Head revision chain (oldest -> newest):
 - `test_phase3_vendors_radius_rbac.py`, `test_phase3_category_devices.py`
 - `test_phase4_enterprise_ecosystem.py`, `test_phase4_discovery_servers_and_olt_rw.py`
 - `test_phase5_e2e_scheduler_and_pwa.py`
+- `test_pon_onu_telemetry_graphs.py`
 - `test_snmpsim_integration.py`

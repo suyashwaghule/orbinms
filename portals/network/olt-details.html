@@ -3993,6 +3993,88 @@
                             </div>
                         </div>
 
+                        <!-- Card 1B: Per-PON Historical Speed, Utilization, Data Mix & Error Charts -->
+                        <div class="optics-hud-card mb-3" id="card-pon-perf-charts">
+                            <div class="optics-hud-header flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-2.5">
+                                    <div class="optics-icon-badge pon-perf"><i class="bi bi-graph-up-arrow"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 text-dark">Per-PON Speed, Utilization, Data Mix &amp; Error Telemetry</h6>
+                                        <div class="text-muted" style="font-size: 0.69rem;">Live throughput vs peak burst, % bandwidth utilization, packet mix, and CRC/drop counters</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <select class="form-select form-select-sm" id="ponChartPortSelect" style="width: 190px;" onchange="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { ponIndex: this.value })">
+                                        <option value="all">All PON Ports (Aggregate)</option>
+                                    </select>
+                                    <div class="btn-group btn-group-sm" id="ponPerfTimeframeGroup" role="group">
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '1h' })">1H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '6h' })">6H</button>
+                                        <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '24h' })">24H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '7d' })">7D</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '30d' })">30D</button>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { refresh: true })">
+                                        <i class="bi bi-arrow-clockwise me-1"></i>Poll Now
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-2 mb-3" id="ponPerfChartKpis">
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-2 border rounded bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.7rem;">Latest Down / Up Speed</div>
+                                            <div class="fw-bold font-monospace small" id="ponKpiLiveSpeed">0.00 / 0.00 Mbps</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-2 border rounded bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.7rem;">Down / Up Utilization</div>
+                                            <div class="fw-bold font-monospace small" id="ponKpiUtil">0.0% / 0.0%</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-2 border rounded bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.7rem;">Window Data Volume</div>
+                                            <div class="fw-bold font-monospace small" id="ponKpiTotalData">0.00 GB</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="p-2 border rounded bg-light-subtle">
+                                            <div class="text-muted" style="font-size: 0.7rem;">Errors (Window Total)</div>
+                                            <div class="fw-bold font-monospace small" id="ponKpiErrors">CRC 0 | Drops 0 | Col 0</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <div class="border rounded p-2 bg-white">
+                                            <div class="small fw-semibold mb-2 text-dark"><i class="bi bi-speedometer2 text-primary me-1"></i>Per-PON Live Speed, Max Burst &amp; % Utilization</div>
+                                            <div style="height: 230px; position: relative;">
+                                                <canvas id="ponSpeedUtilChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="border rounded p-2 bg-white">
+                                            <div class="small fw-semibold mb-2 text-dark"><i class="bi bi-pie-chart text-success me-1"></i>Per-PON Data Usage (MB) &amp; Packet Mix</div>
+                                            <div style="height: 220px; position: relative;">
+                                                <canvas id="ponUsageMixChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="border rounded p-2 bg-white">
+                                            <div class="small fw-semibold mb-2 text-dark"><i class="bi bi-exclamation-octagon text-danger me-1"></i>Per-PON CRC Errors, Drops &amp; Collisions</div>
+                                            <div style="height: 220px; position: relative;">
+                                                <canvas id="ponErrorHealthChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Card 2: PON Port High-Capacity Link Performance & Traffic Table -->
                         <div class="optics-hud-card" id="card-pon-port-perf">
                             <div class="optics-hud-header">
@@ -5152,6 +5234,95 @@
                                 </div>
                             </div>
 
+                            <!-- ONU Throughput, Packet Rate, Usage & Laser Health Telemetry -->
+                            <div class="card border mb-3 shadow-sm bg-white">
+                                <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <strong class="small text-dark"><i class="bi bi-speedometer2 text-primary me-1"></i>ONU Internet Speed, Usage, PPS &amp; Laser Health</strong>
+                                    <div class="btn-group btn-group-sm" id="onuTrafficTimeframeGroup" role="group">
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '1h')">1H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '6h')">6H</button>
+                                        <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '24h')">24H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '7d')">7D</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '30d')">30D</button>
+                                    </div>
+                                </div>
+                                <div class="card-body p-2">
+                                    <div class="row g-2 mb-2" id="onuTrafficKpis">
+                                        <div class="col-6 col-md-2">
+                                            <div class="p-2 border rounded bg-light-subtle">
+                                                <div class="text-muted" style="font-size: 0.68rem;">Live Download</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiDownMbps">0.00 Mbps</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-md-2">
+                                            <div class="p-2 border rounded bg-light-subtle">
+                                                <div class="text-muted" style="font-size: 0.68rem;">Live Upload</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiUpMbps">0.00 Mbps</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <div class="p-2 border rounded bg-light-subtle">
+                                                <div class="text-muted" style="font-size: 0.68rem;">Peak Burst (D / U)</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiPeakMbps">0.00 / 0.00 Mbps</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <div class="p-2 border rounded bg-light-subtle">
+                                                <div class="text-muted" style="font-size: 0.68rem;">Packet Rate (Rx / Tx)</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiPps">0 / 0 pps</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-2">
+                                            <div class="p-2 border rounded bg-light-subtle">
+                                                <div class="text-muted" style="font-size: 0.68rem;">Window Usage</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiTotalUsage">0.0 MB</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-lg-6">
+                                            <div class="border rounded p-2">
+                                                <div class="small fw-semibold mb-1"><i class="bi bi-graph-up text-primary me-1"></i>Live Internet Speed &amp; Peak Burst Overlay (Mbps)</div>
+                                                <div style="height: 215px; position: relative;">
+                                                    <canvas id="onuSpeedChart"></canvas>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <div class="border rounded p-2">
+                                                <div class="small fw-semibold mb-1"><i class="bi bi-lightning-charge text-info me-1"></i>Packet Rate (PPS + Peak PPS)</div>
+                                                <div style="height: 215px; position: relative;">
+                                                    <canvas id="onuPpsChart"></canvas>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <div class="border rounded p-2">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="small fw-semibold"><i class="bi bi-bar-chart text-success me-1"></i>Data Usage</span>
+                                                    <div class="btn-group btn-group-sm" id="onuUsageGranularityGroup" role="group">
+                                                        <button type="button" class="btn btn-primary active py-0 px-2" style="font-size: 0.68rem;" data-gran="hourly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'hourly')">Hourly</button>
+                                                        <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.68rem;" data-gran="daily" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'daily')">Daily</button>
+                                                        <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.68rem;" data-gran="monthly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'monthly')">Monthly</button>
+                                                    </div>
+                                                </div>
+                                                <div style="height: 215px; position: relative;">
+                                                    <canvas id="onuUsageChart"></canvas>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            <div class="border rounded p-2">
+                                                <div class="small fw-semibold mb-1"><i class="bi bi-thermometer-half text-danger me-1"></i>ONU Laser Health (Temp C / Voltage V / Bias mA)</div>
+                                                <div style="height: 215px; position: relative;">
+                                                    <canvas id="onuLaserHealthChart"></canvas>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Multi-Window Optical Degradation & Deterioration Tracking -->
                             <div class="card border mb-3 shadow-sm bg-white">
                                 <div
@@ -6083,6 +6254,9 @@
                         ch.update();
                     }
                 });
+                if (window.OrbiOltCharts && window.OrbiOltCharts.updateTheme) {
+                    window.OrbiOltCharts.updateTheme(isDark);
+                }
             });
 
             // Defect 491: Pause periodic background poll timers when browser tab is inactive
@@ -8443,305 +8617,6 @@
                     }
 
                     // Update Device Basic Table PON span
-                    const devPonSpan = document.getElementById('devBasicPonSpan');
-                    if (devPonSpan) {
-                        devPonSpan.innerHTML = ports.length > 0 ? `<i class="bi bi-check-circle-fill me-1 text-success"></i>${ports.length}x ${ponTypeLabel} (SFP)` : `<i class="bi bi-slash-circle me-1"></i>0x ${ponTypeLabel}`;
-                    }
-
-                    // Populate Port ID select dropdown
-                    const portSelect = document.getElementById('onuPortSelect');
-                    if (portSelect) {
-                        portSelect.innerHTML = '<option value="">All PONs</option>' + ports.map(p => {
-                            const regOnus = p.registered_onus || 0;
-                            const onlOnus = Math.min(regOnus, p.online_onus || 0);
-                            return `<option value="${p.id}" ${selectedPonId === p.id ? 'selected' : ''}>${p.name || ('PON ' + p.port_id)} (${onlOnus}/${regOnus})</option>`;
-                        }).join('');
-                    }
-
-                    try { renderPonSummaryTable({ ...currentOltData, ports: ports, pons: ports }); } catch (e) { console.error(e); }
-                    try { renderOverviewCharts({ ...currentOltData, ports: ports, pons: ports }); } catch (e) { console.error(e); }
-                }
-
-                // 2. Fetch all registered ONUs across the selected port or OLT fleet (up to 1000)
-                let url = `/api/network/onus?olt_id=${currentOltId}&limit=1000`;
-                if (selectedPonId) url += `&pon_id=${selectedPonId}`;
-
-                let list = [];
-                try {
-                    const oRes = await fetch(url, {
-                        headers: { 'Authorization': `Bearer ${auth.token}` }
-                    });
-                    if (oRes.ok) {
-                        const oData = await oRes.json();
-                        list = oData.items || oData.onus || (Array.isArray(oData) ? oData : []);
-                    }
-                } catch (err) {
-                    console.warn('Primary ONU fetch error:', err);
-                }
-
-                // Fallback to direct OLT ONUs endpoint if items list is empty
-                if (!list.length) {
-                    try {
-                        const directRes = await fetch(`/api/network/olts/${currentOltId}/onus`, {
-                            headers: { 'Authorization': `Bearer ${auth.token}` }
-                        });
-                        if (directRes.ok) {
-                            const directData = await directRes.json();
-                            list = directData.onus || [];
-                        }
-                    } catch (dErr) {
-                        console.error('Direct ONUs fallback error:', dErr);
-                    }
-                }
-
-                onusListCache = list;
-                filterOnusList(false);
-
-                if (currentOltData) {
-                    let totalOnus = 0;
-                    let onlineOnus = 0;
-                    let offlineOnus = 0;
-                    let losOnus = 0;
-
-                    const heroDedup = new Map();
-                    (list || []).forEach(o => {
-                        const pNum = o.pon_num || o.pon_index || (o.pon_port_id ? o.pon_port_id : 1);
-                        const sn = (o.serial_number || '').trim().toUpperCase();
-                        const k = o.id ? `id_${o.id}` : (sn && sn.length >= 8 && !sn.startsWith('0000') ? `sn_${sn}` : `slot_${pNum}_${o.onu_index}`);
-                        if (!heroDedup.has(k)) {
-                            heroDedup.set(k, o);
-                        }
-                    });
-                    const heroList = Array.from(heroDedup.values());
-
-                    // Synchronize port-level counts in ports array with hardware ground truth
-                    (ports || []).forEach(p => {
-                        const portOnus = heroList.filter(o => o.pon_port_id === p.id || o.pon_num === p.port_id || o.pon_index === p.port_id);
-                        const hwReg = (p.registered_onus != null && p.registered_onus > 0) ? p.registered_onus : 0;
-                        const hwOn = (p.online_onus != null && p.online_onus > 0) ? p.online_onus : 0;
-
-                        const pReg = Math.max(hwReg, portOnus.length);
-                        const listOnline = portOnus.filter(o => (o.status || '').toUpperCase() === 'ONLINE' || (o.status || '').toUpperCase() === 'UP').length;
-                        const pOn = Math.min(pReg, Math.max(hwOn, listOnline));
-                        const pLos = portOnus.length > 0 ? portOnus.filter(o => (o.status || '').toUpperCase() === 'LOS' || (o.status || '').toUpperCase() === 'DYING_GASP').length : (p.los_count || 0);
-                        const pOff = Math.max(0, pReg - pOn - pLos);
-                        p.registered_onus = pReg;
-                        p.online_onus = pOn;
-                        p.los_count = pLos;
-                        p.offline_onus = pOff;
-                    });
-
-                    if (selectedPonId) {
-                        // User selected a specific PON port
-                        const selPort = (ports || []).find(p => p.id === selectedPonId);
-                        const targetOnus = heroList.filter(o => o.pon_port_id === selectedPonId || (selPort && (o.pon_num === selPort.port_id || o.pon_index === selPort.port_id)));
-                        const pReg = selPort ? (selPort.registered_onus || 0) : 0;
-                        const pOn = selPort ? (selPort.online_onus || 0) : 0;
-                        totalOnus = Math.max(pReg, targetOnus.length);
-                        onlineOnus = Math.min(totalOnus, Math.max(pOn, targetOnus.filter(o => (o.status || '').toUpperCase() === 'ONLINE' || (o.status || '').toUpperCase() === 'UP').length));
-                        losOnus = Math.min(Math.max(0, totalOnus - onlineOnus), (selPort && selPort.los_count != null) ? selPort.los_count : targetOnus.filter(o => (o.status || '').toUpperCase() === 'LOS' || (o.status || '').toUpperCase() === 'DYING_GASP').length);
-                        offlineOnus = Math.max(0, totalOnus - onlineOnus - losOnus);
-                    } else {
-                        // "All PONs" view: compute authoritative aggregate from live ONUs and hardware port counters
-                        const portsTotal = (ports || []).reduce((acc, p) => acc + (p.registered_onus || 0), 0);
-                        const portsOnline = (ports || []).reduce((acc, p) => acc + (p.online_onus || 0), 0);
-                        const portsLos = (ports || []).reduce((acc, p) => acc + (p.los_count || 0), 0);
-
-                        totalOnus = Math.max(heroList.length, portsTotal, currentOltData?.total_onus || 0);
-                        onlineOnus = Math.min(totalOnus, Math.max(heroList.filter(o => (o.status || '').toUpperCase() === 'ONLINE' || (o.status || '').toUpperCase() === 'UP').length, portsOnline, currentOltData?.online_onus || 0));
-                        losOnus = Math.min(Math.max(0, totalOnus - onlineOnus), Math.max(heroList.filter(o => (o.status || '').toUpperCase() === 'LOS' || (o.status || '').toUpperCase() === 'DYING_GASP').length, portsLos, currentOltData?.los_onus || 0));
-                        offlineOnus = Math.max(0, totalOnus - onlineOnus - losOnus);
-                    }
-
-                    const enrichedOlt = {
-                        ...currentOltData,
-                        ports: ports,
-                        pons: ports,
-                        total_onus: totalOnus,
-                        online_onus: onlineOnus,
-                        offline_onus: offlineOnus,
-                        los_onus: losOnus
-                    };
-                    updateHeroKpiCards(enrichedOlt);
-                    renderOverviewCharts(enrichedOlt);
-                    renderPonSummaryTable(enrichedOlt);
-                }
-            } catch (e) { console.error('Error loading PON/ONU telemetry:', e); }
-        }
-
-        function selectPonPortFromRack(portNum) {
-            // Switch to PON & ONU Hierarchy tab
-            const tabBtn = document.getElementById('pons-tab');
-            if (tabBtn) tabBtn.click();
-
-            // Locate target PON port
-            fetch(`/api/network/olts/${currentOltId}/pons`, {
-                headers: { 'Authorization': `Bearer ${auth.token}` }
-            }).then(r => r.json()).then(data => {
-                const ports = data.ports || [];
-                const targetPort = ports.find(p => p.port_id == portNum || p.name === `PON ${portNum}` || p.name === `GPON0/${portNum}` || p.name === `EPON0/${portNum}`) || ports[portNum - 1];
-                if (targetPort) {
-                    if (selectedPonId === targetPort.id) {
-                        selectedPonId = null;
-                    } else {
-                        selectedPonId = targetPort.id;
-                    }
-                    loadPonAndOnus();
-                }
-            }).catch(e => console.error('Rack PON select error:', e));
-        }
-
-        let currentOnuMacMode = 'onu'; // 'onu', 'mac', or 'autofind'
-
-        function setOnuMacMode(mode) {
-            currentOnuMacMode = mode === 'mac' ? 'mac' : (mode === 'autofind' ? 'autofind' : 'onu');
-            const btnOnu = document.getElementById('btnModeOnuCentric');
-            const btnMac = document.getElementById('btnModeMacForwarding');
-            const btnAuto = document.getElementById('btnModeAutoFind');
-            const containerOnu = document.getElementById('onuCentricViewContainer');
-            const containerMac = document.getElementById('macForwardingViewContainer');
-            const containerAuto = document.getElementById('autoFindViewContainer');
-            const badge = document.getElementById('onuMacContextBadge');
-
-            if (btnOnu) { btnOnu.classList.remove('btn-primary'); btnOnu.classList.add('btn-outline-secondary'); }
-            if (btnMac) { btnMac.classList.remove('btn-primary'); btnMac.classList.add('btn-outline-secondary'); }
-            if (btnAuto) { btnAuto.classList.remove('btn-primary'); btnAuto.classList.add('btn-outline-secondary'); }
-            if (containerOnu) containerOnu.style.display = 'none';
-            if (containerMac) containerMac.style.display = 'none';
-            if (containerAuto) containerAuto.style.display = 'none';
-
-            if (currentOnuMacMode === 'mac') {
-                if (btnMac) { btnMac.classList.remove('btn-outline-secondary'); btnMac.classList.add('btn-primary'); }
-                if (containerMac) containerMac.style.display = 'block';
-                if (badge) badge.textContent = 'Mode: MAC Forwarding CAM';
-
-                if (typeof currentMacViewMode !== 'undefined' && currentMacViewMode === 'offline') {
-                    loadOfflineMacTable();
-                } else {
-                    loadActiveOltMacTable();
-                }
-            } else if (currentOnuMacMode === 'autofind') {
-                if (btnAuto) { btnAuto.classList.remove('btn-outline-secondary'); btnAuto.classList.add('btn-primary'); }
-                if (containerAuto) containerAuto.style.display = 'block';
-                if (badge) badge.textContent = 'Mode: Pending Auto-Find Queue';
-                loadAutoFindOnus();
-            } else {
-                if (btnOnu) { btnOnu.classList.remove('btn-outline-secondary'); btnOnu.classList.add('btn-primary'); }
-                if (containerOnu) containerOnu.style.display = 'block';
-                if (badge) badge.textContent = 'Mode: ONU-Centric Fleet';
-            }
-        }
-
-        function viewOnuInMacCam(pNum, onuIndex, macAddr) {
-            setOnuMacMode('mac');
-            const searchInput = document.getElementById('macTableSearchInput');
-            const ponSelect = document.getElementById('macFilterPonId');
-            if (ponSelect && pNum) {
-                const cleanPNum = String(pNum).replace(/[^0-9]/g, '');
-                if (cleanPNum && Array.from(ponSelect.options).some(o => o.value == cleanPNum)) {
-                    ponSelect.value = cleanPNum;
-                }
-            }
-            if (searchInput) {
-                searchInput.value = macAddr || (onuIndex ? String(onuIndex) : '');
-            }
-            loadActiveOltMacTable();
-            setTimeout(() => {
-                const el = document.getElementById('macTableCard');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-
-        function jumpToOnuInFleet(ponId, onuIndex, macAddr) {
-            setOnuMacMode('onu');
-            const searchInput = document.getElementById('onuSearchInput');
-            const portSelect = document.getElementById('onuPortSelect');
-            if (portSelect && ponId) {
-                const cleanPNum = String(ponId).replace(/[^0-9]/g, '');
-                if (cleanPNum && Array.from(portSelect.options).some(o => o.value == cleanPNum)) {
-                    portSelect.value = cleanPNum;
-                }
-            }
-            if (searchInput) {
-                searchInput.value = macAddr || (onuIndex ? `:${onuIndex}` : '');
-            }
-            filterOnusList();
-            setTimeout(() => {
-                const el = document.getElementById('onuCentricViewContainer');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-
-        function formatTechCompactDateTime(isoStr) {
-            if (!isoStr) return '-';
-            try {
-                const d = new Date(isoStr);
-                if (isNaN(d.getTime())) return '-';
-                return d.toLocaleString('en-IN', {
-                    timeZone: 'Asia/Kolkata',
-                    day: '2-digit',
-                    month: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: true
-                });
-            } catch {
-                return '-';
-            }
-        }
-
-        function formatCompactDuration(sec) {
-            if (!sec || sec <= 0) return '0m';
-            const s = Math.floor(sec);
-            const d = Math.floor(s / 86400);
-            const h = Math.floor((s % 86400) / 3600);
-            const m = Math.floor((s % 3600) / 60);
-            if (d > 0) return `${d}d ${h}h`;
-            if (h > 0) return `${h}h ${m}m`;
-            return `${m}m`;
-        }
-
-        function formatOnuTwoLineDateTime(isoStr) {
-            if (!isoStr) return { date: '-', time: '' };
-            try {
-                const d = new Date(isoStr);
-                if (isNaN(d.getTime())) return { date: '-', time: '' };
-                const datePart = d.toLocaleDateString('en-IN', {
-                    timeZone: 'Asia/Kolkata',
-                    day: '2-digit',
-                    month: 'short'
-                });
-                const timePart = d.toLocaleTimeString('en-IN', {
-                    timeZone: 'Asia/Kolkata',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: true
-                });
-                return { date: datePart, time: timePart };
-            } catch {
-                return { date: '-', time: '' };
-            }
-        }
-
-        function formatOnuTrafficRate(mbps) {
-            const val = parseFloat(mbps);
-            if (!isFinite(val) || val <= 0) return '0 K';
-            if (val >= 1000) return `${(val / 1000).toFixed(2)}G`;
-            if (val >= 100) return `${val.toFixed(0)}M`;
-            if (val >= 1) return `${val.toFixed(1)}M`;
-            return `${Math.max(1, Math.round(val * 1000))}K`;
-        }
-
-        function formatOnuBytes(bytes) {
-            const b = Number(bytes || 0);
-            if (!isFinite(b) || b <= 0) return '0 B';
-            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-            let idx = 0;
-            let val = b;
-            while (val >= 1024 && idx < units.length - 1) {
-                val /= 1024;
-                idx++;
-            }
             return `${val >= 100 ? val.toFixed(0) : val.toFixed(1)} ${units[idx]}`;
         }
 
@@ -10461,6 +10336,12 @@
 
                 // Subsystem Loaders wrapped safely
                 try { loadOnuOpticalChart('24h'); } catch (errChart) { console.warn('Optical chart loader skipped:', errChart); }
+                try {
+                    if (window.OrbiOltCharts) {
+                        window.OrbiOltCharts.setTokenProvider(() => auth && auth.token);
+                        window.OrbiOltCharts.loadOnuTrafficCharts(onuId, '24h');
+                    }
+                } catch (errTraffic) { console.warn('ONU traffic charts skipped:', errTraffic); }
                 try { loadOnuEvents(onuId); } catch (errEvents) { console.warn('Events timeline loader skipped:', errEvents); }
                 try { loadOnuDiagnostics(onuId); } catch (errDiag) { console.warn('Diagnostics loader skipped:', errDiag); }
                 try { loadOnuAnalytics(onuId); } catch (errAnalytics) { console.warn('Analytics loader skipped:', errAnalytics); }
@@ -10541,6 +10422,9 @@
                         }
                     }
                 });
+                if (window.OrbiOltCharts && window.OrbiOltCharts.renderOnuLaserHealthChart) {
+                    window.OrbiOltCharts.renderOnuLaserHealthChart(data);
+                }
             } catch (e) { console.error(e); }
         }
 
@@ -12477,6 +12361,12 @@
                 currentSfpsData = json;
                 renderSfpTransceiverTable(json.sfp_transceivers || []);
                 renderPonPortPerfTable(json.pon_performance || []);
+                try {
+                    if (window.OrbiOltCharts) {
+                        window.OrbiOltCharts.setTokenProvider(() => auth && auth.token);
+                        window.OrbiOltCharts.loadPonPerfCharts(currentOltId);
+                    }
+                } catch (errPonCharts) { console.warn('PON perf chart loader skipped:', errPonCharts); }
                 renderUplinkSfpTable(json.uplink_sfps || []);
                 renderUplinkPortPerfTable(json.uplink_performance || []);
 
@@ -13320,6 +13210,7 @@
             </div>
         </div>
     </div>
+    <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.0.0"></script>
 </body>
 
 </html>

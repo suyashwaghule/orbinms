@@ -871,11 +871,19 @@ class OLTOnu(BaseModel):
     service_profile_id = db.Column(db.String(100), default=None, nullable=True)
     management_capability_json = db.Column(db.Text, default='["reboot", "optical", "status"]')
     
-    # Traffic Counters
+    # Traffic Counters & Live Rate Telemetry
     rx_bytes = db.Column(db.BigInteger, default=0)
     tx_bytes = db.Column(db.BigInteger, default=0)
     rx_rate_mbps = db.Column(db.Float, default=0.0)
     tx_rate_mbps = db.Column(db.Float, default=0.0)
+    rx_peak_mbps = db.Column(db.Float, default=0.0)
+    tx_peak_mbps = db.Column(db.Float, default=0.0)
+    rx_pps = db.Column(db.Integer, default=0)
+    tx_pps = db.Column(db.Integer, default=0)
+    rx_peak_pps = db.Column(db.Integer, default=0)
+    tx_peak_pps = db.Column(db.Integer, default=0)
+    rx_packets = db.Column(db.BigInteger, default=0)
+    tx_packets = db.Column(db.BigInteger, default=0)
     
     # Uptime & SLA Statistics
     uptime_seconds = db.Column(db.Integer, default=0)
@@ -916,6 +924,7 @@ class OLTOnu(BaseModel):
 
     # Relationships
     optical_metrics = db.relationship('ONUOpticalMetric', backref='onu', cascade='all, delete-orphan', lazy=True)
+    traffic_metrics = db.relationship('ONUTrafficMetric', backref='onu', cascade='all, delete-orphan', lazy=True)
     events = db.relationship('ONUEvent', backref='onu', cascade='all, delete-orphan', lazy=True)
     downtime_logs = db.relationship('ONUDowntimeLog', backref='onu', cascade='all, delete-orphan', lazy=True)
 
@@ -1238,6 +1247,14 @@ class OLTOnu(BaseModel):
             'tx_bytes': int(self.tx_bytes or 0),
             'rx_rate_mbps': safe_round(self.rx_rate_mbps, 3) or 0.0,
             'tx_rate_mbps': safe_round(self.tx_rate_mbps, 3) or 0.0,
+            'rx_peak_mbps': safe_round(getattr(self, 'rx_peak_mbps', 0.0), 3) or 0.0,
+            'tx_peak_mbps': safe_round(getattr(self, 'tx_peak_mbps', 0.0), 3) or 0.0,
+            'rx_pps': int(getattr(self, 'rx_pps', 0) or 0),
+            'tx_pps': int(getattr(self, 'tx_pps', 0) or 0),
+            'rx_peak_pps': int(getattr(self, 'rx_peak_pps', 0) or 0),
+            'tx_peak_pps': int(getattr(self, 'tx_peak_pps', 0) or 0),
+            'rx_packets': int(getattr(self, 'rx_packets', 0) or 0),
+            'tx_packets': int(getattr(self, 'tx_packets', 0) or 0),
             'uptime_seconds': self.uptime_seconds or 0,
             'router_status': self.router_status or 'UNKNOWN',
             'router_ip': self.router_ip or '',
@@ -1302,6 +1319,7 @@ class ONUOpticalMetric(BaseModel):
     rx_power_delta_db = db.Column(db.Float, nullable=True)
     temperature = db.Column(db.Float)
     voltage = db.Column(db.Float)
+    bias_current = db.Column(db.Float, nullable=True)
     status = db.Column(db.String(30), default='ONLINE')
     source = db.Column(db.String(50), default='snmp_poll') # 'snmp_poll', 'snmp_trap', 'omci_bulk'
     quality = db.Column(db.String(20), default='GOOD') # 'GOOD', 'DEGRADED', 'OUT_OF_BOUNDS', 'ESTIMATED'
@@ -1330,6 +1348,7 @@ class ONUOpticalMetric(BaseModel):
             'rx_power_delta_db': safe_round(self.rx_power_delta_db, 2),
             'temperature': round(self.temperature, 1) if self.temperature is not None else None,
             'voltage': round(self.voltage, 2) if self.voltage is not None else None,
+            'bias_current': safe_round(self.bias_current, 1),
             'status': self.status,
             'source': self.source or 'snmp_poll',
             'quality': self.quality or 'GOOD',
@@ -2976,6 +2995,114 @@ class DeviceWriteAuditLog(BaseModel):
             'new_value': self.new_value,
             'status': self.status,
             'error_message': self.error_message or '',
+            'created_at': safe_isoformat(self.created_at),
+        }
+
+
+class ONUTrafficMetric(BaseModel):
+    """Per-ONU historical speed, peak burst, PPS, and byte-delta snapshots."""
+    __tablename__ = 'onu_traffic_metrics'
+    __mapper_args__ = {'confirm_deleted_rows': False}
+    __table_args__ = (
+        db.Index('idx_onu_tr_onu_created', 'onu_id', 'created_at'),
+        db.Index('idx_onu_tr_olt_created', 'olt_id', 'created_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.BigInteger().with_variant(db.Integer, "sqlite"), primary_key=True, autoincrement=True)
+    onu_id = db.Column(db.Integer, db.ForeignKey('olt_onus.id', ondelete='CASCADE'), nullable=False, index=True)
+    olt_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=False, index=True)
+    rx_rate_mbps = db.Column(db.Float, default=0.0)
+    tx_rate_mbps = db.Column(db.Float, default=0.0)
+    rx_peak_mbps = db.Column(db.Float, default=0.0)
+    tx_peak_mbps = db.Column(db.Float, default=0.0)
+    rx_pps = db.Column(db.Integer, default=0)
+    tx_pps = db.Column(db.Integer, default=0)
+    rx_peak_pps = db.Column(db.Integer, default=0)
+    tx_peak_pps = db.Column(db.Integer, default=0)
+    rx_bytes = db.Column(db.BigInteger, default=0)
+    tx_bytes = db.Column(db.BigInteger, default=0)
+    rx_delta_bytes = db.Column(db.BigInteger, default=0)
+    tx_delta_bytes = db.Column(db.BigInteger, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'onu_id': self.onu_id,
+            'olt_id': self.olt_id,
+            'rx_rate_mbps': safe_round(self.rx_rate_mbps, 3) or 0.0,
+            'tx_rate_mbps': safe_round(self.tx_rate_mbps, 3) or 0.0,
+            'rx_peak_mbps': safe_round(self.rx_peak_mbps, 3) or 0.0,
+            'tx_peak_mbps': safe_round(self.tx_peak_mbps, 3) or 0.0,
+            'rx_pps': int(self.rx_pps or 0),
+            'tx_pps': int(self.tx_pps or 0),
+            'rx_peak_pps': int(self.rx_peak_pps or 0),
+            'tx_peak_pps': int(self.tx_peak_pps or 0),
+            'rx_bytes': int(self.rx_bytes or 0),
+            'tx_bytes': int(self.tx_bytes or 0),
+            'rx_delta_bytes': int(self.rx_delta_bytes or 0),
+            'tx_delta_bytes': int(self.tx_delta_bytes or 0),
+            'created_at': safe_isoformat(self.created_at),
+        }
+
+
+class OLTPonPerfMetric(BaseModel):
+    """Per-PON port historical speed, utilization, data usage, packet mix, and error snapshots."""
+    __tablename__ = 'olt_pon_perf_metrics'
+    __mapper_args__ = {'confirm_deleted_rows': False}
+    __table_args__ = (
+        db.Index('idx_pon_perf_olt_port_ts', 'olt_id', 'pon_index', 'created_at'),
+        db.Index('idx_pon_perf_created', 'created_at'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.BigInteger().with_variant(db.Integer, "sqlite"), primary_key=True, autoincrement=True)
+    olt_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='CASCADE'), nullable=False, index=True)
+    pon_port_id = db.Column(db.Integer, db.ForeignKey('olt_pon_ports.id', ondelete='SET NULL'), nullable=True, index=True)
+    pon_index = db.Column(db.Integer, nullable=False, default=1)
+    port_name = db.Column(db.String(50), nullable=False, default='GPON0/1')
+    down_speed_mbps = db.Column(db.Float, default=0.0)
+    up_speed_mbps = db.Column(db.Float, default=0.0)
+    down_max_mbps = db.Column(db.Float, default=0.0)
+    up_max_mbps = db.Column(db.Float, default=0.0)
+    down_util_pct = db.Column(db.Float, default=0.0)
+    up_util_pct = db.Column(db.Float, default=0.0)
+    down_bytes = db.Column(db.BigInteger, default=0)
+    up_bytes = db.Column(db.BigInteger, default=0)
+    down_delta_bytes = db.Column(db.BigInteger, default=0)
+    up_delta_bytes = db.Column(db.BigInteger, default=0)
+    unicast_pkts_delta = db.Column(db.BigInteger, default=0)
+    broadcast_pkts_delta = db.Column(db.BigInteger, default=0)
+    multicast_pkts_delta = db.Column(db.BigInteger, default=0)
+    crc_errors_delta = db.Column(db.BigInteger, default=0)
+    drops_delta = db.Column(db.BigInteger, default=0)
+    collisions_delta = db.Column(db.BigInteger, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'olt_id': self.olt_id,
+            'pon_port_id': self.pon_port_id,
+            'pon_index': self.pon_index,
+            'port_name': self.port_name,
+            'down_speed_mbps': safe_round(self.down_speed_mbps, 3) or 0.0,
+            'up_speed_mbps': safe_round(self.up_speed_mbps, 3) or 0.0,
+            'down_max_mbps': safe_round(self.down_max_mbps, 3) or 0.0,
+            'up_max_mbps': safe_round(self.up_max_mbps, 3) or 0.0,
+            'down_util_pct': safe_round(self.down_util_pct, 2) or 0.0,
+            'up_util_pct': safe_round(self.up_util_pct, 2) or 0.0,
+            'down_bytes': int(self.down_bytes or 0),
+            'up_bytes': int(self.up_bytes or 0),
+            'down_delta_bytes': int(self.down_delta_bytes or 0),
+            'up_delta_bytes': int(self.up_delta_bytes or 0),
+            'unicast_pkts_delta': int(self.unicast_pkts_delta or 0),
+            'broadcast_pkts_delta': int(self.broadcast_pkts_delta or 0),
+            'multicast_pkts_delta': int(self.multicast_pkts_delta or 0),
+            'crc_errors_delta': int(self.crc_errors_delta or 0),
+            'drops_delta': int(self.drops_delta or 0),
+            'collisions_delta': int(self.collisions_delta or 0),
             'created_at': safe_isoformat(self.created_at),
         }
 

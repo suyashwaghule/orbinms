@@ -13,7 +13,10 @@ from datetime import datetime, timedelta
 from typing import Dict, Any, Optional
 
 from ... import db
-from ...models_network import OLTHealthMetric, ONUOpticalMetric, ONUEvent, OLTEvent
+from ...models_network import (
+    OLTHealthMetric, ONUOpticalMetric, ONUEvent, OLTEvent,
+    ONUTrafficMetric, OLTPonPerfMetric
+)
 
 logger = logging.getLogger('joitex.monitoring.retention')
 
@@ -45,6 +48,8 @@ class RetentionPruner:
         stats = {
             'olt_health_metrics': 0,
             'onu_optical_metrics': 0,
+            'onu_traffic_metrics': 0,
+            'olt_pon_perf_metrics': 0,
             'onu_events': 0,
             'olt_events': 0
         }
@@ -53,6 +58,8 @@ class RetentionPruner:
             try:
                 stats['olt_health_metrics'] = OLTHealthMetric.query.filter(OLTHealthMetric.created_at < cutoff).delete(synchronize_session=False)
                 stats['onu_optical_metrics'] = ONUOpticalMetric.query.filter(ONUOpticalMetric.created_at < cutoff).delete(synchronize_session=False)
+                stats['onu_traffic_metrics'] = ONUTrafficMetric.query.filter(ONUTrafficMetric.created_at < cutoff).delete(synchronize_session=False)
+                stats['olt_pon_perf_metrics'] = OLTPonPerfMetric.query.filter(OLTPonPerfMetric.created_at < cutoff).delete(synchronize_session=False)
                 # Keep critical events slightly longer (90 days)
                 event_cutoff = datetime.utcnow() - timedelta(days=max(RETENTION_DAYS, 90))
                 stats['onu_events'] = ONUEvent.query.filter(ONUEvent.created_at < event_cutoff).delete(synchronize_session=False)

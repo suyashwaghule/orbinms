@@ -304,6 +304,28 @@ SYRO_OIDS = {
     # EPON Port Performance Table (ponPortPerformanceDataTable: 1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1)
     'epon_port_up_octets': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.2',
     'epon_port_up_speed': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.3',
+    'pon_perf_up_octets': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.2',
+    'pon_perf_up_speed': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.3',
+    'pon_perf_up_max_band': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.4',
+    'pon_perf_up_proportion': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.5',
+    'pon_perf_up_ucast': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.8',
+    'pon_perf_up_bcast': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.9',
+    'pon_perf_up_mcast': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.10',
+    'pon_perf_up_crc': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.11',
+    'pon_perf_up_collisions': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.14',
+    'pon_perf_up_drops': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.15',
+    'pon_perf_down_octets': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.23',
+    'pon_perf_down_speed': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.24',
+    'pon_perf_down_max_band': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.25',
+    'pon_perf_down_proportion': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.26',
+    'pon_perf_down_ucast': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.29',
+    'pon_perf_down_bcast': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.30',
+    'pon_perf_down_mcast': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.31',
+    'pon_perf_down_crc': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.32',
+    'pon_perf_down_collisions': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.35',
+    'pon_perf_down_drops': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.36',
+    'pon_perf_down_bytes': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.44',
+    'pon_perf_up_bytes': '1.3.6.1.4.1.37950.1.1.5.10.1.2.2.1.45',
 
     # EPON ONU Auth & Status Table 2 (onuAuthInfo2Table: 1.3.6.1.4.1.37950.1.1.5.11.1.25.1)
     # INDEX: authInfoPonNo2, authInfoOnuNo2 (<pon>.<onu>)
@@ -697,6 +719,31 @@ def _parse_volt(raw_val: Any) -> Optional[float]:
         # Defect 25: Physical supply rail boundaries (0.5V to 6.0V)
         if 0.5 <= v <= 6.0:
             return round(v, 2)
+    except Exception:
+        pass
+    return None
+
+def _parse_bias(raw_val: Any) -> Optional[float]:
+    """Parse optical transceiver laser bias current in mA (handles uA scaling and strings)."""
+    if raw_val is None:
+        return None
+    try:
+        dec = decode_telecom_string(raw_val).strip()
+        if not dec or any(s in dec.lower() for s in ('n/a', 'offline', 'null', 'none', '--', 'invalid')):
+            return None
+        m = re.search(r'[-+]?\d+(?:\.\d+)?', dec)
+        if not m:
+            return None
+        b = float(m.group(0))
+        if b in (65535, -65535, 32767, -32768, 2147483647, -2147483648) or b < 0:
+            return None
+        low = dec.lower()
+        if 'ua' in low or 'µa' in low:
+            b = b / 1000.0
+        elif b > 250.0:
+            b = b / 1000.0
+        if 0.0 <= b <= 250.0:
+            return round(b, 2)
     except Exception:
         pass
     return None
@@ -2042,19 +2089,30 @@ class SyrotechAdapter(GenericAdapter):
             oid_fields = (
                 ('out_octets', f"{sta_base}.15"),
                 ('in_octets', f"{sta_base}.13"),
+                ('out_packets', f"{sta_base}.16"),
+                ('in_packets', f"{sta_base}.14"),
                 ('out_rate_bps', f"{sta_base}.5"),
                 ('in_rate_bps', f"{sta_base}.3"),
+                ('out_rate_pps', f"{sta_base}.6"),
+                ('in_rate_pps', f"{sta_base}.4"),
+                ('out_peak_bps', f"{sta_base}.11"),
+                ('in_peak_bps', f"{sta_base}.9"),
+                ('out_peak_pps', f"{sta_base}.12"),
+                ('in_peak_pps', f"{sta_base}.10"),
             )
-            for field, base_oid in oid_fields:
-                try:
-                    rows = self._walk_with_fallback(base_oid)
-                    for oid, val in rows:
-                        key = _parse_pon_onu_idx(oid, base_oid)
-                        parsed = _parse_int(val)
-                        if key and parsed is not None:
-                            metrics.setdefault(key, {})[field] = parsed
-                except Exception as e:
-                    logger.debug(f"GPON traffic walk {base_oid} note: {e}")
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                fut_map = {pool.submit(self._walk_with_fallback, oid): (field, oid) for field, oid in oid_fields}
+                for f in as_completed(fut_map):
+                    field, base_oid = fut_map[f]
+                    try:
+                        rows = f.result()
+                        for oid, val in rows:
+                            key = _parse_pon_onu_idx(oid, base_oid)
+                            parsed = _parse_int(val)
+                            if key and parsed is not None:
+                                metrics.setdefault(key, {})[field] = parsed
+                    except Exception as e:
+                        logger.debug(f"GPON traffic walk {base_oid} note: {e}")
 
             normalized: Dict[Tuple[int, int], Dict[str, Any]] = {}
             for key, raw in metrics.items():
@@ -2063,18 +2121,36 @@ class SyrotechAdapter(GenericAdapter):
                     entry['rx_bytes'] = raw['out_octets']
                 if 'in_octets' in raw:
                     entry['tx_bytes'] = raw['in_octets']
+                if 'out_packets' in raw:
+                    entry['rx_packets'] = raw['out_packets']
+                if 'in_packets' in raw:
+                    entry['tx_packets'] = raw['in_packets']
                 if raw.get('out_rate_bps') is not None:
                     entry['rx_rate_mbps'] = round(raw['out_rate_bps'] / 1_000_000.0, 4)
                 if raw.get('in_rate_bps') is not None:
                     entry['tx_rate_mbps'] = round(raw['in_rate_bps'] / 1_000_000.0, 4)
+                if raw.get('out_peak_bps') is not None:
+                    entry['rx_peak_mbps'] = round(raw['out_peak_bps'] / 1_000_000.0, 4)
+                if raw.get('in_peak_bps') is not None:
+                    entry['tx_peak_mbps'] = round(raw['in_peak_bps'] / 1_000_000.0, 4)
+                if raw.get('out_rate_pps') is not None:
+                    entry['rx_pps'] = raw['out_rate_pps']
+                if raw.get('in_rate_pps') is not None:
+                    entry['tx_pps'] = raw['in_rate_pps']
+                if raw.get('out_peak_pps') is not None:
+                    entry['rx_peak_pps'] = raw['out_peak_pps']
+                if raw.get('in_peak_pps') is not None:
+                    entry['tx_peak_pps'] = raw['in_peak_pps']
                 if entry:
                     normalized[key] = entry
             return normalized
 
         # EPON onuPortStatTable (...11.5.1.12.1 or ...12.5.1.12.1) indexed by pon.onu.port
-        for dn_key, up_key in (('epon_onu_dn_octets', 'epon_onu_up_octets'), ('epon_onu_dn_octets_alt', 'epon_onu_up_octets_alt')):
-            dn_oid = SYRO_OIDS[dn_key]
-            up_oid = SYRO_OIDS[up_key]
+        for base_tbl in ('1.3.6.1.4.1.37950.1.1.5.11.5.1.12.1', '1.3.6.1.4.1.37950.1.1.5.12.5.1.12.1'):
+            dn_oid = f"{base_tbl}.6"
+            up_oid = f"{base_tbl}.7"
+            dn_pkt_oid = f"{base_tbl}.8"
+            up_pkt_oid = f"{base_tbl}.9"
             try:
                 dn_rows = self._walk_with_fallback(dn_oid)
                 up_rows = self._walk_with_fallback(up_oid)
@@ -2083,6 +2159,8 @@ class SyrotechAdapter(GenericAdapter):
                 continue
             if not dn_rows and not up_rows:
                 continue
+            dn_pkt_rows = self._walk_with_fallback(dn_pkt_oid)
+            up_pkt_rows = self._walk_with_fallback(up_pkt_oid)
             for oid, val in dn_rows:
                 key = _parse_pon_onu_idx(oid, dn_oid, allow_subport=True)
                 parsed = _parse_int(val)
@@ -2093,12 +2171,22 @@ class SyrotechAdapter(GenericAdapter):
                 parsed = _parse_int(val)
                 if key and parsed is not None:
                     metrics.setdefault(key, {})['tx_bytes'] = metrics.get(key, {}).get('tx_bytes', 0) + parsed
+            for oid, val in dn_pkt_rows:
+                key = _parse_pon_onu_idx(oid, dn_pkt_oid, allow_subport=True)
+                parsed = _parse_int(val)
+                if key and parsed is not None:
+                    metrics.setdefault(key, {})['rx_packets'] = metrics.get(key, {}).get('rx_packets', 0) + parsed
+            for oid, val in up_pkt_rows:
+                key = _parse_pon_onu_idx(oid, up_pkt_oid, allow_subport=True)
+                parsed = _parse_int(val)
+                if key and parsed is not None:
+                    metrics.setdefault(key, {})['tx_packets'] = metrics.get(key, {}).get('tx_packets', 0) + parsed
             if metrics:
                 break
         return metrics
 
     def _enrich_onus_with_traffic(self, onus: List[Dict[str, Any]], is_epon: bool = False) -> None:
-        """Attach per-ONU byte counters and live Mbps rates to discovered ONUs."""
+        """Attach per-ONU byte/packet counters and live Mbps/PPS rates to discovered ONUs."""
         if not onus:
             return
         try:
@@ -2113,7 +2201,11 @@ class SyrotechAdapter(GenericAdapter):
                 t = traffic_map.get((int(p), int(idx)))
                 if not t:
                     continue
-                for field in ('rx_bytes', 'tx_bytes', 'rx_rate_mbps', 'tx_rate_mbps'):
+                for field in (
+                    'rx_bytes', 'tx_bytes', 'rx_packets', 'tx_packets',
+                    'rx_rate_mbps', 'tx_rate_mbps', 'rx_peak_mbps', 'tx_peak_mbps',
+                    'rx_pps', 'tx_pps', 'rx_peak_pps', 'tx_peak_pps'
+                ):
                     if t.get(field) is not None:
                         o[field] = t[field]
         except Exception as e:
@@ -2802,6 +2894,7 @@ class SyrotechAdapter(GenericAdapter):
                 'olt_rx': '1.3.6.1.4.1.37950.1.1.6.1.1.3.1.8',
                 'temp': '1.3.6.1.4.1.37950.1.1.6.1.1.3.1.3',
                 'volt': '1.3.6.1.4.1.37950.1.1.6.1.1.3.1.4',
+                'bias': '1.3.6.1.4.1.37950.1.1.6.1.1.3.1.5',
                 'dist': '1.3.6.1.4.1.37950.1.1.6.1.1.12.1.3'
             },
             # Tree 2: Enterprise alternate subtree (GPON_New-Olt.my: opmDiagInfoTable 1.3.6.1.4.1.37950.1.1.5.12.2.1.8.1)
@@ -2811,6 +2904,7 @@ class SyrotechAdapter(GenericAdapter):
                 'olt_rx': None,  # opmDiagInfoEntry defines columns 1..7 (no OLT Rx column)
                 'temp': '1.3.6.1.4.1.37950.1.1.5.12.2.1.8.1.3',
                 'volt': '1.3.6.1.4.1.37950.1.1.5.12.2.1.8.1.4',
+                'bias': '1.3.6.1.4.1.37950.1.1.5.12.2.1.8.1.5',
                 'dist': '1.3.6.1.4.1.37950.1.1.6.1.1.12.1.3'  # gpon_distance
             },
             # Tree 3: China Telecom CTC GPON standard (1.3.6.1.4.1.17409.2.3.4.3.1)
@@ -2820,6 +2914,7 @@ class SyrotechAdapter(GenericAdapter):
                 'olt_rx': '1.3.6.1.4.1.17409.2.3.4.3.1.3',
                 'temp': '1.3.6.1.4.1.17409.2.3.4.3.1.6',
                 'volt': '1.3.6.1.4.1.17409.2.3.4.3.1.5',
+                'bias': None,
                 'dist': '1.3.6.1.4.1.37950.1.1.6.1.1.12.1.3'
             }
         ]
@@ -2856,6 +2951,8 @@ class SyrotechAdapter(GenericAdapter):
                 opt_tables.append(('temp', tree['temp']))
             if tree.get('volt') and self._safe_probe(tree['volt'], timeout=probe_timeout, retries=1):
                 opt_tables.append(('volt', tree['volt']))
+            if tree.get('bias') and self._safe_probe(tree['bias'], timeout=probe_timeout, retries=1):
+                opt_tables.append(('bias', tree['bias']))
             if tree.get('dist') and self._safe_probe(tree['dist'], timeout=probe_timeout, retries=1):
                 opt_tables.append(('dist', tree['dist']))
 
@@ -2877,6 +2974,7 @@ class SyrotechAdapter(GenericAdapter):
             tx_rows = opt_results.get('tx', [])
             temp_rows = opt_results.get('temp', [])
             volt_rows = opt_results.get('volt', [])
+            bias_rows = opt_results.get('bias', [])
             dist_rows = opt_results.get('dist', [])
 
             rx_map = {}
@@ -2909,6 +3007,13 @@ class SyrotechAdapter(GenericAdapter):
                 if p and o:
                     volt_map[(p, o)] = raw_v
 
+            bias_map = {}
+            if tree.get('bias'):
+                for oid_str, raw_v in bias_rows:
+                    p, o = self._parse_oid_index(oid_str, tree['bias'])
+                    if p and o:
+                        bias_map[(p, o)] = raw_v
+
             dist_map = {}
             for oid_str, raw_v in dist_rows:
                 p, o = self._parse_oid_index(oid_str, tree['dist'])
@@ -2927,6 +3032,7 @@ class SyrotechAdapter(GenericAdapter):
                         'olt_rx_power_dbm': None,
                         'temperature': None,
                         'voltage': None,
+                        'bias_current': None,
                         'distance_m': None
                     }
 
@@ -2956,6 +3062,11 @@ class SyrotechAdapter(GenericAdapter):
                 volt_val = _parse_volt(raw_volt)
                 if volt_val is not None and cur['voltage'] is None:
                     cur['voltage'] = volt_val
+
+                raw_bias = bias_map.get(coord)
+                bias_val = _parse_bias(raw_bias)
+                if bias_val is not None and cur.get('bias_current') is None:
+                    cur['bias_current'] = bias_val
 
                 raw_dist = dist_map.get(coord)
                 dist_val = _parse_dist(raw_dist)
@@ -3008,6 +3119,7 @@ class SyrotechAdapter(GenericAdapter):
                 'tx': self._epon_oid('epon_opt_info_tx'),
                 'temp': self._epon_oid('epon_opt_info_temp'),
                 'volt': self._epon_oid('epon_opt_info_volt'),
+                'bias': self._epon_oid('epon_opt_info_bias'),
                 'dist': self._epon_oid('epon_distance')
             },
             # Tree 2: SyROtech / V-SOL onuOpmDiagTable (1.3.6.1.4.1.37950.1.1.5.11.2.1.13.1 or .12...)
@@ -3016,6 +3128,7 @@ class SyrotechAdapter(GenericAdapter):
                 'tx': self._epon_oid('epon_opt_tx'),
                 'temp': self._epon_oid('epon_opt_temp'),
                 'volt': self._epon_oid('epon_opt_volt'),
+                'bias': self._epon_oid('epon_opt_bias'),
                 'dist': self._epon_oid('epon_distance')
             },
             # Tree 3: China Telecom CTC EPON optical table (1.3.6.1.4.1.17409.2.3.4.3.1)
@@ -3050,6 +3163,7 @@ class SyrotechAdapter(GenericAdapter):
             if tree.get('tx'): opt_queries.append(('tx', tree['tx']))
             if tree.get('temp'): opt_queries.append(('temp', tree['temp']))
             if tree.get('volt'): opt_queries.append(('volt', tree['volt']))
+            if tree.get('bias'): opt_queries.append(('bias', tree['bias']))
             if tree.get('dist'): opt_queries.append(('dist', tree['dist']))
 
             opt_walks = {}
@@ -3069,6 +3183,7 @@ class SyrotechAdapter(GenericAdapter):
             tx_rows = opt_walks.get('tx', [])
             temp_rows = opt_walks.get('temp', [])
             volt_rows = opt_walks.get('volt', [])
+            bias_rows = opt_walks.get('bias', [])
             dist_rows = opt_walks.get('dist', [])
             dist_base = tree.get('dist')
 
@@ -3108,6 +3223,13 @@ class SyrotechAdapter(GenericAdapter):
                 if p and o:
                     volt_map[(p, o)] = val
 
+            bias_map = {}
+            if tree.get('bias'):
+                for oid_str, val in bias_rows:
+                    p, o = self._parse_oid_index(oid_str, tree['bias'])
+                    if p and o:
+                        bias_map[(p, o)] = val
+
             dist_map = {}
             if dist_base:
                 for oid_str, val in dist_rows:
@@ -3142,6 +3264,8 @@ class SyrotechAdapter(GenericAdapter):
 
                 raw_dist = dist_map.get((p_num, onu_idx))
                 dist_val = _parse_dist(raw_dist) if raw_dist is not None else None
+                raw_bias = bias_map.get((p_num, onu_idx))
+                bias_val = _parse_bias(raw_bias) if raw_bias is not None else None
 
                 metrics.append({
                     'pon_port_num': norm_p,
@@ -3152,6 +3276,7 @@ class SyrotechAdapter(GenericAdapter):
                     'olt_rx_power_dbm': None,
                     'temperature': temp_val,
                     'voltage': volt_val,
+                    'bias_current': bias_val,
                     'distance_m': dist_val
                 })
 
@@ -3366,21 +3491,163 @@ class SyrotechAdapter(GenericAdapter):
         return sfps
 
     def get_pon_performance(self) -> List[Dict[str, Any]]:
-        """Retrieve PON port throughput, packet counters, and performance statistics across GPON and EPON."""
-        perf = []
+        """Retrieve per-PON speed, max burst, utilization %, byte/packet mix, CRC errors, drops & collisions."""
+        perf: List[Dict[str, Any]] = []
         if not self.is_snmp_responsive():
             return perf
 
         is_epon = self._is_epon_chassis()
-        # Defect 65: Probe 64-bit HC counter (ifHCInOctets: 1.3.6.1.2.1.31.1.1.1.6) for 10G interfaces, fallback to 32-bit
+        nominal_dn_mbps = 1250.0 if is_epon else 2488.0
+        nominal_up_mbps = 1250.0 if is_epon else 1244.0
+
+        def _num(raw_val: Any) -> Optional[float]:
+            if raw_val is None:
+                return None
+            try:
+                dec = decode_telecom_string(raw_val).strip()
+                m = re.search(r'[-+]?\d+(?:\.\d+)?', dec)
+                return max(0.0, float(m.group(0))) if m else None
+            except Exception:
+                return None
+
+        def _norm_speed_mbps(raw_val: Any) -> Optional[float]:
+            v = _num(raw_val)
+            if v is None:
+                return None
+            txt = str(raw_val).lower()
+            if 'kbps' in txt or ('k' in txt and 'mbps' not in txt):
+                return round(v / 1000.0, 4)
+            if 'bps' in txt and 'mbps' not in txt and 'kbps' not in txt:
+                return round(v / 1_000_000.0, 4)
+            if v > 10_000_000:
+                return round(v / 1_000_000.0, 4)
+            if v > 10_000:
+                return round(v / 1000.0, 4)
+            return round(v, 4)
+
+        perf_keys = {
+            'up_octets': SYRO_OIDS['pon_perf_up_octets'],
+            'up_speed': SYRO_OIDS['pon_perf_up_speed'],
+            'up_max': SYRO_OIDS['pon_perf_up_max_band'],
+            'up_prop': SYRO_OIDS['pon_perf_up_proportion'],
+            'up_ucast': SYRO_OIDS['pon_perf_up_ucast'],
+            'up_bcast': SYRO_OIDS['pon_perf_up_bcast'],
+            'up_mcast': SYRO_OIDS['pon_perf_up_mcast'],
+            'up_crc': SYRO_OIDS['pon_perf_up_crc'],
+            'up_coll': SYRO_OIDS['pon_perf_up_collisions'],
+            'up_drops': SYRO_OIDS['pon_perf_up_drops'],
+            'down_octets': SYRO_OIDS['pon_perf_down_octets'],
+            'down_speed': SYRO_OIDS['pon_perf_down_speed'],
+            'down_max': SYRO_OIDS['pon_perf_down_max_band'],
+            'down_prop': SYRO_OIDS['pon_perf_down_proportion'],
+            'down_ucast': SYRO_OIDS['pon_perf_down_ucast'],
+            'down_bcast': SYRO_OIDS['pon_perf_down_bcast'],
+            'down_mcast': SYRO_OIDS['pon_perf_down_mcast'],
+            'down_crc': SYRO_OIDS['pon_perf_down_crc'],
+            'down_coll': SYRO_OIDS['pon_perf_down_collisions'],
+            'down_drops': SYRO_OIDS['pon_perf_down_drops'],
+            'down_bytes': SYRO_OIDS['pon_perf_down_bytes'],
+            'up_bytes': SYRO_OIDS['pon_perf_up_bytes'],
+        }
+
+        probe_ok = self._safe_probe(perf_keys['up_octets'], timeout=2.0, retries=1) or self._safe_probe(perf_keys['down_octets'], timeout=2.0, retries=1)
+        by_port: Dict[int, Dict[str, Any]] = {}
+        if probe_ok:
+            walk_results: Dict[str, List[Tuple[str, Any]]] = {}
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                fut_map = {
+                    pool.submit(self.snmp.bulk_walk, self.ip_address, self.community, oid, port=self.port, timeout=3.5, retries=1, max_rows=64): k
+                    for k, oid in perf_keys.items()
+                }
+                for f in as_completed(fut_map):
+                    k = fut_map[f]
+                    try:
+                        walk_results[k] = f.result() or []
+                    except Exception:
+                        walk_results[k] = []
+
+            for k, rows in walk_results.items():
+                base_oid = perf_keys[k]
+                for oid_str, val in rows:
+                    if not oid_str.startswith(base_oid + '.'):
+                        continue
+                    tail = oid_str[len(base_oid) + 1:].split('.')[-1]
+                    if not tail.isdigit():
+                        continue
+                    p_id = int(tail)
+                    if p_id <= 0 or p_id > 64:
+                        continue
+                    by_port.setdefault(p_id, {})[k] = val
+
+        if by_port:
+            for p_id in sorted(by_port):
+                r = by_port[p_id]
+                up_bytes = int(_num(r.get('up_bytes')) or _num(r.get('up_octets')) or 0)
+                down_bytes = int(_num(r.get('down_bytes')) or _num(r.get('down_octets')) or 0)
+                up_speed = _norm_speed_mbps(r.get('up_speed')) or 0.0
+                down_speed = _norm_speed_mbps(r.get('down_speed')) or 0.0
+                up_max = _norm_speed_mbps(r.get('up_max')) or up_speed
+                down_max = _norm_speed_mbps(r.get('down_max')) or down_speed
+
+                raw_dn_prop = _num(r.get('down_prop'))
+                raw_up_prop = _num(r.get('up_prop'))
+                dn_util = min(100.0, round(raw_dn_prop, 2)) if raw_dn_prop is not None and raw_dn_prop <= 100.0 else min(100.0, round((down_speed / nominal_dn_mbps) * 100.0, 2))
+                up_util = min(100.0, round(raw_up_prop, 2)) if raw_up_prop is not None and raw_up_prop <= 100.0 else min(100.0, round((up_speed / nominal_up_mbps) * 100.0, 2))
+
+                dn_uc = int(_num(r.get('down_ucast')) or 0)
+                dn_bc = int(_num(r.get('down_bcast')) or 0)
+                dn_mc = int(_num(r.get('down_mcast')) or 0)
+                up_uc = int(_num(r.get('up_ucast')) or 0)
+                up_bc = int(_num(r.get('up_bcast')) or 0)
+                up_mc = int(_num(r.get('up_mcast')) or 0)
+
+                dn_crc = int(_num(r.get('down_crc')) or 0)
+                up_crc = int(_num(r.get('up_crc')) or 0)
+                dn_drop = int(_num(r.get('down_drops')) or 0)
+                up_drop = int(_num(r.get('up_drops')) or 0)
+                dn_coll = int(_num(r.get('down_coll')) or 0)
+                up_coll = int(_num(r.get('up_coll')) or 0)
+
+                perf.append({
+                    'pon_index': p_id,
+                    'name': f"EPON0/{p_id}" if is_epon else f"GPON0/{p_id}",
+                    'link_speed': '1.25G/1.25G' if is_epon else '2.5G/1.25G',
+                    'speed_mbps': down_speed or nominal_dn_mbps,
+                    'down_speed_mbps': down_speed,
+                    'up_speed_mbps': up_speed,
+                    'down_max_mbps': down_max,
+                    'up_max_mbps': up_max,
+                    'down_util_pct': dn_util,
+                    'up_util_pct': up_util,
+                    'in_octets': up_bytes,
+                    'out_octets': down_bytes,
+                    'tx_octets': down_bytes,
+                    'rx_octets': up_bytes,
+                    'down_bytes': down_bytes,
+                    'up_bytes': up_bytes,
+                    'tx_packets': dn_uc + dn_bc + dn_mc,
+                    'rx_packets': up_uc + up_bc + up_mc,
+                    'unicast_pkts': dn_uc + up_uc,
+                    'broadcast_pkts': dn_bc + up_bc,
+                    'multicast_pkts': dn_mc + up_mc,
+                    'tx_drops': dn_drop,
+                    'rx_drops': up_drop,
+                    'drops': dn_drop + up_drop,
+                    'crc_errors': dn_crc + up_crc,
+                    'collisions': dn_coll + up_coll,
+                    'error_count': dn_crc + up_crc + dn_drop + up_drop,
+                })
+            return perf
+
+        # Fallback: standard IF-MIB counters when enterprise PON perf table is unavailable
         up_octets = self.snmp.bulk_walk(self.ip_address, self.community, '1.3.6.1.2.1.31.1.1.1.6', port=self.port, max_rows=64)
         base_oct = '1.3.6.1.2.1.31.1.1.1.6'
         if not up_octets:
             up_octets = self.snmp.bulk_walk(self.ip_address, self.community, SYRO_OIDS['epon_port_up_octets'], port=self.port, max_rows=64)
             base_oct = SYRO_OIDS['epon_port_up_octets']
 
+        dn_octets_map = dict(self.snmp.bulk_walk(self.ip_address, self.community, '1.3.6.1.2.1.31.1.1.1.10', port=self.port, max_rows=64))
         up_speeds = dict(self.snmp.bulk_walk(self.ip_address, self.community, SYRO_OIDS['epon_port_up_speed'], port=self.port, max_rows=64))
-        # Defect 66: InErrors & CRC error counters (1.3.6.1.2.1.2.2.1.14: ifInErrors)
         in_errors = dict(self.snmp.bulk_walk(self.ip_address, self.community, '1.3.6.1.2.1.2.2.1.14', port=self.port, max_rows=64))
         base_err = '1.3.6.1.2.1.2.2.1.14'
 
@@ -3388,13 +3655,32 @@ class SyrotechAdapter(GenericAdapter):
             tail = oid_str.split(base_oct + '.')[-1]
             p_id = int(tail) if tail.isdigit() else len(perf) + 1
             sp = up_speeds.get(f"{SYRO_OIDS['epon_port_up_speed']}.{tail}", 0)
-            err_cnt = in_errors.get(f"{base_err}.{tail}", 0)
+            err_cnt = int(_num(in_errors.get(f"{base_err}.{tail}")) or 0)
+            up_b = int(_num(raw_oct) or 0)
+            dn_b = int(_num(dn_octets_map.get(f"1.3.6.1.2.1.31.1.1.1.10.{tail}")) or 0)
             perf.append({
                 'pon_index': p_id,
                 'name': f"EPON0/{p_id}" if is_epon else f"GPON0/{p_id}",
-                'in_octets': int(raw_oct) if str(raw_oct).isdigit() else 0,
-                'error_count': int(err_cnt) if str(err_cnt).isdigit() else 0,
-                'speed_mbps': float(sp) if str(sp).replace('.','').isdigit() else (1250.0 if is_epon else 2488.0)
+                'in_octets': up_b,
+                'out_octets': dn_b,
+                'tx_octets': dn_b,
+                'rx_octets': up_b,
+                'down_bytes': dn_b,
+                'up_bytes': up_b,
+                'error_count': err_cnt,
+                'crc_errors': err_cnt,
+                'drops': 0,
+                'collisions': 0,
+                'unicast_pkts': 0,
+                'broadcast_pkts': 0,
+                'multicast_pkts': 0,
+                'down_speed_mbps': 0.0,
+                'up_speed_mbps': _norm_speed_mbps(sp) or 0.0,
+                'down_max_mbps': 0.0,
+                'up_max_mbps': 0.0,
+                'down_util_pct': 0.0,
+                'up_util_pct': 0.0,
+                'speed_mbps': float(sp) if str(sp).replace('.', '').isdigit() else nominal_dn_mbps
             })
         return perf
 
@@ -4421,7 +4707,7 @@ class SyrotechAdapter(GenericAdapter):
                         _, _, vv, _ = self.snmp.get(self.ip_address, self.community, f"{base_opt}.4.{p}.{o}", port=self.port, timeout=0.6)
                         volt_val = _parse_volt(vv)
                         _, _, vb, _ = self.snmp.get(self.ip_address, self.community, f"{base_opt}.5.{p}.{o}", port=self.port, timeout=0.6)
-                        bias_val = _parse_optical_dbm(vb)
+                        bias_val = _parse_bias(vb)
                         break
                 except Exception:
                     pass
@@ -4454,7 +4740,7 @@ class SyrotechAdapter(GenericAdapter):
                         _, _, vv, _ = self.snmp.get(self.ip_address, self.community, f"{base_opt}.4.{p}.{o}", port=self.port, timeout=0.6)
                         volt_val = _parse_volt(vv)
                         _, _, vb, _ = self.snmp.get(self.ip_address, self.community, f"{base_opt}.5.{p}.{o}", port=self.port, timeout=0.6)
-                        bias_val = _parse_optical_dbm(vb)
+                        bias_val = _parse_bias(vb)
                         break
                 except Exception:
                     pass

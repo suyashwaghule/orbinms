@@ -19,7 +19,7 @@ from ... import db
 from ...models_network import (
     NetworkDevice, OLTPonPort, OLTOnu, OLTHealthMetric,
     ONUOpticalMetric, ONUEvent, ONUDowntimeLog, OLTInterface, OLTPonMacEntry, OLTMacOfflineLog,
-    DeviceInterfaceState, DeviceMetricHistory
+    DeviceInterfaceState, DeviceMetricHistory, ONUTrafficMetric, OLTPonPerfMetric
 )
 from .state_engine import StateEngine
 from .vendors.base import BaseAdapter
@@ -38,56 +38,146 @@ class Storage:
     """Atomic database persistence manager for network monitoring telemetry."""
 
     _onu_traffic_cache: Dict[Tuple[int, str], Dict[str, Any]] = {}
+    _pon_perf_cache: Dict[Tuple[int, int], Dict[str, Any]] = {}
 
     @classmethod
-    def _apply_onu_traffic(cls, device_id: int, onu: OLTOnu, o_data: Dict[str, Any], raw_status: str, now_mono: float) -> None:
-        """Persist per-ONU byte counters and compute live Mbps rates from OLT bps or counter deltas."""
-        curr_rx = o_data.get('rx_bytes')
-        curr_tx = o_data.get('tx_bytes')
+    def _apply_onu_traffic(cls, device_id: int, onu: OLTOnu, o_data: Dict[str, Any], raw_status: str, now_mono: float) -> Optional[Dict[str, Any]]:
+        """Persist per-ONU byte/packet counters, live/peak Mbps, PPS rates, and return snapshot payload."""
+        def _opt_int(v: Any) -> Optional[int]:
+            if v is None:
+                return None
+            try:
+                return max(0, int(v))
+            except (TypeError, ValueError):
+                return None
+
+        def _opt_float(v: Any) -> Optional[float]:
+            if v is None:
+                return None
+            try:
+                return max(0.0, float(v))
+            except (TypeError, ValueError):
+                return None
+
+        curr_rx = _opt_int(o_data.get('rx_bytes'))
+        curr_tx = _opt_int(o_data.get('tx_bytes'))
+        curr_rx_pkts = _opt_int(o_data.get('rx_packets'))
+        curr_tx_pkts = _opt_int(o_data.get('tx_packets'))
+
         if curr_rx is not None:
-            try:
-                curr_rx = max(0, int(curr_rx))
-                onu.rx_bytes = curr_rx
-            except (TypeError, ValueError):
-                curr_rx = None
+            onu.rx_bytes = curr_rx
         if curr_tx is not None:
-            try:
-                curr_tx = max(0, int(curr_tx))
-                onu.tx_bytes = curr_tx
-            except (TypeError, ValueError):
-                curr_tx = None
+            onu.tx_bytes = curr_tx
+        if curr_rx_pkts is not None:
+            onu.rx_packets = curr_rx_pkts
+        if curr_tx_pkts is not None:
+            onu.tx_packets = curr_tx_pkts
 
         sn_key = (onu.serial_number or '').upper() or f"{o_data.get('pon_port_num')}:{o_data.get('onu_index')}"
         cache_key = (device_id, sn_key)
         prev = cls._onu_traffic_cache.get(cache_key)
 
+        rx_delta_bytes = 0
+        tx_delta_bytes = 0
+        if prev is not None:
+            if curr_rx is not None and prev.get('rx_bytes') is not None and curr_rx >= prev['rx_bytes']:
+                rx_delta_bytes = curr_rx - prev['rx_bytes']
+            if curr_tx is not None and prev.get('tx_bytes') is not None and curr_tx >= prev['tx_bytes']:
+                tx_delta_bytes = curr_tx - prev['tx_bytes']
+
         if (raw_status or '').upper() != 'ONLINE':
             onu.rx_rate_mbps = 0.0
             onu.tx_rate_mbps = 0.0
-            if curr_rx is not None or curr_tx is not None:
-                cls._onu_traffic_cache[cache_key] = {'ts': now_mono, 'rx_bytes': curr_rx, 'tx_bytes': curr_tx}
-            return
+            onu.rx_peak_mbps = 0.0
+            onu.tx_peak_mbps = 0.0
+            onu.rx_pps = 0
+            onu.tx_pps = 0
+            onu.rx_peak_pps = 0
+            onu.tx_peak_pps = 0
+            if any(x is not None for x in (curr_rx, curr_tx, curr_rx_pkts, curr_tx_pkts)):
+                cls._onu_traffic_cache[cache_key] = {
+                    'ts': now_mono,
+                    'rx_bytes': curr_rx,
+                    'tx_bytes': curr_tx,
+                    'rx_packets': curr_rx_pkts,
+                    'tx_packets': curr_tx_pkts,
+                }
+            return None
 
-        rx_rate = o_data.get('rx_rate_mbps')
-        tx_rate = o_data.get('tx_rate_mbps')
+        rx_rate = _opt_float(o_data.get('rx_rate_mbps'))
+        tx_rate = _opt_float(o_data.get('tx_rate_mbps'))
+        rx_peak = _opt_float(o_data.get('rx_peak_mbps'))
+        tx_peak = _opt_float(o_data.get('tx_peak_mbps'))
+        rx_pps = _opt_int(o_data.get('rx_pps'))
+        tx_pps = _opt_int(o_data.get('tx_pps'))
+        rx_peak_pps = _opt_int(o_data.get('rx_peak_pps'))
+        tx_peak_pps = _opt_int(o_data.get('tx_peak_pps'))
 
         if prev is not None:
             dt = now_mono - prev['ts']
             if 1.0 <= dt <= 3600.0:
-                if (rx_rate is None or rx_rate <= 0.0) and curr_rx is not None and prev.get('rx_bytes') is not None:
-                    if curr_rx >= prev['rx_bytes']:
-                        rx_rate = round(((curr_rx - prev['rx_bytes']) * 8.0) / (dt * 1_000_000.0), 3)
-                if (tx_rate is None or tx_rate <= 0.0) and curr_tx is not None and prev.get('tx_bytes') is not None:
-                    if curr_tx >= prev['tx_bytes']:
-                        tx_rate = round(((curr_tx - prev['tx_bytes']) * 8.0) / (dt * 1_000_000.0), 3)
+                if (rx_rate is None or rx_rate <= 0.0) and rx_delta_bytes > 0:
+                    rx_rate = round((rx_delta_bytes * 8.0) / (dt * 1_000_000.0), 3)
+                if (tx_rate is None or tx_rate <= 0.0) and tx_delta_bytes > 0:
+                    tx_rate = round((tx_delta_bytes * 8.0) / (dt * 1_000_000.0), 3)
+                if (rx_pps is None or rx_pps <= 0) and curr_rx_pkts is not None and prev.get('rx_packets') is not None and curr_rx_pkts >= prev['rx_packets']:
+                    rx_pps = int(round((curr_rx_pkts - prev['rx_packets']) / dt))
+                if (tx_pps is None or tx_pps <= 0) and curr_tx_pkts is not None and prev.get('tx_packets') is not None and curr_tx_pkts >= prev['tx_packets']:
+                    tx_pps = int(round((curr_tx_pkts - prev['tx_packets']) / dt))
+
+        eff_rx_rate = max(0.0, round(rx_rate, 3)) if rx_rate is not None else float(onu.rx_rate_mbps or 0.0)
+        eff_tx_rate = max(0.0, round(tx_rate, 3)) if tx_rate is not None else float(onu.tx_rate_mbps or 0.0)
+        eff_rx_pps = int(rx_pps) if rx_pps is not None else int(getattr(onu, 'rx_pps', 0) or 0)
+        eff_tx_pps = int(tx_pps) if tx_pps is not None else int(getattr(onu, 'tx_pps', 0) or 0)
+
+        prev_peak_rx = float(prev.get('rx_peak_mbps', 0.0)) if prev else 0.0
+        prev_peak_tx = float(prev.get('tx_peak_mbps', 0.0)) if prev else 0.0
+        eff_rx_peak = round(rx_peak, 3) if rx_peak is not None else round(max(eff_rx_rate, prev_peak_rx), 3)
+        eff_tx_peak = round(tx_peak, 3) if tx_peak is not None else round(max(eff_tx_rate, prev_peak_tx), 3)
+
+        prev_peak_rx_pps = int(prev.get('rx_peak_pps', 0)) if prev else 0
+        prev_peak_tx_pps = int(prev.get('tx_peak_pps', 0)) if prev else 0
+        eff_rx_peak_pps = int(rx_peak_pps) if rx_peak_pps is not None else max(eff_rx_pps, prev_peak_rx_pps)
+        eff_tx_peak_pps = int(tx_peak_pps) if tx_peak_pps is not None else max(eff_tx_pps, prev_peak_tx_pps)
 
         if rx_rate is not None:
-            onu.rx_rate_mbps = max(0.0, round(float(rx_rate), 3))
+            onu.rx_rate_mbps = eff_rx_rate
         if tx_rate is not None:
-            onu.tx_rate_mbps = max(0.0, round(float(tx_rate), 3))
+            onu.tx_rate_mbps = eff_tx_rate
+        onu.rx_peak_mbps = eff_rx_peak
+        onu.tx_peak_mbps = eff_tx_peak
+        onu.rx_pps = eff_rx_pps
+        onu.tx_pps = eff_tx_pps
+        onu.rx_peak_pps = eff_rx_peak_pps
+        onu.tx_peak_pps = eff_tx_peak_pps
 
-        if curr_rx is not None or curr_tx is not None:
-            cls._onu_traffic_cache[cache_key] = {'ts': now_mono, 'rx_bytes': curr_rx, 'tx_bytes': curr_tx}
+        if any(x is not None for x in (curr_rx, curr_tx, curr_rx_pkts, curr_tx_pkts, rx_rate, tx_rate, rx_pps, tx_pps)):
+            cls._onu_traffic_cache[cache_key] = {
+                'ts': now_mono,
+                'rx_bytes': curr_rx,
+                'tx_bytes': curr_tx,
+                'rx_packets': curr_rx_pkts,
+                'tx_packets': curr_tx_pkts,
+                'rx_peak_mbps': eff_rx_peak,
+                'tx_peak_mbps': eff_tx_peak,
+                'rx_peak_pps': eff_rx_peak_pps,
+                'tx_peak_pps': eff_tx_peak_pps,
+            }
+            return {
+                'rx_rate_mbps': eff_rx_rate,
+                'tx_rate_mbps': eff_tx_rate,
+                'rx_peak_mbps': eff_rx_peak,
+                'tx_peak_mbps': eff_tx_peak,
+                'rx_pps': eff_rx_pps,
+                'tx_pps': eff_tx_pps,
+                'rx_peak_pps': eff_rx_peak_pps,
+                'tx_peak_pps': eff_tx_peak_pps,
+                'rx_bytes': int(curr_rx if curr_rx is not None else (onu.rx_bytes or 0)),
+                'tx_bytes': int(curr_tx if curr_tx is not None else (onu.tx_bytes or 0)),
+                'rx_delta_bytes': int(rx_delta_bytes),
+                'tx_delta_bytes': int(tx_delta_bytes),
+            }
+        return None
 
     @classmethod
     def save_availability(cls, app, device_id: int, reachability: Dict[str, Any]) -> Tuple[str, bool]:
@@ -590,6 +680,7 @@ class Storage:
                                 OLTMacOfflineLog.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                 OLTPonMacEntry.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                 ONUOpticalMetric.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
+                                ONUTrafficMetric.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                 ONUEvent.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                 ONUDowntimeLog.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                             except Exception as reparent_err:
@@ -642,6 +733,7 @@ class Storage:
                                     OLTMacOfflineLog.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                     OLTPonMacEntry.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                     ONUOpticalMetric.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
+                                    ONUTrafficMetric.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                     ONUEvent.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                     ONUDowntimeLog.query.filter_by(onu_id=dup_id).update({'onu_id': primary.id}, synchronize_session='fetch')
                                 except Exception as reparent_mac_err:
@@ -672,6 +764,7 @@ class Storage:
                             OLTMacOfflineLog.query.filter_by(onu_id=o.id).delete(synchronize_session='fetch')
                             OLTPonMacEntry.query.filter_by(onu_id=o.id).delete(synchronize_session='fetch')
                             ONUOpticalMetric.query.filter_by(onu_id=o.id).delete(synchronize_session='fetch')
+                            ONUTrafficMetric.query.filter_by(onu_id=o.id).delete(synchronize_session='fetch')
                             ONUEvent.query.filter_by(onu_id=o.id).delete(synchronize_session='fetch')
                             ONUDowntimeLog.query.filter_by(onu_id=o.id).delete(synchronize_session='fetch')
                         except Exception as stub_err:
@@ -727,6 +820,7 @@ class Storage:
                 seen_batch_macs = set()
                 seen_batch_slots = set()
                 pon_counts = {}
+                onu_traffic_pending = []
 
                 for o_data in onu_list:
                     sn = o_data.get('serial_number')
@@ -1093,7 +1187,9 @@ class Storage:
                         if not is_new:
                             StateEngine.evaluate_onu_state(onu, raw_status, db.session)
 
-                    cls._apply_onu_traffic(device_id, onu, o_data, raw_status, time.monotonic())
+                    tr_snap = cls._apply_onu_traffic(device_id, onu, o_data, raw_status, time.monotonic())
+                    if tr_snap is not None:
+                        onu_traffic_pending.append((onu, tr_snap))
 
                     if onu.status == 'ONLINE':
                         online_count += 1
@@ -1189,6 +1285,32 @@ class Storage:
                 # Real-time detection of multiple ONUs facing power issues (Mass Power Outage)
                 StateEngine.check_mass_power_outage(device_id, db.session)
 
+                if onu_traffic_pending:
+                    db.session.flush()
+                    traffic_rows = [
+                        ONUTrafficMetric(
+                            onu_id=onu_obj.id,
+                            olt_id=device_id,
+                            rx_rate_mbps=snap['rx_rate_mbps'],
+                            tx_rate_mbps=snap['tx_rate_mbps'],
+                            rx_peak_mbps=snap['rx_peak_mbps'],
+                            tx_peak_mbps=snap['tx_peak_mbps'],
+                            rx_pps=snap['rx_pps'],
+                            tx_pps=snap['tx_pps'],
+                            rx_peak_pps=snap['rx_peak_pps'],
+                            tx_peak_pps=snap['tx_peak_pps'],
+                            rx_bytes=snap['rx_bytes'],
+                            tx_bytes=snap['tx_bytes'],
+                            rx_delta_bytes=snap['rx_delta_bytes'],
+                            tx_delta_bytes=snap['tx_delta_bytes'],
+                            created_at=now
+                        )
+                        for onu_obj, snap in onu_traffic_pending
+                        if getattr(onu_obj, 'id', None)
+                    ]
+                    if traffic_rows:
+                        db.session.bulk_save_objects(traffic_rows)
+
                 db.session.commit()
             except Exception as e:
                 db.session.rollback()
@@ -1258,6 +1380,7 @@ class Storage:
                     olt_rx = opt.get('olt_rx_power_dbm')
                     temp = opt.get('temperature')
                     volt = opt.get('voltage')
+                    bias = opt.get('bias_current')
                     dist = opt.get('distance_m')
 
                     eff_pon = (
@@ -1270,6 +1393,7 @@ class Storage:
 
                     prev_rx = onu.rx_power_dbm
                     prev_tx = onu.tx_power_dbm
+                    prev_bias = getattr(onu, 'bias_current', None)
                     prev_status = onu.status or 'ONLINE'
 
                     # Update current state on ONU
@@ -1315,6 +1439,8 @@ class Storage:
                         onu.temperature = temp
                     if volt is not None:
                         onu.voltage = volt
+                    if bias is not None:
+                        onu.bias_current = bias
                     if dist is not None:
                         onu.distance_m = dist
 
@@ -1324,7 +1450,8 @@ class Storage:
                     if eff_rx is not None or olt_rx is not None:
                         rx_delta = abs((prev_rx if prev_rx is not None else 999.0) - (eff_rx if eff_rx is not None else 999.0))
                         tx_delta = abs((prev_tx if prev_tx is not None else 999.0) - (tx if tx is not None else 999.0))
-                        is_stale_metric = (rx_delta < 0.1) and (tx_delta < 0.1) and (prev_status == (onu.status or 'ONLINE'))
+                        bias_delta = abs((prev_bias if prev_bias is not None else 999.0) - (bias if bias is not None else 999.0))
+                        is_stale_metric = (rx_delta < 0.1) and (tx_delta < 0.1) and (bias_delta < 0.5) and (prev_status == (onu.status or 'ONLINE'))
                         last_saved = getattr(onu, '_last_optical_saved_at', None)
                         if not is_stale_metric or not last_saved or (now - last_saved).total_seconds() >= 900:
                             sample_time = opt.get('sample_timestamp') or now
@@ -1338,6 +1465,7 @@ class Storage:
                                 olt_rx_power_dbm=olt_rx,
                                 temperature=temp,
                                 voltage=volt,
+                                bias_current=bias,
                                 status=onu.status or 'ONLINE',
                                 rx_power_delta_db=onu.rx_power_delta_db,
                                 source=source_val,
@@ -1420,6 +1548,130 @@ class Storage:
             except Exception as e:
                 db.session.rollback()
                 logger.error(f"Error saving traffic for device #{device_id}: {e}", exc_info=True)
+            finally:
+                db.session.remove()
+
+    @classmethod
+    def save_pon_performance(cls, app, device_id: int, perf_list: List[Dict[str, Any]]) -> int:
+        """Persist per-PON speed, utilization, byte/packet mix deltas, and CRC/drop/collision metrics."""
+        if not perf_list:
+            return 0
+
+        with app.app_context():
+            try:
+                now = datetime.utcnow()
+                now_mono = time.monotonic()
+                all_pons = OLTPonPort.query.filter_by(olt_id=device_id).all()
+                pon_by_num = {p.port_id: p for p in all_pons if p.port_id}
+                pon_by_name = {p.name.upper(): p for p in all_pons if p.name}
+
+                device = db.session.get(NetworkDevice, device_id)
+                dtype = (getattr(device, 'device_type', '') or '').lower()
+                is_epon = 'epon' in dtype or ('epon' in (getattr(device, 'name', '') or '').lower())
+                nom_dn = 1250.0 if is_epon else 2488.0
+                nom_up = 1250.0 if is_epon else 1244.0
+
+                rows: List[OLTPonPerfMetric] = []
+                for p in perf_list:
+                    try:
+                        p_idx = int(p.get('pon_index') or 0)
+                    except (TypeError, ValueError):
+                        p_idx = 0
+                    if p_idx <= 0:
+                        continue
+
+                    pon_obj = pon_by_num.get(p_idx) or pon_by_name.get(str(p.get('name') or '').upper())
+                    port_name = (pon_obj.name if pon_obj else None) or str(p.get('name') or f"{'EPON0' if is_epon else 'GPON0'}/{p_idx}")
+
+                    dn_bytes = int(p.get('down_bytes') if p.get('down_bytes') is not None else (p.get('tx_octets') or p.get('out_octets') or 0))
+                    up_bytes = int(p.get('up_bytes') if p.get('up_bytes') is not None else (p.get('rx_octets') or p.get('in_octets') or 0))
+                    uc_pkts = int(p.get('unicast_pkts') or 0)
+                    bc_pkts = int(p.get('broadcast_pkts') or 0)
+                    mc_pkts = int(p.get('multicast_pkts') or 0)
+                    crc_cnt = int(p.get('crc_errors') if p.get('crc_errors') is not None else (p.get('error_count') or 0))
+                    drop_cnt = int(p.get('drops') if p.get('drops') is not None else (int(p.get('tx_drops') or 0) + int(p.get('rx_drops') or 0)))
+                    coll_cnt = int(p.get('collisions') or 0)
+
+                    cache_k = (device_id, p_idx)
+                    prev = cls._pon_perf_cache.get(cache_k)
+
+                    def _delta(curr_v: int, key: str) -> int:
+                        if prev is None or prev.get(key) is None:
+                            return 0
+                        return curr_v - prev[key] if curr_v >= prev[key] else 0
+
+                    dn_delta = _delta(dn_bytes, 'down_bytes')
+                    up_delta = _delta(up_bytes, 'up_bytes')
+                    uc_delta = _delta(uc_pkts, 'uc_pkts')
+                    bc_delta = _delta(bc_pkts, 'bc_pkts')
+                    mc_delta = _delta(mc_pkts, 'mc_pkts')
+                    crc_delta = _delta(crc_cnt, 'crc_cnt')
+                    drop_delta = _delta(drop_cnt, 'drop_cnt')
+                    coll_delta = _delta(coll_cnt, 'coll_cnt')
+
+                    dn_speed = float(p.get('down_speed_mbps') or 0.0)
+                    up_speed = float(p.get('up_speed_mbps') or 0.0)
+                    if prev is not None:
+                        dt = now_mono - prev['ts']
+                        if 1.0 <= dt <= 3600.0:
+                            if dn_speed <= 0.0 and dn_delta > 0:
+                                dn_speed = round((dn_delta * 8.0) / (dt * 1_000_000.0), 3)
+                            if up_speed <= 0.0 and up_delta > 0:
+                                up_speed = round((up_delta * 8.0) / (dt * 1_000_000.0), 3)
+
+                    dn_max = max(float(p.get('down_max_mbps') or 0.0), dn_speed)
+                    up_max = max(float(p.get('up_max_mbps') or 0.0), up_speed)
+                    dn_util = float(p.get('down_util_pct') or 0.0)
+                    up_util = float(p.get('up_util_pct') or 0.0)
+                    if dn_util <= 0.0 and dn_speed > 0.0:
+                        dn_util = min(100.0, round((dn_speed / nom_dn) * 100.0, 2))
+                    if up_util <= 0.0 and up_speed > 0.0:
+                        up_util = min(100.0, round((up_speed / nom_up) * 100.0, 2))
+
+                    cls._pon_perf_cache[cache_k] = {
+                        'ts': now_mono,
+                        'down_bytes': dn_bytes,
+                        'up_bytes': up_bytes,
+                        'uc_pkts': uc_pkts,
+                        'bc_pkts': bc_pkts,
+                        'mc_pkts': mc_pkts,
+                        'crc_cnt': crc_cnt,
+                        'drop_cnt': drop_cnt,
+                        'coll_cnt': coll_cnt,
+                    }
+
+                    rows.append(OLTPonPerfMetric(
+                        olt_id=device_id,
+                        pon_port_id=pon_obj.id if pon_obj else None,
+                        pon_index=p_idx,
+                        port_name=port_name[:50],
+                        down_speed_mbps=round(dn_speed, 3),
+                        up_speed_mbps=round(up_speed, 3),
+                        down_max_mbps=round(dn_max, 3),
+                        up_max_mbps=round(up_max, 3),
+                        down_util_pct=round(dn_util, 2),
+                        up_util_pct=round(up_util, 2),
+                        down_bytes=dn_bytes,
+                        up_bytes=up_bytes,
+                        down_delta_bytes=dn_delta,
+                        up_delta_bytes=up_delta,
+                        unicast_pkts_delta=uc_delta,
+                        broadcast_pkts_delta=bc_delta,
+                        multicast_pkts_delta=mc_delta,
+                        crc_errors_delta=crc_delta,
+                        drops_delta=drop_delta,
+                        collisions_delta=coll_delta,
+                        created_at=now
+                    ))
+
+                if rows:
+                    db.session.bulk_save_objects(rows)
+                    db.session.commit()
+                return len(rows)
+            except Exception as e:
+                db.session.rollback()
+                logger.error(f"Error saving PON performance metrics for device #{device_id}: {e}", exc_info=True)
+                return 0
             finally:
                 db.session.remove()
 
