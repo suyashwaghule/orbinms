@@ -8741,6 +8741,16 @@
             while (val >= 1024 && idx < units.length - 1) {
                 val /= 1024;
                 idx++;
+            }
+            }
+            return `${val >= 100 ? val.toFixed(0) : val.toFixed(1)} ${units[idx]}`;
+        }
+
+        const ONU_TABLE_COLUMNS = [
+            { key: 'onu', label: 'ONU', locked: true },
+            { key: 'status', label: 'Status', locked: true },
+            { key: 'subscriber', label: 'Subscriber', locked: false },
+            { key: 'model', label: 'Model', locked: false },
             { key: 'pon', label: 'PON', locked: false },
             { key: 'serial', label: 'Serial', locked: false },
             { key: 'mac', label: 'MAC Address', locked: false },

@@ -6,6 +6,7 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-13
 ### Fixed & Added
+- Restored accidentally deleted closing lines of `formatOnuBytes()` and initial entries of `ONU_TABLE_COLUMNS` in `portals/network/olt-details.html` (fixing `Uncaught SyntaxError: Unexpected token ':'` at line 8744).
 - Removed stale non-existent `<link href="/assets/css/orbinms-clean.css">` and `<script src="/assets/js/components/ui-shell.js">` references from `portals/network/gis-map.html`, `ip-management.html`, `notifications.html`, and `olt-details.html`.
 - Added `--no-control-socket` to [deploy/orbinms.service](deploy/orbinms.service) to prevent Gunicorn 27 `PermissionError` on `/var/www/.gunicorn`.
 - Aligned [deploy/orbinms.service](deploy/orbinms.service) (`127.0.0.1:5004`, `AUTO_RUN_MIGRATIONS=false`), [deploy/orbinms-monitor.service](deploy/orbinms-monitor.service) (`CAP_NET_BIND_SERVICE` / `CAP_NET_RAW`), and [deploy/nginx_orbinms.conf](deploy/nginx_orbinms.conf) (`orbi.shyamsundarwaghule.online`, port `5004`) with live production.
