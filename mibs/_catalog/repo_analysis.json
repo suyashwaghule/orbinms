@@ -1,12 +1,12 @@
 {
-  "total_canonical_mibs": 11632,
+  "total_canonical_mibs": 11635,
   "standard_mibs": 638,
-  "vendor_mibs": 10994,
-  "total_vendors": 520,
-  "total_extracted_oids": 1661148,
+  "vendor_mibs": 10997,
+  "total_vendors": 521,
+  "total_extracted_oids": 1674558,
   "standard_oids": 42577,
-  "vendor_oids": 1618571,
-  "total_trap_oids": 81895,
+  "vendor_oids": 1631981,
+  "total_trap_oids": 81897,
   "monitoring_essential_oids": 488,
   "source_repo_mib_scans": {
     "cisco-mibs": 3504,

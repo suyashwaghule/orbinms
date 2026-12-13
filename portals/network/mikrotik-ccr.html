@@ -377,7 +377,7 @@
             </div>
 
             <!-- Real-Time CCR Down Alert Banner -->
-            <div id="ccrDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-center justify-content-between shadow-sm" style="display: none;">
+            <div id="ccrDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
                     <div>
@@ -725,9 +725,11 @@
             if (alertBanner && alertText) {
                 if (offline > 0) {
                     alertText.textContent = `${offline} ${offline === 1 ? 'MikroTik CCR router is' : 'MikroTik CCR routers are'} currently DOWN / OFFLINE`;
-                    alertBanner.style.display = 'flex';
+                    alertBanner.classList.remove('d-none');
+                    alertBanner.classList.add('d-flex');
                 } else {
-                    alertBanner.style.display = 'none';
+                    alertBanner.classList.add('d-none');
+                    alertBanner.classList.remove('d-flex');
                 }
             }
         }

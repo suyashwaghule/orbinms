@@ -4598,13 +4598,14 @@
       14988
     ],
     "mib_count": 1,
-    "oid_count": 499,
+    "oid_count": 616,
     "trap_count": 2,
     "monitoring_oid_count": 0,
     "sources": [
       "SNMP-MIBs",
       "netdisco-mibs",
-      "pysnmp-mibs"
+      "pysnmp-mibs",
+      "user-provided"
     ],
     "path": "vendors/mikrotik"
   },
@@ -7010,6 +7011,20 @@
       "pysnmp-mibs"
     ],
     "path": "vendors/synso"
+  },
+  "syrotech": {
+    "vendor": "syrotech",
+    "pens": [
+      37950
+    ],
+    "mib_count": 3,
+    "oid_count": 13293,
+    "trap_count": 2,
+    "monitoring_oid_count": 0,
+    "sources": [
+      "vendor-mib-files"
+    ],
+    "path": "vendors/syrotech"
   },
   "tachyon": {
     "vendor": "tachyon",

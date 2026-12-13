@@ -375,7 +375,7 @@
             </div>
 
             <!-- Outage Alert Banner -->
-            <div id="linesDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-center justify-content-between shadow-sm" style="display: none;">
+            <div id="linesDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
                     <div>
@@ -725,11 +725,15 @@
             // Outage Alert Banner
             const alertEl = document.getElementById('linesDownAlert');
             const alertText = document.getElementById('linesDownCountText');
-            if (offline > 0) {
-                alertEl.style.display = 'flex';
-                alertText.textContent = `${offline} circuit${offline > 1 ? 's are' : ' is'} currently DOWN / OFFLINE`;
-            } else {
-                alertEl.style.display = 'none';
+            if (alertEl && alertText) {
+                if (offline > 0) {
+                    alertEl.classList.remove('d-none');
+                    alertEl.classList.add('d-flex');
+                    alertText.textContent = `${offline} circuit${offline > 1 ? 's are' : ' is'} currently DOWN / OFFLINE`;
+                } else {
+                    alertEl.classList.add('d-none');
+                    alertEl.classList.remove('d-flex');
+                }
             }
         }
 

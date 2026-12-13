@@ -201,8 +201,8 @@
     --primary-rgb: 131, 4, 243;
     --primary-dark: #6904ca;
     --primary-light: #f3e8ff;
-    --accent-status: #ef4444;
-    --status-rgb: 239, 68, 68;
+    --accent-status: #10b981;
+    --status-rgb: 16, 185, 129;
 }
 
 [data-portal="finance"] {
@@ -647,23 +647,35 @@ a:hover {
 
 /* Alerts */
 .alert {
-    border-radius: var(--radius-md);
-    padding: var(--spacing-md);
-    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
+    gap: 0.75rem;
 }
 
-.alert.d-block {
+.alert.d-none {
+    display: none !important;
+}
+
+.alert.d-block:not(.d-none) {
     display: block !important;
 }
 
-.alert.flex-column,
-.alert:has(> .d-flex),
-.alert:has(> div + div) {
+.alert.flex-column:not(.d-none),
+.alert:not(.d-none):not(.justify-content-between):has(> .d-flex),
+.alert:not(.d-none):not(.justify-content-between):has(> div + div) {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
+}
+
+.alert.justify-content-between:not(.d-none) {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap;
 }
 
 .alert i {

@@ -484,7 +484,7 @@
                 <div class="noc-hud-cell">
                     <div>
                         <div class="noc-hud-label">Total Switches</div>
-                        <div class="noc-hud-value text-dark" id="statTotalSwitches">0</div>
+                        <div class="noc-hud-value" id="statTotalSwitches">0</div>
                     </div>
                     <div class="noc-hud-icon-box bg-slate-100 text-slate-700">
                         <i class="bi bi-hdd-stack"></i>
@@ -522,7 +522,7 @@
             <!-- Unified Single-Line Filter & Control Toolbar -->
             <div class="network-filter-toolbar">
                 <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
-                    <div class="input-group input-group-sm" style="max-width: 280px; min-width: 200px;">
+                    <div class="input-group input-group-sm" style="max-width: 330px; min-width: 245px;">
                         <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
                         <input type="text" class="form-control border-start-0 ps-0" id="switchSearchInput" placeholder="Search switch name, IP, model, site..." onkeyup="filterSwitches()">
                     </div>
@@ -1272,16 +1272,27 @@
 
             if (!list.length) {
                 const emptyHtml = `
-                    <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
-                        <i class="bi bi-hdd-stack fs-1 text-muted d-block mb-2"></i>
-                        <h5 class="fw-bold text-dark mb-1">No Switches Found</h5>
-                        <p class="text-muted small">Register your first switch to manage network infrastructure, ports, and subnets.</p>
-                        <button class="btn btn-sm btn-primary mt-2" onclick="openAddSwitchModal()">
-                            <i class="bi bi-plus-circle me-1"></i>Add Network Switch
-                        </button>
+                    <div class="col-12">
+                        <div class="noc-empty-state text-center">
+                            <div class="noc-empty-icon-halo">
+                                <i class="bi bi-hdd-stack"></i>
+                            </div>
+                            <h5 class="fw-bold mb-1">No Switches Found</h5>
+                            <p class="text-muted small mb-3 mx-auto" style="max-width: 440px;">
+                                Register your first core, distribution, or access switch to monitor ports, SFP optical diagnostics, CPU/temperature, and VLAN/FDB tables.
+                            </p>
+                            <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                                <button class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 fw-semibold" onclick="openAddSwitchModal()">
+                                    <i class="bi bi-plus-circle"></i><span>Add Network Switch</span>
+                                </button>
+                                <a href="auto-discovery.html" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold">
+                                    <i class="bi bi-radar"></i><span>Auto Discover</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>`;
                 if (gridContainer) gridContainer.innerHTML = emptyHtml;
-                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No switches found matching criteria.</td></tr>`;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="10" class="text-center p-4 text-muted">No switches found matching criteria.</td></tr>`;
                 return;
             }
 
