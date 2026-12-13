@@ -123,9 +123,9 @@
         }
 
         .olt-hud-icon-box.is-success {
-            background: rgba(16, 185, 129, 0.1);
-            color: #059669;
-            border-color: rgba(16, 185, 129, 0.22);
+            background: rgba(131, 4, 243, 0.08);
+            color: #8304f3;
+            border-color: rgba(131, 4, 243, 0.18);
         }
 
         .olt-hud-icon-box.is-danger {
@@ -219,9 +219,9 @@
             font-weight: 700;
             letter-spacing: 0.04em;
             text-transform: uppercase;
-            background: rgba(16, 185, 129, 0.1);
-            color: #059669;
-            border: 1px solid rgba(16, 185, 129, 0.24);
+            background: rgba(131, 4, 243, 0.09);
+            color: #8304f3;
+            border: 1px solid rgba(131, 4, 243, 0.22);
             white-space: nowrap;
         }
 
@@ -234,6 +234,12 @@
         .status-beacon-pill .status-dot-pulse {
             margin-right: 0;
             flex-shrink: 0;
+        }
+
+        .olt-card .badge::before,
+        #fleetTableContainer .badge::before {
+            display: none !important;
+            content: none !important;
         }
 
         /* Fleet Filter & Control Toolbar */
@@ -300,8 +306,9 @@
         }
 
         .olt-status-filter-pill.active[data-status="ONLINE"] {
-            background: #10b981 !important;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
             color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(131, 4, 243, 0.25);
         }
 
         .olt-status-filter-pill.active[data-status="DEGRADED"] {
@@ -468,7 +475,7 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #10b981;
+            background: #8304f3;
             flex-shrink: 0;
             animation: pulse-dot 1.8s infinite;
         }
@@ -481,19 +488,19 @@
             0% {
                 transform: scale(0.95);
                 opacity: 0.8;
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+                box-shadow: 0 0 0 0 rgba(131, 4, 243, 0.65);
             }
 
             70% {
                 transform: scale(1.1);
                 opacity: 1;
-                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+                box-shadow: 0 0 0 6px rgba(131, 4, 243, 0);
             }
 
             100% {
                 transform: scale(0.95);
                 opacity: 0.8;
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+                box-shadow: 0 0 0 0 rgba(131, 4, 243, 0);
             }
         }
 
@@ -2634,12 +2641,12 @@
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Reachability</span>
-                            <span class="olt-hud-icon-box is-success"><i class="bi bi-broadcast"></i></span>
+                            <span class="olt-hud-icon-box"><i class="bi bi-broadcast"></i></span>
                         </div>
                         <div class="olt-hud-val"><span id="fleetOnlineOlts">0</span> <small>/ <span
                                     class="fleet-count-label">0</span></small></div>
                         <div class="olt-micro-track">
-                            <div class="olt-seg-green" id="trackFleetOnline" style="width: 0%;"></div>
+                            <div class="olt-seg-violet" id="trackFleetOnline" style="width: 0%;"></div>
                             <div class="olt-seg-red" id="trackFleetOffline" style="width: 100%;"></div>
                         </div>
                         <div class="olt-hud-meta" id="fleetOnlineMeta">Active &amp; online nodes</div>
@@ -2649,7 +2656,7 @@
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Attention Nodes</span>
-                            <span class="olt-hud-icon-box is-success" id="iconAttentionBox"><i class="bi bi-shield-check" id="iconAttentionShield"></i></span>
+                            <span class="olt-hud-icon-box" id="iconAttentionBox"><i class="bi bi-shield-check" id="iconAttentionShield"></i></span>
                         </div>
                         <div class="olt-hud-val" id="fleetOfflineOlts">0</div>
                         <div class="olt-micro-track">
@@ -2713,7 +2720,7 @@
                 <!-- OLT Fleet Cards Grid (Scale 390px x 165px Grid View) -->
                 <div class="mb-5" id="fleetGridContainer">
                     <div class="text-center p-5 text-muted" style="grid-column: 1 / -1; width: 100%;">
-                        <div class="spinner-border text-success mb-2"></div>
+                        <div class="spinner-border text-primary mb-2"></div>
                         <div>Loading OLT fleet...</div>
                     </div>
                 </div>
@@ -7417,7 +7424,7 @@
             const iconShield = document.getElementById('iconAttentionShield');
             const iconBox = document.getElementById('iconAttentionBox');
             if (elOffline) {
-                elOffline.className = offline > 0 ? 'olt-hud-val text-danger' : 'olt-hud-val text-success';
+                elOffline.className = offline > 0 ? 'olt-hud-val text-danger' : 'olt-hud-val';
             }
             if (beacon && beaconText) {
                 if (offline > 0) {
@@ -7429,7 +7436,7 @@
                     beacon.className = 'status-beacon-pill active';
                     beaconText.textContent = 'FLEET OPERATIONAL';
                     if (iconShield) iconShield.className = 'bi bi-shield-check';
-                    if (iconBox) iconBox.className = 'olt-hud-icon-box is-success';
+                    if (iconBox) iconBox.className = 'olt-hud-icon-box';
                 }
             }
 
@@ -7722,14 +7729,18 @@
                 const isOnline = o.status === 'ONLINE' || o.status === 'PING_UNAVAILABLE';
                 const statusLabel = isOnline ? 'ONLINE' : (o.status || 'OFFLINE');
                 const statusDotPulse = isOnline ? 'status-dot-pulse' : 'status-dot-pulse danger';
-                const badgeBg = isOnline ? 'bg-success-subtle text-success border border-success' : (o.status === 'MAINTENANCE' ? 'bg-warning-subtle text-warning border border-warning' : 'bg-danger-subtle text-danger border border-danger');
+                const statusPillStyle = isOnline
+                    ? 'background:rgba(131,4,243,0.10); color:#8304f3; border:1px solid rgba(131,4,243,0.24);'
+                    : (o.status === 'MAINTENANCE'
+                        ? 'background:rgba(245,158,11,0.12); color:#b45309; border:1px solid rgba(245,158,11,0.28);'
+                        : 'background:rgba(239,68,68,0.10); color:#dc2626; border:1px solid rgba(239,68,68,0.25);');
                 const cardStateClass = isOnline ? '' : (o.status === 'MAINTENANCE' ? 'card-degraded' : 'card-offline');
 
                 const isEpon = isEponDevice(o);
                 const archCardClass = isEpon ? 'epon-card' : 'gpon-card';
                 const archBadge = isEpon
                     ? '<span class="badge bg-info-subtle text-info border border-info-subtle fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em;">EPON</span>'
-                    : '<span class="badge fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em; background:rgba(131,4,243,0.1); color:#8304f3; border:1px solid rgba(131,4,243,0.22);">GPON</span>';
+                    : '<span class="badge fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em; background:#f8fafc; color:#475569; border:1px solid #cbd5e1;">GPON</span>';
 
                 const latency = (o.last_response_time_ms && o.last_response_time_ms > 0) ? `${o.last_response_time_ms} ms` : (isOnline ? 'Active' : 'Down');
 
@@ -7758,7 +7769,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-1 flex-shrink-0">
                             ${archBadge}
-                            <span class="badge ${badgeBg} py-0.5 px-1.5 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.62rem; letter-spacing: 0.03em;">
+                            <span class="badge py-0.5 px-1.5 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.62rem; letter-spacing: 0.03em; ${statusPillStyle}">
                                 <span class="${statusDotPulse}" style="width: 6px; height: 6px;"></span>${statusLabel}
                             </span>
                         </div>
@@ -7773,7 +7784,7 @@
                         <div class="d-flex align-items-center gap-1 min-w-0">
                             <span class="vendor-pill ${vendorClass} text-truncate" style="font-size: 0.60rem; padding: 1px 6px; max-width: 110px;" title="${escapeHtml(o.vendor || 'SyROtech')} ${o.model ? '(' + escapeHtml(o.model) + ')' : ''}">${escapeHtml(o.vendor || 'SyROtech')}${o.model ? ' ' + escapeHtml(o.model) : ''}</span>
                             <span class="badge bg-light text-secondary border py-0 px-1 font-monospace" style="font-size: 0.58rem;">${escapeHtml(o.snmp_version || 'v2c')}</span>
-                            <span class="badge ${isOnline ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} py-0 px-1.5 fw-bold font-monospace" style="font-size: 0.62rem;">${latency}</span>
+                            <span class="badge py-0 px-1.5 fw-bold font-monospace" style="font-size: 0.62rem; ${isOnline ? 'background:rgba(131,4,243,0.10); color:#6904ca; border:1px solid rgba(131,4,243,0.20);' : 'background:rgba(239,68,68,0.10); color:#dc2626; border:1px solid rgba(239,68,68,0.22);'}">${latency}</span>
                         </div>
                     </div>
 
@@ -7830,9 +7841,13 @@
             // Render Table List View
             tableBody.innerHTML = filtered.map(o => {
                 const isOnline = o.status === 'ONLINE' || o.status === 'PING_UNAVAILABLE';
-                const statusBadge = isOnline ? '<span class="badge bg-success-subtle text-success border border-success"><span class="status-dot-pulse"></span>ONLINE</span>' : `<span class="badge bg-danger-subtle text-danger border border-danger"><span class="status-dot-pulse danger"></span>${o.status || 'OFFLINE'}</span>`;
+                const statusBadge = isOnline
+                    ? '<span class="badge d-inline-flex align-items-center gap-1" style="background:rgba(131,4,243,0.10); color:#8304f3; border:1px solid rgba(131,4,243,0.24);"><span class="status-dot-pulse" style="width:6px; height:6px;"></span>ONLINE</span>'
+                    : `<span class="badge bg-danger-subtle text-danger border border-danger d-inline-flex align-items-center gap-1"><span class="status-dot-pulse danger" style="width:6px; height:6px;"></span>${o.status || 'OFFLINE'}</span>`;
                 const isEpon = isEponDevice(o);
-                const archBadge = isEpon ? '<span class="badge bg-info-subtle text-info border border-info fw-bold">EPON</span>' : '<span class="badge bg-success-subtle text-success border border-success fw-bold">GPON</span>';
+                const archBadge = isEpon
+                    ? '<span class="badge bg-info-subtle text-info border border-info-subtle fw-bold">EPON</span>'
+                    : '<span class="badge fw-bold" style="background:#f8fafc; color:#475569; border:1px solid #cbd5e1;">GPON</span>';
                 const vendorClass = 'vendor-syrotech';
 
                 return `
@@ -7864,7 +7879,7 @@
                     </td>
                     <td class="text-end" onclick="event.stopPropagation();">
                         <div class="d-inline-flex align-items-center gap-1">
-                            <a href="${getOltWebGuiUrl(o)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success" style="font-size: 0.72rem; padding: 2px 7px;" title="Open Web GUI (${getOltWebGuiUrl(o)})">
+                            <a href="${getOltWebGuiUrl(o)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary" style="font-size: 0.72rem; padding: 2px 7px;" title="Open Web GUI (${getOltWebGuiUrl(o)})">
                                 <i class="bi bi-box-arrow-up-right me-1"></i>GUI
                             </a>
                             <button class="btn btn-sm btn-outline-secondary" onclick="pollSingleOltFromCard(${o.id}, event)" style="font-size: 0.72rem; padding: 2px 7px;" title="Poll Telemetry Now">

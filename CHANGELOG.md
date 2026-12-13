@@ -7,7 +7,7 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ## [Unreleased] - 2026-12-14
 ### Fixed & Added
 - Upgraded OLT Fleet Operations UI in `portals/network/olt-details.html` to OrbiNMS Orbital Violet (`#8304f3` / `#6904ca`) brand styling and `orbinms-icon.png`:
-  - Replaced legacy crimson (`#fc012e`), dark-slate (`#0f172a`), and emerald/blue accents across `+ Add Chassis`, `All/GPON/EPON` tabs, active OLT detail tabs, KPI cards, ONU progress bars, and `Inspect` buttons with Orbital Violet.
+  - Replaced legacy crimson (`#fc012e`), dark-slate (`#0f172a`), and remaining green/blue accents across `+ Add Chassis`, `FLEET OPERATIONAL` beacon, `Reachability` / `Attention Nodes` KPIs, `All/GPON/EPON` tabs, `Online` filter pill, OLT card `ONLINE` / latency pills, active detail tabs, ONU progress bars, and `Inspect` buttons with Orbital Violet (`#8304f3` / `#6904ca`) and neutral slate, and suppressed duplicate `.badge::before` dots inside OLT cards.
   - Added `.status-beacon-pill` styling, fixed overlapping pulse dots on OLT card titles, replaced collapsed status filter buttons with clean segmented `.olt-status-filter-pills`, and added clean icon badges and spacing inside `.olt-hud-cell` and `.olt-card`.
 - Improved readability and visual clarity across all Per-PON and ONU telemetry graphs (`assets/js/modules/olt-telemetry-charts.js`, `portals/network/olt-details.html`):
   - Replaced large hollow legend circles with compact color bars, formatted unit-aware tooltips (`Gbps`/`Mbps`, `GB`/`MB`, `pps`, `°C`/`mA`/`V`), removed vertical X-grid clutter, and switched curves to monotone interpolation (`cubicInterpolationMode: 'monotone'`) to stop spline overshoots on sparse samples.
