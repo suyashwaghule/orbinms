@@ -6,8 +6,8 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-14
 ### Fixed & Added
-- Refined Connected ONUs table and Unified ONU Details modal UX in `portals/network/olt-details.html`:
-  - Compacted default Connected ONUs table columns (`ONU`, `Status`, `Subscriber`, `Serial`, `Traffic`, `Rx`, `State Change`, `Actions`), moving `Model`, `PON`, `MAC Address`, `VLAN`, `Tx`, and `Last Seen` out of the default view (still toggleable via the Columns dropdown with `All` / `Compact` presets under `orbinms_onu_visible_cols_v2`) and surfacing them in the ONU Details modal.
+- Refined Unified ONU Details modal UX in `portals/network/olt-details.html`:
+  - Restored all 14 default Connected ONUs table columns (`orbinms_onu_visible_cols_v3`) with full column toggle support.
   - Reordered `#onuDetailModal` so the default **Overview & Graphs** tab shows optical KPIs, live internet speed/peak burst/data usage/PPS/laser health & historical optical charts, quick terminal operations, and service/MAC/VLAN/state summary first, while deep fiber degradation/BER/FEC diagnostics (`Fiber & Error Diag`) and extended hardware/reliability metadata (collapsible accordion at the bottom) sit last.
 - Added OLT-only interactive SSH provisioning subsystem (`backend/app/monitoring/v2/olt_ssh_provisioning.py`):
   - `OltSshExecutor` uses Paramiko `invoke_shell()` interactive PTY sessions (handling `enable` privilege escalation, pager disabling, `--More--` / `[y/n]` prompts, and CLI error detection, with `exec_command` fallback for non-PTY mocks) and upgraded `ZeroTouchONUProvisioner` (`backend/app/monitoring/v2/onu_provisioning.py`) to share it.

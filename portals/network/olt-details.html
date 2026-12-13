@@ -1709,20 +1709,46 @@
             flex-shrink: 0;
         }
 
-        .onu-opt-optimal { color: #15803d; }
-        .onu-opt-optimal .onu-opt-dot { background-color: #10b981; }
+        .onu-opt-optimal {
+            color: #15803d;
+        }
 
-        .onu-opt-warning { color: #b45309; }
-        .onu-opt-warning .onu-opt-dot { background-color: #f59e0b; }
+        .onu-opt-optimal .onu-opt-dot {
+            background-color: #10b981;
+        }
 
-        .onu-opt-critical { color: #dc2626; }
-        .onu-opt-critical .onu-opt-dot { background-color: #ef4444; }
+        .onu-opt-warning {
+            color: #b45309;
+        }
 
-        .onu-opt-high { color: #1d4ed8; }
-        .onu-opt-high .onu-opt-dot { background-color: #3b82f6; }
+        .onu-opt-warning .onu-opt-dot {
+            background-color: #f59e0b;
+        }
 
-        .onu-opt-muted { color: #94a3b8; font-weight: 500; }
-        .onu-opt-muted .onu-opt-dot { background-color: #cbd5e1; }
+        .onu-opt-critical {
+            color: #dc2626;
+        }
+
+        .onu-opt-critical .onu-opt-dot {
+            background-color: #ef4444;
+        }
+
+        .onu-opt-high {
+            color: #1d4ed8;
+        }
+
+        .onu-opt-high .onu-opt-dot {
+            background-color: #3b82f6;
+        }
+
+        .onu-opt-muted {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .onu-opt-muted .onu-opt-dot {
+            background-color: #cbd5e1;
+        }
 
         .onu-trend-delta {
             font-size: 0.69rem;
@@ -2242,31 +2268,46 @@
                 <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
                 <span>OrbiNMS</span>
             </a>
-            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i
+                    class="bi bi-chevron-left"></i></button>
         </div>
         <nav class="sidebar-nav">
             <div class="nav-section">
                 <div class="nav-section-title">Operations</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
-                    <li class="nav-item"><a href="olt-details.html" class="nav-link active"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
-                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
-                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
-                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
-                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
-                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
-                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
-                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
-                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i
+                                class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
+                    <li class="nav-item"><a href="olt-details.html" class="nav-link active"><i
+                                class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
+                    <li class="nav-item"><a href="switches.html" class="nav-link"><i
+                                class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
+                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i
+                                class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
+                    <li class="nav-item"><a href="servers.html" class="nav-link"><i
+                                class="bi bi-server"></i><span>Servers</span></a></li>
+                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i
+                                class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
+                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i
+                                class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
+                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS
+                                &amp; Fiber Map</span></a></li>
+                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i
+                                class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
+                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active
+                                Alerts</span></a></li>
                 </ul>
             </div>
             <div class="nav-section">
                 <div class="nav-section-title">System &amp; Policy</div>
                 <ul class="nav flex-column">
-                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
-                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
-                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
-                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
+                    <li class="nav-item"><a href="services.html" class="nav-link"><i
+                                class="bi bi-cpu"></i><span>External Services</span></a></li>
+                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i
+                                class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
+                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops
+                                Workbench</span></a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i
+                                class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -3400,27 +3441,34 @@
 
                         <!-- Real-Time Hardware & Network Alarms (Table T-53) -->
                         <div class="card border-0 shadow-sm mb-3" id="oltAlarmsCard">
-                            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div
+                                class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="p-1.5 rounded-2 bg-warning-subtle text-warning border border-warning-subtle">
+                                    <span
+                                        class="p-1.5 rounded-2 bg-warning-subtle text-warning border border-warning-subtle">
                                         <i class="bi bi-bell-fill"></i>
                                     </span>
                                     <div>
                                         <h6 class="mb-0 fw-bold text-dark">Real-Time Hardware &amp; Network Alarms</h6>
-                                        <small class="text-muted" style="font-size: 0.72rem;">Active SNMP traps, Dying Gasp events, LOS alarms, and hardware telemetry faults</small>
+                                        <small class="text-muted" style="font-size: 0.72rem;">Active SNMP traps, Dying
+                                            Gasp events, LOS alarms, and hardware telemetry faults</small>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="badge bg-light text-dark border font-mono-num" id="oltAlarmsCountBadge">0 alarms</span>
-                                    <button class="btn btn-sm btn-outline-secondary" onclick="loadAlarms()" title="Refresh Alarms">
+                                    <span class="badge bg-light text-dark border font-mono-num"
+                                        id="oltAlarmsCountBadge">0 alarms</span>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="loadAlarms()"
+                                        title="Refresh Alarms">
                                         <i class="bi bi-arrow-clockwise"></i>
                                     </button>
                                 </div>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
-                                    <table class="table table-hover align-middle mb-0 network-tech-table" id="oltAlarmsTable">
-                                        <thead class="table-light text-muted small text-uppercase" style="font-size: 0.72rem;">
+                                    <table class="table table-hover align-middle mb-0 network-tech-table"
+                                        id="oltAlarmsTable">
+                                        <thead class="table-light text-muted small text-uppercase"
+                                            style="font-size: 0.72rem;">
                                             <tr>
                                                 <th style="width: 120px;">Code</th>
                                                 <th style="width: 95px;">Severity</th>
@@ -3435,7 +3483,8 @@
                                         <tbody id="oltAlarmsTbody">
                                             <tr>
                                                 <td colspan="8" class="text-center py-4 text-muted">
-                                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                                                    <div class="spinner-border spinner-border-sm text-primary me-2">
+                                                    </div>
                                                     Loading active alarms...
                                                 </td>
                                             </tr>
@@ -3599,8 +3648,7 @@
                                             <input type="text"
                                                 class="form-control border-start-0 py-0 ps-0 onu-toolbar-control"
                                                 id="onuSearchInput" placeholder="Search subscriber, serial, MAC..."
-                                                oninput="filterOnusList(true)"
-                                                style="border-radius: 0 6px 6px 0;">
+                                                oninput="filterOnusList(true)" style="border-radius: 0 6px 6px 0;">
                                         </div>
 
                                         <!-- Column Visibility Selector -->
@@ -3625,7 +3673,8 @@
                                                 <i class="bi bi-arrow-counterclockwise"></i>
                                             </button>
                                             <button class="onu-toolbar-btn onu-toolbar-btn-danger" type="button"
-                                                onclick="openOnuFleetDowntimeModal()" title="View All ONU Downtime Logs">
+                                                onclick="openOnuFleetDowntimeModal()"
+                                                title="View All ONU Downtime Logs">
                                                 <i class="bi bi-clock-history"></i>
                                                 <span>Outages</span>
                                             </button>
@@ -3639,8 +3688,8 @@
                                                 style="padding: 0 7px !important;">
                                                 <i class="bi bi-chevron-right"></i>
                                             </button>
-                                            <button class="onu-toolbar-btn" type="button"
-                                                onclick="loadPonAndOnus()" title="Refresh Telemetry">
+                                            <button class="onu-toolbar-btn" type="button" onclick="loadPonAndOnus()"
+                                                title="Refresh Telemetry">
                                                 <i class="bi bi-arrow-clockwise"></i>
                                             </button>
                                         </div>
@@ -3649,8 +3698,7 @@
                                 <div class="card-body p-0">
                                     <div class="table-responsive onu-table-responsive position-relative"
                                         id="onuTableContainer">
-                                        <table class="table mb-0 align-middle network-tech-table"
-                                            id="onuMainTable">
+                                        <table class="table mb-0 align-middle network-tech-table" id="onuMainTable">
                                             <thead>
                                                 <tr>
                                                     <th data-col="onu" style="width: 82px;">ONU</th>
@@ -3661,10 +3709,14 @@
                                                     <th data-col="serial" style="min-width: 112px;">Serial</th>
                                                     <th data-col="mac" style="min-width: 138px;">MAC<br>Address</th>
                                                     <th data-col="vlan" style="width: 52px;">VLAN</th>
-                                                    <th data-col="traffic" class="text-end" style="width: 82px;">Traffic<br>(&#8595; / &#8593;)</th>
-                                                    <th data-col="rx" class="text-end" style="width: 72px;">Rx<br>(dBm)</th>
-                                                    <th data-col="tx" class="text-end" style="width: 64px;">Tx<br>(dBm)</th>
-                                                    <th data-col="state_change" style="width: 104px;">State<br>Change</th>
+                                                    <th data-col="traffic" class="text-end" style="width: 82px;">
+                                                        Traffic<br>(&#8595; / &#8593;)</th>
+                                                    <th data-col="rx" class="text-end" style="width: 72px;">Rx<br>(dBm)
+                                                    </th>
+                                                    <th data-col="tx" class="text-end" style="width: 64px;">Tx<br>(dBm)
+                                                    </th>
+                                                    <th data-col="state_change" style="width: 104px;">State<br>Change
+                                                    </th>
                                                     <th data-col="last_seen" style="width: 96px;">Last<br>Seen</th>
                                                     <th data-col="actions" class="text-end sticky-actions-col"
                                                         style="width: 72px;">Actions</th>
@@ -3989,8 +4041,8 @@
                                                 <th style="cursor: pointer;" onclick="sortSfpTable('bias')"
                                                     title="Sort by laser bias">Bias (mA)</th>
                                                 <th class="text-end" style="cursor: pointer;"
-                                                    onclick="sortSfpTable('active_onus')"
-                                                    title="Sort by active ONUs">ONUs</th>
+                                                    onclick="sortSfpTable('active_onus')" title="Sort by active ONUs">
+                                                    ONUs</th>
                                             </tr>
                                         </thead>
                                         <tbody id="sfpTransceiverTbody">
@@ -4011,22 +4063,32 @@
                                 <div class="d-flex align-items-center gap-2.5">
                                     <div class="optics-icon-badge pon-perf"><i class="bi bi-graph-up-arrow"></i></div>
                                     <div>
-                                        <h6 class="fw-bold mb-0 text-dark">Per-PON Speed, Utilization, Data Mix &amp; Error Telemetry</h6>
-                                        <div class="text-muted" style="font-size: 0.69rem;">Live throughput vs peak burst, % bandwidth utilization, packet mix, and CRC/drop counters</div>
+                                        <h6 class="fw-bold mb-0 text-dark">Per-PON Speed, Utilization, Data Mix &amp;
+                                            Error Telemetry</h6>
+                                        <div class="text-muted" style="font-size: 0.69rem;">Live throughput vs peak
+                                            burst, % bandwidth utilization, packet mix, and CRC/drop counters</div>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center flex-wrap gap-2">
-                                    <select class="form-select form-select-sm" id="ponChartPortSelect" style="width: 190px;" onchange="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { ponIndex: this.value })">
+                                    <select class="form-select form-select-sm" id="ponChartPortSelect"
+                                        style="width: 190px;"
+                                        onchange="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { ponIndex: this.value })">
                                         <option value="all">All PON Ports (Aggregate)</option>
                                     </select>
                                     <div class="btn-group btn-group-sm" id="ponPerfTimeframeGroup" role="group">
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '1h' })">1H</button>
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '6h' })">6H</button>
-                                        <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '24h' })">24H</button>
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '7d' })">7D</button>
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '30d' })">30D</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="1h"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '1h' })">1H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="6h"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '6h' })">6H</button>
+                                        <button type="button" class="btn btn-primary active" data-tf="24h"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '24h' })">24H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="7d"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '7d' })">7D</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="30d"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '30d' })">30D</button>
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { refresh: true })">
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { refresh: true })">
                                         <i class="bi bi-arrow-clockwise me-1"></i>Poll Now
                                     </button>
                                 </div>
@@ -4035,13 +4097,16 @@
                                 <div class="row g-2 mb-3" id="ponPerfChartKpis">
                                     <div class="col-6 col-md-3">
                                         <div class="p-2 border rounded bg-light-subtle">
-                                            <div class="text-muted" style="font-size: 0.7rem;">Latest Down / Up Speed</div>
-                                            <div class="fw-bold font-monospace small" id="ponKpiLiveSpeed">0.00 / 0.00 Mbps</div>
+                                            <div class="text-muted" style="font-size: 0.7rem;">Latest Down / Up Speed
+                                            </div>
+                                            <div class="fw-bold font-monospace small" id="ponKpiLiveSpeed">0.00 / 0.00
+                                                Mbps</div>
                                         </div>
                                     </div>
                                     <div class="col-6 col-md-3">
                                         <div class="p-2 border rounded bg-light-subtle">
-                                            <div class="text-muted" style="font-size: 0.7rem;">Down / Up Utilization</div>
+                                            <div class="text-muted" style="font-size: 0.7rem;">Down / Up Utilization
+                                            </div>
                                             <div class="fw-bold font-monospace small" id="ponKpiUtil">0.0% / 0.0%</div>
                                         </div>
                                     </div>
@@ -4053,15 +4118,19 @@
                                     </div>
                                     <div class="col-6 col-md-3">
                                         <div class="p-2 border rounded bg-light-subtle">
-                                            <div class="text-muted" style="font-size: 0.7rem;">Errors (Window Total)</div>
-                                            <div class="fw-bold font-monospace small" id="ponKpiErrors">CRC 0 | Drops 0 | Col 0</div>
+                                            <div class="text-muted" style="font-size: 0.7rem;">Errors (Window Total)
+                                            </div>
+                                            <div class="fw-bold font-monospace small" id="ponKpiErrors">CRC 0 | Drops 0
+                                                | Col 0</div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="row g-3">
                                     <div class="col-12">
                                         <div class="border rounded p-2 bg-white">
-                                            <div class="small fw-semibold mb-2 text-dark"><i class="bi bi-speedometer2 text-primary me-1"></i>Per-PON Live Speed, Max Burst &amp; % Utilization</div>
+                                            <div class="small fw-semibold mb-2 text-dark"><i
+                                                    class="bi bi-speedometer2 text-primary me-1"></i>Per-PON Live Speed,
+                                                Max Burst &amp; % Utilization</div>
                                             <div style="height: 230px; position: relative;">
                                                 <canvas id="ponSpeedUtilChart"></canvas>
                                             </div>
@@ -4069,7 +4138,9 @@
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="border rounded p-2 bg-white">
-                                            <div class="small fw-semibold mb-2 text-dark"><i class="bi bi-pie-chart text-success me-1"></i>Per-PON Data Usage (MB) &amp; Packet Mix</div>
+                                            <div class="small fw-semibold mb-2 text-dark"><i
+                                                    class="bi bi-pie-chart text-success me-1"></i>Per-PON Data Usage
+                                                (MB) &amp; Packet Mix</div>
                                             <div style="height: 220px; position: relative;">
                                                 <canvas id="ponUsageMixChart"></canvas>
                                             </div>
@@ -4077,7 +4148,9 @@
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="border rounded p-2 bg-white">
-                                            <div class="small fw-semibold mb-2 text-dark"><i class="bi bi-exclamation-octagon text-danger me-1"></i>Per-PON CRC Errors, Drops &amp; Collisions</div>
+                                            <div class="small fw-semibold mb-2 text-dark"><i
+                                                    class="bi bi-exclamation-octagon text-danger me-1"></i>Per-PON CRC
+                                                Errors, Drops &amp; Collisions</div>
                                             <div style="height: 220px; position: relative;">
                                                 <canvas id="ponErrorHealthChart"></canvas>
                                             </div>
@@ -4433,14 +4506,22 @@
 
                             <!-- 2. Live Internet Speed, Usage, PPS & Laser Health Graphs -->
                             <div class="card border mb-3 shadow-sm bg-white">
-                                <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <strong class="small text-dark"><i class="bi bi-speedometer2 text-primary me-1"></i>ONU Internet Speed, Usage, PPS &amp; Laser Health</strong>
+                                <div
+                                    class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <strong class="small text-dark"><i
+                                            class="bi bi-speedometer2 text-primary me-1"></i>ONU Internet Speed, Usage,
+                                        PPS &amp; Laser Health</strong>
                                     <div class="btn-group btn-group-sm" id="onuTrafficTimeframeGroup" role="group">
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '1h')">1H</button>
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '6h')">6H</button>
-                                        <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '24h')">24H</button>
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '7d')">7D</button>
-                                        <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '30d')">30D</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="1h"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '1h')">1H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="6h"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '6h')">6H</button>
+                                        <button type="button" class="btn btn-primary active" data-tf="24h"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '24h')">24H</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="7d"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '7d')">7D</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-tf="30d"
+                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '30d')">30D</button>
                                     </div>
                                 </div>
                                 <div class="card-body p-2">
@@ -4448,38 +4529,46 @@
                                         <div class="col-6 col-md-2">
                                             <div class="p-2 border rounded bg-light-subtle">
                                                 <div class="text-muted" style="font-size: 0.68rem;">Live Download</div>
-                                                <div class="fw-bold font-monospace small" id="onuKpiDownMbps">0.00 Mbps</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiDownMbps">0.00 Mbps
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-6 col-md-2">
                                             <div class="p-2 border rounded bg-light-subtle">
                                                 <div class="text-muted" style="font-size: 0.68rem;">Live Upload</div>
-                                                <div class="fw-bold font-monospace small" id="onuKpiUpMbps">0.00 Mbps</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiUpMbps">0.00 Mbps
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-6 col-md-3">
                                             <div class="p-2 border rounded bg-light-subtle">
-                                                <div class="text-muted" style="font-size: 0.68rem;">Peak Burst (D / U)</div>
-                                                <div class="fw-bold font-monospace small" id="onuKpiPeakMbps">0.00 / 0.00 Mbps</div>
+                                                <div class="text-muted" style="font-size: 0.68rem;">Peak Burst (D / U)
+                                                </div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiPeakMbps">0.00 /
+                                                    0.00 Mbps</div>
                                             </div>
                                         </div>
                                         <div class="col-6 col-md-3">
                                             <div class="p-2 border rounded bg-light-subtle">
-                                                <div class="text-muted" style="font-size: 0.68rem;">Packet Rate (Rx / Tx)</div>
+                                                <div class="text-muted" style="font-size: 0.68rem;">Packet Rate (Rx /
+                                                    Tx)</div>
                                                 <div class="fw-bold font-monospace small" id="onuKpiPps">0 / 0 pps</div>
                                             </div>
                                         </div>
                                         <div class="col-12 col-md-2">
                                             <div class="p-2 border rounded bg-light-subtle">
                                                 <div class="text-muted" style="font-size: 0.68rem;">Window Usage</div>
-                                                <div class="fw-bold font-monospace small" id="onuKpiTotalUsage">0.0 MB</div>
+                                                <div class="fw-bold font-monospace small" id="onuKpiTotalUsage">0.0 MB
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row g-2">
                                         <div class="col-lg-6">
                                             <div class="border rounded p-2">
-                                                <div class="small fw-semibold mb-1"><i class="bi bi-graph-up text-primary me-1"></i>Live Internet Speed &amp; Peak Burst Overlay (Mbps)</div>
+                                                <div class="small fw-semibold mb-1"><i
+                                                        class="bi bi-graph-up text-primary me-1"></i>Live Internet Speed
+                                                    &amp; Peak Burst Overlay (Mbps)</div>
                                                 <div style="height: 215px; position: relative;">
                                                     <canvas id="onuSpeedChart"></canvas>
                                                 </div>
@@ -4488,11 +4577,22 @@
                                         <div class="col-lg-6">
                                             <div class="border rounded p-2">
                                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                                    <span class="small fw-semibold"><i class="bi bi-bar-chart text-success me-1"></i>Data Usage</span>
-                                                    <div class="btn-group btn-group-sm" id="onuUsageGranularityGroup" role="group">
-                                                        <button type="button" class="btn btn-primary active py-0 px-2" style="font-size: 0.68rem;" data-gran="hourly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'hourly')">Hourly</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.68rem;" data-gran="daily" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'daily')">Daily</button>
-                                                        <button type="button" class="btn btn-outline-secondary py-0 px-2" style="font-size: 0.68rem;" data-gran="monthly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'monthly')">Monthly</button>
+                                                    <span class="small fw-semibold"><i
+                                                            class="bi bi-bar-chart text-success me-1"></i>Data
+                                                        Usage</span>
+                                                    <div class="btn-group btn-group-sm" id="onuUsageGranularityGroup"
+                                                        role="group">
+                                                        <button type="button" class="btn btn-primary active py-0 px-2"
+                                                            style="font-size: 0.68rem;" data-gran="hourly"
+                                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'hourly')">Hourly</button>
+                                                        <button type="button"
+                                                            class="btn btn-outline-secondary py-0 px-2"
+                                                            style="font-size: 0.68rem;" data-gran="daily"
+                                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'daily')">Daily</button>
+                                                        <button type="button"
+                                                            class="btn btn-outline-secondary py-0 px-2"
+                                                            style="font-size: 0.68rem;" data-gran="monthly"
+                                                            onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'monthly')">Monthly</button>
                                                     </div>
                                                 </div>
                                                 <div style="height: 215px; position: relative;">
@@ -4502,7 +4602,9 @@
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="border rounded p-2">
-                                                <div class="small fw-semibold mb-1"><i class="bi bi-lightning-charge text-info me-1"></i>Packet Rate (PPS + Peak PPS)</div>
+                                                <div class="small fw-semibold mb-1"><i
+                                                        class="bi bi-lightning-charge text-info me-1"></i>Packet Rate
+                                                    (PPS + Peak PPS)</div>
                                                 <div style="height: 205px; position: relative;">
                                                     <canvas id="onuPpsChart"></canvas>
                                                 </div>
@@ -4510,7 +4612,9 @@
                                         </div>
                                         <div class="col-lg-6">
                                             <div class="border rounded p-2">
-                                                <div class="small fw-semibold mb-1"><i class="bi bi-thermometer-half text-danger me-1"></i>ONU Laser Health (Temp C / Voltage V / Bias mA)</div>
+                                                <div class="small fw-semibold mb-1"><i
+                                                        class="bi bi-thermometer-half text-danger me-1"></i>ONU Laser
+                                                    Health (Temp C / Voltage V / Bias mA)</div>
                                                 <div style="height: 205px; position: relative;">
                                                     <canvas id="onuLaserHealthChart"></canvas>
                                                 </div>
@@ -4594,7 +4698,8 @@
                                 <div
                                     class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
                                     <span class="fw-bold small text-uppercase text-muted">
-                                        <i class="bi bi-hdd-network text-primary me-1"></i>Connection, MAC, VLAN &amp; State Summary
+                                        <i class="bi bi-hdd-network text-primary me-1"></i>Connection, MAC, VLAN &amp;
+                                        State Summary
                                     </span>
                                     <span
                                         class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace"
@@ -4694,10 +4799,12 @@
                             <div class="accordion" id="onuExtendedMetaAccordion">
                                 <div class="accordion-item border rounded-3 overflow-hidden bg-white shadow-sm">
                                     <h2 class="accordion-header" id="headingOnuExtMeta">
-                                        <button class="accordion-button collapsed py-2 px-3 bg-light fw-bold text-muted small text-uppercase"
+                                        <button
+                                            class="accordion-button collapsed py-2 px-3 bg-light fw-bold text-muted small text-uppercase"
                                             type="button" data-bs-toggle="collapse" data-bs-target="#collapseOnuExtMeta"
                                             aria-expanded="false" aria-controls="collapseOnuExtMeta">
-                                            <i class="bi bi-cpu text-secondary me-2"></i>Extended Hardware Specs, Sensor Readings &amp; Service Metadata
+                                            <i class="bi bi-cpu text-secondary me-2"></i>Extended Hardware Specs, Sensor
+                                            Readings &amp; Service Metadata
                                         </button>
                                     </h2>
                                     <div id="collapseOnuExtMeta" class="accordion-collapse collapse"
@@ -4736,11 +4843,13 @@
                                                     <table class="table table-sm table-bordered mb-0">
                                                         <tr>
                                                             <th class="bg-light w-40 small">Vendor Raw Status</th>
-                                                            <td class="font-monospace small" id="onuVendorRawStatus">-</td>
+                                                            <td class="font-monospace small" id="onuVendorRawStatus">-
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <th class="bg-light small">Last Online / Offline</th>
-                                                            <td class="font-monospace small" id="onuLastOnlineOffline">-</td>
+                                                            <td class="font-monospace small" id="onuLastOnlineOffline">-
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <th class="bg-light small">Registration Failures</th>
@@ -4748,19 +4857,23 @@
                                                         </tr>
                                                         <tr>
                                                             <th class="bg-light small">Reboot History</th>
-                                                            <td class="font-monospace small" id="onuRebootHistory">0</td>
+                                                            <td class="font-monospace small" id="onuRebootHistory">0
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <th class="bg-light small">Service Profile ID</th>
-                                                            <td class="font-monospace small" id="onuServiceProfileId">-</td>
+                                                            <td class="font-monospace small" id="onuServiceProfileId">-
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <th class="bg-light small">Customer / Service ID</th>
-                                                            <td class="font-monospace small" id="onuCustServiceId">-</td>
+                                                            <td class="font-monospace small" id="onuCustServiceId">-
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <th class="bg-light small">Management Controls</th>
-                                                            <td class="font-monospace small" id="onuManagementCap">-</td>
+                                                            <td class="font-monospace small" id="onuManagementCap">-
+                                                            </td>
                                                         </tr>
                                                     </table>
                                                 </div>
@@ -5755,8 +5868,7 @@
                 </div>
                 <div class="modal-footer py-2 bg-light">
                     <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-sm btn-outline-primary"
-                        onclick="handoffAutoFindToSshModal()">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="handoffAutoFindToSshModal()">
                         <i class="bi bi-terminal me-1"></i>Provision via SSH
                     </button>
                     <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnSubmitOnuAuthorize"
@@ -5851,7 +5963,8 @@
                                 <label class="form-label">Web GUI / TCP Port</label>
                                 <input type="number" class="form-control" name="management_port"
                                     placeholder="e.g. 8080, 8081, 2210">
-                                <div class="form-text text-muted" style="font-size: 0.70rem;">TCP Port for Web GUI / NAT</div>
+                                <div class="form-text text-muted" style="font-size: 0.70rem;">TCP Port for Web GUI / NAT
+                                </div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">SNMP Port (UDP)</label>
@@ -5939,7 +6052,8 @@
                                 <label class="form-label">Web GUI / TCP Port</label>
                                 <input type="number" class="form-control" name="management_port" id="editMgmtPort"
                                     placeholder="e.g. 8080, 8081, 2210">
-                                <div class="form-text text-muted" style="font-size: 0.70rem;">TCP Port for Web GUI / NAT</div>
+                                <div class="form-text text-muted" style="font-size: 0.70rem;">TCP Port for Web GUI / NAT
+                                </div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">SNMP Port (UDP)</label>
@@ -8773,21 +8887,19 @@
             const tabBtn = document.getElementById('pons-tab');
             if (tabBtn) tabBtn.click();
 
-            // Locate target PON port
-            fetch(`/api/network/olts/${currentOltId}/pons`, {
-                headers: { 'Authorization': `Bearer ${auth.token}` }
-            }).then(r => r.json()).then(data => {
-                const ports = data.ports || [];
-                const targetPort = ports.find(p => p.port_id == portNum || p.name === `PON ${portNum}` || p.name === `GPON0/${portNum}` || p.name === `EPON0/${portNum}`) || ports[portNum - 1];
-                if (targetPort) {
-                    if (selectedPonId === targetPort.id) {
-                        selectedPonId = null;
-                    } else {
-                        selectedPonId = targetPort.id;
-                    }
-                    loadPonAndOnus();
+            headers: { 'Authorization': `Bearer ${auth.token}` }
+        }).then(r => r.json()).then(data => {
+            const ports = data.ports || [];
+            const targetPort = ports.find(p => p.port_id == portNum || p.name === `PON ${portNum}` || p.name === `GPON0/${portNum}` || p.name === `EPON0/${portNum}`) || ports[portNum - 1];
+            if (targetPort) {
+                if (selectedPonId === targetPort.id) {
+                    selectedPonId = null;
+                } else {
+                    selectedPonId = targetPort.id;
                 }
-            }).catch(e => console.error('Rack PON select error:', e));
+                loadPonAndOnus();
+            }
+        }).catch(e => console.error('Rack PON select error:', e));
         }
 
         let currentOnuMacMode = 'onu'; // 'onu', 'mac', or 'autofind'
@@ -8948,26 +9060,26 @@
             { key: 'onu', label: 'ONU', locked: true, defaultVisible: true },
             { key: 'status', label: 'Status', locked: true, defaultVisible: true },
             { key: 'subscriber', label: 'Subscriber', locked: false, defaultVisible: true },
-            { key: 'model', label: 'Model', locked: false, defaultVisible: false },
-            { key: 'pon', label: 'PON', locked: false, defaultVisible: false },
+            { key: 'model', label: 'Model', locked: false, defaultVisible: true },
+            { key: 'pon', label: 'PON', locked: false, defaultVisible: true },
             { key: 'serial', label: 'Serial', locked: false, defaultVisible: true },
-            { key: 'mac', label: 'MAC Address', locked: false, defaultVisible: false },
-            { key: 'vlan', label: 'VLAN', locked: false, defaultVisible: false },
+            { key: 'mac', label: 'MAC Address', locked: false, defaultVisible: true },
+            { key: 'vlan', label: 'VLAN', locked: false, defaultVisible: true },
             { key: 'traffic', label: 'Traffic (Rx/Tx)', locked: false, defaultVisible: true },
             { key: 'rx', label: 'Rx (dBm)', locked: false, defaultVisible: true },
-            { key: 'tx', label: 'Tx (dBm)', locked: false, defaultVisible: false },
+            { key: 'tx', label: 'Tx (dBm)', locked: false, defaultVisible: true },
             { key: 'state_change', label: 'State Change', locked: false, defaultVisible: true },
-            { key: 'last_seen', label: 'Last Seen', locked: false, defaultVisible: false },
+            { key: 'last_seen', label: 'Last Seen', locked: false, defaultVisible: true },
             { key: 'actions', label: 'Actions', locked: true, defaultVisible: true }
         ];
 
         const ONU_OPTICAL_VENDOR_PROFILES = {
             syrotech: { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
-            huawei:   { warnLow: -25.0, critLow: -28.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
-            zte:      { warnLow: -25.0, critLow: -28.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
-            bdcom:    { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
-            vsol:     { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
-            default:  { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 }
+            huawei: { warnLow: -25.0, critLow: -28.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
+            zte: { warnLow: -25.0, critLow: -28.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
+            bdcom: { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
+            vsol: { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 },
+            default: { warnLow: -24.0, critLow: -27.0, warnHigh: -8.0, critHigh: -5.0, txWarnLow: 0.5, txCritLow: -1.0, txWarnHigh: 5.0, txCritHigh: 6.5 }
         };
 
         let configuredOpticalThresholds = null;
@@ -8988,7 +9100,7 @@
                 const defaults = {};
                 ONU_TABLE_COLUMNS.forEach(c => { defaults[c.key] = c.locked || c.defaultVisible !== false; });
                 try {
-                    const saved = JSON.parse(localStorage.getItem('orbinms_onu_visible_cols_v2') || 'null');
+                    const saved = JSON.parse(localStorage.getItem('orbinms_onu_visible_cols_v3') || 'null');
                     if (saved && typeof saved === 'object') {
                         ONU_TABLE_COLUMNS.forEach(c => {
                             if (!c.locked && typeof saved[c.key] === 'boolean') {
@@ -9113,10 +9225,7 @@
             menu.innerHTML = `
                 <div class="d-flex align-items-center justify-content-between pb-1.5 mb-1.5 border-bottom" style="font-size: 0.72rem; border-color: #e2e8f0 !important;">
                     <span class="fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Visible Columns</span>
-                    <div class="d-inline-flex gap-2">
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" onclick="showAllOnuColumns()">All</button>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" onclick="resetOnuColumns()">Compact</button>
-                    </div>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" onclick="resetOnuColumns()">Reset</button>
                 </div>
                 ${toggleable.map(col => `
                     <label>
@@ -9130,24 +9239,15 @@
         function toggleOnuColumn(colKey, isVisible) {
             onuTableState.visibleCols[colKey] = !!isVisible;
             try {
-                localStorage.setItem('orbinms_onu_visible_cols_v2', JSON.stringify(onuTableState.visibleCols));
+                localStorage.setItem('orbinms_onu_visible_cols_v3', JSON.stringify(onuTableState.visibleCols));
             } catch { /* ignore storage errors */ }
-            applyOnuColumnVisibility();
-        }
-
-        function showAllOnuColumns() {
-            ONU_TABLE_COLUMNS.forEach(c => { onuTableState.visibleCols[c.key] = true; });
-            try {
-                localStorage.setItem('orbinms_onu_visible_cols_v2', JSON.stringify(onuTableState.visibleCols));
-            } catch { /* ignore storage errors */ }
-            initOnuColumnVisibilityMenu();
             applyOnuColumnVisibility();
         }
 
         function resetOnuColumns() {
-            ONU_TABLE_COLUMNS.forEach(c => { onuTableState.visibleCols[c.key] = c.locked || c.defaultVisible !== false; });
+            ONU_TABLE_COLUMNS.forEach(c => { onuTableState.visibleCols[c.key] = true; });
             try {
-                localStorage.removeItem('orbinms_onu_visible_cols_v2');
+                localStorage.removeItem('orbinms_onu_visible_cols_v3');
             } catch { /* ignore storage errors */ }
             initOnuColumnVisibilityMenu();
             applyOnuColumnVisibility();
@@ -9219,9 +9319,9 @@
                     <i class="bi bi-chevron-left"></i>
                 </button>
                 ${pages.map(p => p === '...'
-                    ? '<span class="px-1 text-muted">…</span>'
-                    : `<button type="button" class="onu-page-btn ${p === cur ? 'active' : ''}" onclick="goToOnuPage(${p})">${p}</button>`
-                ).join('')}
+                ? '<span class="px-1 text-muted">…</span>'
+                : `<button type="button" class="onu-page-btn ${p === cur ? 'active' : ''}" onclick="goToOnuPage(${p})">${p}</button>`
+            ).join('')}
                 <button type="button" class="onu-page-btn" ${cur >= totalPages ? 'disabled' : ''} onclick="goToOnuPage(${cur + 1})" title="Next page">
                     <i class="bi bi-chevron-right"></i>
                 </button>
@@ -13518,13 +13618,13 @@
         async function loadOltRwAudit() {
             const tb = document.getElementById('oltRwAuditBody');
             if (!tb || !currentOltId) return;
-            const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             try {
                 const res = await fetch(`/api/network/write-audit-logs?device_id=${currentOltId}&limit=15`, {
                     headers: { 'Authorization': `Bearer ${auth.token}` }, credentials: 'include'
                 });
                 const d = await res.json();
-                tb.innerHTML = (d.items || []).map(a => `<tr><td class="small">${esc(a.created_at)}</td><td>${esc(a.operation)}</td><td class="small">${esc(a.old_value)} -> ${esc(a.new_value)}</td><td><span class="badge ${a.status==='success'?'bg-success':a.status==='dry_run'?'bg-warning text-dark':'bg-danger'}">${esc(a.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted text-center">No OLT RW logs yet.</td></tr>';
+                tb.innerHTML = (d.items || []).map(a => `<tr><td class="small">${esc(a.created_at)}</td><td>${esc(a.operation)}</td><td class="small">${esc(a.old_value)} -> ${esc(a.new_value)}</td><td><span class="badge ${a.status === 'success' ? 'bg-success' : a.status === 'dry_run' ? 'bg-warning text-dark' : 'bg-danger'}">${esc(a.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted text-center">No OLT RW logs yet.</td></tr>';
             } catch (e) { tb.innerHTML = `<tr><td colspan="4" class="text-danger">${esc(e.message)}</td></tr>`; }
         }
     </script>
@@ -13537,22 +13637,58 @@
                 </div>
                 <div class="modal-body small">
                     <div class="row g-2 mb-3 p-2 border rounded bg-light-subtle align-items-end">
-                        <div class="col-md-5"><label class="form-label mb-1">Encrypted RW Community</label><input type="password" class="form-control form-control-sm" id="oltRwCommunity" placeholder="Leave blank to keep existing"></div>
-                        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="oltRwEnabled"><label class="form-check-label" for="oltRwEnabled">Enable Write Privilege</label></div></div>
-                        <div class="col-md-3 text-end"><button type="button" class="btn btn-sm btn-outline-primary" onclick="saveOltRwCreds()">Save Creds</button></div>
+                        <div class="col-md-5"><label class="form-label mb-1">Encrypted RW Community</label><input
+                                type="password" class="form-control form-control-sm" id="oltRwCommunity"
+                                placeholder="Leave blank to keep existing"></div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox"
+                                    id="oltRwEnabled"><label class="form-check-label" for="oltRwEnabled">Enable Write
+                                    Privilege</label></div>
+                        </div>
+                        <div class="col-md-3 text-end"><button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="saveOltRwCreds()">Save Creds</button></div>
                     </div>
                     <div class="row g-2 mb-3">
-                        <div class="col-md-4"><label class="form-label mb-1">System Identity Field</label><select class="form-select form-select-sm" id="oltRwIdField"><option value="sysName">sysName</option><option value="sysLocation">sysLocation</option><option value="sysContact">sysContact</option></select></div>
-                        <div class="col-md-5"><label class="form-label mb-1">Value</label><input class="form-control form-control-sm" id="oltRwIdValue" placeholder="OLT-CORE-01"></div>
-                        <div class="col-md-3 d-flex align-items-end gap-1"><button class="btn btn-sm btn-outline-warning" onclick="applyOltIdentityRw(true)">Dry-Run</button><button class="btn btn-sm btn-danger" onclick="applyOltIdentityRw(false)">Apply</button></div>
+                        <div class="col-md-4"><label class="form-label mb-1">System Identity Field</label><select
+                                class="form-select form-select-sm" id="oltRwIdField">
+                                <option value="sysName">sysName</option>
+                                <option value="sysLocation">sysLocation</option>
+                                <option value="sysContact">sysContact</option>
+                            </select></div>
+                        <div class="col-md-5"><label class="form-label mb-1">Value</label><input
+                                class="form-control form-control-sm" id="oltRwIdValue" placeholder="OLT-CORE-01"></div>
+                        <div class="col-md-3 d-flex align-items-end gap-1"><button
+                                class="btn btn-sm btn-outline-warning"
+                                onclick="applyOltIdentityRw(true)">Dry-Run</button><button class="btn btn-sm btn-danger"
+                                onclick="applyOltIdentityRw(false)">Apply</button></div>
                     </div>
                     <div class="row g-2 mb-3">
-                        <div class="col-md-4"><label class="form-label mb-1">PON / Uplink ifIndex</label><input type="number" class="form-control form-control-sm" id="oltRwIfIdx" placeholder="1"></div>
-                        <div class="col-md-5"><label class="form-label mb-1">ifAdminStatus</label><select class="form-select form-select-sm" id="oltRwIfAdmin"><option value="up">up (1)</option><option value="down">down (2)</option></select></div>
-                        <div class="col-md-3 d-flex align-items-end gap-1"><button class="btn btn-sm btn-outline-warning" onclick="applyOltPortRw(true)">Dry-Run</button><button class="btn btn-sm btn-danger" onclick="applyOltPortRw(false)">Apply</button></div>
+                        <div class="col-md-4"><label class="form-label mb-1">PON / Uplink ifIndex</label><input
+                                type="number" class="form-control form-control-sm" id="oltRwIfIdx" placeholder="1">
+                        </div>
+                        <div class="col-md-5"><label class="form-label mb-1">ifAdminStatus</label><select
+                                class="form-select form-select-sm" id="oltRwIfAdmin">
+                                <option value="up">up (1)</option>
+                                <option value="down">down (2)</option>
+                            </select></div>
+                        <div class="col-md-3 d-flex align-items-end gap-1"><button
+                                class="btn btn-sm btn-outline-warning"
+                                onclick="applyOltPortRw(true)">Dry-Run</button><button class="btn btn-sm btn-danger"
+                                onclick="applyOltPortRw(false)">Apply</button></div>
                     </div>
-                    <pre class="p-2 bg-dark text-light rounded mb-3" id="oltRwOut" style="min-height:70px;max-height:150px;overflow:auto;">Ready.</pre>
-                    <table class="table table-sm mb-0"><thead><tr><th>Time</th><th>Op</th><th>Change</th><th>Status</th></tr></thead><tbody id="oltRwAuditBody"></tbody></table>
+                    <pre class="p-2 bg-dark text-light rounded mb-3" id="oltRwOut"
+                        style="min-height:70px;max-height:150px;overflow:auto;">Ready.</pre>
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Op</th>
+                                <th>Change</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="oltRwAuditBody"></tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -13761,8 +13897,10 @@
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-terminal-fill text-primary"></i>
                         <h5 class="modal-title fw-bold mb-0">OLT SSH Provisioning Console</h5>
-                        <span class="badge bg-primary-subtle text-primary border font-monospace" id="oltSshDialectBadge">Detecting...</span>
-                        <span class="badge bg-secondary-subtle text-secondary border" id="oltSshCredStatus">Checking...</span>
+                        <span class="badge bg-primary-subtle text-primary border font-monospace"
+                            id="oltSshDialectBadge">Detecting...</span>
+                        <span class="badge bg-secondary-subtle text-secondary border"
+                            id="oltSshCredStatus">Checking...</span>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
@@ -13770,36 +13908,44 @@
                     <div class="row g-2 mb-3 p-2.5 border rounded bg-light-subtle align-items-end">
                         <div class="col-md-2">
                             <label class="form-label mb-1 fw-semibold">SSH Port</label>
-                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshPort" value="22" min="1" max="65535">
+                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshPort"
+                                value="22" min="1" max="65535">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label mb-1 fw-semibold">SSH Username</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshUsername" value="admin">
+                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshUsername"
+                                value="admin">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label mb-1 fw-semibold">SSH Password</label>
-                            <input type="password" class="form-control form-control-sm" id="oltSshPassword" placeholder="Keep existing">
+                            <input type="password" class="form-control form-control-sm" id="oltSshPassword"
+                                placeholder="Keep existing">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label mb-1 fw-semibold">Enable Password</label>
-                            <input type="password" class="form-control form-control-sm" id="oltSshEnablePassword" placeholder="Optional">
+                            <input type="password" class="form-control form-control-sm" id="oltSshEnablePassword"
+                                placeholder="Optional">
                         </div>
                         <div class="col-md-2">
                             <div class="form-check form-switch mb-1">
                                 <input class="form-check-input" type="checkbox" id="oltSshWritePrivilege">
-                                <label class="form-check-label fw-semibold" for="oltSshWritePrivilege">Write Privilege</label>
+                                <label class="form-check-label fw-semibold" for="oltSshWritePrivilege">Write
+                                    Privilege</label>
                             </div>
                         </div>
                         <div class="col-md-2 d-flex gap-1 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="saveOltSshCreds()">Save</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="runOltSshProvision(false, 'test_connection')">Test</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="saveOltSshCreds()">Save</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                onclick="runOltSshProvision(false, 'test_connection')">Test</button>
                         </div>
                     </div>
 
                     <div class="row g-2 mb-3">
                         <div class="col-md-4">
                             <label class="form-label mb-1 fw-semibold">Provisioning Action</label>
-                            <select class="form-select form-select-sm" id="oltSshAction" onchange="updateOltSshActionFields()">
+                            <select class="form-select form-select-sm" id="oltSshAction"
+                                onchange="updateOltSshActionFields()">
                                 <option value="onu_authorize">Authorize &amp; Provision ONU on OLT</option>
                                 <option value="vlan_setup">Create VLAN &amp; Uplink Trunk</option>
                                 <option value="onu_deprovision">De-provision / Remove ONU</option>
@@ -13811,14 +13957,17 @@
                         <div class="col-md-4 d-flex align-items-end">
                             <div class="form-check mb-1" id="oltSshSaveConfigWrap">
                                 <input class="form-check-input" type="checkbox" id="oltSshSaveConfig">
-                                <label class="form-check-label" for="oltSshSaveConfig">Commit config after execution (write/save)</label>
+                                <label class="form-check-label" for="oltSshSaveConfig">Commit config after execution
+                                    (write/save)</label>
                             </div>
                         </div>
                         <div class="col-md-4 d-flex align-items-end justify-content-end gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-warning fw-semibold" onclick="runOltSshProvision(true)">
+                            <button type="button" class="btn btn-sm btn-outline-warning fw-semibold"
+                                onclick="runOltSshProvision(true)">
                                 <i class="bi bi-eye me-1"></i>Dry-Run CLI
                             </button>
-                            <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="runOltSshProvision(false)">
+                            <button type="button" class="btn btn-sm btn-primary fw-semibold"
+                                onclick="runOltSshProvision(false)">
                                 <i class="bi bi-play-fill me-1"></i>Execute via SSH
                             </button>
                         </div>
@@ -13827,69 +13976,90 @@
                     <div class="row g-2 mb-2" id="oltSshOnuFields">
                         <div class="col-md-2">
                             <label class="form-label mb-1">PON Slot</label>
-                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshPonSlot" value="0" min="0">
+                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshPonSlot"
+                                value="0" min="0">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label mb-1">PON Port</label>
-                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshPonPort" value="1" min="1">
+                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshPonPort"
+                                value="1" min="1">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label mb-1">ONU Index</label>
-                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshOnuIndex" placeholder="Auto">
+                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshOnuIndex"
+                                placeholder="Auto">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-1">ONU Serial / MAC</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshSerial" placeholder="HWTC1234ABCD">
+                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshSerial"
+                                placeholder="HWTC1234ABCD">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-1">ONU Type</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshOnuType" value="ALL">
+                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshOnuType"
+                                value="ALL">
                         </div>
                     </div>
 
                     <div class="row g-2 mb-2" id="oltSshVlanFields">
                         <div class="col-md-2">
                             <label class="form-label mb-1">VLAN ID</label>
-                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshVlanId" value="100" min="1" max="4094">
+                            <input type="number" class="form-control form-control-sm font-monospace" id="oltSshVlanId"
+                                value="100" min="1" max="4094">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-1">VLAN Name</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshVlanName" placeholder="SUBSCRIBER_DATA">
+                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshVlanName"
+                                placeholder="SUBSCRIBER_DATA">
                         </div>
                         <div class="col-md-4" id="oltSshUplinkField">
                             <label class="form-label mb-1">Uplink Port</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshUplinkPort" value="ge 0/1" placeholder="ge 0/1 or xge 0/1">
+                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshUplinkPort"
+                                value="ge 0/1" placeholder="ge 0/1 or xge 0/1">
                         </div>
                     </div>
 
                     <div class="row g-2 mb-2" id="oltSshAuthProfileFields">
                         <div class="col-md-3">
                             <label class="form-label mb-1">Line Profile</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshLineProfile" value="default">
+                            <input type="text" class="form-control form-control-sm font-monospace"
+                                id="oltSshLineProfile" value="default">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-1">Service Profile</label>
-                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshSrvProfile" value="default">
+                            <input type="text" class="form-control form-control-sm font-monospace" id="oltSshSrvProfile"
+                                value="default">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-1">Customer Name (DB)</label>
-                            <input type="text" class="form-control form-control-sm" id="oltSshCustomerName" placeholder="Optional">
+                            <input type="text" class="form-control form-control-sm" id="oltSshCustomerName"
+                                placeholder="Optional">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-1">Plan Name (DB)</label>
-                            <input type="text" class="form-control form-control-sm" id="oltSshPlanName" placeholder="Optional">
+                            <input type="text" class="form-control form-control-sm" id="oltSshPlanName"
+                                placeholder="Optional">
                         </div>
                     </div>
 
                     <div class="mb-2 d-none" id="oltSshCustomCliBox">
                         <label class="form-label mb-1 fw-semibold">Custom OLT CLI Commands (one per line)</label>
-                        <textarea class="form-control form-control-sm font-monospace" id="oltSshCustomCommands" rows="4" placeholder="show version&#10;show gpon onu state"></textarea>
+                        <textarea class="form-control form-control-sm font-monospace" id="oltSshCustomCommands" rows="4"
+                            placeholder="show version&#10;show gpon onu state"></textarea>
                     </div>
 
-                    <pre class="p-2 bg-dark text-light rounded mb-3 font-monospace" id="oltSshOutputPre" style="min-height:90px;max-height:200px;overflow:auto;">Ready. Click Dry-Run CLI to preview vendor commands before execution.</pre>
+                    <pre class="p-2 bg-dark text-light rounded mb-3 font-monospace" id="oltSshOutputPre"
+                        style="min-height:90px;max-height:200px;overflow:auto;">Ready. Click Dry-Run CLI to preview vendor commands before execution.</pre>
                     <h6 class="fw-bold mb-1">Recent OLT SSH Audit Logs</h6>
                     <table class="table table-sm mb-0">
-                        <thead><tr><th>Time</th><th>Operation</th><th>Commands</th><th>Status</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Operation</th>
+                                <th>Commands</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
                         <tbody id="oltSshAuditBody"></tbody>
                     </table>
                 </div>
