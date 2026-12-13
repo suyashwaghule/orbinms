@@ -51,7 +51,7 @@ Head revision chain (oldest -> newest):
   - Scanners & protocols: `ip_scanner.py`, `icmp_scanner.py`, `snmp_discovery.py`, `arp_discovery.py`, `bridge_mib_discovery.py`, `cdp_discovery.py`, `lldp_discovery.py`
   - Pipeline: `vendor_detector.py`, `device_identifier.py`, `device_synchronizer.py`, `topology_builder.py`, `discovery_controller.py`, `discovery_scheduler.py`, `discovery_tasks.py`
 - **Monitoring Engine V2 (`backend/app/monitoring/v2/`):**
-  - Core: `collector.py`, `classifier.py`, `scheduler.py`, `snmp_client.py`, `trap_receiver.py`, `mib_catalog.py`
+  - Core: `collector.py`, `classifier.py`, `scheduler.py`, `snmp_client.py`, `trap_receiver.py`, `mib_catalog.py`, `onu_provisioning.py`, `olt_ssh_provisioning.py`
   - Drivers (`vendors/`): `base.py`, `generic.py`, `syrotech.py`, `switch.py`, `switch_fingerprint.py`, `router.py`, `firewall.py`, `power.py`, `server.py`, `wireless.py`
 
 ### Frontend Category Portals (`portals/network/`)
@@ -78,4 +78,5 @@ Head revision chain (oldest -> newest):
 - `test_phase4_enterprise_ecosystem.py`, `test_phase4_discovery_servers_and_olt_rw.py`
 - `test_phase5_e2e_scheduler_and_pwa.py`
 - `test_pon_onu_telemetry_graphs.py`
+- `test_olt_ssh_provisioning.py`
 - `test_snmpsim_integration.py`

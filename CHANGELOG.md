@@ -4,8 +4,17 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ---
 
-## [Unreleased] - 2026-12-13
+## [Unreleased] - 2026-12-14
 ### Fixed & Added
+- Refined Connected ONUs table and Unified ONU Details modal UX in `portals/network/olt-details.html`:
+  - Compacted default Connected ONUs table columns (`ONU`, `Status`, `Subscriber`, `Serial`, `Traffic`, `Rx`, `State Change`, `Actions`), moving `Model`, `PON`, `MAC Address`, `VLAN`, `Tx`, and `Last Seen` out of the default view (still toggleable via the Columns dropdown with `All` / `Compact` presets under `orbinms_onu_visible_cols_v2`) and surfacing them in the ONU Details modal.
+  - Reordered `#onuDetailModal` so the default **Overview & Graphs** tab shows optical KPIs, live internet speed/peak burst/data usage/PPS/laser health & historical optical charts, quick terminal operations, and service/MAC/VLAN/state summary first, while deep fiber degradation/BER/FEC diagnostics (`Fiber & Error Diag`) and extended hardware/reliability metadata (collapsible accordion at the bottom) sit last.
+- Added OLT-only interactive SSH provisioning subsystem (`backend/app/monitoring/v2/olt_ssh_provisioning.py`):
+  - `OltSshExecutor` uses Paramiko `invoke_shell()` interactive PTY sessions (handling `enable` privilege escalation, pager disabling, `--More--` / `[y/n]` prompts, and CLI error detection, with `exec_command` fallback for non-PTY mocks) and upgraded `ZeroTouchONUProvisioner` (`backend/app/monitoring/v2/onu_provisioning.py`) to share it.
+  - Added multi-vendor OLT CLI dialects (`syrotech`, `huawei`, `zte`, `bdcom`, `vsol`, `cdata`, `generic`) supporting `test_connection`, `show_autofind`, `vlan_setup`, `onu_authorize`, `onu_deprovision`, `save_config`, and `custom_cli`, with dry-run CLI preview, `write_privilege_enabled` enforcement, `OLTOnu` DB reconciliation, and `DeviceWriteAuditLog` / `OLTAuditLog` auditing.
+  - Added API routes in `backend/app/routes/network_domains/ops.py`: `GET /api/network/olts/<id>/ssh-config`, `PUT /api/network/olts/<id>/ssh-credentials`, and `POST /api/network/olts/<id>/ssh-provision`.
+  - Added **SSH Provision** console modal (`#oltSshProvisionModal`) and Auto-Find SSH handoff in `portals/network/olt-details.html`.
+  - Added `backend/tests/test_olt_ssh_provisioning.py`.
 - Added interactive **Setup Guide** button & shared modal (`assets/js/modules/device-guide.js`) across all 10 device/discovery pages (`olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`, `auto-discovery.html`), showing vendor SNMP Web UI/CLI steps with copyable snippets, OrbiNMS portal configuration steps, displayed metrics/graphs/RW capabilities, and troubleshooting checklists.
 - Hardened Auto-Discovery & `SNMPClient` for `GeventWebSocketWorker` and SyROtech/V-SOL OLTs (`backend/app/monitoring/v2/snmp_client.py`, `backend/app/modules/auto_discovery/snmp_discovery.py`, `discovery_controller.py`):
   - Dispatches `asyncio` `pysnmp` operations via `gevent.get_hub().threadpool` (with isolated loop lock fallback) when `gevent.monkey` is active so concurrent Gunicorn workers do not collide on thread-level `_asyncio` event loops.

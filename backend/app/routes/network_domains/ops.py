@@ -12,6 +12,7 @@ from app.models import User
 from app.models_network import (
     NetworkDevice, OLTOnu, IPAllocation, OLTPonMacEntry,
     MaintenanceWindow, DeviceConfigSnapshot, SNMPTrapEvent, SyslogMessage,
+    DeviceWriteAuditLog,
 )
 from app.routes.auth_utils import (
     admin_required, permission_required, apply_device_tenant_scope,
@@ -473,3 +474,147 @@ def global_search_api():
             results.append({'kind': 'page', 'title': title, 'subtitle': 'Portal Page', 'url': url})
 
     return jsonify({'success': True, 'query': q, 'results': results[:25]}), 200
+
+
+# ===========================================================================
+# 14. OLT-Only Interactive SSH Provisioning & Credentials APIs
+# ===========================================================================
+
+@ops_bp.route('/olts/<int:olt_id>/ssh-config', methods=['GET'])
+@jwt_required()
+@permission_required('network:read')
+def get_olt_ssh_config_api(olt_id: int):
+    """Return non-secret SSH settings, resolved vendor dialect, and supported OLT CLI actions."""
+    from app.monitoring.v2.olt_ssh_provisioning import (
+        OLT_SSH_DIALECTS,
+        VALID_OLT_SSH_ACTIONS,
+        resolve_olt_dialect,
+    )
+    olt = NetworkDevice.query.filter_by(id=olt_id, is_deleted=False).first_or_404()
+    if not can_access_device(olt):
+        return jsonify({'success': False, 'error': 'Forbidden: Device outside operator tenant/site scope'}), 403
+
+    dialect_key, dialect = resolve_olt_dialect(olt)
+    return jsonify({
+        'success': True,
+        'olt_id': olt.id,
+        'olt_name': olt.name,
+        'ip_address': olt.ip_address,
+        'ssh_port': int(getattr(olt, 'ssh_port', None) or 22),
+        'ssh_username': getattr(olt, 'ssh_username', None) or 'admin',
+        'has_ssh_password': bool(getattr(olt, 'ssh_password', None)),
+        'has_enable_password': bool(getattr(olt, 'ssh_enable_password', None)),
+        'write_privilege_enabled': bool(getattr(olt, 'write_privilege_enabled', False)),
+        'dialect': dialect_key,
+        'vendor': dialect['vendor'],
+        'supported_actions': sorted(VALID_OLT_SSH_ACTIONS),
+        'available_dialects': sorted(OLT_SSH_DIALECTS.keys()),
+    }), 200
+
+
+@ops_bp.route('/olts/<int:olt_id>/ssh-credentials', methods=['PUT'])
+@jwt_required()
+@admin_required()
+def update_olt_ssh_credentials_api(olt_id: int):
+    """Configure OLT SSH port, username, encrypted passwords, and write privilege flag."""
+    olt = NetworkDevice.query.filter_by(id=olt_id, is_deleted=False).first_or_404()
+    if not can_access_device(olt):
+        return jsonify({'success': False, 'error': 'Forbidden: Device outside operator tenant/site scope'}), 403
+
+    data = request.get_json(silent=True) or {}
+    user = get_current_authenticated_user()
+    changes = []
+
+    if 'ssh_port' in data and data.get('ssh_port') not in (None, ''):
+        try:
+            port_val = int(data.get('ssh_port'))
+            if not (1 <= port_val <= 65535):
+                raise ValueError
+            olt.ssh_port = port_val
+            changes.append(f'ssh_port={port_val}')
+        except (ValueError, TypeError):
+            return jsonify({'success': False, 'error': 'ssh_port must be an integer between 1 and 65535'}), 400
+
+    if 'ssh_username' in data:
+        uname = str(data.get('ssh_username') or '').strip()
+        if uname:
+            olt.ssh_username = uname[:100]
+            changes.append(f'ssh_username={olt.ssh_username}')
+
+    if 'ssh_password' in data:
+        pwd = str(data.get('ssh_password') or '')
+        if pwd:
+            olt.ssh_password = pwd
+            changes.append('ssh_password=updated')
+
+    if 'ssh_enable_password' in data:
+        en_pwd = str(data.get('ssh_enable_password') or '')
+        if en_pwd:
+            olt.ssh_enable_password = en_pwd
+            changes.append('ssh_enable_password=updated')
+
+    if 'write_privilege_enabled' in data:
+        olt.write_privilege_enabled = bool(data.get('write_privilege_enabled'))
+        changes.append(f'write_privilege={olt.write_privilege_enabled}')
+
+    audit = DeviceWriteAuditLog(
+        device_id=olt.id,
+        device_name=olt.name,
+        device_ip=olt.ip_address,
+        user_id=getattr(user, 'id', None),
+        user_name=(getattr(user, 'name', None) or getattr(user, 'email', 'Admin')) if user else 'Admin',
+        transport='ssh_cli',
+        operation='olt_ssh_credentials_updated',
+        target_oid=f'ssh://{olt.ip_address}:{int(olt.ssh_port or 22)}',
+        new_value=', '.join(changes) or 'no_change',
+        status='success',
+    )
+    db.session.add(audit)
+    db.session.commit()
+
+    return jsonify({
+        'success': True,
+        'olt_id': olt.id,
+        'ssh_port': int(olt.ssh_port or 22),
+        'ssh_username': olt.ssh_username or 'admin',
+        'has_ssh_password': bool(olt.ssh_password),
+        'has_enable_password': bool(olt.ssh_enable_password),
+        'write_privilege_enabled': bool(olt.write_privilege_enabled),
+    }), 200
+
+
+@ops_bp.route('/olts/<int:olt_id>/ssh-provision', methods=['POST'])
+@jwt_required()
+@permission_required('network:write')
+def provision_olt_via_ssh_api(olt_id: int):
+    """Preview (dry_run) or execute OLT-only SSH provisioning workflow via Paramiko PTY."""
+    from app.monitoring.v2.olt_ssh_provisioning import OltSshProvisioner
+
+    olt = NetworkDevice.query.filter_by(id=olt_id, is_deleted=False).first_or_404()
+    if not can_access_device(olt):
+        return jsonify({'success': False, 'error': 'Forbidden: Device outside operator tenant/site scope'}), 403
+
+    data = request.get_json(silent=True) or {}
+    action = str(data.get('action') or 'onu_authorize').strip()
+    dry_run = bool(data.get('dry_run', False))
+    save_config = bool(data.get('save_config', False))
+    params = data.get('params') if isinstance(data.get('params'), dict) else {}
+    timeout = float(data.get('timeout', 15.0) or 15.0)
+    ssh_port_override = int(data['ssh_port']) if data.get('ssh_port') else None
+
+    user = get_current_authenticated_user()
+    res = OltSshProvisioner.execute(
+        olt=olt,
+        action=action,
+        params=params,
+        dry_run=dry_run,
+        save_config=save_config,
+        operator_id=getattr(user, 'id', None),
+        operator_name=(getattr(user, 'name', None) or getattr(user, 'email', 'Operator')) if user else 'Operator',
+        timeout=min(max(timeout, 3.0), 60.0),
+        ssh_port_override=ssh_port_override,
+    )
+    if res.get('success'):
+        return jsonify(res), 200
+    status_code = int(res.pop('status_code', 502) or 502)
+    return jsonify(res), status_code

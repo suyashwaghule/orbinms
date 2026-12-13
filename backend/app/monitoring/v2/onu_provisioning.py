@@ -9,6 +9,7 @@ import paramiko
 from ... import db
 from ...models_network import NetworkDevice, OLTAuditLog, OLTOnu, OLTPonPort
 from ...services_radius import RADIUSProvisioningService
+from .olt_ssh_provisioning import OltSshExecutor, resolve_olt_dialect
 from .vendors import detect_vendor_profile, get_vendor_adapter
 
 logger = logging.getLogger("orbinms.monitoring.onu_provisioning")
@@ -129,40 +130,25 @@ class ZeroTouchONUProvisioner:
                 return {"success": False, "transport": "snmp", "commands": cmds, "error": auth_res.get("message")}
             cli_output = str(auth_res.get("message") or "SNMP authorization accepted")
         else:
-            ssh_client = paramiko.SSHClient()
-            ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-            ssh_port = int(getattr(olt, "ssh_port", None) or getattr(olt, "management_port", None) or 22)
-            username = getattr(olt, "ssh_username", None) or "admin"
-            password = getattr(olt, "ssh_password", None) or ""
-            try:
-                ssh_client.connect(
-                    hostname=olt.ip_address,
-                    port=ssh_port,
-                    username=username,
-                    password=password,
-                    timeout=timeout,
-                    look_for_keys=False,
-                    allow_agent=False,
-                )
-                joined = "\n".join(cmds)
-                _, stdout, stderr = ssh_client.exec_command(joined, timeout=timeout)
-                out_s = stdout.read().decode("utf-8", errors="replace").strip()
-                err_s = stderr.read().decode("utf-8", errors="replace").strip()
-                cli_output = out_s or err_s or "Executed CLI provisioning sequence"
-            except Exception as exc:
-                logger.warning("[ZeroTouchONU] SSH provisioning failed on %s for %s: %s", olt.name, sn_clean, exc)
+            _, dialect = resolve_olt_dialect(olt)
+            exec_res = OltSshExecutor.run_commands(
+                olt=olt,
+                commands=cmds,
+                enable_cmd=dialect.get("enable_cmd"),
+                pager_disable_cmds=dialect.get("pager_disable_cmds"),
+                timeout=timeout,
+                ssh_client_factory=lambda: paramiko.SSHClient(),
+            )
+            if not exec_res.get("success"):
+                logger.warning("[ZeroTouchONU] SSH provisioning failed on %s for %s: %s", olt.name, sn_clean, exec_res.get("error"))
                 return {
                     "success": False,
                     "transport": "ssh",
                     "vendor_profile": profile["key"],
                     "commands": cmds,
-                    "error": str(exc),
+                    "error": exec_res.get("error") or "SSH command execution failed",
                 }
-            finally:
-                try:
-                    ssh_client.close()
-                except Exception:
-                    pass
+            cli_output = exec_res.get("output") or "Executed CLI provisioning sequence"
 
         # Upsert OLTOnu record
         onu = OLTOnu.query.filter_by(olt_id=olt.id, serial_number=sn_clean, is_deleted=False).first()
