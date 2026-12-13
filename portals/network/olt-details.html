@@ -8737,6 +8737,42 @@
                         const pReg = selPort ? (selPort.registered_onus || 0) : 0;
                         const pOn = selPort ? (selPort.online_onus || 0) : 0;
                         totalOnus = Math.max(pReg, targetOnus.length);
+                        onlineOnus = Math.min(totalOnus, Math.max(pOn, targetOnus.filter(o => (o.status || '').toUpperCase() === 'ONLINE' || (o.status || '').toUpperCase() === 'UP').length));
+                        losOnus = Math.min(Math.max(0, totalOnus - onlineOnus), (selPort && selPort.los_count != null) ? selPort.los_count : targetOnus.filter(o => (o.status || '').toUpperCase() === 'LOS' || (o.status || '').toUpperCase() === 'DYING_GASP').length);
+                        offlineOnus = Math.max(0, totalOnus - onlineOnus - losOnus);
+                    } else {
+                        // "All PONs" view: compute authoritative aggregate from live ONUs and hardware port counters
+                        const portsTotal = (ports || []).reduce((acc, p) => acc + (p.registered_onus || 0), 0);
+                        const portsOnline = (ports || []).reduce((acc, p) => acc + (p.online_onus || 0), 0);
+                        const portsLos = (ports || []).reduce((acc, p) => acc + (p.los_count || 0), 0);
+
+                        totalOnus = Math.max(heroList.length, portsTotal, currentOltData?.total_onus || 0);
+                        onlineOnus = Math.min(totalOnus, Math.max(heroList.filter(o => (o.status || '').toUpperCase() === 'ONLINE' || (o.status || '').toUpperCase() === 'UP').length, portsOnline, currentOltData?.online_onus || 0));
+                        losOnus = Math.min(Math.max(0, totalOnus - onlineOnus), Math.max(heroList.filter(o => (o.status || '').toUpperCase() === 'LOS' || (o.status || '').toUpperCase() === 'DYING_GASP').length, portsLos, currentOltData?.los_onus || 0));
+                        offlineOnus = Math.max(0, totalOnus - onlineOnus - losOnus);
+                    }
+
+                    const enrichedOlt = {
+                        ...currentOltData,
+                        ports: ports,
+                        pons: ports,
+                        total_onus: totalOnus,
+                        online_onus: onlineOnus,
+                        offline_onus: offlineOnus,
+                        los_onus: losOnus
+                    };
+                    updateHeroKpiCards(enrichedOlt);
+                    renderOverviewCharts(enrichedOlt);
+                    renderPonSummaryTable(enrichedOlt);
+                }
+            } catch (e) { console.error('Error loading PON/ONU telemetry:', e); }
+        }
+
+        function selectPonPortFromRack(portNum) {
+            // Switch to PON & ONU Hierarchy tab
+            const tabBtn = document.getElementById('pons-tab');
+            if (tabBtn) tabBtn.click();
+
             // Locate target PON port
             fetch(`/api/network/olts/${currentOltId}/pons`, {
                 headers: { 'Authorization': `Bearer ${auth.token}` }
