@@ -83,45 +83,73 @@
         .olt-hud-cell {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 0.65rem 0.9rem;
+            border-radius: 12px;
+            padding: 0.78rem 1rem;
             position: relative;
             overflow: hidden;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
         }
 
         [data-theme="dark"] .olt-hud-cell {
-            background: #0f172a;
-            border-color: #1e293b;
+            background: #100921;
+            border-color: #241645;
         }
 
         .olt-hud-cell:hover {
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            border-color: rgba(131, 4, 243, 0.32);
+            box-shadow: 0 6px 16px rgba(131, 4, 243, 0.08);
         }
 
         .olt-hud-cell-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .olt-hud-icon-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            background: rgba(131, 4, 243, 0.08);
+            color: #8304f3;
+            border: 1px solid rgba(131, 4, 243, 0.18);
+        }
+
+        .olt-hud-icon-box.is-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.22);
+        }
+
+        .olt-hud-icon-box.is-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.22);
         }
 
         .olt-hud-label {
-            font-size: 0.65rem;
+            font-size: 0.66rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #94a3b8;
+            letter-spacing: 0.06em;
+            color: #64748b;
         }
 
         .olt-hud-val {
-            font-size: 1.45rem;
+            font-size: 1.48rem;
             font-weight: 800;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Geist', 'Plus Jakarta Sans', sans-serif;
             color: #0f172a;
             line-height: 1.1;
             letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
         }
 
         [data-theme="dark"] .olt-hud-val {
@@ -136,7 +164,7 @@
         }
 
         .olt-hud-meta {
-            font-size: 0.68rem;
+            font-size: 0.70rem;
             color: #64748b;
             margin-top: 0.35rem;
             display: flex;
@@ -148,16 +176,20 @@
         }
 
         .olt-micro-track {
-            height: 4px;
+            height: 3px;
             border-radius: 9999px;
             background: #e2e8f0;
             overflow: hidden;
             display: flex;
-            margin-top: 0.35rem;
+            margin-top: 0.45rem;
         }
 
         [data-theme="dark"] .olt-micro-track {
             background: #1e293b;
+        }
+
+        .olt-seg-violet {
+            background: linear-gradient(90deg, #8304f3 0%, #a855f7 100%);
         }
 
         .olt-seg-green {
@@ -176,29 +208,116 @@
             background: #f59e0b;
         }
 
+        /* Status Beacon Pill */
+        .status-beacon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.24);
+            white-space: nowrap;
+        }
+
+        .status-beacon-pill.danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+
+        .status-beacon-pill .status-dot-pulse {
+            margin-right: 0;
+            flex-shrink: 0;
+        }
+
         /* Fleet Filter & Control Toolbar */
         .olt-fleet-toolbar {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 0.5rem 0.85rem;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.9rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
             flex-wrap: wrap;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         }
 
         [data-theme="dark"] .olt-fleet-toolbar {
-            background: #0f172a;
-            border-color: #1e293b;
+            background: #100921;
+            border-color: #241645;
+        }
+
+        .olt-status-filter-pills {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 9px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        [data-theme="dark"] .olt-status-filter-pills {
+            background: #170e2e;
+            border-color: #2c1c52;
+        }
+
+        .olt-status-filter-pill {
+            border: 1px solid transparent !important;
+            background: transparent !important;
+            color: #64748b !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            padding: 4px 11px !important;
+            border-radius: 6px !important;
+            transition: all 0.15s ease;
+            line-height: 1.25;
+        }
+
+        .olt-status-filter-pill:hover {
+            color: #0f172a !important;
+            background: #e2e8f0 !important;
+        }
+
+        [data-theme="dark"] .olt-status-filter-pill:hover {
+            color: #f8fafc !important;
+            background: #251746 !important;
+        }
+
+        .olt-status-filter-pill.active[data-status="ALL"] {
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(131, 4, 243, 0.25);
+        }
+
+        .olt-status-filter-pill.active[data-status="ONLINE"] {
+            background: #10b981 !important;
+            color: #ffffff !important;
+        }
+
+        .olt-status-filter-pill.active[data-status="DEGRADED"] {
+            background: #f59e0b !important;
+            color: #ffffff !important;
+        }
+
+        .olt-status-filter-pill.active[data-status="OFFLINE"] {
+            background: #ef4444 !important;
+            color: #ffffff !important;
         }
 
         #fleetGridContainer {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-            gap: 0.85rem;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 0.9rem;
             margin-bottom: 2.5rem;
         }
 
@@ -228,13 +347,13 @@
 
         .olt-card {
             width: 100%;
-            min-height: 175px;
+            min-height: 184px;
             box-sizing: border-box;
-            border-radius: 12px;
+            border-radius: 14px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-left: 4px solid #10b981;
-            padding: 0.85rem 1rem 0.75rem 1rem;
+            border-left: 4px solid #8304f3;
+            padding: 0.95rem 1.05rem 0.85rem 1.05rem;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
             position: relative;
@@ -245,12 +364,12 @@
 
         [data-theme="dark"] .olt-card,
         [data-bs-theme="dark"] .olt-card {
-            background: #0f172a;
-            border-color: #1e293b;
+            background: #100921;
+            border-color: #241645;
         }
 
         .olt-card.gpon-card {
-            border-left-color: #10b981;
+            border-left-color: #8304f3;
         }
 
         .olt-card.epon-card {
@@ -267,48 +386,76 @@
 
         .olt-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-            border-color: #cbd5e1;
+            box-shadow: 0 10px 24px rgba(131, 4, 243, 0.1);
+            border-color: rgba(131, 4, 243, 0.38);
         }
 
         [data-theme="dark"] .olt-card:hover,
         [data-bs-theme="dark"] .olt-card:hover {
-            border-color: #334155;
-            background: #172338;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            border-color: rgba(168, 85, 247, 0.45);
+            background: #160d2d;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .olt-card-icon-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: rgba(131, 4, 243, 0.09);
+            color: #8304f3;
+            border: 1px solid rgba(131, 4, 243, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
         }
 
         .olt-card-spec-bar {
             background: #f8fafc;
-            border: 1px solid #f1f5f9;
-            border-radius: 6px;
-            padding: 0.35rem 0.6rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.42rem 0.65rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 0.5rem;
         }
 
         [data-theme="dark"] .olt-card-spec-bar,
         [data-bs-theme="dark"] .olt-card-spec-bar {
-            background: #111e36;
-            border-color: #1e293b;
+            background: #170e2e;
+            border-color: #2c1c52;
+        }
+
+        #oltArchNavTabs {
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+        }
+
+        [data-theme="dark"] #oltArchNavTabs {
+            background: #170e2e;
+            border-color: #2c1c52;
         }
 
         #oltArchNavTabs .nav-link {
             border-radius: 6px;
             color: #64748b;
             transition: all 0.2s ease;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
         }
 
         #oltArchNavTabs .nav-link:hover {
             color: #0f172a;
-            background: #f1f5f9;
+            background: #e2e8f0;
         }
 
         #oltArchNavTabs .nav-link.active {
-            background: #0f172a;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%);
             color: #ffffff;
+            box-shadow: 0 2px 6px rgba(131, 4, 243, 0.28);
         }
 
         #oltArchNavTabs .nav-link.active .text-success,
@@ -321,8 +468,13 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            margin-right: 6px;
+            background: #10b981;
+            flex-shrink: 0;
             animation: pulse-dot 1.8s infinite;
+        }
+
+        .status-dot-pulse.danger {
+            background: #ef4444;
         }
 
         @keyframes pulse-dot {
@@ -403,7 +555,7 @@
         }
 
         .btn-inspect-olt {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%);
             color: #ffffff !important;
             border: none;
             font-weight: 600;
@@ -411,7 +563,7 @@
             padding: 0.55rem 1rem;
             border-radius: 8px;
             transition: all 0.2s ease;
-            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+            box-shadow: 0 2px 6px rgba(131, 4, 243, 0.22);
             width: 100%;
             display: inline-flex;
             align-items: center;
@@ -421,9 +573,9 @@
         }
 
         .btn-inspect-olt:hover {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            background: linear-gradient(135deg, #6904ca 0%, #5803ab 100%);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            box-shadow: 0 4px 12px rgba(131, 4, 243, 0.34);
             color: #ffffff !important;
         }
 
@@ -472,10 +624,10 @@
         }
 
         .multi-olt-pill.active {
-            background: #0f172a;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%);
             color: #ffffff;
-            border-color: #0f172a;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+            border-color: #8304f3;
+            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.28);
         }
 
         .multi-olt-pill.active code {
@@ -542,8 +694,8 @@
         }
 
         .nav-tabs .nav-link.active {
-            color: #16a34a;
-            border-bottom-color: #16a34a;
+            color: #8304f3;
+            border-bottom-color: #8304f3;
             background: transparent;
         }
 
@@ -1020,7 +1172,8 @@
             --olt-text-sub: #475569;
             --olt-blue-accent: #2563eb;
             --olt-emerald: #059669;
-            --olt-crimson: #fc012e;
+            --olt-crimson: #ef4444;
+            --olt-primary: #8304f3;
             --olt-amber: #d97706;
             --olt-red: #dc2626;
             --olt-purple: #7c3aed;
@@ -1036,7 +1189,8 @@
             --olt-text-sub: #cbd5e1;
             --olt-blue-accent: #3b82f6;
             --olt-emerald: #10b981;
-            --olt-crimson: #fc012e;
+            --olt-crimson: #ef4444;
+            --olt-primary: #8304f3;
             --olt-amber: #f59e0b;
             --olt-red: #ef4444;
             --olt-purple: #8b5cf6;
@@ -1161,9 +1315,9 @@
             width: 30px;
             height: 30px;
             border-radius: 6px;
-            background: #eff6ff;
-            border: 1px solid #dbeafe;
-            color: #2563eb;
+            background: #f3e8ff;
+            border: 1px solid #e9d5ff;
+            color: #8304f3;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1296,16 +1450,16 @@
         }
 
         .olt-tabs-container .nav-link.active {
-            background: #0f172a !important;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.24);
         }
 
         [data-theme="dark"] .olt-tabs-container .nav-link.active,
         [data-bs-theme="dark"] .olt-tabs-container .nav-link.active {
-            background: #2563eb !important;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.3);
+            box-shadow: 0 2px 10px rgba(131, 4, 243, 0.35);
         }
 
         /* Overview Tab Panels */
@@ -2265,7 +2419,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i
@@ -2396,7 +2550,7 @@
             <!-- 1. OLT FLEET OVERVIEW / CATALOG VIEW (DEFAULT LANDING VIEW) -->
             <div id="oltFleetView">
                 <!-- Minimalist Command Top Strip -->
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
                     <div class="d-flex align-items-center gap-2">
                         <div class="status-beacon-pill active" id="fleetStatusBeacon">
                             <span class="status-dot-pulse"></span>
@@ -2405,7 +2559,7 @@
                         <span class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">/</span>
                         <h6 class="fw-bold mb-0 text-dark d-inline-flex align-items-center gap-1.5"
                             style="letter-spacing: -0.01em;">
-                            <i class="bi bi-hdd-network text-danger"></i>
+                            <i class="bi bi-hdd-network" style="color: #8304f3;"></i>
                             <span>CHASSIS FLEET</span>
                         </h6>
                         <!-- Preserved for JS compatibility -->
@@ -2415,9 +2569,9 @@
                         <span class="d-none" id="archActiveViewBadge"></span>
                     </div>
 
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
                         <!-- Architecture Segmented Switcher -->
-                        <ul class="nav nav-pills gap-1 p-0 m-0" id="oltArchNavTabs" role="tablist">
+                        <ul class="nav nav-pills gap-1 m-0" id="oltArchNavTabs" role="tablist">
                             <li class="nav-item">
                                 <button class="nav-link active fw-bold px-2.5 py-1 btn-sm" id="tabArchAll"
                                     onclick="setArchFilter('ALL', this)">
@@ -2445,9 +2599,9 @@
                             <i class="bi bi-book"></i><span>Setup Guide</span>
                         </button>
                         <button
-                            class="btn btn-sm btn-danger text-nowrap py-1 px-2.5 rounded-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-1"
+                            class="btn btn-sm btn-primary text-nowrap py-1 px-2.5 rounded-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-1"
                             data-bs-toggle="modal" data-bs-target="#addOLTModal"
-                            style="background:#fc012e; border-color:#fc012e; font-size: 0.74rem;">
+                            style="background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%); border-color: #8304f3; font-size: 0.74rem;">
                             <i class="bi bi-plus-lg"></i><span>Add Chassis</span>
                         </button>
                         <button
@@ -2460,17 +2614,17 @@
                     </div>
                 </div>
 
-                <!-- 4-Cell Telemetry HUD Strip (Zero Text Fluff) -->
+                <!-- 4-Cell Telemetry HUD Strip (Orbital Violet Brand Accents) -->
                 <div class="olt-fleet-hud-grid">
                     <!-- 1. Registered Chassis -->
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Chassis Fleet</span>
-                            <i class="bi bi-hdd-network text-muted" style="font-size: 0.85rem;"></i>
+                            <span class="olt-hud-icon-box"><i class="bi bi-hdd-network"></i></span>
                         </div>
                         <div class="olt-hud-val"><span id="fleetTotalOlts">0</span> <small>CHASSIS</small></div>
                         <div class="olt-micro-track">
-                            <div class="olt-seg-green" id="trackArchGpon" style="width: 100%;"></div>
+                            <div class="olt-seg-violet" id="trackArchGpon" style="width: 100%;"></div>
                             <div class="olt-seg-cyan" id="trackArchEpon" style="width: 0%;"></div>
                         </div>
                         <div class="olt-hud-meta" id="fleetArchMeta">All registered hardware</div>
@@ -2480,7 +2634,7 @@
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Reachability</span>
-                            <i class="bi bi-broadcast text-muted" style="font-size: 0.85rem;"></i>
+                            <span class="olt-hud-icon-box is-success"><i class="bi bi-broadcast"></i></span>
                         </div>
                         <div class="olt-hud-val"><span id="fleetOnlineOlts">0</span> <small>/ <span
                                     class="fleet-count-label">0</span></small></div>
@@ -2495,12 +2649,11 @@
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Attention Nodes</span>
-                            <i class="bi bi-exclamation-triangle text-muted" id="iconAttentionShield"
-                                style="font-size: 0.85rem;"></i>
+                            <span class="olt-hud-icon-box is-success" id="iconAttentionBox"><i class="bi bi-shield-check" id="iconAttentionShield"></i></span>
                         </div>
-                        <div class="olt-hud-val text-danger" id="fleetOfflineOlts">0</div>
+                        <div class="olt-hud-val" id="fleetOfflineOlts">0</div>
                         <div class="olt-micro-track">
-                            <div class="olt-seg-red" id="trackAttentionBar" style="width: 100%;"></div>
+                            <div class="olt-seg-red" id="trackAttentionBar" style="width: 0%;"></div>
                         </div>
                         <div class="olt-hud-meta" id="fleetOfflineMeta">Degraded or unreachable</div>
                     </div>
@@ -2509,11 +2662,11 @@
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Connected ONUs</span>
-                            <i class="bi bi-router text-muted" style="font-size: 0.85rem;"></i>
+                            <span class="olt-hud-icon-box"><i class="bi bi-router"></i></span>
                         </div>
                         <div class="olt-hud-val" id="fleetTotalOnus">0</div>
                         <div class="olt-micro-track">
-                            <div class="olt-seg-green" style="width: 100%;"></div>
+                            <div class="olt-seg-violet" style="width: 100%;"></div>
                         </div>
                         <div class="olt-hud-meta">Active optical subscribers</div>
                     </div>
@@ -2523,16 +2676,15 @@
                 <div class="olt-fleet-toolbar">
                     <!-- Status Filter Group -->
                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                        <div class="btn-group btn-group-sm" id="fleetStatusFilterGroup" role="group">
-                            <button type="button" class="btn btn-outline-secondary active fw-semibold py-1 px-2.5"
-                                id="btnFilterAll" onclick="setFleetFilter('ALL', this)"
-                                style="font-size: 0.74rem;">All</button>
-                            <button type="button" class="btn btn-outline-success fw-semibold py-1 px-2.5"
-                                onclick="setFleetFilter('ONLINE', this)" style="font-size: 0.74rem;">Online</button>
-                            <button type="button" class="btn btn-outline-warning fw-semibold py-1 px-2.5"
-                                onclick="setFleetFilter('DEGRADED', this)" style="font-size: 0.74rem;">Degraded</button>
-                            <button type="button" class="btn btn-outline-danger fw-semibold py-1 px-2.5"
-                                onclick="setFleetFilter('OFFLINE', this)" style="font-size: 0.74rem;">Offline</button>
+                        <div class="olt-status-filter-pills" id="fleetStatusFilterGroup" role="group">
+                            <button type="button" class="olt-status-filter-pill active"
+                                id="btnFilterAll" data-status="ALL" onclick="setFleetFilter('ALL', this)">All</button>
+                            <button type="button" class="olt-status-filter-pill"
+                                data-status="ONLINE" onclick="setFleetFilter('ONLINE', this)">Online</button>
+                            <button type="button" class="olt-status-filter-pill"
+                                data-status="DEGRADED" onclick="setFleetFilter('DEGRADED', this)">Degraded</button>
+                            <button type="button" class="olt-status-filter-pill"
+                                data-status="OFFLINE" onclick="setFleetFilter('OFFLINE', this)">Offline</button>
                         </div>
                     </div>
 
@@ -7259,19 +7411,25 @@
             const trkAtt = document.getElementById('trackAttentionBar');
             if (trkAtt) trkAtt.style.width = offline > 0 ? '100%' : '0%';
 
-            // Dynamic Status Beacon
+            // Dynamic Status Beacon & Attention KPI State
             const beacon = document.getElementById('fleetStatusBeacon');
             const beaconText = document.getElementById('fleetStatusBeaconText');
             const iconShield = document.getElementById('iconAttentionShield');
+            const iconBox = document.getElementById('iconAttentionBox');
+            if (elOffline) {
+                elOffline.className = offline > 0 ? 'olt-hud-val text-danger' : 'olt-hud-val text-success';
+            }
             if (beacon && beaconText) {
                 if (offline > 0) {
                     beacon.className = 'status-beacon-pill danger';
                     beaconText.textContent = `${offline} ATTENTION NEEDED`;
-                    if (iconShield) iconShield.className = 'bi bi-exclamation-triangle text-danger';
+                    if (iconShield) iconShield.className = 'bi bi-exclamation-triangle';
+                    if (iconBox) iconBox.className = 'olt-hud-icon-box is-danger';
                 } else {
                     beacon.className = 'status-beacon-pill active';
                     beaconText.textContent = 'FLEET OPERATIONAL';
-                    if (iconShield) iconShield.className = 'bi bi-shield-check text-success';
+                    if (iconShield) iconShield.className = 'bi bi-shield-check';
+                    if (iconBox) iconBox.className = 'olt-hud-icon-box is-success';
                 }
             }
 
@@ -7569,7 +7727,9 @@
 
                 const isEpon = isEponDevice(o);
                 const archCardClass = isEpon ? 'epon-card' : 'gpon-card';
-                const archBadge = isEpon ? '<span class="badge bg-info-subtle text-info border border-info fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em;">EPON</span>' : '<span class="badge bg-success-subtle text-success border border-success fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em;">GPON</span>';
+                const archBadge = isEpon
+                    ? '<span class="badge bg-info-subtle text-info border border-info-subtle fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em;">EPON</span>'
+                    : '<span class="badge fw-bold py-0.5 px-1.5" style="font-size:0.62rem; letter-spacing:0.03em; background:rgba(131,4,243,0.1); color:#8304f3; border:1px solid rgba(131,4,243,0.22);">GPON</span>';
 
                 const latency = (o.last_response_time_ms && o.last_response_time_ms > 0) ? `${o.last_response_time_ms} ms` : (isOnline ? 'Active' : 'Down');
 
@@ -7578,54 +7738,54 @@
                 const onuPct = totalOnuCount > 0 ? Math.round((onlineOnuCount / totalOnuCount) * 100) : 0;
 
                 const vendorClass = 'vendor-syrotech';
-                const portSuffix = o.management_port && o.management_port != 80 && o.management_port != 443 ? `<span class="badge bg-info-subtle text-info py-0 px-1 ms-0.5" style="font-size:0.6rem;">:${o.management_port}</span>` : '';
+                const portSuffix = o.management_port && o.management_port != 80 && o.management_port != 443 ? `<span class="badge bg-light text-secondary border py-0 px-1 ms-1" style="font-size:0.6rem;">:${o.management_port}</span>` : '';
 
                 return `
                 <div class="olt-card ${archCardClass} ${cardStateClass}" style="cursor: pointer;" onclick="selectOlt(${o.id})" title="Select chassis: ${escapeForAttr(o.name)}">
                     <!-- Row 1: Header (Chassis identity & status badges) -->
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <div class="pe-2 text-truncate" style="max-width: calc(100% - 130px);">
-                            <div class="d-flex align-items-center gap-1.5 text-truncate">
-                                <span class="${statusDotPulse}" style="width: 7px; height: 7px; margin-right: 4px;"></span>
-                                <span class="fw-bold text-dark text-truncate" style="font-size: 0.90rem; letter-spacing: -0.01em;" title="${escapeHtml(o.name)}">${escapeHtml(o.name)}</span>
-                            </div>
-                            <div class="text-muted d-flex align-items-center gap-1 mt-0.5" style="font-size: 0.68rem;">
-                                <i class="bi bi-geo-alt text-secondary"></i>
-                                <span class="text-truncate" style="max-width: 170px;" title="${escapeHtml(o.location || 'Central NOC')}">${escapeHtml(o.location || 'Central NOC')}</span>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2.5">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <span class="olt-card-icon-badge"><i class="bi bi-hdd-network"></i></span>
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-1.5">
+                                    <span class="fw-bold text-dark text-truncate" style="font-size: 0.94rem; letter-spacing: -0.01em;" title="${escapeHtml(o.name)}">${escapeHtml(o.name)}</span>
+                                </div>
+                                <div class="text-muted d-flex align-items-center gap-1" style="font-size: 0.70rem;">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span class="text-truncate" style="max-width: 170px;" title="${escapeHtml(o.location || 'Central NOC')}">${escapeHtml(o.location || 'Central NOC')}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-1 flex-shrink-0">
                             ${archBadge}
-                            <span class="badge ${badgeBg} py-0.5 px-1.5 fw-semibold d-inline-flex align-items-center" style="font-size: 0.62rem; letter-spacing: 0.03em;">
-                                ${statusLabel}
+                            <span class="badge ${badgeBg} py-0.5 px-1.5 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.62rem; letter-spacing: 0.03em;">
+                                <span class="${statusDotPulse}" style="width: 6px; height: 6px;"></span>${statusLabel}
                             </span>
                         </div>
                     </div>
 
                     <!-- Row 2: Specs Strip (Monospace IP, Web GUI, Vendor, Protocol, Latency) -->
-                    <div class="olt-card-spec-bar mb-2">
+                    <div class="olt-card-spec-bar mb-2.5">
                         <a href="${getOltWebGuiUrl(o)}" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-flex align-items-center flex-shrink-0" title="Launch Web GUI (${getOltWebGuiUrl(o)})" onclick="event.stopPropagation()">
-                            <code class="fw-bold text-primary font-monospace" style="font-size: 0.76rem;">${o.ip_address}</code>${portSuffix}
+                            <code class="fw-bold font-monospace" style="font-size: 0.76rem; color: #8304f3;">${o.ip_address}</code>${portSuffix}
                             <i class="bi bi-box-arrow-up-right text-muted ms-1" style="font-size: 0.62rem;"></i>
                         </a>
-                        <div class="d-flex align-items-center gap-1 text-truncate mx-1">
-                            <span class="vendor-pill ${vendorClass} text-truncate" style="font-size: 0.60rem; padding: 1px 5px;" title="${escapeHtml(o.vendor || 'SyROtech')} ${o.model ? '(' + escapeHtml(o.model) + ')' : ''}">${escapeHtml(o.vendor || 'SyROtech')}${o.model ? ' ' + escapeHtml(o.model) : ''}</span>
-                            <span class="badge bg-secondary-subtle text-secondary py-0 px-1 font-monospace" style="font-size: 0.58rem;">${escapeHtml(o.snmp_version || 'v2c')}</span>
-                        </div>
-                        <div class="flex-shrink-0 font-monospace">
-                            <span class="badge ${isOnline ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} py-0 px-1.5 fw-bold" style="font-size: 0.62rem;">${latency}</span>
+                        <div class="d-flex align-items-center gap-1 min-w-0">
+                            <span class="vendor-pill ${vendorClass} text-truncate" style="font-size: 0.60rem; padding: 1px 6px; max-width: 110px;" title="${escapeHtml(o.vendor || 'SyROtech')} ${o.model ? '(' + escapeHtml(o.model) + ')' : ''}">${escapeHtml(o.vendor || 'SyROtech')}${o.model ? ' ' + escapeHtml(o.model) : ''}</span>
+                            <span class="badge bg-light text-secondary border py-0 px-1 font-monospace" style="font-size: 0.58rem;">${escapeHtml(o.snmp_version || 'v2c')}</span>
+                            <span class="badge ${isOnline ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} py-0 px-1.5 fw-bold font-monospace" style="font-size: 0.62rem;">${latency}</span>
                         </div>
                     </div>
 
                     <!-- Row 3: Subscriber Optics & Next Poll -->
-                    <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 0.70rem;">
+                    <div class="d-flex justify-content-between align-items-center mb-2.5" style="font-size: 0.72rem;">
                         <div class="d-flex align-items-center gap-1.5 flex-grow-1 me-2">
                             <span class="text-muted fw-semibold">ONUs:</span>
                             <span class="fw-bold text-dark font-monospace">${onlineOnuCount}<span class="text-muted fw-normal">/${totalOnuCount}</span></span>
-                            <div class="progress flex-grow-1 mx-1" style="height: 4px; border-radius: 999px; background: #e2e8f0; min-width: 40px;" title="${onuPct}% Online">
-                                <div class="progress-bar ${isOnline ? 'bg-success' : 'bg-secondary'}" style="width: ${onuPct}%;"></div>
+                            <div class="progress flex-grow-1 mx-1" style="height: 5px; border-radius: 999px; background: #e2e8f0; min-width: 44px;" title="${onuPct}% Online">
+                                <div class="progress-bar" style="width: ${onuPct}%; background: ${isOnline ? 'linear-gradient(90deg, #8304f3 0%, #a855f7 100%)' : '#94a3b8'};"></div>
                             </div>
-                            <span class="text-muted font-monospace" style="font-size: 0.65rem;">${onuPct}%</span>
+                            <span class="text-muted font-monospace" style="font-size: 0.66rem;">${onuPct}%</span>
                         </div>
                         <div class="schedule-row d-inline-flex align-items-center flex-shrink-0"
                              data-next-poll="${o.next_ping_poll || o.next_health_poll || ''}"
@@ -7638,16 +7798,16 @@
 
                     <!-- Row 4: Action Footer (Quick Access Dock) -->
                     <div class="d-flex justify-content-between align-items-center pt-2" style="border-top: 1px dashed rgba(226, 232, 240, 0.9);" onclick="event.stopPropagation()">
-                        <div class="d-flex gap-1 align-items-center">
-                            <button class="btn btn-xs btn-outline-secondary d-inline-flex align-items-center gap-1" onclick="pollSingleOltFromCard(${o.id}, event)" style="font-size: 0.66rem; height: 23px; padding: 0 7px;" title="Poll Telemetry Now">
+                        <div class="d-flex gap-1.5 align-items-center">
+                            <button class="btn btn-xs btn-outline-secondary d-inline-flex align-items-center gap-1" onclick="pollSingleOltFromCard(${o.id}, event)" style="font-size: 0.68rem; height: 24px; padding: 0 8px;" title="Poll Telemetry Now">
                                 <i class="bi bi-arrow-repeat"></i><span>Poll</span>
                             </button>
-                            <a href="${getOltWebGuiUrl(o)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-success d-inline-flex align-items-center gap-1" style="font-size: 0.66rem; height: 23px; padding: 0 7px;" title="Open Web GUI (${getOltWebGuiUrl(o)})">
+                            <a href="${getOltWebGuiUrl(o)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-secondary d-inline-flex align-items-center gap-1" style="font-size: 0.68rem; height: 24px; padding: 0 8px;" title="Open Web GUI (${getOltWebGuiUrl(o)})">
                                 <i class="bi bi-box-arrow-up-right"></i><span>GUI</span>
                             </a>
                         </div>
-                        <div class="d-flex gap-1 align-items-center">
-                            <button class="btn btn-xs btn-primary d-inline-flex align-items-center gap-1" onclick="selectOlt(${o.id})" style="font-size: 0.66rem; height: 23px; padding: 0 9px; font-weight: 600;" title="Inspect OLT Hardware & Diagnostics">
+                        <div class="d-flex gap-1.5 align-items-center">
+                            <button class="btn btn-xs btn-primary d-inline-flex align-items-center gap-1" onclick="selectOlt(${o.id})" style="font-size: 0.68rem; height: 24px; padding: 0 11px; font-weight: 600; background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%); border-color: #8304f3;" title="Inspect OLT Hardware & Diagnostics">
                                 <span>Inspect</span><i class="bi bi-arrow-right"></i>
                             </button>
                             <div class="dropdown d-inline-block">
