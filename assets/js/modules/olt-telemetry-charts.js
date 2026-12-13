@@ -110,6 +110,16 @@
         return `${num.toFixed(1)} MB`;
     }
 
+    function formatVolumeTick(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return '';
+        if (num >= 1024) {
+            const g = num / 1024;
+            return `${g >= 10 ? Math.round(g) : g.toFixed(1)} GB`;
+        }
+        return `${Math.round(num)} MB`;
+    }
+
     function setEmptyState(canvasId, message) {
         const canvas = document.getElementById(canvasId);
         if (!canvas || !canvas.parentElement) return;
@@ -593,10 +603,6 @@
             yUtil: {
                 type: 'linear',
                 position: 'right',
-                display: (ctx) => {
-                    const chart = ctx.chart;
-                    return [4, 5].some((idx) => chart.isDatasetVisible(idx));
-                },
                 beginAtZero: true,
                 suggestedMax: 100,
                 title: { display: true, text: 'Utilization (%)', color: colors.tick, font: { size: 10 } },
@@ -623,27 +629,29 @@
                         label: 'Downstream',
                         data: history.map((h) => h.down_speed_mbps ?? 0),
                         borderColor: '#0284c7',
-                        backgroundColor: 'rgba(2, 132, 199, 0.14)',
+                        backgroundColor: 'rgba(2, 132, 199, 0.10)',
                         fill: true,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.15,
-                        borderWidth: 2.2,
+                        tension: 0.08,
+                        borderWidth: 2,
                         yAxisID: 'y',
                         pointRadius: ptR,
-                        pointHoverRadius: 5
+                        pointHoverRadius: 5,
+                        order: 2
                     },
                     {
                         label: 'Upstream',
                         data: history.map((h) => h.up_speed_mbps ?? 0),
                         borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.08)',
                         fill: true,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.15,
-                        borderWidth: 2.2,
+                        tension: 0.08,
+                        borderWidth: 2,
                         yAxisID: 'y',
                         pointRadius: ptR,
-                        pointHoverRadius: 5
+                        pointHoverRadius: 5,
+                        order: 2
                     },
                     {
                         label: 'Down Max Burst',
@@ -652,11 +660,12 @@
                         borderDash: [5, 4],
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
-                        borderWidth: 1.5,
+                        tension: 0.08,
+                        borderWidth: 1.4,
                         yAxisID: 'y',
                         pointRadius: 0,
-                        hidden: true
+                        pointHoverRadius: 4,
+                        order: 3
                     },
                     {
                         label: 'Up Max Burst',
@@ -665,11 +674,12 @@
                         borderDash: [5, 4],
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
-                        borderWidth: 1.5,
+                        tension: 0.08,
+                        borderWidth: 1.4,
                         yAxisID: 'y',
                         pointRadius: 0,
-                        hidden: true
+                        pointHoverRadius: 4,
+                        order: 3
                     },
                     {
                         label: 'Down Util (%)',
@@ -678,11 +688,12 @@
                         borderDash: [2, 3],
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
-                        borderWidth: 1.6,
+                        tension: 0.08,
+                        borderWidth: 1.5,
                         yAxisID: 'yUtil',
                         pointRadius: 0,
-                        hidden: true
+                        pointHoverRadius: 4,
+                        order: 1
                     },
                     {
                         label: 'Up Util (%)',
@@ -691,11 +702,12 @@
                         borderDash: [2, 3],
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
-                        borderWidth: 1.6,
+                        tension: 0.08,
+                        borderWidth: 1.5,
                         yAxisID: 'yUtil',
                         pointRadius: 0,
-                        hidden: true
+                        pointHoverRadius: 4,
+                        order: 1
                     }
                 ]
             },
@@ -712,21 +724,18 @@
         setEmptyState('ponUsageMixChart', null);
         const labels = history.map((h) => formatIstTimestamp(h.created_at, timeframe));
         const colors = themeColors();
+        const ptR = history.length <= 16 ? 2.5 : 0;
         const opts = buildBaseLineOptions('Interval Data', {
             yPkts: {
                 type: 'linear',
                 position: 'right',
-                display: (ctx) => {
-                    const chart = ctx.chart;
-                    return [2, 3, 4].some((idx) => chart.isDatasetVisible(idx));
-                },
                 beginAtZero: true,
                 title: { display: true, text: 'Packets (Interval)', color: colors.tick, font: { size: 10 } },
                 ticks: { color: colors.tick, maxTicksLimit: 6, font: { size: 10 }, callback: (v) => formatCompactInt(v) },
                 grid: { drawOnChartArea: false }
             }
         });
-        opts.scales.y.ticks.callback = (v) => formatVolumeMb(v);
+        opts.scales.y.ticks.callback = (v) => formatVolumeTick(v);
         opts.plugins.tooltip.callbacks = {
             label: (ctx) => {
                 const v = ctx.parsed.y;
@@ -745,19 +754,21 @@
                         type: 'bar',
                         label: 'Down Data',
                         data: history.map((h) => h.down_mb ?? 0),
-                        backgroundColor: 'rgba(2, 132, 199, 0.78)',
+                        backgroundColor: 'rgba(2, 132, 199, 0.68)',
                         yAxisID: 'y',
                         borderRadius: 4,
-                        maxBarThickness: 28
+                        maxBarThickness: 24,
+                        order: 2
                     },
                     {
                         type: 'bar',
                         label: 'Up Data',
                         data: history.map((h) => h.up_mb ?? 0),
-                        backgroundColor: 'rgba(16, 185, 129, 0.78)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.68)',
                         yAxisID: 'y',
                         borderRadius: 4,
-                        maxBarThickness: 28
+                        maxBarThickness: 24,
+                        order: 2
                     },
                     {
                         type: 'line',
@@ -766,11 +777,12 @@
                         borderColor: '#6366f1',
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
+                        tension: 0.08,
                         borderWidth: 1.8,
                         yAxisID: 'yPkts',
-                        pointRadius: 0,
-                        hidden: true
+                        pointRadius: ptR,
+                        pointHoverRadius: 4,
+                        order: 1
                     },
                     {
                         type: 'line',
@@ -779,11 +791,12 @@
                         borderColor: '#f59e0b',
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
+                        tension: 0.08,
                         borderWidth: 1.8,
                         yAxisID: 'yPkts',
-                        pointRadius: 0,
-                        hidden: true
+                        pointRadius: ptR,
+                        pointHoverRadius: 4,
+                        order: 1
                     },
                     {
                         type: 'line',
@@ -792,11 +805,12 @@
                         borderColor: '#ec4899',
                         fill: false,
                         cubicInterpolationMode: 'monotone',
-                        tension: 0.12,
+                        tension: 0.08,
                         borderWidth: 1.8,
                         yAxisID: 'yPkts',
-                        pointRadius: 0,
-                        hidden: true
+                        pointRadius: ptR,
+                        pointHoverRadius: 4,
+                        order: 1
                     }
                 ]
             },
