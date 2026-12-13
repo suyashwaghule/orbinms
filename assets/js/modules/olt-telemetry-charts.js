@@ -85,6 +85,31 @@
         return String(Math.round(num));
     }
 
+    function formatRateMbps(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '--';
+        const num = Number(val);
+        if (Math.abs(num) >= 1000) return `${(num / 1000).toFixed(2)} Gbps`;
+        if (Math.abs(num) >= 100) return `${num.toFixed(1)} Mbps`;
+        return `${num.toFixed(2)} Mbps`;
+    }
+
+    function formatRateTick(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return '';
+        if (num >= 1000) {
+            const g = num / 1000;
+            return `${Number.isInteger(g) ? g.toFixed(0) : g.toFixed(1)}G`;
+        }
+        return `${Math.round(num)}M`;
+    }
+
+    function formatVolumeMb(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return '--';
+        if (Math.abs(num) >= 1024) return `${(num / 1024).toFixed(2)} GB`;
+        return `${num.toFixed(1)} MB`;
+    }
+
     function setEmptyState(canvasId, message) {
         const canvas = document.getElementById(canvasId);
         if (!canvas || !canvas.parentElement) return;
@@ -143,37 +168,44 @@
         });
     }
 
-    function buildBaseLineOptions(yTitle, extraScales = {}) {
+    function buildBaseLineOptions(yTitle, extraScales = {}, extraPlugins = {}) {
         const colors = themeColors();
         return {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
-            plugins: {
+            plugins: Object.assign({
                 legend: {
                     position: 'top',
+                    align: 'start',
                     labels: {
                         color: colors.legend,
-                        usePointStyle: true,
-                        boxWidth: 8,
-                        font: { size: 11 }
+                        usePointStyle: false,
+                        boxWidth: 12,
+                        boxHeight: 3,
+                        padding: 14,
+                        font: { size: 11, weight: '500' }
                     }
                 },
                 tooltip: {
                     backgroundColor: colors.tooltipBg,
-                    titleFont: { size: 11 },
+                    padding: 10,
+                    cornerRadius: 8,
+                    boxPadding: 4,
+                    titleFont: { size: 11, weight: '600' },
                     bodyFont: { size: 11 }
                 }
-            },
+            }, extraPlugins),
             scales: Object.assign({
                 x: {
                     ticks: { color: colors.tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { size: 10 } },
-                    grid: { color: colors.grid, drawBorder: false }
+                    grid: { display: false, drawBorder: false }
                 },
                 y: {
                     beginAtZero: true,
+                    grace: '8%',
                     title: { display: Boolean(yTitle), text: yTitle || '', color: colors.tick, font: { size: 10 } },
-                    ticks: { color: colors.tick, font: { size: 10 } },
+                    ticks: { color: colors.tick, maxTicksLimit: 6, font: { size: 10 } },
                     grid: { color: colors.grid, drawBorder: false }
                 }
             }, extraScales)
@@ -209,54 +241,68 @@
         }
         setEmptyState('onuSpeedChart', null);
         const labels = history.map((h) => formatIstTimestamp(h.created_at, timeframe));
+        const opts = buildBaseLineOptions('Throughput');
+        opts.scales.y.ticks.callback = (v) => formatRateTick(v);
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => `${ctx.dataset.label}: ${formatRateMbps(ctx.parsed.y)}`
+        };
+        const ptR = history.length <= 16 ? 3 : 0;
         createOrUpdateChart('onuSpeed', 'onuSpeedChart', {
             type: 'line',
             data: {
                 labels,
                 datasets: [
                     {
-                        label: 'Download (Mbps)',
+                        label: 'Download',
                         data: history.map((h) => h.rx_rate_mbps ?? 0),
                         borderColor: '#0284c7',
                         backgroundColor: 'rgba(2, 132, 199, 0.14)',
                         fill: true,
-                        tension: 0.28,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.15,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
-                        label: 'Upload (Mbps)',
+                        label: 'Upload',
                         data: history.map((h) => h.tx_rate_mbps ?? 0),
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.12)',
                         fill: true,
-                        tension: 0.28,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.15,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
-                        label: 'Peak Down Burst (Mbps)',
+                        label: 'Peak Down',
                         data: history.map((h) => h.rx_peak_mbps ?? null),
                         borderColor: '#f59e0b',
                         borderDash: [5, 4],
                         fill: false,
-                        tension: 0.22,
-                        borderWidth: 1.6,
-                        pointRadius: 0
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
+                        borderWidth: 1.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 4
                     },
                     {
-                        label: 'Peak Up Burst (Mbps)',
+                        label: 'Peak Up',
                         data: history.map((h) => h.tx_peak_mbps ?? null),
                         borderColor: '#8b5cf6',
                         borderDash: [5, 4],
                         fill: false,
-                        tension: 0.22,
-                        borderWidth: 1.6,
-                        pointRadius: 0
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
+                        borderWidth: 1.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 4
                     }
                 ]
             },
-            options: buildBaseLineOptions('Mbps')
+            options: opts
         });
     }
 
@@ -268,6 +314,12 @@
         }
         setEmptyState('onuPpsChart', null);
         const labels = history.map((h) => formatIstTimestamp(h.created_at, timeframe));
+        const opts = buildBaseLineOptions('Packets / sec');
+        opts.scales.y.ticks.callback = (v) => formatCompactInt(v);
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => `${ctx.dataset.label}: ${formatCompactInt(ctx.parsed.y)} pps`
+        };
+        const ptR = history.length <= 16 ? 3 : 0;
         createOrUpdateChart('onuPps', 'onuPpsChart', {
             type: 'line',
             data: {
@@ -279,9 +331,11 @@
                         borderColor: '#2563eb',
                         backgroundColor: 'rgba(37, 99, 235, 0.12)',
                         fill: true,
-                        tension: 0.25,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.15,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
                         label: 'Tx PPS',
@@ -289,9 +343,11 @@
                         borderColor: '#14b8a6',
                         backgroundColor: 'rgba(20, 184, 166, 0.10)',
                         fill: true,
-                        tension: 0.25,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.15,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
                         label: 'Peak Rx PPS',
@@ -299,8 +355,9 @@
                         borderColor: '#f97316',
                         borderDash: [4, 4],
                         fill: false,
-                        tension: 0.2,
-                        borderWidth: 1.5,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
+                        borderWidth: 1.4,
                         pointRadius: 0
                     },
                     {
@@ -309,13 +366,14 @@
                         borderColor: '#ec4899',
                         borderDash: [4, 4],
                         fill: false,
-                        tension: 0.2,
-                        borderWidth: 1.5,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
+                        borderWidth: 1.4,
                         pointRadius: 0
                     }
                 ]
             },
-            options: buildBaseLineOptions('Packets / sec')
+            options: opts
         });
     }
 
@@ -335,6 +393,9 @@
         const opts = buildBaseLineOptions(unit);
         opts.scales.x.stacked = true;
         opts.scales.y.stacked = true;
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y || 0).toFixed(useMb ? 1 : 2)} ${unit}`
+        };
 
         createOrUpdateChart('onuUsage', 'onuUsageChart', {
             type: 'bar',
@@ -345,13 +406,15 @@
                         label: `Download (${unit})`,
                         data: rxSeries,
                         backgroundColor: 'rgba(2, 132, 199, 0.82)',
-                        borderRadius: 3
+                        borderRadius: 4,
+                        maxBarThickness: 28
                     },
                     {
                         label: `Upload (${unit})`,
                         data: txSeries,
                         backgroundColor: 'rgba(16, 185, 129, 0.82)',
-                        borderRadius: 3
+                        borderRadius: 4,
+                        maxBarThickness: 28
                     }
                 ]
             },
@@ -380,12 +443,24 @@
                 type: 'linear',
                 position: 'right',
                 beginAtZero: false,
+                suggestedMin: 3.1,
+                suggestedMax: 3.5,
                 title: { display: true, text: 'Voltage (V)', color: colors.tick, font: { size: 10 } },
-                ticks: { color: colors.tick, font: { size: 10 } },
+                ticks: { color: colors.tick, maxTicksLimit: 5, font: { size: 10 }, callback: (v) => `${Number(v).toFixed(2)}V` },
                 grid: { drawOnChartArea: false }
             }
         });
         opts.scales.y.beginAtZero = false;
+        opts.scales.y.grace = '15%';
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => {
+                const v = ctx.parsed.y;
+                if (v === null || v === undefined) return '';
+                if (ctx.datasetIndex === 0) return `${ctx.dataset.label}: ${Number(v).toFixed(1)} °C`;
+                if (ctx.datasetIndex === 1) return `${ctx.dataset.label}: ${Number(v).toFixed(1)} mA`;
+                return `${ctx.dataset.label}: ${Number(v).toFixed(3)} V`;
+            }
+        };
 
         createOrUpdateChart('onuLaserHealth', 'onuLaserHealthChart', {
             type: 'line',
@@ -513,17 +588,31 @@
         setEmptyState('ponSpeedUtilChart', null);
         const labels = history.map((h) => formatIstTimestamp(h.created_at, timeframe));
         const colors = themeColors();
-        const opts = buildBaseLineOptions('Throughput (Mbps)', {
+        const ptR = history.length <= 16 ? 3 : 0;
+        const opts = buildBaseLineOptions('Throughput', {
             yUtil: {
                 type: 'linear',
                 position: 'right',
+                display: (ctx) => {
+                    const chart = ctx.chart;
+                    return [4, 5].some((idx) => chart.isDatasetVisible(idx));
+                },
                 beginAtZero: true,
                 suggestedMax: 100,
                 title: { display: true, text: 'Utilization (%)', color: colors.tick, font: { size: 10 } },
-                ticks: { color: colors.tick, font: { size: 10 } },
+                ticks: { color: colors.tick, maxTicksLimit: 6, font: { size: 10 }, callback: (v) => `${Math.round(v)}%` },
                 grid: { drawOnChartArea: false }
             }
         });
+        opts.scales.y.ticks.callback = (v) => formatRateTick(v);
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => {
+                const v = ctx.parsed.y;
+                if (v === null || v === undefined) return '';
+                if (ctx.dataset.yAxisID === 'yUtil') return `${ctx.dataset.label}: ${Number(v).toFixed(1)}%`;
+                return `${ctx.dataset.label}: ${formatRateMbps(v)}`;
+            }
+        };
 
         createOrUpdateChart('ponSpeedUtil', 'ponSpeedUtilChart', {
             type: 'line',
@@ -531,48 +620,56 @@
                 labels,
                 datasets: [
                     {
-                        label: 'Downstream (Mbps)',
+                        label: 'Downstream',
                         data: history.map((h) => h.down_speed_mbps ?? 0),
                         borderColor: '#0284c7',
                         backgroundColor: 'rgba(2, 132, 199, 0.14)',
                         fill: true,
-                        tension: 0.25,
-                        borderWidth: 2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.15,
+                        borderWidth: 2.2,
                         yAxisID: 'y',
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
-                        label: 'Upstream (Mbps)',
+                        label: 'Upstream',
                         data: history.map((h) => h.up_speed_mbps ?? 0),
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.12)',
                         fill: true,
-                        tension: 0.25,
-                        borderWidth: 2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.15,
+                        borderWidth: 2.2,
                         yAxisID: 'y',
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
-                        label: 'Down Max Burst (Mbps)',
+                        label: 'Down Max Burst',
                         data: history.map((h) => h.down_max_mbps ?? null),
                         borderColor: '#f59e0b',
                         borderDash: [5, 4],
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.5,
                         yAxisID: 'y',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     },
                     {
-                        label: 'Up Max Burst (Mbps)',
+                        label: 'Up Max Burst',
                         data: history.map((h) => h.up_max_mbps ?? null),
                         borderColor: '#8b5cf6',
                         borderDash: [5, 4],
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.5,
                         yAxisID: 'y',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     },
                     {
                         label: 'Down Util (%)',
@@ -580,10 +677,12 @@
                         borderColor: '#e11d48',
                         borderDash: [2, 3],
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.6,
                         yAxisID: 'yUtil',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     },
                     {
                         label: 'Up Util (%)',
@@ -591,10 +690,12 @@
                         borderColor: '#14b8a6',
                         borderDash: [2, 3],
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.6,
                         yAxisID: 'yUtil',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     }
                 ]
             },
@@ -611,16 +712,29 @@
         setEmptyState('ponUsageMixChart', null);
         const labels = history.map((h) => formatIstTimestamp(h.created_at, timeframe));
         const colors = themeColors();
-        const opts = buildBaseLineOptions('Interval Data (MB)', {
+        const opts = buildBaseLineOptions('Interval Data', {
             yPkts: {
                 type: 'linear',
                 position: 'right',
+                display: (ctx) => {
+                    const chart = ctx.chart;
+                    return [2, 3, 4].some((idx) => chart.isDatasetVisible(idx));
+                },
                 beginAtZero: true,
                 title: { display: true, text: 'Packets (Interval)', color: colors.tick, font: { size: 10 } },
-                ticks: { color: colors.tick, font: { size: 10 } },
+                ticks: { color: colors.tick, maxTicksLimit: 6, font: { size: 10 }, callback: (v) => formatCompactInt(v) },
                 grid: { drawOnChartArea: false }
             }
         });
+        opts.scales.y.ticks.callback = (v) => formatVolumeMb(v);
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => {
+                const v = ctx.parsed.y;
+                if (v === null || v === undefined) return '';
+                if (ctx.dataset.yAxisID === 'yPkts') return `${ctx.dataset.label}: ${formatCompactInt(v)} pkts`;
+                return `${ctx.dataset.label}: ${formatVolumeMb(v)}`;
+            }
+        };
 
         createOrUpdateChart('ponUsageMix', 'ponUsageMixChart', {
             type: 'bar',
@@ -629,19 +743,21 @@
                 datasets: [
                     {
                         type: 'bar',
-                        label: 'Down Data (MB)',
+                        label: 'Down Data',
                         data: history.map((h) => h.down_mb ?? 0),
-                        backgroundColor: 'rgba(2, 132, 199, 0.72)',
+                        backgroundColor: 'rgba(2, 132, 199, 0.78)',
                         yAxisID: 'y',
-                        borderRadius: 2
+                        borderRadius: 4,
+                        maxBarThickness: 28
                     },
                     {
                         type: 'bar',
-                        label: 'Up Data (MB)',
+                        label: 'Up Data',
                         data: history.map((h) => h.up_mb ?? 0),
-                        backgroundColor: 'rgba(16, 185, 129, 0.72)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.78)',
                         yAxisID: 'y',
-                        borderRadius: 2
+                        borderRadius: 4,
+                        maxBarThickness: 28
                     },
                     {
                         type: 'line',
@@ -649,10 +765,12 @@
                         data: history.map((h) => h.unicast_pkts ?? 0),
                         borderColor: '#6366f1',
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.8,
                         yAxisID: 'yPkts',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     },
                     {
                         type: 'line',
@@ -660,10 +778,12 @@
                         data: history.map((h) => h.broadcast_pkts ?? 0),
                         borderColor: '#f59e0b',
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.8,
                         yAxisID: 'yPkts',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     },
                     {
                         type: 'line',
@@ -671,10 +791,12 @@
                         data: history.map((h) => h.multicast_pkts ?? 0),
                         borderColor: '#ec4899',
                         fill: false,
-                        tension: 0.2,
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.12,
                         borderWidth: 1.8,
                         yAxisID: 'yPkts',
-                        pointRadius: 0
+                        pointRadius: 0,
+                        hidden: true
                     }
                 ]
             },
@@ -690,6 +812,10 @@
         }
         setEmptyState('ponErrorHealthChart', null);
         const labels = history.map((h) => formatIstTimestamp(h.created_at, timeframe));
+        const opts = buildBaseLineOptions('Error / Drop Count');
+        opts.scales.y.suggestedMax = 5;
+        opts.scales.y.ticks.precision = 0;
+        const ptR = history.length <= 16 ? 3 : 0;
         createOrUpdateChart('ponErrorHealth', 'ponErrorHealthChart', {
             type: 'line',
             data: {
@@ -699,35 +825,38 @@
                         label: 'CRC Errors',
                         data: history.map((h) => h.crc_errors ?? 0),
                         borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.12)',
                         fill: true,
-                        tension: 0.2,
+                        tension: 0,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
                         label: 'Drops / Discards',
                         data: history.map((h) => h.drops ?? 0),
                         borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.12)',
                         fill: true,
-                        tension: 0.2,
+                        tension: 0,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     },
                     {
                         label: 'Collisions',
                         data: history.map((h) => h.collisions ?? 0),
                         borderColor: '#8b5cf6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.14)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.12)',
                         fill: true,
-                        tension: 0.2,
+                        tension: 0,
                         borderWidth: 2,
-                        pointRadius: history.length > 40 ? 0 : 2
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
                     }
                 ]
             },
-            options: buildBaseLineOptions('Error / Drop Delta')
+            options: opts
         });
     }
 
