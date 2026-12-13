@@ -8887,7 +8887,9 @@
             const tabBtn = document.getElementById('pons-tab');
             if (tabBtn) tabBtn.click();
 
-            headers: { 'Authorization': `Bearer ${auth.token}` }
+            // Locate target PON port
+            fetch(`/api/network/olts/${currentOltId}/pons`, {
+                headers: { 'Authorization': `Bearer ${auth.token}` }
         }).then(r => r.json()).then(data => {
             const ports = data.ports || [];
             const targetPort = ports.find(p => p.port_id == portNum || p.name === `PON ${portNum}` || p.name === `GPON0/${portNum}` || p.name === `EPON0/${portNum}`) || ports[portNum - 1];
