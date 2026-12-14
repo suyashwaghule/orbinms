@@ -35,23 +35,26 @@
             --noc-text-primary: #0f172a;
             --noc-text-secondary: #64748b;
             --noc-text-muted: #94a3b8;
-            --noc-accent-red: #fc012e;
+            --noc-brand: #8304f3;
+            --noc-brand-dark: #6904ca;
+            --noc-brand-light: #f3e8ff;
+            --noc-accent-red: #ef4444;
             --noc-accent-emerald: #10b981;
             --noc-accent-amber: #f59e0b;
-            --noc-accent-blue: #3b82f6;
-            --noc-hud-glow: rgba(252, 1, 46, 0.08);
-            --noc-radius: 10px;
+            --noc-accent-blue: #8304f3;
+            --noc-hud-glow: rgba(131, 4, 243, 0.12);
+            --noc-radius: 12px;
         }
 
         [data-theme="dark"] {
-            --noc-bg-base: #0a122c;
-            --noc-card-bg: #111d44;
-            --noc-card-border: rgba(147, 197, 253, 0.14);
-            --noc-card-hover: #162557;
+            --noc-bg-base: #080412;
+            --noc-card-bg: #100921;
+            --noc-card-border: #241645;
+            --noc-card-hover: #170e2e;
             --noc-text-primary: #f8fafc;
-            --noc-text-secondary: #93c5fd;
-            --noc-text-muted: #7998c4;
-            --noc-hud-glow: rgba(56, 189, 248, 0.15);
+            --noc-text-secondary: #cbd5e1;
+            --noc-text-muted: #94a3b8;
+            --noc-hud-glow: rgba(131, 4, 243, 0.22);
         }
 
         body[data-portal="network"] {
@@ -107,14 +110,14 @@
             width: 32px;
             height: 32px;
             border-radius: 8px;
-            background: linear-gradient(135deg, #fc012e, #b91c1c);
+            background: linear-gradient(135deg, #8304f3, #6904ca);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
             font-size: 0.95rem;
-            box-shadow: 0 2px 8px rgba(252, 1, 46, 0.3);
+            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.3);
             flex-shrink: 0;
         }
         .sidebar-brand-title {
@@ -171,13 +174,15 @@
             color: #f8fafc !important;
         }
         .sidebar .nav-link.active {
-            background: #0f172a !important;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
             color: #ffffff !important;
             font-weight: 600 !important;
+            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.25);
         }
         [data-theme="dark"] .sidebar .nav-link.active {
-            background: #fc012e !important;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
             color: #ffffff !important;
+            box-shadow: 0 2px 10px rgba(131, 4, 243, 0.35);
         }
         .sidebar .nav-link.active i {
             color: #ffffff !important;
@@ -229,14 +234,14 @@
             border: 1px solid transparent;
         }
         .status-beacon-pill.active {
-            background: rgba(16, 185, 129, 0.1);
-            color: #10b981;
-            border-color: rgba(16, 185, 129, 0.25);
+            background: rgba(131, 4, 243, 0.09);
+            color: #8304f3;
+            border-color: rgba(131, 4, 243, 0.24);
         }
         .status-beacon-pill.danger {
-            background: rgba(252, 1, 46, 0.1);
-            color: #fc012e;
-            border-color: rgba(252, 1, 46, 0.25);
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.25);
         }
         .status-beacon-pill.warning {
             background: rgba(245, 158, 11, 0.1);
@@ -250,13 +255,21 @@
             border-radius: 50%;
             background: currentColor;
             display: inline-block;
-            box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+            flex-shrink: 0;
+            box-shadow: 0 0 0 rgba(131, 4, 243, 0.4);
             animation: beacon-pulse 2s infinite;
         }
         @keyframes beacon-pulse {
-            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-            70% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(131, 4, 243, 0.6); }
+            70% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(131, 4, 243, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(131, 4, 243, 0); }
+        }
+
+        /* Suppress duplicate global .badge::before dots on NOC panels */
+        .noc-panel .badge::before,
+        .noc-spotlight-results .badge::before {
+            display: none !important;
+            content: none !important;
         }
 
         /* Omnibar Spotlight Search Input */
@@ -279,9 +292,9 @@
         }
         .noc-omnibar-input:focus {
             outline: none;
-            border-color: var(--noc-accent-red);
+            border-color: #8304f3;
             background: var(--noc-card-bg);
-            box-shadow: 0 0 0 3px rgba(252, 1, 46, 0.12);
+            box-shadow: 0 0 0 3px rgba(131, 4, 243, 0.14);
         }
         .noc-omnibar-icon {
             position: absolute;
@@ -368,35 +381,55 @@
             background: var(--noc-card-bg);
             border: 1px solid var(--noc-card-border);
             border-radius: var(--noc-radius);
-            padding: 0.65rem 0.9rem;
+            padding: 0.78rem 1rem;
             position: relative;
             overflow: hidden;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
         }
         .noc-hud-cell:hover {
             transform: translateY(-1px);
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+            border-color: rgba(131, 4, 243, 0.32);
+            box-shadow: 0 6px 16px rgba(131, 4, 243, 0.08);
         }
         .noc-hud-cell-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.35rem;
+        }
+        .noc-hud-icon-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            background: rgba(131, 4, 243, 0.08);
+            color: #8304f3;
+            border: 1px solid rgba(131, 4, 243, 0.18);
+        }
+        .noc-hud-icon-box.is-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.22);
         }
         .noc-hud-label {
             font-size: 0.65rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            color: var(--noc-text-muted);
+            color: var(--noc-text-secondary);
         }
         .noc-hud-val {
-            font-size: 1.45rem;
+            font-size: 1.48rem;
             font-weight: 800;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Geist', 'Plus Jakarta Sans', sans-serif;
             color: var(--noc-text-primary);
             line-height: 1.1;
             letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
         }
         .noc-hud-val small {
             font-size: 0.78rem;
@@ -405,9 +438,9 @@
             margin-left: 2px;
         }
         .noc-hud-meta {
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             color: var(--noc-text-secondary);
-            margin-top: 0.35rem;
+            margin-top: 0.38rem;
             display: flex;
             align-items: center;
             gap: 0.4rem;
@@ -418,13 +451,14 @@
 
         /* Micro Progress Line */
         .noc-micro-track {
-            height: 4px;
+            height: 3px;
             border-radius: 9999px;
             background: var(--noc-card-border);
             overflow: hidden;
             display: flex;
-            margin-top: 0.35rem;
+            margin-top: 0.45rem;
         }
+        .noc-micro-seg-violet { background: linear-gradient(90deg, #8304f3 0%, #a855f7 100%); }
         .noc-micro-seg-green { background: #10b981; }
         .noc-micro-seg-red { background: #ef4444; }
         .noc-micro-seg-amber { background: #f59e0b; }
@@ -524,27 +558,58 @@
            ATTENTION DEVICE MATRIX (Nodes Needing Triage)
            -------------------------------------------------------------------------- */
         .device-filter-pill {
-            font-size: 0.68rem;
+            font-size: 0.7rem;
             font-weight: 600;
-            padding: 0.2rem 0.55rem;
+            padding: 0.22rem 0.65rem;
             border-radius: 6px;
             border: 1px solid var(--noc-card-border);
             background: transparent;
             color: var(--noc-text-secondary);
             cursor: pointer;
-            transition: all 0.12s ease;
+            transition: all 0.14s ease;
         }
-        .device-filter-pill:hover,
-        .device-filter-pill.active {
-            background: var(--noc-text-primary);
-            color: #ffffff;
-            border-color: var(--noc-text-primary);
+        .device-filter-pill:hover {
+            background: var(--noc-card-hover);
+            color: var(--noc-text-primary);
+            border-color: rgba(131, 4, 243, 0.35);
         }
-        [data-theme="dark"] .device-filter-pill:hover,
+        .device-filter-pill.active,
         [data-theme="dark"] .device-filter-pill.active {
-            background: #fc012e;
-            border-color: #fc012e;
-            color: #ffffff;
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
+            border-color: #8304f3 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(131, 4, 243, 0.24);
+        }
+
+        .noc-sub-pill {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            border: 1px solid var(--noc-card-border);
+            background: transparent;
+            color: var(--noc-text-secondary);
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .noc-sub-pill:hover {
+            background: var(--noc-card-hover);
+            color: var(--noc-text-primary);
+        }
+        .noc-sub-pill.active {
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
+            border-color: #8304f3 !important;
+            color: #ffffff !important;
+        }
+
+        .noc-brand-btn {
+            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
+            border-color: #8304f3 !important;
+            color: #ffffff !important;
+        }
+        .noc-brand-btn:hover {
+            background: linear-gradient(135deg, #6904ca 0%, #5803ab 100%) !important;
+            color: #ffffff !important;
         }
 
         /* Hardware Matrix Grid (Non-Traditional Card Tiles) */
@@ -674,7 +739,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -742,7 +807,7 @@
                 </div>
                 
                 <button class="noc-action-btn" onclick="triggerParallelPing()" title="Sweep Ping All Nodes">
-                    <i class="bi bi-broadcast text-danger"></i>
+                    <i class="bi bi-broadcast" style="color: #8304f3;"></i>
                     <span class="d-none d-md-inline">Ping All</span>
                 </button>
 
@@ -762,7 +827,7 @@
                 <!-- Profile Dropdown -->
                 <div class="dropdown">
                     <div class="d-flex align-items-center gap-1.5 ps-1 cursor-pointer" data-bs-toggle="dropdown" style="cursor: pointer;">
-                        <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.72rem;">NA</div>
+                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 30px; height: 30px; font-size: 0.72rem; background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%);">NA</div>
                     </div>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1" style="font-size: 0.8rem;">
                         <li><span class="dropdown-item-text fw-bold" id="userName">System Admin</span></li>
@@ -784,11 +849,11 @@
                 <div class="noc-hud-cell">
                     <div class="noc-hud-cell-top">
                         <span class="noc-hud-label">Fleet Reachability</span>
-                        <i class="bi bi-hdd-rack text-muted" style="font-size: 0.85rem;"></i>
+                        <span class="noc-hud-icon-box"><i class="bi bi-hdd-rack"></i></span>
                     </div>
                     <div class="noc-hud-val" id="kpiFleetVal">0 <small>/ 0</small></div>
                     <div class="noc-micro-track" id="trackFleet">
-                        <div class="noc-micro-seg-green" style="width: 100%;"></div>
+                        <div class="noc-micro-seg-violet" style="width: 100%;"></div>
                     </div>
                     <div class="noc-hud-meta" id="kpiFleetSub">0 OLT · 0 Switch · 0 Router</div>
                 </div>
@@ -797,11 +862,11 @@
                 <div class="noc-hud-cell">
                     <div class="noc-hud-cell-top">
                         <span class="noc-hud-label">Subscriber ONUs</span>
-                        <i class="bi bi-router text-muted" style="font-size: 0.85rem;"></i>
+                        <span class="noc-hud-icon-box"><i class="bi bi-router"></i></span>
                     </div>
                     <div class="noc-hud-val" id="kpiOnuVal">0</div>
                     <div class="noc-micro-track">
-                        <div class="noc-micro-seg-green" id="trackOnuUp" style="width: 80%;"></div>
+                        <div class="noc-micro-seg-violet" id="trackOnuUp" style="width: 80%;"></div>
                         <div class="noc-micro-seg-red" id="trackOnuDown" style="width: 20%;"></div>
                     </div>
                     <div class="noc-hud-meta" id="kpiOnuSub">0 Online · 0 Offline</div>
@@ -811,11 +876,11 @@
                 <div class="noc-hud-cell">
                     <div class="noc-hud-cell-top">
                         <span class="noc-hud-label">Optical Health</span>
-                        <i class="bi bi-activity text-muted" style="font-size: 0.85rem;"></i>
+                        <span class="noc-hud-icon-box"><i class="bi bi-activity"></i></span>
                     </div>
-                    <div class="noc-hud-val text-success" id="kpiOptVal">0 <small>NORM</small></div>
+                    <div class="noc-hud-val" id="kpiOptVal">0 <small>NORM</small></div>
                     <div class="noc-micro-track">
-                        <div class="noc-micro-seg-green" id="trackOptNorm" style="width: 70%;"></div>
+                        <div class="noc-micro-seg-violet" id="trackOptNorm" style="width: 70%;"></div>
                         <div class="noc-micro-seg-amber" id="trackOptWarn" style="width: 15%;"></div>
                         <div class="noc-micro-seg-red" id="trackOptCrit" style="width: 15%;"></div>
                     </div>
@@ -826,9 +891,9 @@
                 <div class="noc-hud-cell">
                     <div class="noc-hud-cell-top">
                         <span class="noc-hud-label">Active Incidents</span>
-                        <i class="bi bi-shield-check text-muted" id="iconAlarmShield" style="font-size: 0.85rem;"></i>
+                        <span class="noc-hud-icon-box" id="iconAlarmBox"><i class="bi bi-shield-check" id="iconAlarmShield"></i></span>
                     </div>
-                    <div class="noc-hud-val text-danger" id="kpiAlarmVal">0</div>
+                    <div class="noc-hud-val" id="kpiAlarmVal">0</div>
                     <div class="noc-micro-track">
                         <div class="noc-micro-seg-red" id="trackAlarmBar" style="width: 0%;"></div>
                     </div>
@@ -844,17 +909,17 @@
                 <!-- LEFT COLUMN (Primary Triage & Attention Deck) -->
                 <div>
                     <!-- Active Incident Stream (Shown only when incidents exist, ultra-clean chips) -->
-                    <div class="noc-panel" id="incidentStreamPanel" style="display: none; border-color: rgba(239, 68, 68, 0.4);">
-                        <div class="noc-panel-head" style="background: rgba(239, 68, 68, 0.06);">
-                            <div class="noc-panel-title text-danger">
-                                <span class="status-dot-pulse danger"></span>
+                    <div class="noc-panel" id="incidentStreamPanel" style="display: none;">
+                        <div class="noc-panel-head">
+                            <div class="noc-panel-title">
+                                <span class="status-dot-pulse text-danger"></span>
                                 <span>Active Incidents (<span id="incidentStreamCount">0</span>)</span>
                             </div>
-                            <div class="d-flex align-items-center gap-1.5">
-                                <button class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;" onclick="filterIncidentStream('ALL')" id="fltIncAll">All</button>
-                                <button class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;" onclick="filterIncidentStream('POWER')" id="fltIncPwr">Power Cuts</button>
-                                <button class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;" onclick="filterIncidentStream('OUTAGE')" id="fltIncOut">Outages</button>
-                                <a href="alerts.html" class="btn btn-xs py-0 px-1.5 btn-danger text-white fw-semibold" style="font-size: 0.65rem;">Alerts Hub</a>
+                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                <button class="noc-sub-pill active" onclick="filterIncidentStream('ALL')" id="fltIncAll">All</button>
+                                <button class="noc-sub-pill" onclick="filterIncidentStream('POWER')" id="fltIncPwr">Power Cuts</button>
+                                <button class="noc-sub-pill" onclick="filterIncidentStream('OUTAGE')" id="fltIncOut">Outages</button>
+                                <a href="alerts.html" class="btn btn-xs noc-brand-btn py-0.5 px-2 fw-semibold text-decoration-none rounded-2" style="font-size: 0.68rem;">Alerts Hub</a>
                             </div>
                         </div>
                         <div class="incident-stream-wrap" id="incidentStreamList">
@@ -866,9 +931,9 @@
                     <div class="noc-panel">
                         <div class="noc-panel-head">
                             <div class="noc-panel-title">
-                                <i class="bi bi-exclamation-octagon text-danger"></i>
+                                <i class="bi bi-exclamation-octagon" style="color: #8304f3;"></i>
                                 <span>Attention Nodes</span>
-                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-mono-tech px-1.5 py-0.5" id="badgeAttentionCount" style="font-size: 0.65rem;">0</span>
+                                <span class="badge font-mono-tech px-1.5 py-0.5" id="badgeAttentionCount" style="font-size: 0.65rem; background: rgba(131, 4, 243, 0.1); color: #8304f3; border: 1px solid rgba(131, 4, 243, 0.22);">0</span>
                             </div>
 
                             <div class="d-flex align-items-center gap-1.5 flex-wrap">
@@ -912,12 +977,12 @@
                     <div class="noc-panel">
                         <div class="noc-panel-head">
                             <div class="noc-panel-title">
-                                <i class="bi bi-reception-4 text-primary"></i>
+                                <i class="bi bi-reception-4" style="color: #8304f3;"></i>
                                 <span>Optical Watchdog</span>
                             </div>
                             <div class="d-flex align-items-center gap-1">
-                                <button class="btn btn-xs py-0 px-1.5 btn-outline-secondary fw-semibold active" id="btnOptSubTab" onclick="setOpticalTab('ONUS', this)" style="font-size: 0.65rem;">Problem ONUs</button>
-                                <button class="btn btn-xs py-0 px-1.5 btn-outline-secondary fw-semibold" id="btnOptPonTab" onclick="setOpticalTab('PONS', this)" style="font-size: 0.65rem;">Problem PONs</button>
+                                <button class="noc-sub-pill active" id="btnOptSubTab" onclick="setOpticalTab('ONUS', this)">Problem ONUs</button>
+                                <button class="noc-sub-pill" id="btnOptPonTab" onclick="setOpticalTab('PONS', this)">Problem PONs</button>
                             </div>
                         </div>
 
@@ -936,11 +1001,11 @@
                     <div class="noc-panel">
                         <div class="noc-panel-head">
                             <div class="noc-panel-title">
-                                <i class="bi bi-diagram-3 text-info"></i>
+                                <i class="bi bi-diagram-3" style="color: #8304f3;"></i>
                                 <span>IPAM Subnets</span>
-                                <span class="badge bg-light text-muted border font-mono-tech px-1.5 py-0.5" id="ipamPoolCount" style="font-size: 0.65rem;">0</span>
+                                <span class="badge font-mono-tech px-1.5 py-0.5" id="ipamPoolCount" style="font-size: 0.65rem; background: rgba(131, 4, 243, 0.09); color: #8304f3; border: 1px solid rgba(131, 4, 243, 0.2);">0</span>
                             </div>
-                            <a href="ip-management.html" class="text-decoration-none text-muted" style="font-size: 0.68rem;">Manage →</a>
+                            <a href="ip-management.html" class="text-decoration-none fw-semibold" style="font-size: 0.7rem; color: #8304f3;">Manage &rarr;</a>
                         </div>
                         <div id="ipamPoolsList" style="max-height: 180px; overflow-y: auto;">
                             <div class="p-3 text-center text-muted small">Loading IP pools...</div>
@@ -951,9 +1016,9 @@
                     <div class="noc-panel">
                         <div class="noc-panel-head">
                             <div class="noc-panel-title">
-                                <i class="bi bi-bell text-warning"></i>
+                                <i class="bi bi-bell" style="color: #8304f3;"></i>
                                 <span>Event Feed</span>
-                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-mono-tech px-1.5 py-0.5" id="alarmEventCount" style="font-size: 0.65rem;">0</span>
+                                <span class="badge font-mono-tech px-1.5 py-0.5" id="alarmEventCount" style="font-size: 0.65rem; background: rgba(131, 4, 243, 0.1); color: #8304f3; border: 1px solid rgba(131, 4, 243, 0.22);">0</span>
                             </div>
                         </div>
                         <div id="alarmsFeedList" style="max-height: 210px; overflow-y: auto;">
@@ -1130,20 +1195,27 @@
 
                     // Alarms & Incidents
                     const alarms = s.active_alarms || 0;
-                    document.getElementById('kpiAlarmVal').textContent = alarms;
+                    const alarmValEl = document.getElementById('kpiAlarmVal');
+                    if (alarmValEl) {
+                        alarmValEl.textContent = alarms;
+                        alarmValEl.className = alarms > 0 ? 'noc-hud-val text-danger' : 'noc-hud-val';
+                    }
                     const alarmSub = document.getElementById('kpiAlarmSub');
                     const alarmShield = document.getElementById('iconAlarmShield');
+                    const alarmBox = document.getElementById('iconAlarmBox');
                     const alarmBar = document.getElementById('trackAlarmBar');
 
                     if (alarms === 0) {
                         alarmSub.textContent = 'All Systems Clear';
-                        alarmSub.className = 'noc-hud-meta text-success';
-                        if (alarmShield) alarmShield.className = 'bi bi-shield-check text-success';
+                        alarmSub.className = 'noc-hud-meta';
+                        if (alarmShield) alarmShield.className = 'bi bi-shield-check';
+                        if (alarmBox) alarmBox.className = 'noc-hud-icon-box';
                         if (alarmBar) alarmBar.style.width = '0%';
                     } else {
                         alarmSub.textContent = `${alarms} Unresolved Events`;
                         alarmSub.className = 'noc-hud-meta text-danger fw-semibold';
-                        if (alarmShield) alarmShield.className = 'bi bi-exclamation-diamond text-danger';
+                        if (alarmShield) alarmShield.className = 'bi bi-exclamation-diamond';
+                        if (alarmBox) alarmBox.className = 'noc-hud-icon-box is-danger';
                         if (alarmBar) alarmBar.style.width = '100%';
                     }
                 }
@@ -1223,11 +1295,11 @@
             currentIncidentFilter = type;
             ['fltIncAll', 'fltIncPwr', 'fltIncOut'].forEach(id => {
                 const btn = document.getElementById(id);
-                if (btn) btn.classList.remove('btn-danger', 'text-white');
+                if (btn) btn.classList.remove('active');
             });
-            if (type === 'ALL') document.getElementById('fltIncAll')?.classList.add('btn-danger', 'text-white');
-            if (type === 'POWER') document.getElementById('fltIncPwr')?.classList.add('btn-danger', 'text-white');
-            if (type === 'OUTAGE') document.getElementById('fltIncOut')?.classList.add('btn-danger', 'text-white');
+            if (type === 'ALL') document.getElementById('fltIncAll')?.classList.add('active');
+            if (type === 'POWER') document.getElementById('fltIncPwr')?.classList.add('active');
+            if (type === 'OUTAGE') document.getElementById('fltIncOut')?.classList.add('active');
             renderIncidentStream();
         }
 
@@ -1278,7 +1350,7 @@
                     <div class="d-flex align-items-center gap-2 flex-shrink-0 font-mono-tech text-muted" style="font-size: 0.7rem;">
                         <span class="d-none d-sm-inline">${escapeHtml(inc.device_name || 'Core')}</span>
                         ${timeStr ? `<span><i class="bi bi-clock me-0.5"></i>${timeStr}</span>` : ''}
-                        <a href="alerts.html" class="btn btn-xs py-0 px-1.5 btn-outline-danger fw-semibold" style="font-size: 0.65rem;">View</a>
+                        <a href="alerts.html" class="btn btn-xs py-0 px-2 btn-outline-secondary fw-semibold" style="font-size: 0.65rem;">View</a>
                     </div>
                 </div>
                 `;
@@ -1361,13 +1433,20 @@
             if (!container) return;
 
             const allAttention = getAttentionItems();
-            if (badgeCount) badgeCount.textContent = allAttention.length;
+            if (badgeCount) {
+                badgeCount.textContent = allAttention.length;
+                if (allAttention.length > 0) {
+                    badgeCount.style.cssText = 'font-size: 0.65rem; background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25);';
+                } else {
+                    badgeCount.style.cssText = 'font-size: 0.65rem; background: rgba(131, 4, 243, 0.1); color: #8304f3; border: 1px solid rgba(131, 4, 243, 0.22);';
+                }
+            }
 
             // Zero Attention / All Healthy State
             if (!allAttention.length) {
                 container.innerHTML = `
                     <div class="p-4 text-center">
-                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success mb-2" style="width: 44px; height: 44px;">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2" style="width: 44px; height: 44px; background: rgba(131, 4, 243, 0.09); color: #8304f3; border: 1px solid rgba(131, 4, 243, 0.2);">
                             <i class="bi bi-shield-check fs-4"></i>
                         </div>
                         <h6 class="fw-bold text-dark mb-1" style="font-size: 0.88rem;">All Monitored Infrastructure Is Fully Operational</h6>
@@ -1440,7 +1519,7 @@
                                     <button class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="pingAttentionDevice(${item.id}, '${escapeForAttr(item.raw_type)}', ${item.is_leased}, this)" title="Probe ICMP">
                                         <i class="bi bi-broadcast"></i>
                                     </button>
-                                    <a href="${item.detail_url}" class="btn btn-xs btn-dark py-0 px-1.5" title="Inspect">
+                                    <a href="${item.detail_url}" class="btn btn-xs noc-brand-btn py-0 px-1.5" title="Inspect">
                                         <i class="bi bi-arrow-up-right"></i>
                                     </a>
                                 </div>
@@ -1484,7 +1563,7 @@
                                     <td class="text-muted">${escapeHtml(item.location)}</td>
                                     <td class="text-end">
                                         <button class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="pingAttentionDevice(${item.id}, '${escapeForAttr(item.raw_type)}', ${item.is_leased}, this)">Ping</button>
-                                        <a href="${item.detail_url}" class="btn btn-xs btn-dark py-0 px-1.5">Inspect</a>
+                                        <a href="${item.detail_url}" class="btn btn-xs noc-brand-btn py-0 px-1.5">Inspect</a>
                                     </td>
                                 </tr>
                                 `;
@@ -1627,9 +1706,9 @@
 
             container.innerHTML = rawPoolsCache.map(p => {
                 const util = p.utilization || 0;
-                let colorClass = 'bg-success';
-                if (util > 85) colorClass = 'bg-danger';
-                else if (util > 65) colorClass = 'bg-warning';
+                let barStyle = 'background: linear-gradient(90deg, #8304f3 0%, #a855f7 100%);';
+                if (util > 85) barStyle = 'background: #ef4444;';
+                else if (util > 65) barStyle = 'background: #f59e0b;';
 
                 return `
                 <div class="ipam-track-row">
@@ -1638,7 +1717,7 @@
                         <span class="text-muted">${p.used_ips}/${p.total_ips} (${util}%)</span>
                     </div>
                     <div class="progress" style="height: 5px; border-radius: 9999px;">
-                        <div class="progress-bar ${colorClass}" style="width: ${util}%;"></div>
+                        <div class="progress-bar" style="width: ${util}%; ${barStyle}"></div>
                     </div>
                 </div>
                 `;
@@ -1656,7 +1735,7 @@
             if (countEl) countEl.textContent = rawAlarmsCache.length;
 
             if (!rawAlarmsCache.length) {
-                container.innerHTML = '<div class="p-3 text-center text-muted small"><i class="bi bi-check-circle text-success me-1"></i>All clear. No unresolved alarms.</div>';
+                container.innerHTML = '<div class="p-3 text-center text-muted small"><i class="bi bi-check-circle me-1" style="color: #8304f3;"></i>All clear. No unresolved alarms.</div>';
                 return;
             }
 
@@ -1678,7 +1757,7 @@
                     </div>
                     <div class="d-flex align-items-center gap-1 flex-shrink-0">
                         <span class="text-muted font-mono-tech" style="font-size: 0.65rem;">${timeStr}</span>
-                        <button class="btn btn-xs btn-outline-success py-0 px-1.5" onclick="acknowledgeAlarm(${a.id})" title="Acknowledge">
+                        <button class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="acknowledgeAlarm(${a.id})" title="Acknowledge">
                             <i class="bi bi-check2"></i>
                         </button>
                     </div>
@@ -1749,7 +1828,7 @@
             container.style.display = 'block';
             container.innerHTML = `
                 <div class="text-center py-2 text-muted small font-mono-tech">
-                    <span class="spinner-border spinner-border-sm text-danger me-1"></span>
+                    <span class="spinner-border spinner-border-sm me-1" style="color: #8304f3;"></span>
                     Searching network topology...
                 </div>
             `;
@@ -1798,7 +1877,7 @@
 
                 container.innerHTML = `
                     <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom font-mono-tech" style="font-size: 0.68rem;">
-                        <span class="badge bg-danger text-white">${results.length} MATCH${results.length > 1 ? 'ES' : ''}</span>
+                        <span class="badge text-white" style="background: #8304f3;">${results.length} MATCH${results.length > 1 ? 'ES' : ''}</span>
                         <button type="button" class="btn btn-link btn-xs text-muted p-0 text-decoration-none" onclick="clearDashboardMacSearch()">Close</button>
                     </div>
                     <div class="d-flex flex-column gap-1">
@@ -1811,7 +1890,7 @@
                             <div class="p-2 border rounded-2 bg-light-subtle d-flex align-items-center justify-content-between gap-2" style="font-size: 0.76rem;">
                                 <div class="min-w-0">
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <span class="badge ${isOnline ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'} font-mono-tech px-1" style="font-size: 0.62rem;">
+                                        <span class="badge font-mono-tech px-1" style="font-size: 0.62rem; ${isOnline ? 'background: rgba(131,4,243,0.1); color: #8304f3;' : 'background: #f1f5f9; color: #64748b;'}">
                                             ${r.status || 'ONLINE'}
                                         </span>
                                         <strong class="text-dark text-truncate">${escapeHtml(r.customer_name || 'Learned Hardware')}</strong>
@@ -1823,7 +1902,7 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
                                     <span class="opt-dbm-pill ${isOnline ? 'warning' : 'danger'}">${rxText}</span>
-                                    <a href="${oltLink}" class="btn btn-xs btn-danger text-white py-0.5 px-2 fw-semibold" style="font-size: 0.68rem;">
+                                    <a href="${oltLink}" class="btn btn-xs noc-brand-btn py-0.5 px-2 fw-semibold" style="font-size: 0.68rem;">
                                         Inspect
                                     </a>
                                 </div>

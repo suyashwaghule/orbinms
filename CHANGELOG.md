@@ -6,6 +6,9 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-14
 ### Fixed & Added
+- Upgraded NOC Dashboard UI (`portals/network/dashboard.html`) to OrbiNMS `#8304F3` Orbital Violet brand styling and `orbinms-icon.png`:
+  - Replaced legacy crimson (`#fc012e`), dark-navy (`#0f172a`), and green accents across the sidebar active link, `NOC LIVE` beacon, user avatar (`NA`), omnibar focus ring, KPI icon boxes & progress tracks (`Fleet Reachability`, `Subscriber ONUs`, `Optical Health`, `Active Incidents`), `Attention Nodes` filter pills & healthy halo, `Active Incidents` filter pills & `Alerts Hub`, `Optical Watchdog` tabs, `IPAM Subnets`, `Event Feed`, and spotlight search results.
+  - Suppressed duplicate `.badge::before` dots inside NOC panels and cleaned up KPI/panel spacing.
 - Upgraded OLT Fleet Operations UI in `portals/network/olt-details.html` to OrbiNMS Orbital Violet (`#8304f3` / `#6904ca`) brand styling and `orbinms-icon.png`:
   - Replaced legacy crimson (`#fc012e`), dark-slate (`#0f172a`), and remaining green/blue accents across `+ Add Chassis`, `FLEET OPERATIONAL` beacon, `Reachability` / `Attention Nodes` KPIs, `All/GPON/EPON` tabs, `Online` filter pill, OLT card `ONLINE` / latency pills, active detail tabs, ONU progress bars, and `Inspect` buttons with Orbital Violet (`#8304f3` / `#6904ca`) and neutral slate, and suppressed duplicate `.badge::before` dots inside OLT cards.
   - Added `.status-beacon-pill` styling, fixed overlapping pulse dots on OLT card titles, replaced collapsed status filter buttons with clean segmented `.olt-status-filter-pills`, and added clean icon badges and spacing inside `.olt-hud-cell` and `.olt-card`.
