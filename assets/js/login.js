@@ -19,12 +19,51 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Initialize all interactive systems
     initInteractiveBackground();
+    initLoginMascot();
     init3DCardTilt();
     initThemeToggle();
     initSmartInputs();
     initButtonRipples();
     initLoginForm();
 });
+
+let loginMascotBot = null;
+let loginRackScene = null;
+
+function setOrbiFeedback(message, tone, botState) {
+    const bubble = document.getElementById('orbiLoginBubble');
+    const textEl = document.getElementById('orbiLoginBubbleText');
+    if (textEl && message) {
+        textEl.textContent = message;
+    }
+    if (bubble) {
+        bubble.classList.remove('tone-warning', 'tone-critical', 'tone-healthy', 'tone-privacy');
+        if (tone) bubble.classList.add('tone-' + tone);
+    }
+    if (loginMascotBot && loginMascotBot.setState && botState) {
+        loginMascotBot.setState(botState);
+    }
+}
+
+function initLoginMascot() {
+    if (typeof window.OrbiMascot3D === 'undefined') return;
+    const rackContainer = document.getElementById('orbiBgRackScene');
+    if (rackContainer && window.innerWidth > 1024 && typeof window.OrbiMascot3D.createRackScene === 'function') {
+        loginRackScene = window.OrbiMascot3D.createRackScene(rackContainer, {
+            side: 'left',
+            width: rackContainer.clientWidth || 350,
+            height: rackContainer.clientHeight || 395
+        });
+    }
+    const container = document.getElementById('orbiLoginMascot');
+    if (!container || window.innerWidth <= 820) return;
+    loginMascotBot = window.OrbiMascot3D.create(container, {
+        state: 'wave',
+        width: container.clientWidth || 310,
+        height: container.clientHeight || 335,
+        interactiveRotate: true
+    });
+}
 
 /* --------------------------------------------------------------------------
    1. Interactive Background Pattern Canvas (Mouse Reactive Mesh & Ripple Waves)
@@ -363,13 +402,29 @@ function initSmartInputs() {
     const capsWarning = document.getElementById('capsWarning');
     const emailHint = document.getElementById('emailHint');
 
-    // Email Clear & Validation Hint
+    // Email Clear, Validation Hint & Orbi Attention Tracking
     if (emailInput) {
+        emailInput.addEventListener('focus', function () {
+            if (loginMascotBot) {
+                loginMascotBot.setPrivacyMode('none');
+                loginMascotBot.setLookTarget(-0.58 - Math.min(this.value.length, 24) * 0.015, 0.08);
+            }
+            const val = this.value.trim();
+            if (!val) {
+                setOrbiFeedback('Enter your operator email.', '', 'idle');
+            }
+        });
+
         emailInput.addEventListener('input', function () {
             const val = this.value.trim();
             if (btnClearEmail) {
                 if (val.length > 0) btnClearEmail.classList.remove('d-none');
                 else btnClearEmail.classList.add('d-none');
+            }
+
+            if (loginMascotBot) {
+                loginMascotBot.setPrivacyMode('none');
+                loginMascotBot.setLookTarget(-0.52 - Math.min(val.length, 24) * 0.018, 0.08);
             }
 
             const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
@@ -381,6 +436,22 @@ function initSmartInputs() {
                     emailHint.textContent = val.length > 0 ? 'Invalid format' : 'Required';
                     emailHint.style.color = val.length > 0 ? '#ef4444' : '';
                 }
+            }
+            if (isValid) {
+                setOrbiFeedback('Operator email looks good.', 'healthy', 'idle');
+            } else if (val.length > 0) {
+                setOrbiFeedback('Typing your operator ID...', '', 'idle');
+            } else {
+                setOrbiFeedback('Ready when you are.', '', 'idle');
+            }
+        });
+
+        emailInput.addEventListener('blur', function () {
+            const val = this.value.trim();
+            if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                setOrbiFeedback('Check that email format (missing @ or domain).', 'warning', 'warning');
+            } else if (document.activeElement !== passwordInput && loginMascotBot) {
+                loginMascotBot.setLookTarget(null, null);
             }
         });
 
@@ -394,6 +465,44 @@ function initSmartInputs() {
         }
     }
 
+    function syncPasswordPrivacy() {
+        if (!passwordInput) return;
+        const hidden = passwordInput.getAttribute('type') === 'password';
+        if (loginMascotBot) {
+            loginMascotBot.setLookTarget(hidden ? null : -0.65, hidden ? null : 0.16);
+            loginMascotBot.setPrivacyMode(hidden ? 'cover' : 'peek');
+        }
+        if (hidden) {
+            setOrbiFeedback('Eyes closed! Your password stays private.', 'privacy', 'idle');
+        } else {
+            setOrbiFeedback('Taking a quick peek at your input.', 'warning', 'idle');
+        }
+    }
+
+    if (passwordInput) {
+        passwordInput.addEventListener('focus', function (e) {
+            handleCapsLock(e);
+            syncPasswordPrivacy();
+        });
+        passwordInput.addEventListener('input', function () {
+            const hidden = passwordInput.getAttribute('type') === 'password';
+            if (loginMascotBot) {
+                loginMascotBot.setPrivacyMode(hidden ? 'cover' : 'peek');
+            }
+        });
+        passwordInput.addEventListener('blur', function () {
+            setTimeout(function () {
+                if (document.activeElement === passwordInput || document.activeElement === btnTogglePassword) return;
+                if (loginMascotBot) {
+                    loginMascotBot.setPrivacyMode('none');
+                    if (document.activeElement !== emailInput) {
+                        loginMascotBot.setLookTarget(null, null);
+                    }
+                }
+            }, 60);
+        });
+    }
+
     // Toggle Password Visibility
     if (btnTogglePassword && passwordInput) {
         btnTogglePassword.addEventListener('click', function () {
@@ -401,6 +510,9 @@ function initSmartInputs() {
             passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
             if (eyeIcon) {
                 eyeIcon.className = isPassword ? 'bi bi-eye-slash text-primary' : 'bi bi-eye';
+            }
+            if (document.activeElement === passwordInput || passwordInput.value.length > 0) {
+                syncPasswordPrivacy();
             }
         });
     }
@@ -410,6 +522,7 @@ function initSmartInputs() {
         if (!capsWarning) return;
         if (e.getModifierState && e.getModifierState('CapsLock')) {
             capsWarning.classList.remove('d-none');
+            setOrbiFeedback('Heads up: Caps Lock is ON.', 'warning', 'warning');
         } else {
             capsWarning.classList.add('d-none');
         }
@@ -417,9 +530,6 @@ function initSmartInputs() {
 
     window.addEventListener('keydown', handleCapsLock);
     window.addEventListener('keyup', handleCapsLock);
-    if (passwordInput) {
-        passwordInput.addEventListener('focus', handleCapsLock);
-    }
 }
 
 /* --------------------------------------------------------------------------
@@ -487,6 +597,11 @@ function initLoginForm() {
         }
 
         // Enter animated loading state
+        if (loginMascotBot) {
+            loginMascotBot.setPrivacyMode('none');
+            loginMascotBot.setLookTarget(-0.5, 0.05);
+        }
+        setOrbiFeedback('Verifying your NOC credentials...', '', 'thinking');
         btnSubmit.disabled = true;
         const originalContent = btnText.innerHTML;
         btnText.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Verifying Credentials...`;
@@ -500,6 +615,12 @@ function initLoginForm() {
 
             if (result.success) {
                 // Success visual state
+                if (loginMascotBot) {
+                    loginMascotBot.setPrivacyMode('none');
+                    loginMascotBot.setLookTarget(null, null);
+                    if (loginMascotBot.triggerWave) loginMascotBot.triggerWave();
+                }
+                setOrbiFeedback('Access granted! Launching NOC...', 'healthy', 'healthy');
                 btnSubmit.classList.add('btn-success-state');
                 btnText.innerHTML = `<i class="bi bi-check-circle-fill me-2 fs-5"></i>Access Granted &bull; Redirecting...`;
 
@@ -520,6 +641,10 @@ function initLoginForm() {
                     `;
                     btnSubmit.parentNode.insertBefore(totpGroup, btnSubmit);
                     setTimeout(() => document.getElementById('totpCode')?.focus(), 50);
+                    setOrbiFeedback('2FA required. Enter your 6-digit code.', 'warning', 'thinking');
+                    btnSubmit.disabled = false;
+                    btnText.innerHTML = originalContent;
+                    return;
                 }
                 triggerError(result.message || 'Invalid email address or password.');
                 btnSubmit.disabled = false;
@@ -534,6 +659,12 @@ function initLoginForm() {
     });
 
     function triggerError(msg) {
+        if (loginMascotBot) {
+            loginMascotBot.setPrivacyMode('none');
+            loginMascotBot.setLookTarget(-0.55, 0.05);
+            if (loginMascotBot.triggerHeadShake) loginMascotBot.triggerHeadShake();
+        }
+        setOrbiFeedback(msg || 'Wrong credentials. Check email and password.', 'critical', 'critical');
         if (errorMsg) errorMsg.textContent = msg;
         if (errorAlert) errorAlert.classList.remove('d-none');
 

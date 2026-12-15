@@ -292,7 +292,7 @@ def parse_query(message: str, context: Optional[Dict[str, Any]] = None) -> Dict[
     ips = _IPV4_RE.findall(text)
     oids = _OID_RE.findall(text)
     macs = _MAC_COLON_RE.findall(text) + _MAC_DOT_RE.findall(text)
-    onu_serials = [m.upper() for m in _ONU_SERIAL_RE.findall(text)]
+    onu_serials = [m.upper() for m in _ONU_SERIAL_RE.findall(text) if any(ch.isdigit() for ch in m)]
     quoted_names = _QUOTED_NAME_RE.findall(text)
 
     vendor: Optional[str] = None

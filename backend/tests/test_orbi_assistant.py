@@ -836,3 +836,27 @@ def test_phase5_llm_router_sanitization_config_and_fallback(app, client, admin_h
         ).get_json()
         assert llm_fb["ai_provider"] == "deterministic_fallback"
         assert llm_fb["success"] is True
+
+
+def test_keyword_mib_search_and_nullable_fields(app, client, admin_headers):
+    # Ensure keyword MIB search unwraps mib_catalog.search_oids dict cleanly without 500
+    for query in ("Search optical rx OIDs", "search ifAdminStatus mib"):
+        resp = client.post(
+            "/api/network/orbi/ask",
+            headers=admin_headers,
+            json={"message": query, "context": {"page": "olt-details"}},
+        )
+        assert resp.status_code == 200
+        body = resp.get_json()
+        assert body["success"] is True
+        assert body["intent"] == "mib_lookup"
+
+    # Vendor name "SyROtech" must not be misclassified as an ONU serial in setup queries
+    setup_resp = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "How do I add a SyROtech / Huawei OLT?", "context": {"page": "olt-details"}},
+    )
+    assert setup_resp.status_code == 200
+    assert setup_resp.get_json()["intent"] == "setup_guide"
+

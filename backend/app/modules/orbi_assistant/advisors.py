@@ -20,7 +20,7 @@ def _suggest_free_ips(pool: IPPool, allocated_set: set, limit: int = 4) -> List[
     """Scan up to 512 hosts in a pool CIDR to suggest unused IPv4 addresses."""
     try:
         net = ipaddress.ip_network(pool.cidr, strict=False)
-    except ValueError:
+    except (ValueError, TypeError):
         return []
 
     excluded = set(allocated_set)
@@ -48,7 +48,7 @@ def _find_overlapping_pools(pools: List[IPPool]) -> List[Tuple[str, str]]:
             net = ipaddress.ip_network(p.cidr, strict=False)
             if isinstance(net, ipaddress.IPv4Network):
                 parsed.append((p, net))
-        except ValueError:
+        except (ValueError, TypeError):
             continue
 
     overlaps: List[Tuple[str, str]] = []
@@ -266,7 +266,7 @@ def analyze_services_and_circuits(user: Any) -> Dict[str, Any]:
         {"title": f"Circuit {l.name} ({l.status})", "meta": f"{l.provider} | RTT {l.latency_ms or 0} ms | Loss {l.packet_loss or 0}%"}
         for l in (down_lines + degraded_lines)[:3]
     ] + [
-        {"title": f"Probe {p.name} ({p.last_status})", "meta": f"{p.probe_type.upper()} {p.target} | TLS {p.tls_days_remaining if p.tls_days_remaining is not None else '-'}d"}
+        {"title": f"Probe {p.name} ({p.last_status})", "meta": f"{(p.probe_type or 'probe').upper()} {p.target} | TLS {p.tls_days_remaining if p.tls_days_remaining is not None else '-'}d"}
         for p in (down_probes + warn_probes + expiring_tls)[:3]
     ]
     if issue_items:

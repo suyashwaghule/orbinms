@@ -574,7 +574,13 @@ def _analyze_device_health(device: NetworkDevice, window_hours: int) -> Dict[str
         cards.append({
             "type": "list",
             "title": "Active Unresolved Alarms",
-            "items": [{"title": f"[{a.severity.upper()}] {a.alarm_type}", "meta": a.message[:140]} for a in alarms],
+            "items": [
+                {
+                    "title": f"[{(a.severity or 'INFO').upper()}] {a.alarm_type or 'Alarm'}",
+                    "meta": (a.message or "")[:140],
+                }
+                for a in alarms
+            ],
         })
     if noisy_ifaces:
         cards.append({
@@ -582,7 +588,7 @@ def _analyze_device_health(device: NetworkDevice, window_hours: int) -> Dict[str
             "title": "Interfaces With Errors / Discards",
             "items": [
                 {
-                    "title": f"{iface.name} ({iface.oper_status})",
+                    "title": f"{iface.name} ({iface.oper_status or 'unknown'})",
                     "meta": f"InErr {iface.in_errors or 0} | OutErr {iface.out_errors or 0} | Discards {iface.in_discards or 0}",
                 }
                 for iface in noisy_ifaces
@@ -897,8 +903,11 @@ def _build_setup_guidance(parsed: Dict[str, Any], device: Optional[NetworkDevice
         models = ", ".join(prof.get("models") or [])
         if models:
             extra_notes.append(f"Supported models: {models}.")
-        if prof.get("cli_onu_provision"):
-            cli_block = "\n".join(prof["cli_onu_provision"])
+        cli_prov = prof.get("cli_onu_provision")
+        if isinstance(cli_prov, list):
+            cli_block = "\n".join(str(line) for line in cli_prov)
+        elif isinstance(cli_prov, str) and cli_prov.strip():
+            cli_block = cli_prov.strip()
 
     cards: List[Dict[str, Any]] = [
         {
@@ -972,16 +981,48 @@ def _lookup_mib_or_trap(parsed: Dict[str, Any]) -> Dict[str, Any]:
         }
 
     # Keyword search in MIB catalog
-    words = [w for w in raw.lower().split() if len(w) >= 3 and w not in ("mib", "oid", "what", "find", "show", "search", "for", "the")]
-    query_kw = words[-1] if words else "optical"
+    _stop = {
+        "mib", "mibs", "oid", "oids", "what", "find", "show", "search", "for",
+        "the", "snmp", "lookup", "about", "check", "list", "give", "please",
+    }
+    words = [
+        w.strip(".,?!:;\"'()[]")
+        for w in raw.lower().split()
+    ]
+    words = [w for w in words if len(w) >= 3 and w not in _stop]
+    query_kw = words[0] if words else "optical"
     vendor = entities.get("vendor") or ""
-    results = mib_catalog.search_oids(query=query_kw, vendor=vendor, limit=5) if mib_catalog.is_available() else []
+
+    def _run_mib_search(kw: str, vend: str) -> List[Dict[str, Any]]:
+        if not mib_catalog.is_available():
+            return []
+        res_obj = mib_catalog.search_oids(query=kw, vendor=vend, limit=5)
+        if isinstance(res_obj, dict):
+            items = res_obj.get("items") or []
+            return [r for r in items if isinstance(r, dict)]
+        if isinstance(res_obj, list):
+            return [r for r in res_obj if isinstance(r, dict)]
+        return []
+
+    results = _run_mib_search(query_kw, vendor)
+    if not results and vendor:
+        results = _run_mib_search(query_kw, "")
+    if not results and len(words) > 1:
+        for alt_kw in words[1:]:
+            results = _run_mib_search(alt_kw, "")
+            if results:
+                query_kw = alt_kw
+                break
+
     if results:
         cards.append({
             "type": "list",
             "title": f"MIB Matches for '{query_kw}'",
             "items": [
-                {"title": f"{r.get('module')}::{r.get('symbol')}", "meta": f"{r.get('oid')} | {r.get('access', 'read-only')}"}
+                {
+                    "title": f"{r.get('module') or 'MIB'}::{r.get('symbol') or 'Unknown'}",
+                    "meta": f"{r.get('oid', '')} | {r.get('access', 'read-only')}",
+                }
                 for r in results
             ],
         })

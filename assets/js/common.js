@@ -3054,7 +3054,7 @@ if (document.readyState === 'loading') {
         if (window.OrbiMascot3D) {
             appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
         } else {
-            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=1.0.9', function () {
+            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=1.1.3', function () {
                 appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
             });
         }

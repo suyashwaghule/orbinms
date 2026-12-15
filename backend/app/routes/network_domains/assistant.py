@@ -1,6 +1,7 @@
 """Orbi predefined intelligent assistant API endpoints (Phase 1-4)."""
 
 from datetime import datetime
+import logging
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 from sqlalchemy import func
@@ -14,6 +15,7 @@ from app.modules.orbi_assistant.ml_engine import train_and_persist_fleet_models
 from app.routes.auth_utils import admin_required, get_current_authenticated_user, is_global_tenant_user
 
 assistant_bp = Blueprint("network_orbi_assistant", __name__)
+logger = logging.getLogger("orbinms.orbi.routes")
 
 
 @assistant_bp.route("/orbi/ask", methods=["POST"])
@@ -30,7 +32,16 @@ def orbi_ask():
     context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
     session_state = payload.get("session_state") if isinstance(payload.get("session_state"), dict) else None
     user = get_current_authenticated_user()
-    result = ask_orbi(message, context=context, user=user, session_state=session_state)
+    try:
+        result = ask_orbi(message, context=context, user=user, session_state=session_state)
+    except Exception:
+        db.session.rollback()
+        logger.exception("orbi_ask failed for message=%r page=%r", message[:120], context.get("page"))
+        return jsonify({
+            "success": False,
+            "error": "Internal server error occurred",
+            "message": "Orbi hit an unexpected error analyzing that query. Please try again or check server logs.",
+        }), 500
 
     interaction_id = None
     try:

@@ -8,12 +8,12 @@
     'use strict';
 
     var STATES = {
-        idle:     { accent: 0x7f03e5, hex: '#7f03e5', eyeColor: '#ffffff', label: 'Ready' },
-        healthy:  { accent: 0x10b981, hex: '#10b981', eyeColor: '#ffffff', label: 'All Systems Healthy' },
+        idle: { accent: 0x7f03e5, hex: '#7f03e5', eyeColor: '#ffffff', label: 'Ready' },
+        healthy: { accent: 0x10b981, hex: '#10b981', eyeColor: '#ffffff', label: 'All Systems Healthy' },
         thinking: { accent: 0xa855f7, hex: '#a855f7', eyeColor: '#ffffff', label: 'Analyzing Telemetry' },
-        warning:  { accent: 0xf59e0b, hex: '#f59e0b', eyeColor: '#fef3c7', label: 'Attention Needed' },
+        warning: { accent: 0xf59e0b, hex: '#f59e0b', eyeColor: '#fef3c7', label: 'Attention Needed' },
         critical: { accent: 0xef4444, hex: '#ef4444', eyeColor: '#fee2e2', label: 'Critical Alert' },
-        wave:     { accent: 0x7f03e5, hex: '#7f03e5', eyeColor: '#ffffff', label: 'Hello Operator' }
+        wave: { accent: 0x7f03e5, hex: '#7f03e5', eyeColor: '#ffffff', label: 'Hello Operator' }
     };
 
     /**
@@ -177,7 +177,7 @@
     /**
      * Draws clean, crisp eyes and situational smile/mouth on the circular visor.
      */
-    function drawVisorFace(ctx, w, h, stateKey, blinkAmount, lookX, lookY, timeSec) {
+    function drawVisorFace(ctx, w, h, stateKey, blinkAmount, lookX, lookY, timeSec, privacyMode) {
         ctx.clearRect(0, 0, w, h);
         var cfg = STATES[stateKey] || STATES.idle;
         var ox = (lookX || 0) * 16;
@@ -195,6 +195,52 @@
         var eyeY = h * 0.40;
         var mouthY = h * 0.69;
         var scaleY = Math.max(0.08, 1 - blinkAmount);
+
+        if (privacyMode === 'cover') {
+            // Tightly closed privacy eyelids + gentle reassuring smile
+            [leftX, rightX].forEach(function (cx) {
+                ctx.save();
+                ctx.translate(cx, eyeY - 4);
+                ctx.lineWidth = 22;
+                ctx.beginPath();
+                ctx.arc(0, 0, 38, Math.PI * 0.14, Math.PI * 0.86, false);
+                ctx.stroke();
+                ctx.restore();
+            });
+            ctx.lineWidth = 17;
+            ctx.beginPath();
+            ctx.arc(w * 0.50, mouthY - 24, 48, Math.PI * 0.22, Math.PI * 0.78, false);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
+
+        if (privacyMode === 'peek') {
+            // One closed eyelid + one wide curious peeking eye + playful smile
+            ctx.save();
+            ctx.translate(leftX, eyeY - 4);
+            ctx.lineWidth = 22;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, Math.PI * 0.14, Math.PI * 0.86, false);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(rightX, eyeY);
+            ctx.scale(1, scaleY);
+            ctx.beginPath();
+            ctx.arc(0, 2, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.lineWidth = 17;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.40, mouthY - 4);
+            ctx.quadraticCurveTo(w * 0.52, mouthY + 18, w * 0.62, mouthY - 12);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
 
         if (stateKey === 'thinking') {
             for (var d = 0; d < 2; d++) {
@@ -347,56 +393,19 @@
                 var ant = container.querySelector('#orbiSvgAntenna');
                 if (ant) ant.setAttribute('fill', c.hex);
             },
-            triggerWave: function () {},
+            triggerWave: function () { },
+            setPrivacyMode: function () { },
+            setLookTarget: function () { },
+            triggerHeadShake: function () { },
             destroy: function () { container.innerHTML = ''; }
         };
     }
 
-    /**
-     * Mounts the interactive 3D Three.js OrbiNMS robot mascot inside `container`.
-     */
-    function createOrbiMascot3D(container, options) {
-        options = options || {};
-        if (!container) return null;
+    function srgbColor(hex) {
+        return new THREE.Color(hex).convertSRGBToLinear();
+    }
 
-        if (typeof global.THREE === 'undefined') {
-            return renderSvgFallback(container, options.state || 'idle');
-        }
-
-        var width = options.width || container.clientWidth || 160;
-        var height = options.height || container.clientHeight || 180;
-        var interactiveRotate = options.interactiveRotate !== false;
-        var currentState = options.state || 'idle';
-
-        var renderer;
-        try {
-            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-        } catch (err) {
-            return renderSvgFallback(container, currentState);
-        }
-
-        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
-        renderer.setSize(width, height);
-        renderer.outputEncoding = THREE.sRGBEncoding;
-        renderer.toneMapping = THREE.NoToneMapping;
-        renderer.toneMappingExposure = 1.0;
-        container.innerHTML = '';
-        container.appendChild(renderer.domElement);
-        renderer.domElement.style.display = 'block';
-        renderer.domElement.style.width = '100%';
-        renderer.domElement.style.height = '100%';
-        renderer.domElement.style.touchAction = interactiveRotate ? 'none' : 'auto';
-
-        function srgbColor(hex) {
-            return new THREE.Color(hex).convertSRGBToLinear();
-        }
-
-        var scene = new THREE.Scene();
-        var camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 30);
-        camera.position.set(0, 0.24, 6.25);
-        camera.lookAt(0, 0.18, 0);
-
-        // Clean Studio 3-Point Lighting (calibrated in linear space so sRGB brand hex stays true)
+    function addStudioLights(scene) {
         var hemiLight = new THREE.HemisphereLight(srgbColor(0xffffff), srgbColor(0x334155), 0.65);
         scene.add(hemiLight);
 
@@ -411,7 +420,13 @@
         var rimLight = new THREE.DirectionalLight(srgbColor(0xcbd5e1), 0.42);
         rimLight.position.set(-1.5, -0.5, -2.5);
         scene.add(rimLight);
+    }
 
+    /**
+     * Builds the reusable 3D Orbi robot rig so showcase and background scenes stay identical.
+     */
+    function buildOrbiRig(initialState) {
+        var cfg = STATES[initialState] || STATES.idle;
         var pearlWhiteMat = new THREE.MeshPhysicalMaterial({
             color: srgbColor(0xf6f8fc),
             roughness: 0.22,
@@ -435,7 +450,7 @@
         });
 
         var antennaOrbMat = new THREE.MeshPhysicalMaterial({
-            color: srgbColor(STATES[currentState].accent),
+            color: srgbColor(cfg.accent),
             roughness: 0.20,
             metalness: 0.06,
             clearcoat: 0.72,
@@ -443,14 +458,13 @@
         });
 
         var earAccentMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(STATES[currentState].accent),
+            color: srgbColor(cfg.accent),
             roughness: 0.28,
             metalness: 0.20
         });
 
         var robotRoot = new THREE.Group();
         robotRoot.position.y = 0.02;
-        scene.add(robotRoot);
 
         // 1. Taller, Thick, Curvy Torso + Shield Pulse Badge
         var torsoGroup = new THREE.Group();
@@ -562,7 +576,7 @@
             earGroup.add(earCore);
         });
 
-        // Soft Blended Top Antenna (pearl-white organic flare + smooth rounded tip)
+        // Soft Blended Top Antenna
         var antennaGroup = new THREE.Group();
         antennaGroup.position.set(0, 0.64, -0.02);
         headGroup.add(antennaGroup);
@@ -574,9 +588,84 @@
         antennaOrb.position.y = 0.27;
         antennaGroup.add(antennaOrb);
 
+        return {
+            root: robotRoot,
+            torsoGroup: torsoGroup,
+            leftArmPivot: leftArmPivot,
+            rightArmPivot: rightArmPivot,
+            headGroup: headGroup,
+            antennaGroup: antennaGroup,
+            antennaOrbMat: antennaOrbMat,
+            earAccentMat: earAccentMat,
+            faceCanvas: faceCanvas,
+            faceCtx: faceCtx,
+            faceTex: faceTex
+        };
+    }
+
+    /**
+     * Mounts the interactive 3D Three.js OrbiNMS robot mascot inside `container`.
+     */
+    function createOrbiMascot3D(container, options) {
+        options = options || {};
+        if (!container) return null;
+
+        if (typeof global.THREE === 'undefined') {
+            return renderSvgFallback(container, options.state || 'idle');
+        }
+
+        var width = options.width || container.clientWidth || 160;
+        var height = options.height || container.clientHeight || 180;
+        var interactiveRotate = options.interactiveRotate !== false;
+        var currentState = options.state || 'idle';
+
+        var renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+        } catch (err) {
+            return renderSvgFallback(container, currentState);
+        }
+
+        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+        renderer.domElement.style.display = 'block';
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+        renderer.domElement.style.touchAction = interactiveRotate ? 'none' : 'auto';
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 30);
+        camera.position.set(0, 0.24, 6.25);
+        camera.lookAt(0, 0.18, 0);
+
+        addStudioLights(scene);
+
+        var rig = buildOrbiRig(currentState);
+        var robotRoot = rig.root;
+        var torsoGroup = rig.torsoGroup;
+        var leftArmPivot = rig.leftArmPivot;
+        var rightArmPivot = rig.rightArmPivot;
+        var headGroup = rig.headGroup;
+        var antennaGroup = rig.antennaGroup;
+        var antennaOrbMat = rig.antennaOrbMat;
+        var earAccentMat = rig.earAccentMat;
+        var faceCanvas = rig.faceCanvas;
+        var faceCtx = rig.faceCtx;
+        var faceTex = rig.faceTex;
+        scene.add(robotRoot);
+
         // Interaction & Animation State
         var dragState = { active: false, lastX: 0, lastY: 0, rotY: 0.10, rotX: 0.04 };
         var cursor = { x: 0, y: 0 };
+        var lookTarget = null;
+        var smoothLook = { x: 0, y: 0 };
+        var privacyMode = 'none';
+        var shakeTimer = 0;
         var waveTimer = currentState === 'wave' ? 2.4 : 0;
         var blinkTimer = 2.6;
         var blinkVal = 0;
@@ -590,7 +679,7 @@
             dragState.lastX = e.clientX;
             dragState.lastY = e.clientY;
             if (e.target && e.target.setPointerCapture) {
-                try { e.target.setPointerCapture(e.pointerId); } catch (_) {}
+                try { e.target.setPointerCapture(e.pointerId); } catch (_) { }
             }
         }
         function onPointerMove(e) {
@@ -633,32 +722,58 @@
             var t = (now - startTs) * 0.001;
             var dt = 0.016;
 
+            var targetX = lookTarget ? lookTarget.x : cursor.x;
+            var targetY = lookTarget ? lookTarget.y : cursor.y;
+            smoothLook.x += (targetX - smoothLook.x) * 0.12;
+            smoothLook.y += (targetY - smoothLook.y) * 0.12;
+
+            var headShake = 0;
+            if (shakeTimer > 0) {
+                shakeTimer = Math.max(0, shakeTimer - dt);
+                headShake = Math.sin(shakeTimer * 28.0) * 0.24 * Math.min(1.0, shakeTimer * 2.2);
+            }
+
             robotRoot.position.y = 0.02 + Math.sin(t * 2.0) * 0.06;
 
             if (!dragState.active && interactiveRotate) {
-                dragState.rotY += (0.10 + cursor.x * 0.16 - dragState.rotY) * 0.03;
-                dragState.rotX += (0.04 + cursor.y * 0.08 - dragState.rotX) * 0.03;
+                var bodyLookBias = privacyMode === 'cover' ? -0.14 : (smoothLook.x * 0.18);
+                dragState.rotY += (0.10 + bodyLookBias - dragState.rotY) * 0.05;
+                dragState.rotX += (0.04 + smoothLook.y * 0.08 - dragState.rotX) * 0.05;
             }
-            robotRoot.rotation.y = dragState.rotY;
+            robotRoot.rotation.y = dragState.rotY + headShake * 0.35;
             robotRoot.rotation.x = dragState.rotX;
 
-            headGroup.rotation.y = cursor.x * 0.20;
-            headGroup.rotation.x = cursor.y * 0.12 + (currentState === 'thinking' ? -0.05 : 0);
-            headGroup.rotation.z = Math.sin(t * 1.4) * 0.04 - cursor.x * 0.04;
+            var headYawTarget = privacyMode === 'cover' ? -0.10 : (smoothLook.x * 0.22);
+            var headPitchTarget = privacyMode === 'cover' ? 0.08 : (smoothLook.y * 0.12 + (currentState === 'thinking' ? -0.05 : 0));
+            headGroup.rotation.y = headYawTarget + headShake;
+            headGroup.rotation.x = headPitchTarget;
+            headGroup.rotation.z = Math.sin(t * 1.4) * 0.04 - smoothLook.x * 0.04;
 
             antennaGroup.rotation.z = -headGroup.rotation.z * 0.5 + Math.sin(t * 2.6) * 0.03;
 
-            leftArmPivot.rotation.z = 0.10 + Math.sin(t * 2.0 + 0.8) * 0.06;
-            leftArmPivot.rotation.x = Math.sin(t * 1.5) * 0.05;
-
-            if (waveTimer > 0) {
-                waveTimer = Math.max(0, waveTimer - dt);
-                var waveTarget = 1.9 + Math.sin(t * 11) * 0.28;
-                rightArmPivot.rotation.z += (waveTarget - rightArmPivot.rotation.z) * 0.16;
-                rightArmPivot.rotation.x += (-0.30 - rightArmPivot.rotation.x) * 0.16;
+            if (privacyMode === 'cover') {
+                leftArmPivot.rotation.x += (-2.22 - leftArmPivot.rotation.x) * 0.16;
+                leftArmPivot.rotation.z += (-0.52 - leftArmPivot.rotation.z) * 0.16;
+                rightArmPivot.rotation.x += (-2.22 - rightArmPivot.rotation.x) * 0.16;
+                rightArmPivot.rotation.z += (0.52 - rightArmPivot.rotation.z) * 0.16;
+            } else if (privacyMode === 'peek') {
+                leftArmPivot.rotation.x += (-2.18 - leftArmPivot.rotation.x) * 0.16;
+                leftArmPivot.rotation.z += (-0.46 - leftArmPivot.rotation.z) * 0.16;
+                rightArmPivot.rotation.x += (-1.32 - rightArmPivot.rotation.x) * 0.16;
+                rightArmPivot.rotation.z += (0.18 - rightArmPivot.rotation.z) * 0.16;
             } else {
-                rightArmPivot.rotation.z += ((-0.10 + Math.sin(t * 2.0) * 0.06) - rightArmPivot.rotation.z) * 0.1;
-                rightArmPivot.rotation.x += (Math.cos(t * 1.5) * 0.05 - rightArmPivot.rotation.x) * 0.1;
+                leftArmPivot.rotation.z += ((0.10 + Math.sin(t * 2.0 + 0.8) * 0.06) - leftArmPivot.rotation.z) * 0.12;
+                leftArmPivot.rotation.x += (Math.sin(t * 1.5) * 0.05 - leftArmPivot.rotation.x) * 0.12;
+
+                if (waveTimer > 0) {
+                    waveTimer = Math.max(0, waveTimer - dt);
+                    var waveTarget = 1.9 + Math.sin(t * 11) * 0.28;
+                    rightArmPivot.rotation.z += (waveTarget - rightArmPivot.rotation.z) * 0.16;
+                    rightArmPivot.rotation.x += (-0.30 - rightArmPivot.rotation.x) * 0.16;
+                } else {
+                    rightArmPivot.rotation.z += ((-0.10 + Math.sin(t * 2.0) * 0.06) - rightArmPivot.rotation.z) * 0.1;
+                    rightArmPivot.rotation.x += (Math.cos(t * 1.5) * 0.05 - rightArmPivot.rotation.x) * 0.1;
+                }
             }
 
             blinkTimer -= dt;
@@ -671,7 +786,7 @@
                 blinkVal = Math.max(0, blinkVal - 0.24);
             }
 
-            drawVisorFace(faceCtx, faceCanvas.width, faceCanvas.height, currentState, blinkVal, cursor.x, cursor.y, t);
+            drawVisorFace(faceCtx, faceCanvas.width, faceCanvas.height, currentState, blinkVal, smoothLook.x, smoothLook.y, t, privacyMode);
             faceTex.needsUpdate = true;
 
             renderer.render(scene, camera);
@@ -690,6 +805,27 @@
             },
             triggerWave: function () {
                 waveTimer = 2.2;
+            },
+            setPrivacyMode: function (mode) {
+                if (mode === 'cover' || mode === 'peek') {
+                    privacyMode = mode;
+                    waveTimer = 0;
+                } else {
+                    privacyMode = 'none';
+                }
+            },
+            setLookTarget: function (x, y) {
+                if (typeof x === 'number' && typeof y === 'number') {
+                    lookTarget = {
+                        x: Math.max(-1, Math.min(1, x)),
+                        y: Math.max(-1, Math.min(1, y))
+                    };
+                } else {
+                    lookTarget = null;
+                }
+            },
+            triggerHeadShake: function () {
+                shakeTimer = 0.65;
             },
             resize: function (w, h) {
                 if (destroyed || !w || !h) return;
@@ -710,8 +846,283 @@
         };
     }
 
+    function renderRackSvgFallback(container, isLeftSide) {
+        if (isLeftSide) {
+            container.innerHTML =
+                '<svg viewBox="0 0 320 340" width="100%" height="100%" aria-hidden="true">' +
+                '  <rect x="34" y="28" width="132" height="278" rx="10" fill="#334155" stroke="#7f03e5" stroke-width="2.5"/>' +
+                '  <rect x="46" y="46" width="108" height="32" rx="4" fill="#1e293b"/>' +
+                '  <circle cx="58" cy="62" r="4" fill="#10b981"/><circle cx="71" cy="62" r="4" fill="#7f03e5"/>' +
+                '  <rect x="46" y="88" width="108" height="32" rx="4" fill="#1e293b"/>' +
+                '  <circle cx="58" cy="104" r="4" fill="#10b981"/><circle cx="71" cy="104" r="4" fill="#f59e0b"/>' +
+                '  <rect x="46" y="130" width="108" height="36" rx="4" fill="#1e293b"/>' +
+                '  <circle cx="58" cy="148" r="4" fill="#7f03e5"/><circle cx="71" cy="148" r="4" fill="#10b981"/>' +
+                '  <rect x="46" y="176" width="108" height="32" rx="4" fill="#1e293b"/>' +
+                '  <circle cx="58" cy="192" r="4" fill="#10b981"/><circle cx="71" cy="192" r="4" fill="#0284c7"/>' +
+                '  <circle cx="225" cy="148" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+                '  <ellipse cx="220" cy="148" rx="24" ry="20" fill="#7f03e5"/>' +
+                '  <ellipse cx="225" cy="212" rx="28" ry="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+                '  <path d="M 198 192 Q 165 170 148 152" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round"/>' +
+                '</svg>';
+            return { destroy: function () { container.innerHTML = ''; }, resize: function () { } };
+        }
+        container.innerHTML =
+            '<svg viewBox="0 0 320 340" width="100%" height="100%" aria-hidden="true">' +
+            '  <rect x="154" y="28" width="132" height="278" rx="10" fill="#334155" stroke="#7f03e5" stroke-width="2.5"/>' +
+            '  <rect x="166" y="46" width="108" height="32" rx="4" fill="#1e293b"/>' +
+            '  <circle cx="178" cy="62" r="4" fill="#10b981"/><circle cx="191" cy="62" r="4" fill="#7f03e5"/>' +
+            '  <rect x="166" y="88" width="108" height="32" rx="4" fill="#1e293b"/>' +
+            '  <circle cx="178" cy="104" r="4" fill="#10b981"/><circle cx="191" cy="104" r="4" fill="#f59e0b"/>' +
+            '  <rect x="166" y="130" width="108" height="36" rx="4" fill="#1e293b"/>' +
+            '  <circle cx="178" cy="148" r="4" fill="#7f03e5"/><circle cx="191" cy="148" r="4" fill="#10b981"/>' +
+            '  <rect x="166" y="176" width="108" height="32" rx="4" fill="#1e293b"/>' +
+            '  <circle cx="178" cy="192" r="4" fill="#10b981"/><circle cx="191" cy="192" r="4" fill="#0284c7"/>' +
+            '  <circle cx="95" cy="148" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+            '  <ellipse cx="100" cy="148" rx="24" ry="20" fill="#7f03e5"/>' +
+            '  <ellipse cx="95" cy="212" rx="28" ry="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+            '  <path d="M 122 192 Q 155 170 172 152" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round"/>' +
+            '</svg>';
+        return { destroy: function () { container.innerHTML = ''; }, resize: function () { } };
+    }
+
+    /**
+     * Mounts a 3D datacenter Server Rack with a second Orbi mascot actively inspecting and working on its blades.
+     */
+    function createOrbiRackScene(container, options) {
+        options = options || {};
+        if (!container) return null;
+
+        var isLeftSide = options.side === 'left';
+        if (typeof global.THREE === 'undefined') {
+            return renderRackSvgFallback(container, isLeftSide);
+        }
+
+        var width = options.width || container.clientWidth || 420;
+        var height = options.height || container.clientHeight || 470;
+
+        var renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+        } catch (err) {
+            return renderRackSvgFallback(container, isLeftSide);
+        }
+
+        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.toneMappingExposure = 1.0;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+        renderer.domElement.style.display = 'block';
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
+        camera.position.set(0.15, 0.25, 7.9);
+        camera.lookAt(0.05, 0.05, 0);
+
+        addStudioLights(scene);
+
+        // 1. 42U Network & Server Rack Assembly (Left or Right stage orientation)
+        var rackGroup = new THREE.Group();
+        rackGroup.position.set(isLeftSide ? -0.64 : 0.64, -0.06, -0.25);
+        rackGroup.rotation.y = isLeftSide ? 0.44 : -0.44;
+        scene.add(rackGroup);
+
+        var chassisMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0x334155),
+            roughness: 0.42,
+            metalness: 0.48
+        });
+        var frameMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0x475569),
+            roughness: 0.35,
+            metalness: 0.55
+        });
+        var bladeMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0x1e293b),
+            roughness: 0.38,
+            metalness: 0.35
+        });
+        var portMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0x0f172a),
+            roughness: 0.5,
+            metalness: 0.2
+        });
+        var accentRailMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0x7f03e5),
+            roughness: 0.28,
+            metalness: 0.3
+        });
+
+        // Main Rack Cabinet Body
+        var cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.36, 3.25, 0.92), chassisMat);
+        rackGroup.add(cabinet);
+
+        // Top & Bottom Caps + Side Vertical Brand Trim Rails
+        var topCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.11, 1.0), frameMat);
+        topCap.position.y = 1.66;
+        rackGroup.add(topCap);
+
+        var bottomCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.12, 1.0), frameMat);
+        bottomCap.position.y = -1.66;
+        rackGroup.add(bottomCap);
+
+        [-0.65, 0.65].forEach(function (rx) {
+            var sideTrim = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.2, 0.06), accentRailMat);
+            sideTrim.position.set(rx, 0, 0.46);
+            rackGroup.add(sideTrim);
+        });
+
+        // 6 Server / OLT / Switch Blades with Ports & Blinking LEDs
+        var ledMeshes = [];
+        var ledColors = [0x10b981, 0x7f03e5, 0x10b981, 0xf59e0b, 0x0284c7];
+        var bladeYPositions = [1.22, 0.74, 0.24, -0.26, -0.76, -1.24];
+
+        bladeYPositions.forEach(function (by, idx) {
+            var blade = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.34, 0.08), bladeMat);
+            blade.position.set(0, by, 0.455);
+            rackGroup.add(blade);
+
+            // Front port strip
+            var ports = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.03), portMat);
+            ports.position.set(-0.20, by, 0.495);
+            rackGroup.add(ports);
+
+            // Handle brackets
+            [-0.52, 0.52].forEach(function (hx) {
+                var handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.22, 0.05), frameMat);
+                handle.position.set(hx, by, 0.51);
+                rackGroup.add(handle);
+            });
+
+            // Status LEDs on right edge of each blade
+            for (var l = 0; l < 4; l++) {
+                var colHex = ledColors[(idx + l) % ledColors.length];
+                var ledMat = new THREE.MeshBasicMaterial({ color: srgbColor(colHex) });
+                var led = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), ledMat);
+                led.position.set(0.18 + l * 0.085, by + (l % 2 === 0 ? 0.05 : -0.05), 0.505);
+                led.userData = {
+                    baseColor: srgbColor(colHex),
+                    dimColor: srgbColor(0x334155),
+                    phase: idx * 1.1 + l * 0.7,
+                    speed: 2.2 + ((idx + l) % 3) * 1.1
+                };
+                rackGroup.add(led);
+                ledMeshes.push(led);
+            }
+        });
+
+        // Fiber Patch Jumpers arcing cleanly beside the middle OLT blade
+        var cableMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0xa855f7),
+            roughness: 0.3,
+            metalness: 0.1
+        });
+        [0.14, -0.34].forEach(function (cy) {
+            var arc = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.016, 10, 24, Math.PI * 0.9), cableMat);
+            arc.position.set(0.45, cy, 0.49);
+            arc.rotation.z = -Math.PI * 0.45;
+            rackGroup.add(arc);
+        });
+
+        // 2. Second Orbi Robot working on the Server Rack
+        var workerRig = buildOrbiRig('healthy');
+        var workerRoot = workerRig.root;
+        workerRoot.scale.setScalar(0.68);
+        workerRoot.position.set(isLeftSide ? 0.78 : -0.78, -0.18, 0.58);
+        workerRoot.rotation.y = isLeftSide ? -0.78 : 0.78;
+        scene.add(workerRoot);
+
+        var blinkTimer = 2.8;
+        var blinkVal = 0;
+        var animFrameId = null;
+        var destroyed = false;
+        var startTs = performance.now();
+
+        function animate(now) {
+            if (destroyed) return;
+            animFrameId = global.requestAnimationFrame(animate);
+
+            var t = (now - startTs) * 0.001;
+            var dt = 0.016;
+
+            // Gentle hover alongside the middle OLT/switch shelf
+            workerRoot.position.y = -0.18 + Math.sin(t * 2.0) * 0.065;
+            workerRoot.rotation.z = Math.sin(t * 1.2) * 0.03;
+
+            // Head inspects rack LEDs attentively
+            workerRig.headGroup.rotation.y = (isLeftSide ? -0.18 : 0.18) + Math.sin(t * 0.85) * 0.16;
+            workerRig.headGroup.rotation.x = 0.05 + Math.sin(t * 1.4) * 0.06;
+            workerRig.antennaGroup.rotation.z = Math.sin(t * 2.4) * 0.04;
+
+            if (isLeftSide) {
+                workerRig.leftArmPivot.rotation.z = 0.44 + Math.cos(t * 2.8) * 0.12;
+                workerRig.leftArmPivot.rotation.x = -0.95 + Math.sin(t * 3.6) * 0.16;
+                workerRig.rightArmPivot.rotation.z = -0.14 + Math.sin(t * 2.0) * 0.06;
+                workerRig.rightArmPivot.rotation.x = 0.08 + Math.cos(t * 1.7) * 0.05;
+            } else {
+                workerRig.rightArmPivot.rotation.z = -0.44 - Math.cos(t * 2.8) * 0.12;
+                workerRig.rightArmPivot.rotation.x = -0.95 + Math.sin(t * 3.6) * 0.16;
+                workerRig.leftArmPivot.rotation.z = 0.14 + Math.sin(t * 2.0) * 0.06;
+                workerRig.leftArmPivot.rotation.x = 0.08 + Math.cos(t * 1.7) * 0.05;
+            }
+
+            // Animate server rack telemetry LEDs
+            for (var i = 0; i < ledMeshes.length; i++) {
+                var led = ledMeshes[i];
+                var pulse = Math.sin(t * led.userData.speed + led.userData.phase);
+                led.material.color.copy(pulse > -0.25 ? led.userData.baseColor : led.userData.dimColor);
+            }
+
+            blinkTimer -= dt;
+            if (blinkTimer <= 0) {
+                blinkVal = Math.min(1, blinkVal + 0.28);
+                if (blinkVal >= 1) {
+                    blinkTimer = 2.6 + Math.random() * 2.2;
+                }
+            } else if (blinkVal > 0) {
+                blinkVal = Math.max(0, blinkVal - 0.24);
+            }
+
+            drawVisorFace(
+                workerRig.faceCtx,
+                workerRig.faceCanvas.width,
+                workerRig.faceCanvas.height,
+                'healthy',
+                blinkVal,
+                (isLeftSide ? -0.25 : 0.25) + Math.sin(t * 0.85) * 0.2,
+                0.08,
+                t
+            );
+            workerRig.faceTex.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+
+        animFrameId = global.requestAnimationFrame(animate);
+
+        return {
+            resize: function (w, h) {
+                if (destroyed || !w || !h) return;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            },
+            destroy: function () {
+                destroyed = true;
+                if (animFrameId) global.cancelAnimationFrame(animFrameId);
+                renderer.dispose();
+                container.innerHTML = '';
+            }
+        };
+    }
+
     global.OrbiMascot3D = {
         create: createOrbiMascot3D,
+        createRackScene: createOrbiRackScene,
         STATES: STATES
     };
 })(window);

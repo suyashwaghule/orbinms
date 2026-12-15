@@ -1,6 +1,6 @@
 # OrbiNMS - Persistent Project Brain & Architecture Memory
 
-**Last Updated:** 2026-12-14  
+**Last Updated:** 2026-12-15  
 **Production Domain:** `https://orbi.shyamsundarwaghule.online`  
 **VPS Host:** `joitex@103.153.167.202` (`Ubuntu 24.04.4 LTS`, `/var/www/orbinms`)  
 **GitHub Repository:** `https://github.com/suyashwaghule/orbinms.git` (`main`)
@@ -9,7 +9,7 @@
 
 ## 1. Platform Identity & Origin
 - **OrbiNMS** is a standalone multi-vendor Network Management System extracted from `joitex_IVM` (`1ebc4c9`) and hardened for multi-device SNMP RO/RW monitoring, auto-discovery, L2/L3 topology mapping, GPON/EPON OLT telemetry, alerting, and PWA support.
-- **Branding & Theme:** Orbital Violet (`#8304F3` / `#6904CA` / `#A855F7`, SVG badge `#6D28D9`) brand system with strict semantic alert/status separation (Emerald `#10B981`, Amber `#F59E0B`, Red `#EF4444`, Info `#0284C7`) across `assets/css/tokens.css`, `portals/css/tokens.css`, `assets/css/style.css`, `assets/css/dashboard.css`, `assets/css/login.css`, `assets/css/interactive-bg.css`, `assets/css/notification-policy.css`, `assets/js/common.js`, `assets/js/modules/olt-telemetry-charts.js`, and all `portals/` HTML pages, using custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon_io/*`).
+- **Branding & Theme:** Orbital Violet (`#7F03E5` logo violet / `#8304F3` / `#6904CA` / `#A855F7`, SVG badge `#6D28D9`) brand system with strict semantic alert/status separation (Emerald `#10B981`, Amber `#F59E0B`, Red `#EF4444`, Info `#0284C7`) across `index.html`, `assets/css/tokens.css`, `portals/css/tokens.css`, `assets/css/style.css`, `assets/css/dashboard.css`, `assets/css/login.css`, `assets/css/interactive-bg.css`, `assets/css/notification-policy.css`, `assets/js/common.js`, `assets/js/login.js`, `assets/js/modules/olt-telemetry-charts.js`, and all `portals/` HTML pages, using custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon_io/*`) and the 3D **Orbi** login & floating co-pilot mascot (`assets/js/modules/orbi-mascot-3d.js`).
 
 ---
 
