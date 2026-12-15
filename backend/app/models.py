@@ -499,6 +499,48 @@ class UserNotificationSchedule(BaseModel):
         }
 
 
+class MobilePushToken(BaseModel):
+    """Registered mobile FCM/WebPush device tokens for background outage wakeup alerts."""
+    __tablename__ = 'mobile_push_tokens'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    device_token = db.Column(db.String(512), nullable=False, unique=True, index=True)
+    platform = db.Column(db.String(20), nullable=False, default='android')
+    device_name = db.Column(db.String(120), nullable=True)
+    app_version = db.Column(db.String(32), nullable=True)
+    min_severity = db.Column(db.String(20), nullable=False, default='CRITICAL')
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    last_seen_at = db.Column(db.DateTime, default=datetime.utcnow)
+    last_pushed_at = db.Column(db.DateTime, nullable=True)
+    last_error = db.Column(db.String(255), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = db.relationship('User', foreign_keys=[user_id], lazy=True)
+
+    def to_dict(self):
+        tok = self.device_token or ''
+        preview = f"...{tok[-8:]}" if len(tok) > 8 else tok
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'tenant_id': self.tenant_id,
+            'token_preview': preview,
+            'platform': self.platform or 'android',
+            'device_name': self.device_name or 'Mobile Device',
+            'app_version': self.app_version or '',
+            'min_severity': (self.min_severity or 'CRITICAL').upper(),
+            'is_active': bool(self.is_active),
+            'last_seen_at': format_iso_ist(self.last_seen_at) if self.last_seen_at else None,
+            'last_pushed_at': format_iso_ist(self.last_pushed_at) if self.last_pushed_at else None,
+            'last_error': self.last_error or '',
+            'created_at': format_iso_ist(self.created_at) if self.created_at else None,
+        }
+
+
 class AuditLog(BaseModel):
     """System-wide immutable audit log."""
     __tablename__ = 'audit_logs'

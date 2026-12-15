@@ -10,11 +10,12 @@ import logging
 from flask import Flask, send_from_directory, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_identity
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_migrate import Migrate
 from flask_socketio import SocketIO
+from werkzeug.middleware.proxy_fix import ProxyFix
 from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
@@ -44,9 +45,25 @@ if not _async_mode:
     except ImportError:
         _async_mode = 'threading'
 
+def _rate_limit_key():
+    """Key authenticated API traffic by JWT user identity to avoid CGNAT collisions; fall back to client IP."""
+    try:
+        verify_jwt_in_request(optional=True)
+        uid = get_jwt_identity()
+        if uid is not None and str(uid).strip():
+            return f"user:{uid}"
+    except Exception:
+        pass
+    return get_remote_address()
+
+
 db  = SQLAlchemy()
 jwt = JWTManager()
-limiter = Limiter(key_func=get_remote_address, default_limits=["120 per minute", "2000 per hour"])
+limiter = Limiter(
+    key_func=_rate_limit_key,
+    default_limits=["120 per minute", "2000 per hour"],
+    storage_uri=os.environ.get('RATELIMIT_STORAGE_URI') or os.environ.get('REDIS_URL') or 'memory://',
+)
 migrate = Migrate()
 socketio = SocketIO(cors_allowed_origins="*", async_mode=_async_mode)
 
@@ -78,10 +95,17 @@ def create_app(config_override=None):
     allowed_origins = app.config.get('ALLOWED_ORIGINS') or [
         'http://localhost:5000', 'http://127.0.0.1:5000',
         'http://localhost:5002', 'http://127.0.0.1:5002',
-        'http://localhost:5003', 'http://127.0.0.1:5003'
+        'http://localhost:5003', 'http://127.0.0.1:5003',
+        'http://localhost:5004', 'http://127.0.0.1:5004',
+        'http://localhost', 'https://localhost',
+        'capacitor://localhost', 'ionic://localhost',
+        'https://orbi.shyamsundarwaghule.online',
     ]
     socketio.init_app(app, cors_allowed_origins=allowed_origins)
     CORS(app, origins=allowed_origins, supports_credentials=True)
+    # Apply ProxyFix outermost so both Socket.IO handshakes and Flask requests honor Nginx X-Forwarded-* headers
+    if app.config.get('ENABLE_PROXY_FIX', True):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
 
     # ── JWT Error Handlers (Return 401 for invalid/expired tokens instead of 422) ──
     @jwt.invalid_token_loader
@@ -295,6 +319,7 @@ def create_app(config_override=None):
     from .routes.network         import network_bp
     from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp, assistant_bp
     from .routes.notifications   import notifications_bp
+    from .routes.mobile          import mobile_bp
     from .openapi                import openapi_bp
     from .modules.auto_discovery import auto_discovery_bp
 
@@ -310,6 +335,7 @@ def create_app(config_override=None):
     app.register_blueprint(category_devices_bp, url_prefix='/api/network')
     app.register_blueprint(assistant_bp,        url_prefix='/api/network')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
+    app.register_blueprint(mobile_bp,           url_prefix='/api/mobile')
     app.register_blueprint(auto_discovery_bp, url_prefix='/api/auto-discovery')
     limiter.exempt(openapi_bp)
     app.register_blueprint(openapi_bp)

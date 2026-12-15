@@ -79,7 +79,8 @@
             alpha: true,
             powerPreference: 'high-performance'
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        const isLowPowerMobile = (window.innerWidth <= 768) || ((navigator && navigator.maxTouchPoints) > 0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPowerMobile ? 1.35 : 2));
         renderer.setSize(width, height);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.1;
@@ -484,10 +485,15 @@
     /* --------------------------------------------------------------------------
        Main 60fps Animation Loop
        -------------------------------------------------------------------------- */
+    let bgAnimFrameId = null;
     function animate() {
-        requestAnimationFrame(animate);
+        if (typeof document !== 'undefined' && document.hidden) {
+            bgAnimFrameId = null;
+            return;
+        }
+        bgAnimFrameId = requestAnimationFrame(animate);
 
-        const delta = clock.getDelta();
+        const delta = Math.min(0.05, clock.getDelta());
         const time = clock.getElapsedTime();
 
         // 1. Smooth Camera Damping Parallax
@@ -607,6 +613,15 @@
 
     // Expose entry point
     window.initInteractiveBackground3D = initInteractiveBackground;
+
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && isInitialized && !bgAnimFrameId) {
+                if (clock) clock.getDelta();
+                bgAnimFrameId = requestAnimationFrame(animate);
+            }
+        });
+    }
 
     // Auto-listen to document theme changes (Zero Emojis Policy - Rule 1)
     if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {

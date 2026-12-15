@@ -121,7 +121,77 @@ var SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES;
 window.Auth = class Auth {
         constructor() {
             this.currentUser = null;
+            this.token = null;
+            this._refreshToken = null;
+            this._refreshPromise = null;
             this.loadSession();
+        }
+
+        _isMobileShell() {
+            try {
+                if (window.Capacitor && (window.Capacitor.isNativePlatform ? window.Capacitor.isNativePlatform() : true)) {
+                    return true;
+                }
+                const proto = (window.location && window.location.protocol) || '';
+                return proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        _apiUrl(path) {
+            const base = (typeof window !== 'undefined' && window.ORBINMS_API_BASE)
+                ? String(window.ORBINMS_API_BASE).replace(/\/+$/, '')
+                : '';
+            if (!path || /^https?:\/\//i.test(path)) return path;
+            return base ? (base + (path.startsWith('/') ? path : '/' + path)) : path;
+        }
+
+        async _persistRefreshToken(refreshToken) {
+            this._refreshToken = refreshToken || null;
+            if (!refreshToken) return;
+            try {
+                if (window.OrbiNativeSecureStore && typeof window.OrbiNativeSecureStore.setRefreshToken === 'function') {
+                    await window.OrbiNativeSecureStore.setRefreshToken(refreshToken);
+                    return;
+                }
+                // Mobile WebView shells (Capacitor/Ionic) rely on Bearer refresh because cross-origin cookies may be blocked;
+                // Standard web origins keep refresh_token exclusively in the HttpOnly refresh_token_cookie.
+                if (this._isMobileShell()) {
+                    localStorage.setItem('orbinms_mobile_rt', refreshToken);
+                }
+            } catch (_) { }
+        }
+
+        async _readRefreshToken() {
+            if (this._refreshToken) return this._refreshToken;
+            try {
+                if (window.OrbiNativeSecureStore && typeof window.OrbiNativeSecureStore.getRefreshToken === 'function') {
+                    const nativeTok = await window.OrbiNativeSecureStore.getRefreshToken();
+                    if (nativeTok) {
+                        this._refreshToken = nativeTok;
+                        return nativeTok;
+                    }
+                }
+                if (this._isMobileShell()) {
+                    const mobileTok = localStorage.getItem('orbinms_mobile_rt');
+                    if (mobileTok) {
+                        this._refreshToken = mobileTok;
+                        return mobileTok;
+                    }
+                }
+            } catch (_) { }
+            return null;
+        }
+
+        async _clearRefreshToken() {
+            this._refreshToken = null;
+            try {
+                if (window.OrbiNativeSecureStore && typeof window.OrbiNativeSecureStore.clear === 'function') {
+                    await window.OrbiNativeSecureStore.clear();
+                }
+                localStorage.removeItem('orbinms_mobile_rt');
+            } catch (_) { }
         }
 
         async login(email, password, remember = false, totpCode = '') {
@@ -130,8 +200,9 @@ window.Auth = class Auth {
                 if (totpCode) {
                     payload.totp_code = String(totpCode).trim();
                 }
-                const response = await fetch('/api/auth/login', {
+                const response = await fetch(this._apiUrl('/api/auth/login'), {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },
@@ -171,6 +242,9 @@ window.Auth = class Auth {
 
                 this.currentUser = user;
                 this.token = data.access_token || null;
+                if (data.refresh_token) {
+                    await this._persistRefreshToken(data.refresh_token);
+                }
 
                 const redirectUrl = getNavigationPath(data.redirectUrl || 'portals/network/dashboard.html');
                 return { success: true, user, redirectUrl };
@@ -182,10 +256,17 @@ window.Auth = class Auth {
         }
 
         async logout() {
-            // 1. Immediately purge local session and memory state
+            // 1. Deactivate mobile FCM push token if registered & purge local session state
+            try {
+                if (window.OrbiCapacitorBridge && typeof window.OrbiCapacitorBridge.unregisterPush === 'function') {
+                    await window.OrbiCapacitorBridge.unregisterPush();
+                }
+            } catch (_) { }
             this.clearSession();
             this.currentUser = null;
             this.token = null;
+            this._refreshPromise = null;
+            await this._clearRefreshToken();
 
             // 2. Client-side cookie purge fallback
             try {
@@ -730,8 +811,65 @@ window.Auth = class Auth {
             return this.hasPermission(`${module}:write`);
         }
 
+        async refreshSession() {
+            if (this._refreshPromise) {
+                return this._refreshPromise;
+            }
+            const self = this;
+            this._refreshPromise = (async function () {
+                try {
+                    const rt = await self._readRefreshToken();
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (rt) {
+                        headers['Authorization'] = `Bearer ${rt}`;
+                    } else if (typeof window.getOrbiNmsCsrfToken === 'function') {
+                        const csrf = window.getOrbiNmsCsrfToken('/api/auth/refresh');
+                        if (csrf) headers['X-CSRF-TOKEN'] = csrf;
+                    }
+                    const fetcher = window._rawOrbiFetch || window.fetch;
+                    const resp = await fetcher(self._apiUrl('/api/auth/refresh'), {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers,
+                        skipAuthRefresh: true
+                    });
+                    if (!resp.ok) {
+                        return null;
+                    }
+                    const data = await resp.json().catch(() => ({}));
+                    if (!data.access_token) {
+                        return null;
+                    }
+                    self.token = data.access_token;
+                    if (data.refresh_token) {
+                        await self._persistRefreshToken(data.refresh_token);
+                    }
+                    // Keep stored session metadata synchronized with new access token
+                    try {
+                        for (const store of [localStorage, sessionStorage]) {
+                            const raw = store.getItem('joitex_session');
+                            if (raw) {
+                                const parsed = JSON.parse(raw);
+                                parsed.token = data.access_token;
+                                parsed.refreshedAt = new Date().toISOString();
+                                store.setItem('joitex_session', JSON.stringify(parsed));
+                            }
+                        }
+                    } catch (_) { }
+                    return data.access_token;
+                } catch (err) {
+                    return null;
+                } finally {
+                    self._refreshPromise = null;
+                }
+            })();
+            return this._refreshPromise;
+        }
+
         async checkResponse(response) {
             if (response.status === 401) {
+                const newTok = await this.refreshSession();
+                if (newTok) return true;
                 console.warn('Unauthorized request detected. Logging out...');
                 this.logout();
                 return false;
@@ -773,14 +911,61 @@ function isInvalidAuthValue(val) {
            clean === 'undefined';
 }
 
-// Auto-intercept fetch requests to inject Authorization header if missing and catch 401/422 token expirations
+// Auto-intercept fetch requests to inject Authorization header, perform single-flight refresh on 401/422, and handle session expiry
 if (typeof window !== 'undefined' && typeof window.fetch === 'function' && !window._authFetchIntercepted) {
     window._authFetchIntercepted = true;
     const _origFetch = window.fetch;
+    window._rawOrbiFetch = _origFetch;
+
+    function isApiTarget(urlStr) {
+        if (urlStr.startsWith('/api/')) return true;
+        const base = (window.ORBINMS_API_BASE || '').replace(/\/+$/, '');
+        return Boolean(base && urlStr.startsWith(base + '/api/'));
+    }
+
+    function isPublicOrAuthLifecycleUrl(urlStr) {
+        return urlStr.includes('/api/auth/login') ||
+               urlStr.includes('/api/auth/refresh') ||
+               urlStr.includes('/api/auth/logout') ||
+               urlStr.includes('/api/auth/forgot-password') ||
+               urlStr.includes('/api/auth/reset-password');
+    }
+
+    function setAuthAndCsrfHeaders(opts, tokenVal, urlStr) {
+        if (!opts.headers) opts.headers = {};
+        const csrfTok = (typeof window.getOrbiNmsCsrfToken === 'function') ? window.getOrbiNmsCsrfToken(urlStr) : '';
+        const method = String(opts.method || 'GET').toUpperCase();
+        const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+
+        if (opts.headers instanceof Headers) {
+            if (tokenVal) opts.headers.set('Authorization', `Bearer ${tokenVal}`);
+            if (isMutating && csrfTok) opts.headers.set('X-CSRF-TOKEN', csrfTok);
+        } else if (Array.isArray(opts.headers)) {
+            opts.headers = opts.headers.filter(([k]) => k.toLowerCase() !== 'authorization');
+            if (tokenVal) opts.headers.push(['Authorization', `Bearer ${tokenVal}`]);
+        } else if (typeof opts.headers === 'object') {
+            for (const k of Object.keys(opts.headers)) {
+                if (k.toLowerCase() === 'authorization' && (tokenVal || isInvalidAuthValue(opts.headers[k]))) {
+                    delete opts.headers[k];
+                }
+            }
+            if (tokenVal) opts.headers['Authorization'] = `Bearer ${tokenVal}`;
+            if (isMutating && csrfTok && !opts.headers['X-CSRF-TOKEN']) {
+                opts.headers['X-CSRF-TOKEN'] = csrfTok;
+            }
+        }
+    }
+
     window.fetch = async function (url, options) {
-        options = options || {};
-        const urlStr = String(url);
-        if (urlStr.startsWith('/api/')) {
+        options = options ? { ...options } : {};
+        let urlStr = String(url);
+        if (urlStr.startsWith('/api/') && window.ORBINMS_API_BASE) {
+            url = String(window.ORBINMS_API_BASE).replace(/\/+$/, '') + urlStr;
+            urlStr = String(url);
+        }
+        const isApi = isApiTarget(urlStr);
+
+        if (isApi) {
             if (!options.credentials) {
                 options.credentials = 'include';
             }
@@ -812,8 +997,9 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function' && !wind
                 }
             }
         }
+
         // Read-Only client mutation blocker
-        if (urlStr.startsWith('/api/') && !urlStr.startsWith('/api/auth/logout') && !urlStr.startsWith('/api/auth/refresh') && !urlStr.startsWith('/api/auth/me')) {
+        if (isApi && !urlStr.includes('/api/auth/logout') && !urlStr.includes('/api/auth/refresh') && !urlStr.includes('/api/auth/me')) {
             const method = (options.method || 'GET').toUpperCase();
             if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
                 if (window.auth && typeof window.auth.isCurrentPageReadOnly === 'function' && window.auth.isCurrentPageReadOnly()) {
@@ -838,20 +1024,42 @@ if (typeof window !== 'undefined' && typeof window.fetch === 'function' && !wind
                 }
             }
         }
-        const resp = await _origFetch.apply(this, [url, options]);
-        if ((resp.status === 401 || resp.status === 422) && urlStr.startsWith('/api/') && !urlStr.startsWith('/api/auth/login') && !urlStr.startsWith('/api/auth/logout')) {
-            let shouldLogout = (resp.status === 401);
+
+        let resp = await _origFetch.apply(this, [url, options]);
+
+        if ((resp.status === 401 || resp.status === 422) && isApi && !isPublicOrAuthLifecycleUrl(urlStr) && !options.skipAuthRefresh) {
+            let isTokenIssue = (resp.status === 401);
             if (resp.status === 422) {
                 try {
                     const clone = resp.clone();
                     const body = await clone.json();
                     const msg = (body.msg || body.message || body.error || '').toLowerCase();
                     if (msg.includes('segment') || msg.includes('token') || msg.includes('signature') || msg.includes('authorization') || msg.includes('expired')) {
-                        shouldLogout = true;
+                        isTokenIssue = true;
                     }
                 } catch (e) { }
             }
-            if (shouldLogout) {
+
+            if (isTokenIssue && !options._authRetried && window.auth && typeof window.auth.refreshSession === 'function') {
+                const newToken = await window.auth.refreshSession();
+                if (newToken) {
+                    const retryOpts = { ...options, _authRetried: true };
+                    if (options.headers instanceof Headers) {
+                        retryOpts.headers = new Headers(options.headers);
+                    } else if (Array.isArray(options.headers)) {
+                        retryOpts.headers = options.headers.map(pair => [...pair]);
+                    } else if (options.headers && typeof options.headers === 'object') {
+                        retryOpts.headers = { ...options.headers };
+                    }
+                    setAuthAndCsrfHeaders(retryOpts, newToken, urlStr);
+                    resp = await _origFetch.apply(this, [url, retryOpts]);
+                    if (resp.status !== 401) {
+                        return resp;
+                    }
+                }
+            }
+
+            if (isTokenIssue) {
                 console.warn('API authentication failure (' + resp.status + ') for:', urlStr);
                 if (window.auth && typeof window.auth.logout === 'function') {
                     window.auth.logout();

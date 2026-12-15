@@ -93,11 +93,14 @@ def refresh_token():
         }), 403
         
     access_token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
+    new_refresh_token = create_refresh_token(identity=str(user.id))
     resp = jsonify({
         "success": True,
-        "access_token": access_token
+        "access_token": access_token,
+        "refresh_token": new_refresh_token
     })
     set_access_cookies(resp, access_token)
+    set_refresh_cookies(resp, new_refresh_token)
     return resp, 200
 
 @bp.route('/logout', methods=['POST', 'GET'])

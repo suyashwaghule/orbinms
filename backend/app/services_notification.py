@@ -11,6 +11,7 @@ Supports:
 """
 
 import logging
+import os
 import urllib.parse
 import smtplib
 from email.mime.text import MIMEText
@@ -25,10 +26,178 @@ import re
 import json
 
 from app import db
-from app.models import NotificationRule, NotificationLog, InAppNotification, SystemSetting, User, UserNotificationSchedule
+from app.models import NotificationRule, NotificationLog, InAppNotification, MobilePushToken, SystemSetting, User, UserNotificationSchedule
 from app.utils_time import now_ist, today_ist, format_iso_ist, IST
 
 logger = logging.getLogger(__name__)
+_FCM_TOKEN_CACHE = {"token": None, "expires_at": 0.0, "project_id": None}
+
+_SEVERITY_RANK = {'INFO': 0, 'MINOR': 1, 'WARNING': 2, 'MAJOR': 3, 'CRITICAL': 4}
+
+
+def _load_fcm_service_account():
+    """Load Firebase service account credentials from env or SystemSetting (returns dict or None)."""
+    raw = os.environ.get('FCM_SERVICE_ACCOUNT_JSON', '').strip()
+    if not raw:
+        try:
+            row = SystemSetting.query.filter_by(key='fcm_service_account_json').first()
+            if row and row.value:
+                raw = str(row.value).strip()
+        except Exception:
+            raw = ''
+    if not raw:
+        return None
+    try:
+        if raw.startswith('{'):
+            sa_info = json.loads(raw)
+        elif os.path.isfile(raw):
+            with open(raw, 'r', encoding='utf-8') as fh:
+                sa_info = json.load(fh)
+        else:
+            return None
+        if isinstance(sa_info, dict) and sa_info.get('client_email') and sa_info.get('private_key'):
+            return sa_info
+    except Exception as exc:
+        logger.warning(f"[FCM] Could not parse FCM service account JSON: {exc}")
+    return None
+
+
+def is_fcm_configured() -> bool:
+    """True when valid Firebase service account credentials are available for FCM HTTP v1."""
+    return _load_fcm_service_account() is not None
+
+
+def _get_fcm_access_token(sa_info: dict):
+    """Mint a short-lived Google OAuth2 bearer token for FCM HTTP v1 using PyJWT RS256."""
+    now_ts = int(_time.time())
+    project_id = sa_info.get('project_id') or os.environ.get('FCM_PROJECT_ID') or ''
+    if _FCM_TOKEN_CACHE['token'] and _FCM_TOKEN_CACHE['expires_at'] > now_ts + 60 and _FCM_TOKEN_CACHE['project_id'] == project_id:
+        return _FCM_TOKEN_CACHE['token'], project_id
+
+    import jwt as pyjwt
+    token_uri = sa_info.get('token_uri') or 'https://oauth2.googleapis.com/token'
+    assertion = pyjwt.encode(
+        {
+            'iss': sa_info['client_email'],
+            'sub': sa_info['client_email'],
+            'aud': token_uri,
+            'scope': 'https://www.googleapis.com/auth/firebase.messaging',
+            'iat': now_ts,
+            'exp': now_ts + 3500,
+        },
+        sa_info['private_key'],
+        algorithm='RS256',
+    )
+    resp = requests.post(
+        token_uri,
+        data={'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion': assertion},
+        timeout=8,
+    )
+    resp.raise_for_status()
+    token_data = resp.json()
+    access_tok = token_data.get('access_token')
+    expires_in = int(token_data.get('expires_in', 3600))
+    if access_tok:
+        _FCM_TOKEN_CACHE['token'] = access_tok
+        _FCM_TOKEN_CACHE['expires_at'] = now_ts + expires_in
+        _FCM_TOKEN_CACHE['project_id'] = project_id
+    return access_tok, project_id
+
+
+def _token_matches_severity(min_sev: str, event_sev: str) -> bool:
+    min_norm = (min_sev or 'CRITICAL').upper()
+    if min_norm == 'ALL':
+        return True
+    return _SEVERITY_RANK.get((event_sev or 'WARNING').upper(), 2) >= _SEVERITY_RANK.get(min_norm, 4)
+
+
+def dispatch_mobile_push(
+    title: str,
+    body: str,
+    severity: str = 'CRITICAL',
+    user_id: int = None,
+    tenant_id: str = None,
+    data: dict = None,
+) -> dict:
+    """
+    Dispatch FCM HTTP v1 push notifications to active MobilePushToken devices matching severity & tenant scope.
+    Safe no-op when FCM service account is not configured.
+    """
+    sa_info = _load_fcm_service_account()
+    if not sa_info:
+        return {'sent': 0, 'failed': 0, 'configured': False, 'skipped': True}
+
+    q = MobilePushToken.query.filter_by(is_active=True)
+    if user_id is not None:
+        q = q.filter(MobilePushToken.user_id == user_id)
+    elif tenant_id is not None:
+        q = q.filter(db.or_(MobilePushToken.tenant_id == tenant_id, MobilePushToken.tenant_id.is_(None)))
+
+    tokens = q.all()
+    eligible = [t for t in tokens if _token_matches_severity(t.min_severity, severity)]
+    if not eligible:
+        return {'sent': 0, 'failed': 0, 'configured': True, 'eligible': 0}
+
+    try:
+        oauth_token, project_id = _get_fcm_access_token(sa_info)
+    except Exception as exc:
+        logger.warning(f"[FCM] OAuth2 token exchange failed: {exc}")
+        return {'sent': 0, 'failed': len(eligible), 'configured': True, 'error': str(exc)}
+
+    if not oauth_token or not project_id:
+        return {'sent': 0, 'failed': len(eligible), 'configured': False, 'error': 'Missing FCM project_id or token'}
+
+    endpoint = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
+    headers = {'Authorization': f'Bearer {oauth_token}', 'Content-Type': 'application/json'}
+    str_data = {str(k): str(v) for k, v in (data or {}).items()}
+    str_data.setdefault('severity', str(severity or 'CRITICAL').upper())
+
+    sent = 0
+    failed = 0
+    now_dt = datetime.utcnow()
+    for row in eligible:
+        msg_payload = {
+            'message': {
+                'token': row.device_token,
+                'notification': {'title': str(title)[:120], 'body': str(body)[:400]},
+                'data': str_data,
+                'android': {'priority': 'high'},
+            }
+        }
+        try:
+            r = requests.post(endpoint, headers=headers, json=msg_payload, timeout=6)
+            if 200 <= r.status_code < 300:
+                sent += 1
+                row.last_pushed_at = now_dt
+                row.last_error = None
+                resp_json = r.json() if r.content else {}
+                log_notification(
+                    channel='FCM_PUSH',
+                    dispatch_type='AUTOMATED',
+                    recipient=f"user:{row.user_id}:{row.platform}",
+                    event_key=str_data.get('event_key', 'MOBILE_ALERT'),
+                    subject=str(title)[:200],
+                    message_body=str(body)[:500],
+                    status='SENT',
+                    external_msg_id=resp_json.get('name', ''),
+                    reference_id=str_data.get('reference_id', ''),
+                )
+            else:
+                failed += 1
+                err_txt = (r.text or f'HTTP {r.status_code}')[:250]
+                row.last_error = err_txt
+                if r.status_code in (404, 410) or 'UNREGISTERED' in err_txt.upper():
+                    row.is_active = False
+        except Exception as send_exc:
+            failed += 1
+            row.last_error = str(send_exc)[:250]
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return {'sent': sent, 'failed': failed, 'configured': True, 'eligible': len(eligible)}
 
 # Schema lifecycle is managed by Alembic migrations (backend/migrations/).
 # Legacy ensure_* helpers remain no-ops for import compatibility.
@@ -632,6 +801,23 @@ def persist_in_app_notification(
             socketio.emit('module_notification', socket_payload)
         except Exception as e:
             logger.debug(f"[persist_in_app_notification] Socket emit notice: {e}")
+
+        # Best-effort mobile FCM push for network/critical alerts when configured
+        if is_fcm_configured() and ((category or '').upper() in ('NETWORK', 'ALERT', 'ALARM', 'CRITICAL') or is_critical_event(event_key or '', {'title': title, 'message': message})):
+            try:
+                dispatch_mobile_push(
+                    title=notif.title,
+                    body=notif.message,
+                    severity='CRITICAL' if is_critical_event(event_key or '', {'title': title, 'message': message}) else 'WARNING',
+                    user_id=user_id,
+                    data={
+                        'event_key': notif.event_key or 'SYSTEM_ALERT',
+                        'reference_id': notif.reference_id or '',
+                        'target_page': notif.module_page or 'alerts.html',
+                    },
+                )
+            except Exception as push_exc:
+                logger.debug(f"[persist_in_app_notification] FCM push skipped: {push_exc}")
 
         return {"success": True, "id": notif.id, "notification": notif.to_dict()}
     except Exception as e:

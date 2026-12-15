@@ -270,3 +270,42 @@ def test_unified_settings_alerting_thresholds_sso_colors(app, client, admin_head
         srv.shutdown()
         srv.server_close()
 
+
+def test_mobile_cors_samesite_lax_bearer_refresh_and_rate_limit_key(app, client, admin_headers):
+    """Verify Capacitor/mobile CORS origins, SameSite=Lax cookies, Bearer /refresh rotation, and user/ProxyFix rate-limit keying."""
+    from app import _rate_limit_key
+
+    # 1. Login issues SameSite=Lax cookies and JSON refresh_token usable via Bearer header
+    login_resp = client.post('/api/auth/login', json={'email': 'admin@joitex.com', 'password': 'admin123'})
+    assert login_resp.status_code == 200
+    login_json = login_resp.get_json()
+    assert login_json['access_token']
+    assert login_json['refresh_token']
+    cookies = '; '.join(login_resp.headers.getlist('Set-Cookie'))
+    assert 'SameSite=Lax' in cookies
+
+    ref_resp = client.post(
+        '/api/auth/refresh',
+        headers={'Authorization': f"Bearer {login_json['refresh_token']}"},
+    )
+    assert ref_resp.status_code == 200
+    ref_json = ref_resp.get_json()
+    assert ref_json['access_token']
+    assert ref_json['refresh_token']
+
+    # 2. Mobile Capacitor & production origins allowed via CORS
+    for origin in ('https://localhost', 'capacitor://localhost', 'https://orbi.shyamsundarwaghule.online'):
+        cors_resp = client.get('/api/healthz', headers={'Origin': origin})
+        assert cors_resp.status_code == 200
+        assert cors_resp.headers.get('Access-Control-Allow-Origin') == origin
+
+    # 3. Rate limit key isolates authenticated JWT users behind CGNAT and ProxyFix wraps WSGI app
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    assert isinstance(app.wsgi_app, ProxyFix)
+    with app.test_request_context('/api/network/noc/summary', headers=admin_headers):
+        assert _rate_limit_key().startswith('user:')
+
+    with app.test_request_context('/api/auth/login', environ_base={'REMOTE_ADDR': '203.0.113.45'}):
+        assert _rate_limit_key() == '203.0.113.45'
+
+

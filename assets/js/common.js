@@ -222,6 +222,38 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
         this.filterUnauthorizedLinks();
         this.setActiveLink();
         this.initNavDropdowns();
+        this.renderMobileBottomNav(sidebar, sidebarOverlay);
+    },
+
+    renderMobileBottomNav(sidebar, sidebarOverlay) {
+        if (!sidebar || document.getElementById('orbiMobileBottomNav')) return;
+        const p = (window.location.pathname || '').toLowerCase();
+        if (!p.includes('/portals/network/')) return;
+        const currentFile = p.split('/').pop().split('?')[0] || 'dashboard.html';
+        const nav = document.createElement('nav');
+        nav.id = 'orbiMobileBottomNav';
+        nav.className = 'orbi-mobile-bottom-nav';
+        nav.setAttribute('aria-label', 'Mobile Quick Navigation');
+        const items = [
+            { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC' },
+            { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT/ONU' },
+            { href: 'alerts.html', icon: 'bi-bell', label: 'Alerts' },
+            { href: 'auto-discovery.html', icon: 'bi-diagram-3', label: 'Topology' }
+        ];
+        nav.innerHTML = items.map(it => {
+            const activeCls = currentFile === it.href ? ' active' : '';
+            const badgeHtml = it.href === 'alerts.html' ? '<span class="orbi-mobile-nav-badge d-none" id="orbiMobileAlertBadge">0</span>' : '';
+            return `<a class="orbi-mobile-nav-item${activeCls}" href="${it.href}"><i class="bi ${it.icon}"></i>${badgeHtml}<span>${it.label}</span></a>`;
+        }).join('') + `<button type="button" class="orbi-mobile-nav-item" id="orbiMobileDrawerBtn"><i class="bi bi-list"></i><span>Menu</span></button>`;
+        document.body.appendChild(nav);
+        const drawerBtn = document.getElementById('orbiMobileDrawerBtn');
+        if (drawerBtn) {
+            drawerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sidebar.classList.toggle('show');
+                sidebarOverlay?.classList.toggle('show');
+            });
+        }
     },
 
     filterUnauthorizedLinks() {
@@ -1658,10 +1690,10 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 background: rgba(30, 41, 59, 0.65);
             }
 
-            @media (max-width: 576px) {
+            @media (max-width: 768px) {
                 .quick-fab-container {
-                    bottom: 16px;
-                    right: 16px;
+                    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+                    right: 14px;
                     width: 44px;
                     height: 44px;
                 }
@@ -1902,9 +1934,14 @@ var SocketClient = window.SocketClient = window.SocketClient || {
     connect(onAlarmCallback) {
         if (typeof io === 'undefined') return;
         if (!this.socket) {
+            const socketOrigin = (window.ORBINMS_API_BASE ? String(window.ORBINMS_API_BASE).replace(/\/+$/, '') : window.location.origin);
+            const socketOpts = { transports: ['polling', 'websocket'], reconnection: true, timeout: 10000 };
+            if (window.auth && window.auth.token) {
+                socketOpts.auth = { token: window.auth.token };
+            }
             this.socket = (typeof window.initSocketIO === 'function') ?
                 window.initSocketIO() :
-                io(window.location.origin, { transports: ['polling', 'websocket'], reconnection: true, timeout: 10000 });
+                io(socketOrigin, socketOpts);
             if (this.socket) {
                 this.socket.on('connect', () => console.log('[WebSockets] Connected'));
                 this.socket.on('new_alarm', (alarm) => {
@@ -2062,14 +2099,19 @@ window.initSocketIO = function (onConnectCallback) {
     }
 
     try {
-        const socket = io(window.location.origin, {
+        const socketOrigin = (window.ORBINMS_API_BASE ? String(window.ORBINMS_API_BASE).replace(/\/+$/, '') : window.location.origin);
+        const socketOpts = {
             transports: ['polling', 'websocket'], // Clean HTTP handshake followed by seamless WebSocket upgrade
             reconnection: true,
             reconnectionAttempts: 5,              // Prevent infinite reconnection storms
             reconnectionDelay: 3000,              // 3 seconds initial delay
             reconnectionDelayMax: 10000,          // 10 seconds maximum backoff
             timeout: 10000                        // 10 seconds connection timeout
-        });
+        };
+        if (window.auth && window.auth.token) {
+            socketOpts.auth = { token: window.auth.token };
+        }
+        const socket = io(socketOrigin, socketOpts);
 
         window._joitexSocket = socket;
 
@@ -2365,6 +2407,17 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
             } else {
                 fabBadge.textContent = '0';
                 fabBadge.classList.add('d-none');
+            }
+        }
+
+        const mobileBadge = document.getElementById('orbiMobileAlertBadge');
+        if (mobileBadge) {
+            if (count > 0) {
+                mobileBadge.textContent = count > 99 ? '99+' : String(count);
+                mobileBadge.classList.remove('d-none');
+            } else {
+                mobileBadge.textContent = '0';
+                mobileBadge.classList.add('d-none');
             }
         }
 
@@ -3078,6 +3131,26 @@ if (document.readyState === 'loading') {
     } else {
         loadMascotAndAssistant();
     }
+})();
+
+// Auto-inject Phase M1 Mobile Responsive Card & Pull-to-Refresh Helpers
+(function loadOrbiMobileEnhancements() {
+    if (typeof document === 'undefined') return;
+    const p = ((window.location && window.location.pathname) || '').toLowerCase();
+    if (!p.includes('/portals/')) return;
+    const head = document.head || document.documentElement;
+    [
+        ['orbiMobileCardsScript', '/assets/js/mobile/mobile-cards.js?v=1.0.0'],
+        ['orbiMobilePtrScript', '/assets/js/mobile/pull-to-refresh.js?v=1.0.0'],
+    ].forEach(function (pair) {
+        if (!document.getElementById(pair[0])) {
+            const s = document.createElement('script');
+            s.id = pair[0];
+            s.src = pair[1];
+            s.async = true;
+            head.appendChild(s);
+        }
+    });
 })();
 
 

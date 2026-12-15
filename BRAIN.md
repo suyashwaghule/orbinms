@@ -37,13 +37,14 @@ Head revision chain (oldest -> newest):
 6. `f1a2b3c4d5e6` (`f1a2b3c4d5e6_phase1_rw_creds_and_device_audit.py`) — `network_devices.device_category`, `network_devices.snmp_rw_community`, `olt_credentials.rw_community`, `device_write_audit_logs`
 7. `a2b4c6d8e0f2` (`a2b4c6d8e0f2_pon_onu_telemetry_graphs.py`) — ONU traffic telemetry (`rx_peak_mbps`, `tx_peak_mbps`, `rx_pps`, `tx_pps`, `rx_peak_pps`, `tx_peak_pps`, `rx_packets`, `tx_packets`), `onu_optical_metrics.bias_current`, `onu_traffic_metrics`, and `olt_pon_perf_metrics`
 8. `b3c5d7e9f1a2` (`b3c5d7e9f1a2_orbi_interaction_logs.py`) — `orbi_interaction_logs` (`OrbiInteractionLog` Q&A history, intent/confidence, operator feedback, `resolved_by_orbi` boolean)
+9. `c4d6e8f0a2b3` (`c4d6e8f0a2b3_mobile_push_tokens.py`) — `mobile_push_tokens` (`MobilePushToken` Android/iOS/Web FCM registration, severity filter, active status)
 
 ---
 
 ## 4. Major Functional Subsystems
 
 ### Backend Modules
-- **Core Routes (`backend/app/routes/`):** `admin.py`, `auth.py`, `auth_utils.py`, `network.py`, `notifications.py`
+- **Core Routes (`backend/app/routes/`):** `admin.py`, `auth.py` (login + rotating `refresh_token` + TOTP), `auth_utils.py`, `mobile.py` (`/api/mobile/bootstrap`, `/push/*`, `/alerts`, `/devices` + FCM HTTP v1 in `services_notification.py`), `network.py`, `notifications.py`, with CORS mobile origins (`ALLOWED_ORIGINS`), `SameSite=Lax`, `ProxyFix`, Redis-ready `RATELIMIT_STORAGE_URI`, and per-JWT-user `_rate_limit_key()` in `backend/app/__init__.py` & `config.py`, plus single-flight `401 -> /api/auth/refresh -> retry` in `assets/js/auth.js` and `assets/js/components/api-client.js`
 - **Network Domain Blueprints (`backend/app/routes/network_domains/`):**
   - `category_devices.py` — Unified category endpoints (Switches, Routers, Firewalls, Wireless, Power/UPS, Servers)
   - `mib_ops.py` — MIB browser, OID lookup, SNMP GET/SET read-write operations with `device_write_audit_logs`
@@ -62,7 +63,7 @@ Head revision chain (oldest -> newest):
 - Category pages: `olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`
 - Discovery & Topology: `auto-discovery.html` (interactive 3D isometric wireframe hardware topology + sequence view & Cytoscape fallback via `assets/js/modules/isometric-topology.js` and `/api/auto-discovery/topology?include_monitored=true`), `gis-map.html`
 - Operations & Admin: `dashboard.html`, `alerts.html`, `downtime.html`, `ip-management.html`, `leased-lines.html`, `services.html`, `workbench.html`, `notifications.html`, `settings.html`
-- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`, `assets/js/modules/device-guide.js`, `assets/js/modules/isometric-topology.js`, `assets/js/modules/orbi-mascot-3d.js`, `assets/js/modules/orbi-assistant.js` (auto-injected across portals via `assets/js/common.js`, with 3D preview page `portals/network/mascot-preview.html`)
+- Shared modular JS & PWA: `site.webmanifest`, `manifest.json`, `service-worker.js`, mobile bottom navigation (`#orbiMobileBottomNav`), SocketIO `ORBINMS_API_BASE`, auto-injected Phase M1 helpers (`assets/js/mobile/mobile-cards.js` table-to-card transformer & `OrbiMobileSheet`, `assets/js/mobile/pull-to-refresh.js`), Phase M2/M3/M4 Capacitor Android shell (`mobile/`, `assets/js/mobile/capacitor-bridge.js`, `online.shyamsundarwaghule.orbinms`, FCM push + biometric lock + ML Kit barcode scan + GIS GPS pin, R8/ProGuard shrinking, externalized keystore release signing & `mobile/scripts/build-android.mjs`) & touch/safe-area styling in `assets/js/common.js`, `assets/css/tokens.css`, `portals/css/tokens.css`, `assets/css/dashboard.css`, plus `assets/js/modules/category-devices.js`, `routers.js`, `workbench.js`, `olt-telemetry-charts.js`, `device-guide.js`, `isometric-topology.js`, `orbi-mascot-3d.js`, and `orbi-assistant.js` (auto-injected across portals via `assets/js/common.js`, mobile DPR throttling + `visibilitychange` WebGL pause, and 3D preview `portals/network/mascot-preview.html`)
 
 ### Vendor MIB Library (`mibs/`)
 - Structured vendor MIBs under `mibs/vendors/`, standard RFC MIBs under `mibs/_standards/`, and catalog metadata under `mibs/_catalog/`.
@@ -84,4 +85,5 @@ Head revision chain (oldest -> newest):
 - `test_pon_onu_telemetry_graphs.py`
 - `test_olt_ssh_provisioning.py`
 - `test_orbi_assistant.py`
+- `test_mobile_api.py`
 - `test_snmpsim_integration.py`

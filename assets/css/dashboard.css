@@ -863,7 +863,12 @@ html, body {
     }
 
     .mobile-menu-toggle {
-        display: none !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+        border-radius: 8px;
     }
 }
 
@@ -876,6 +881,10 @@ html, body {
     .header {
         padding: 0 0.75rem !important;
         height: 50px !important;
+    }
+
+    .main-content {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     .content {

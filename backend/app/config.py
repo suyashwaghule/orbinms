@@ -63,7 +63,7 @@ class Config:
     JWT_TOKEN_LOCATION = ['headers', 'cookies', 'query_string']
     JWT_QUERY_STRING_NAME = 'token'
     JWT_COOKIE_SECURE = IS_PRODUCTION
-    JWT_COOKIE_SAMESITE = 'Strict'
+    JWT_COOKIE_SAMESITE = os.environ.get('JWT_COOKIE_SAMESITE', 'Lax')
     JWT_COOKIE_CSRF_PROTECT = os.environ.get('JWT_COOKIE_CSRF_PROTECT', 'true').lower() != 'false'
     JWT_CSRF_IN_COOKIES = True
     JWT_CSRF_CHECK_FORM = False
@@ -74,10 +74,22 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = int(os.environ.get('JWT_ACCESS_TOKEN_EXPIRES', 86400))
     JWT_REFRESH_TOKEN_EXPIRES = int(os.environ.get('JWT_REFRESH_TOKEN_EXPIRES', 86400 * 30))
 
-    # Strict CORS & Origin Policy
+    # Reverse-Proxy & Rate Limiting Storage (Redis when available, memory:// local fallback)
+    ENABLE_PROXY_FIX = os.environ.get('ENABLE_PROXY_FIX', 'true').lower() != 'false'
+    RATELIMIT_STORAGE_URI = os.environ.get('RATELIMIT_STORAGE_URI') or os.environ.get('REDIS_URL') or 'memory://'
+
+    # Strict CORS & Origin Policy (Web + Capacitor/Mobile WebView Origins)
     _raw_origins = os.environ.get(
         'ALLOWED_ORIGINS',
-        'http://localhost:5000,http://127.0.0.1:5000,http://localhost:5002,http://127.0.0.1:5002,http://localhost:5003,http://127.0.0.1:5003'
+        ','.join([
+            'http://localhost:5000', 'http://127.0.0.1:5000',
+            'http://localhost:5002', 'http://127.0.0.1:5002',
+            'http://localhost:5003', 'http://127.0.0.1:5003',
+            'http://localhost:5004', 'http://127.0.0.1:5004',
+            'http://localhost', 'https://localhost',
+            'capacitor://localhost', 'ionic://localhost',
+            'https://orbi.shyamsundarwaghule.online',
+        ])
     )
     ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(',') if o.strip()]
 

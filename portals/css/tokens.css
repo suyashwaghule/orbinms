@@ -406,3 +406,348 @@
     color: #c4b5fd !important;
     font-family: var(--font-mono, monospace);
 }
+
+/* ==========================================================================
+   6. Mobile Responsive Hardening, Touch Targets & Bottom Navigation Bar
+   ========================================================================== */
+.orbi-mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .orbi-mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1052;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        padding: 4px 6px env(safe-area-inset-bottom, 4px);
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid #e2e8f0;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .orbi-mobile-bottom-nav {
+        background: rgba(8, 10, 19, 0.96);
+        border-top-color: #211c3a;
+        box-shadow: 0 -8px 28px rgba(2, 2, 10, 0.72);
+    }
+    .orbi-mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 44px;
+        border: none;
+        background: transparent;
+        color: #64748b;
+        text-decoration: none;
+        font-size: 0.65rem;
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 2px 4px;
+        transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    [data-theme="dark"] .orbi-mobile-nav-item {
+        color: #8e92b2;
+    }
+    .orbi-mobile-nav-item i {
+        font-size: 1.05rem;
+        line-height: 1;
+    }
+    .orbi-mobile-nav-item.active,
+    .orbi-mobile-nav-item:active {
+        color: #8304f3;
+        background: rgba(131, 4, 243, 0.1);
+    }
+    [data-theme="dark"] .orbi-mobile-nav-item.active,
+    [data-theme="dark"] .orbi-mobile-nav-item:active {
+        color: #d8b4fe;
+        background: rgba(131, 4, 243, 0.22);
+    }
+
+    .kpi-deck,
+    .kpi-metric-deck,
+    .network-filter-toolbar,
+    .olt-fleet-toolbar,
+    .table-toolbar-compact {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+    }
+    .form-control,
+    .form-select,
+    .btn:not(.btn-sm):not(.btn-xs) {
+        min-height: 40px;
+    }
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Responsive Obsidian Card Mode for Multi-Column Tables */
+    .table-responsive:has(> table.orbi-mobile-card-table) {
+        border: none !important;
+        background: transparent !important;
+    }
+    table.orbi-mobile-card-table,
+    table.orbi-mobile-card-table thead,
+    table.orbi-mobile-card-table tbody,
+    table.orbi-mobile-card-table th,
+    table.orbi-mobile-card-table tr {
+        display: block;
+    }
+    table.orbi-mobile-card-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+    table.orbi-mobile-card-table tbody tr {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.55rem 0.7rem;
+        margin-bottom: 0.55rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] table.orbi-mobile-card-table tbody tr {
+        background: #0a0c16 !important;
+        border-color: #1f1a38 !important;
+        box-shadow: inset 0 1px 0 rgba(168, 85, 247, 0.08), 0 4px 14px rgba(2, 2, 10, 0.45);
+    }
+    table.orbi-mobile-card-table tbody td {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        width: 100%;
+        padding: 0.34rem 0.1rem !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important;
+        text-align: right;
+        white-space: normal !important;
+        word-break: break-word;
+    }
+    [data-theme="dark"] table.orbi-mobile-card-table tbody td {
+        border-bottom-color: rgba(131, 4, 243, 0.12) !important;
+    }
+    table.orbi-mobile-card-table tbody td:last-child {
+        border-bottom: none !important;
+    }
+    table.orbi-mobile-card-table tbody td[data-label]::before {
+        content: attr(data-label);
+        font-family: var(--font-mono, monospace);
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        text-align: left;
+        flex-shrink: 0;
+    }
+    [data-theme="dark"] table.orbi-mobile-card-table tbody td[data-label]::before {
+        color: #8e92b2;
+    }
+    table.orbi-mobile-card-table tbody td[data-cell-role="primary"] {
+        font-weight: 700;
+        font-size: 0.88rem !important;
+        padding-bottom: 0.45rem !important;
+    }
+    table.orbi-mobile-card-table tbody td[data-cell-role="actions"] {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding-top: 0.48rem !important;
+    }
+    table.orbi-mobile-card-table tbody td[data-cell-role="actions"]::before {
+        display: none;
+    }
+    table.orbi-mobile-card-table tbody td[data-cell-role="empty"] {
+        display: block !important;
+        text-align: center !important;
+        border-bottom: none !important;
+    }
+    table.orbi-mobile-card-table tbody td[data-cell-role="empty"]::before {
+        display: none;
+    }
+}
+
+/* Mobile Nav Alert Unread Badge */
+.orbi-mobile-nav-item {
+    position: relative;
+}
+.orbi-mobile-nav-badge {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 19px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 0.6rem;
+    font-weight: 800;
+    line-height: 16px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #080a13;
+}
+
+/* Mobile Pull-to-Refresh Pill */
+.orbi-ptr-pill {
+    position: fixed;
+    top: -48px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1090;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(10, 12, 22, 0.94);
+    border: 1px solid #2c2350;
+    color: #e6e8f5;
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+.orbi-ptr-pill.is-visible { opacity: 1; }
+.orbi-ptr-pill.is-armed,
+.orbi-ptr-pill.is-refreshing {
+    border-color: #8304f3;
+    color: #ffffff;
+    box-shadow: 0 10px 28px rgba(131, 4, 243, 0.35);
+}
+.orbi-spin {
+    animation: orbiSpin360 0.8s linear infinite;
+}
+@keyframes orbiSpin360 {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Thumb-Friendly Mobile Bottom Action Sheet */
+.orbi-bottom-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1085;
+    background: rgba(2, 3, 8, 0.68);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.orbi-bottom-sheet-backdrop.is-open { opacity: 1; }
+
+.orbi-bottom-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1086;
+    background: #0a0c16;
+    color: #f8fafc;
+    border-top: 1px solid #2b224d;
+    border-radius: 18px 18px 0 0;
+    padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.75);
+    transform: translateY(105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.orbi-bottom-sheet.is-open { transform: translateY(0); }
+[data-theme="light"] .orbi-bottom-sheet {
+    background: #ffffff;
+    color: #0f172a;
+    border-top-color: #e2e8f0;
+}
+.orbi-sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: #3c2868;
+    margin: 0 auto 12px;
+}
+.orbi-sheet-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.orbi-sheet-title { font-weight: 800; font-size: 1rem; }
+.orbi-sheet-subtitle { font-size: 0.76rem; color: #8e92b2; font-family: var(--font-mono, monospace); }
+.orbi-sheet-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid #262044;
+    background: transparent;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.orbi-sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+.orbi-sheet-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 10px;
+    border: 1px solid #262044;
+    background: #100d20;
+    color: #f8fafc;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+[data-theme="light"] .orbi-sheet-btn {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #0f172a;
+}
+.orbi-sheet-btn-primary {
+    background: linear-gradient(135deg, #8304f3 0%, #6d04d0 100%);
+    border-color: #a855f7;
+    color: #ffffff !important;
+}
+.orbi-sheet-btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+/* Mobile Skeleton Card Shimmer */
+.orbi-skeleton-card {
+    background: #0a0c16;
+    border: 1px solid #1f1a38;
+    border-radius: 10px;
+    padding: 0.75rem;
+    margin-bottom: 0.55rem;
+}
+[data-theme="light"] .orbi-skeleton-card {
+    background: #ffffff;
+    border-color: #e2e8f0;
+}
+.orbi-skeleton-line {
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgba(131, 4, 243, 0.08) 25%, rgba(168, 85, 247, 0.2) 50%, rgba(131, 4, 243, 0.08) 75%);
+    background-size: 200% 100%;
+    animation: orbiSkelPulse 1.3s ease-in-out infinite;
+}
+@keyframes orbiSkelPulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}

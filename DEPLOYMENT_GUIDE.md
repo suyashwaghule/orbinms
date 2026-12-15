@@ -61,3 +61,21 @@ sudo ss -tulpn | grep -E '5000|5001|5003|5004|5432'
 - **Keep `--workers 1` in `orbinms.service`:** Required for `GeventWebSocketWorker` Socket.IO room consistency unless an external Redis message queue is enabled.
 - **PostgreSQL Boolean Migration Rule:** Always verify `server_default=sa.false()` or `sa.true()` in new Alembic migrations before deploying.
 - **Offline / Zero-CDN UI Assets:** All Orbital Violet (`#8304F3`) brand tokens, Bootstrap overrides, semantic status styles, and the global floating Orbi 3D assistant (`assets/js/modules/orbi-mascot-3d.js`, `orbi-assistant.js`, `assets/css/orbi-assistant.css`) rely strictly on vendored local assets (`assets/js/three.min.js` and `assets/vendor/`) with no external CDN links.
+
+---
+
+## 5. Android Mobile Build & Release (`mobile/`)
+
+The Capacitor 7 Android workspace (`online.shyamsundarwaghule.orbinms`) lives in `mobile/` and bundles the offline frontend with R8 minification (`minifyEnabled true`, `shrinkResources true`, `mobile/android/app/proguard-rules.pro`).
+
+1. **Optional Firebase Push Credentials (FCM HTTP v1):**
+   - Place the Firebase Android `google-services.json` (gitignored) into `mobile/android/app/google-services.json` before building if FCM push delivery is required, and set `FCM_SERVICE_ACCOUNT_JSON` (either inline JSON string or path to your Firebase service-account JSON file) plus optional `FCM_PROJECT_ID` in production `backend/.env`.
+2. **Release Signing Keystore (Never Commit):**
+   - Copy `mobile/android/keystore.properties.example` to `mobile/android/keystore.properties` (gitignored) and fill `storeFile`, `storePassword`, `keyAlias`, `keyPassword`, OR export `ORBINMS_KEYSTORE_FILE`, `ORBINMS_KEYSTORE_PASSWORD`, `ORBINMS_KEY_ALIAS`, and `ORBINMS_KEY_PASSWORD`.
+3. **Build Commands (from `mobile/`):**
+   ```powershell
+   npm run build:debug    # Syncs www/, syncs Capacitor plugins, outputs app-debug.apk
+   npm run build:release  # Syncs assets and builds R8-shrunk release APK
+   npm run bundle:release # Syncs assets and builds Play Store release AAB (app-release.aab)
+   ```
+   `mobile/scripts/build-android.mjs` automatically selects a compatible JDK 17-23 toolchain and local Android SDK path.

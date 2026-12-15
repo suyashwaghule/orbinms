@@ -1,19 +1,51 @@
 {
-  "name": "OrbiNMS",
+  "id": "/",
+  "name": "OrbiNMS - Network Monitoring System",
   "short_name": "OrbiNMS",
+  "description": "Enterprise ISP Network Monitoring, OLT/ONU Telemetry, Auto-Discovery & Orbi Co-Pilot",
+  "start_url": "/index.html",
+  "scope": "/",
+  "orientation": "any",
+  "display": "standalone",
+  "theme_color": "#8304f3",
+  "background_color": "#05070e",
   "icons": [
     {
       "src": "/favicon_io/android-chrome-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "/favicon_io/android-chrome-512x512.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon_io/favicon-32x32.png",
+      "sizes": "32x32",
       "type": "image/png"
     }
   ],
-  "theme_color": "#8304f3",
-  "background_color": "#8304f3",
-  "display": "standalone"
+  "shortcuts": [
+    {
+      "name": "NOC Dashboard",
+      "short_name": "Dashboard",
+      "url": "/portals/network/dashboard.html",
+      "icons": [{ "src": "/favicon_io/android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Active Alerts",
+      "short_name": "Alerts",
+      "url": "/portals/network/alerts.html",
+      "icons": [{ "src": "/favicon_io/android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "OLT & ONU Suite",
+      "short_name": "OLT/ONU",
+      "url": "/portals/network/olt-details.html",
+      "icons": [{ "src": "/favicon_io/android-chrome-192x192.png", "sizes": "192x192" }]
+    }
+  ]
 }

@@ -1101,6 +1101,9 @@
                             <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-2 font-monospace" onclick="scanFiberFaults()" title="Scan for Fiber Cuts across all OLTs">
                                 <i class="bi bi-broadcast"></i><span>Scan Breaks</span>
                             </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 py-1 px-2 font-monospace" onclick="if(window.OrbiFieldGps){window.OrbiFieldGps.locateOnGisMap();}" id="btnGisLocateTech" title="Show Technician Live GPS Pin">
+                                <i class="bi bi-crosshair"></i><span>Locate Me</span>
+                            </button>
                             <div class="vr bg-secondary opacity-25 my-1"></div>
                             <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 py-1 px-1.5 font-monospace" onclick="openGisImportModal()" title="Ingest Surveyed KML or GeoJSON Paths">
                                 <i class="bi bi-upload"></i><span>Import</span>
@@ -2246,6 +2249,7 @@
                 maxZoom: 19,
                 zoomControl: false
             });
+            window.__orbiGisMap = map;
 
             L.control.zoom({ position: 'bottomright' }).addTo(map);
             L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);

@@ -53,6 +53,8 @@ def test_openapi_spec_and_offline_apidocs(client):
     assert "/api/healthz" in spec["paths"]
     assert "/api/auth/login" in spec["paths"]
     assert "/api/network/noc/summary" in spec["paths"]
+    assert "/api/mobile/bootstrap" in spec["paths"]
+    assert "/api/mobile/push/register" in spec["paths"]
     assert "BearerAuth" in spec["components"]["securitySchemes"]
     assert "CookieAuth" in spec["components"]["securitySchemes"]
 
@@ -105,6 +107,7 @@ def test_alembic_migrations_build_clean_database():
             "snmp_trap_events", "syslog_messages",
             "poller_nodes", "poller_device_leases", "api_keys", "webhook_integrations",
             "synthetic_probes", "topology_links", "tenant_branding",
+            "orbi_interaction_logs", "mobile_push_tokens",
         ):
             assert expected in tables, f"Missing expected table {expected} from Alembic migration"
     finally:

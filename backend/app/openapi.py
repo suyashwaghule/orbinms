@@ -9,6 +9,7 @@ _TAG_PREFIXES = (
     ("/api/admin", "Administration"),
     ("/api/network", "Network & Monitoring"),
     ("/api/notifications", "Notifications"),
+    ("/api/mobile", "Mobile"),
     ("/api/healthz", "System"),
 )
 

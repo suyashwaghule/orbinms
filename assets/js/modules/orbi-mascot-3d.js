@@ -626,7 +626,8 @@
             return renderSvgFallback(container, currentState);
         }
 
-        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+        var isLowPowerMobile = (global.innerWidth <= 768) || ((navigator && navigator.maxTouchPoints) > 0);
+        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, isLowPowerMobile ? 1.35 : 2));
         renderer.setSize(width, height);
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.NoToneMapping;
@@ -717,6 +718,10 @@
 
         function animate(now) {
             if (destroyed) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+                animFrameId = null;
+                return;
+            }
             animFrameId = global.requestAnimationFrame(animate);
 
             var t = (now - startTs) * 0.001;
@@ -792,6 +797,14 @@
             renderer.render(scene, camera);
         }
 
+        function onVisibilityChange() {
+            if (!destroyed && typeof document !== 'undefined' && !document.hidden && !animFrameId) {
+                animFrameId = global.requestAnimationFrame(animate);
+            }
+        }
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', onVisibilityChange);
+        }
         applyStateColors(currentState);
         animFrameId = global.requestAnimationFrame(animate);
 
@@ -836,6 +849,9 @@
             destroy: function () {
                 destroyed = true;
                 if (animFrameId) global.cancelAnimationFrame(animFrameId);
+                if (typeof document !== 'undefined') {
+                    document.removeEventListener('visibilitychange', onVisibilityChange);
+                }
                 renderer.domElement.removeEventListener('pointerdown', onPointerDown);
                 global.removeEventListener('pointermove', onPointerMove);
                 global.removeEventListener('pointerup', onPointerUp);
@@ -966,7 +982,8 @@
             return renderWorkerSvgFallback(container);
         }
 
-        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+        var isLowPowerMobile = (global.innerWidth <= 768) || ((navigator && navigator.maxTouchPoints) > 0);
+        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, isLowPowerMobile ? 1.35 : 2));
         renderer.setSize(width, height);
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.NoToneMapping;
@@ -1010,6 +1027,10 @@
 
         function animate(now) {
             if (destroyed) return;
+            if (typeof document !== 'undefined' && document.hidden) {
+                animFrameId = null;
+                return;
+            }
             animFrameId = global.requestAnimationFrame(animate);
 
             var t = (now - startTs) * 0.001;
@@ -1063,6 +1084,14 @@
             renderer.render(scene, camera);
         }
 
+        function onWorkerVisibilityChange() {
+            if (!destroyed && typeof document !== 'undefined' && !document.hidden && !animFrameId) {
+                animFrameId = global.requestAnimationFrame(animate);
+            }
+        }
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', onWorkerVisibilityChange);
+        }
         applyWorkerColors(activeState);
         animFrameId = global.requestAnimationFrame(animate);
 
@@ -1087,6 +1116,9 @@
             destroy: function () {
                 destroyed = true;
                 if (animFrameId) global.cancelAnimationFrame(animFrameId);
+                if (typeof document !== 'undefined') {
+                    document.removeEventListener('visibilitychange', onWorkerVisibilityChange);
+                }
                 renderer.dispose();
                 container.innerHTML = '';
             }
