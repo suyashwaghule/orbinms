@@ -19,8 +19,8 @@
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css" />
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
     <style>
         /* =========================================================
            Intuitive OpenStreetMap Telecom GIS Studio Architecture
@@ -2089,7 +2089,7 @@
     <script src="/assets/vendor/leaflet/leaflet.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.1"></script>
 
     <script>
         // =====================================================================
@@ -2212,7 +2212,7 @@
             loadAllGisData();
 
             // Automatic Dark/Light Theme Synchronization
-            const savedTheme = localStorage.getItem('joitex_theme') || document.documentElement.getAttribute('data-theme') || 'light';
+            const savedTheme = localStorage.getItem('joitex_theme') || document.documentElement.getAttribute('data-theme') || 'dark';
             syncMapTheme(savedTheme);
 
             window.addEventListener('themechanged', (e) => {

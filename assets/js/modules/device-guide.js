@@ -386,8 +386,8 @@
             st.id = 'orbiGuideStyles';
             st.textContent = [
                 '.orbi-guide-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.9rem 1rem; }',
-                '[data-theme="dark"] .orbi-guide-card { background:rgba(15,23,42,0.72); border-color:rgba(148,163,184,0.22); }',
-                '.orbi-guide-pre { background:#0f172a; color:#e2e8f0; border-radius:8px; padding:0.65rem 0.85rem; font-size:0.78rem; margin:0; white-space:pre-wrap; word-break:break-word; }',
+                '[data-theme="dark"] .orbi-guide-card { background:#0a0c16; border-color:#1f1a38; }',
+                '.orbi-guide-pre { background:#070811; color:#e6e8f5; border:1px solid #1f1a38; border-radius:8px; padding:0.65rem 0.85rem; font-size:0.78rem; margin:0; white-space:pre-wrap; word-break:break-word; }',
                 '.orbi-guide-nav .btn.active { background:#7c3aed; border-color:#7c3aed; color:#ffffff; }'
             ].join('\n');
             document.head.appendChild(st);

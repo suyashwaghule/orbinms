@@ -50,37 +50,37 @@
     --glare-opacity: 0.08;
 }
 
-/* Dark Theme (Datacenter Void Mode) */
+/* Dark Theme (OrbiNMS Obsidian Protocol Mode) */
 [data-theme="dark"],
 .dark {
-    --bg-base: #080412;
+    --bg-base: #05070e;
     --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #64748b;
-    --glass-bg: rgba(15, 23, 42, 0.84);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --surface: rgba(30, 41, 59, 0.75);
-    --surface-border: rgba(71, 85, 105, 0.5);
-    --topbar-bg: rgba(2, 6, 23, 0.75);
-    --card-bg: rgba(15, 23, 42, 0.82);
-    --card-border: rgba(255, 255, 255, 0.12);
-    --card-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 25px rgba(131, 4, 243, 0.15);
-    --input-bg: rgba(255, 255, 255, 0.07);
-    --input-border: rgba(255, 255, 255, 0.14);
-    --input-border-focus: rgba(131, 4, 243, 0.8);
-    --input-focus-ring: rgba(131, 4, 243, 0.2);
-    --btn-bg: linear-gradient(90deg, #14082e 0%, #170a30 25%, #6904ca 70%, #8304f3 100%);
+    --text-secondary: #b4b8cc;
+    --text-muted: #7b8199;
+    --glass-bg: rgba(10, 12, 22, 0.92);
+    --glass-border: #221c3d;
+    --surface: #0a0c16;
+    --surface-border: #221c3d;
+    --topbar-bg: rgba(8, 10, 19, 0.92);
+    --card-bg: rgba(10, 12, 22, 0.94);
+    --card-border: rgba(131, 4, 243, 0.34);
+    --card-shadow: 0 22px 48px -10px rgba(2, 2, 10, 0.85), 0 0 28px rgba(131, 4, 243, 0.16);
+    --input-bg: #070811;
+    --input-border: #262044;
+    --input-border-focus: rgba(131, 4, 243, 0.9);
+    --input-focus-ring: rgba(131, 4, 243, 0.24);
+    --btn-bg: linear-gradient(90deg, #6904ca 0%, #7f03e5 55%, #9333ea 100%);
     --btn-text: #ffffff;
-    --btn-hover: linear-gradient(90deg, #210c4a 0%, #220e44 25%, #7404e0 70%, #9d32ff 100%);
-    --btn-shadow: 0 6px 25px rgba(131, 4, 243, 0.45);
+    --btn-hover: linear-gradient(90deg, #7404e0 0%, #8304f3 55%, #a855f7 100%);
+    --btn-shadow: 0 6px 26px rgba(131, 4, 243, 0.45);
     --brand-navy: #14082e;
     --brand-white: #ffffff;
     --brand-crimson: #8304f3;
     --brand-crimson-faded: rgba(131, 4, 243, 0.2);
-    --brand-crimson-border: rgba(131, 4, 243, 0.4);
-    --laser-gradient: linear-gradient(90deg, transparent 0%, rgba(131, 4, 243, 0.9) 50%, transparent 100%);
-    --divider-line: rgba(255, 255, 255, 0.14);
-    --divider-text: #94a3b8;
+    --brand-crimson-border: rgba(168, 85, 247, 0.45);
+    --laser-gradient: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.95) 50%, transparent 100%);
+    --divider-line: rgba(168, 85, 247, 0.22);
+    --divider-text: #8e92b2;
     --glare-opacity: 0.14;
 }
 
@@ -113,7 +113,7 @@ body.login-body {
 .dark html,
 .dark body.login-body,
 [data-theme="dark"] body.login-body {
-    background: #080412;
+    background: #05070e;
 }
 
 /* Fullscreen Background 3D Canvas */
@@ -266,8 +266,8 @@ body.login-body {
 }
 
 [data-theme="dark"] .status-indicator-pill {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: #0a0c16;
+    border-color: #241d42;
     color: #cbd5e1;
 }
 
@@ -312,8 +312,9 @@ body.login-body {
 }
 
 [data-theme="dark"] .theme-toggle-3d {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: #0a0c16;
+    border-color: #241d42;
+    color: #f8fafc;
 }
 
 .theme-toggle-3d:hover {
@@ -459,7 +460,7 @@ body.login-body {
     width: 100%;
 }
 
-/* -- Left Hero Section: OrbiNMS Text (Fixed Left Position) + Server Rack & Working Orbi Behind -- */
+/* -- Left Hero Section: OrbiNMS Text (Fixed Left Position) -- */
 .hero-section {
     flex: 0 0 330px;
     position: relative;
@@ -469,23 +470,6 @@ body.login-body {
 .orbi-left-hero-copy {
     position: relative;
     z-index: 4;
-}
-
-.orbi-hero-rack-backdrop {
-    position: absolute;
-    right: -115px;
-    top: -64px;
-    width: 350px;
-    height: 395px;
-    z-index: 1;
-    opacity: 0.62;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-}
-
-[data-theme="dark"] .orbi-hero-rack-backdrop,
-.dark .orbi-hero-rack-backdrop {
-    opacity: 0.78;
 }
 
 /* -- Right Showcase Column: Main Interactive Orbi + Credential Feedback Bubble -- */
@@ -510,37 +494,121 @@ body.login-body {
     cursor: grabbing;
 }
 
-/* Perspective Grid Flooring */
-.orbi-floor-grid-wrap {
+/* Full-Screen Isometric Network Topology Background (Matches Reference Style) */
+.orbi-iso-bg-wrap {
     position: fixed;
-    left: -12vw;
-    right: -12vw;
-    bottom: 0;
-    height: 44vh;
+    inset: 0;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    perspective: 540px;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 1) 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 1) 100%);
+    --iso-grid: rgba(127, 3, 229, 0.12);
+    --iso-stroke: rgba(109, 40, 217, 0.68);
+    --iso-fill: #ffffff;
+    --iso-fill-side: #ede9fe;
+    --iso-shadow: rgba(127, 3, 229, 0.14);
+    --iso-link: rgba(127, 3, 229, 0.45);
+    --iso-label: rgba(46, 16, 101, 0.78);
+    --iso-sublabel: rgba(76, 29, 149, 0.64);
+    opacity: 0.94;
 }
 
-.orbi-floor-grid-plane {
+[data-theme="dark"] .orbi-iso-bg-wrap,
+.dark .orbi-iso-bg-wrap {
+    --iso-grid: rgba(131, 4, 243, 0.14);
+    --iso-stroke: #a855f7;
+    --iso-fill: #090b16;
+    --iso-fill-side: #130d2b;
+    --iso-shadow: rgba(0, 0, 0, 0.72);
+    --iso-link: rgba(168, 85, 247, 0.65);
+    --iso-label: rgba(248, 250, 252, 0.92);
+    --iso-sublabel: rgba(196, 181, 253, 0.76);
+    opacity: 1;
+}
+
+.orbi-iso-bg-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.orbi-iso-link-fwd {
+    stroke-dasharray: 8 7;
+    animation: orbiTopoFlowFwd 14s linear infinite;
+}
+
+.orbi-iso-link-rev {
+    stroke-dasharray: 8 7;
+    animation: orbiTopoFlowRev 14s linear infinite;
+}
+
+/* Second Background Orbi Roaming Slowly From Node to Node Across Isometric Topology */
+.orbi-bg-worker-stage {
     position: absolute;
-    inset: -35% 0 -10% 0;
-    transform-origin: bottom center;
-    transform: rotateX(70deg);
-    background-image:
-        linear-gradient(to right, rgba(127, 3, 229, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(127, 3, 229, 0.14) 1px, transparent 1px);
-    background-size: 56px 56px;
+    left: 0;
+    top: 0;
+    width: 175px;
+    height: 195px;
+    z-index: 3;
+    opacity: 1;
+    pointer-events: none;
+    will-change: transform;
+    filter: drop-shadow(0 16px 24px rgba(127, 3, 229, 0.24));
 }
 
-[data-theme="dark"] .orbi-floor-grid-plane,
-.dark .orbi-floor-grid-plane {
-    background-image:
-        linear-gradient(to right, rgba(168, 85, 247, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(168, 85, 247, 0.22) 1px, transparent 1px);
+.orbi-iso-node {
+    transition: filter 0.45s ease, opacity 0.45s ease;
+}
+
+.orbi-iso-node-ring {
+    fill: none;
+    stroke: #7f03e5;
+    stroke-width: 1.6;
+    opacity: 0;
+}
+
+[data-theme="dark"] .orbi-iso-node-ring,
+.dark .orbi-iso-node-ring {
+    stroke: #c084fc;
+}
+
+.orbi-iso-node.is-active-scan {
+    filter: drop-shadow(0 0 10px rgba(127, 3, 229, 0.48));
+}
+
+.orbi-iso-node.is-active-scan .orbi-iso-node-ring {
+    animation: orbiIsoPing 2.2s ease-out infinite;
+}
+
+@keyframes orbiIsoPing {
+    0% {
+        opacity: 0.75;
+        stroke-width: 2.2px;
+    }
+
+    100% {
+        opacity: 0;
+        stroke-width: 0.4px;
+    }
+}
+
+@keyframes orbiTopoFlowFwd {
+    from {
+        stroke-dashoffset: 180;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes orbiTopoFlowRev {
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: 180;
+    }
 }
 
 /* Orbi Live Feedback Bubble Placed Close Near Orbi's Face */
@@ -581,10 +649,21 @@ body.login-body {
     transform: rotate(45deg);
 }
 
-.orbi-login-bubble.tone-warning::after { border-color: rgba(245, 158, 11, 0.55); }
-.orbi-login-bubble.tone-critical::after { border-color: rgba(239, 68, 68, 0.60); }
-.orbi-login-bubble.tone-healthy::after { border-color: rgba(16, 185, 129, 0.58); }
-.orbi-login-bubble.tone-privacy::after { border-color: rgba(127, 3, 229, 0.55); }
+.orbi-login-bubble.tone-warning::after {
+    border-color: rgba(245, 158, 11, 0.55);
+}
+
+.orbi-login-bubble.tone-critical::after {
+    border-color: rgba(239, 68, 68, 0.60);
+}
+
+.orbi-login-bubble.tone-healthy::after {
+    border-color: rgba(16, 185, 129, 0.58);
+}
+
+.orbi-login-bubble.tone-privacy::after {
+    border-color: rgba(127, 3, 229, 0.55);
+}
 
 .orbi-login-bubble-dot {
     width: 8px;
@@ -1068,14 +1147,44 @@ body.login-body {
 }
 
 @media (max-width: 1280px) {
-    .portal-main { padding: 1rem 2rem; gap: 1.25rem; }
-    .hero-section { flex: 0 0 280px; }
-    .hero-heading { font-size: 3.35rem; }
-    .hero-heading .orbi-typo-serif-grad { font-size: 3.45rem; }
-    .orbi-hero-rack-backdrop { right: -85px; top: -48px; width: 290px; height: 330px; opacity: 0.56; }
-    .orbi-main-right-col { flex: 0 0 270px; }
-    .orbi-right-mascot-stage { width: 255px; height: 278px; }
-    .orbi-login-bubble { right: calc(50% + 58px); top: 62px; max-width: 190px; font-size: 0.71rem; }
+    .portal-main {
+        padding: 1rem 2rem;
+        gap: 1.25rem;
+    }
+
+    .hero-section {
+        flex: 0 0 280px;
+    }
+
+    .hero-heading {
+        font-size: 3.35rem;
+    }
+
+    .hero-heading .orbi-typo-serif-grad {
+        font-size: 3.45rem;
+    }
+
+    .orbi-bg-worker-stage {
+        width: 150px;
+        height: 168px;
+        opacity: 1;
+    }
+
+    .orbi-main-right-col {
+        flex: 0 0 270px;
+    }
+
+    .orbi-right-mascot-stage {
+        width: 255px;
+        height: 278px;
+    }
+
+    .orbi-login-bubble {
+        right: calc(50% + 58px);
+        top: 62px;
+        max-width: 190px;
+        font-size: 0.71rem;
+    }
 }
 
 @media (max-width: 1024px) {
@@ -1091,7 +1200,7 @@ body.login-body {
         font-size: 2.95rem;
     }
 
-    .orbi-hero-rack-backdrop {
+    .orbi-bg-worker-stage {
         display: none;
     }
 

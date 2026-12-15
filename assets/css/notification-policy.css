@@ -539,48 +539,48 @@ button.channel-icon-pill:hover {
 }
 
 [data-theme="dark"] .scope-pill {
-    color: #94a3b8 !important;
+    color: #8e92b2 !important;
 }
 
 [data-theme="dark"] .scope-pill:hover {
-    background: #1e293b !important;
+    background: rgba(131, 4, 243, 0.14) !important;
     color: #f8fafc !important;
 }
 
 [data-theme="dark"] .table thead th {
-    background: #0f172a !important;
-    border-color: #334155 !important;
-    color: #94a3b8 !important;
+    background: #070811 !important;
+    border-color: rgba(131, 4, 243, 0.24) !important;
+    color: #8e92b2 !important;
 }
 
 [data-theme="dark"] .table tbody td {
-    border-color: #334155 !important;
+    border-color: #18142c !important;
     color: #cbd5e1 !important;
 }
 
 [data-theme="dark"] .table-hover tbody tr:hover {
-    background-color: #273549 !important;
+    background-color: rgba(131, 4, 243, 0.08) !important;
 }
 
 [data-theme="dark"] .card-header.compact-toolbar {
-    background: #1e293b !important;
-    border-color: #334155 !important;
+    background: #070811 !important;
+    border-color: #1f1a38 !important;
 }
 
 [data-theme="dark"] .channel-icon-pill.channel-disabled {
-    background: #0f172a !important;
-    border-color: #334155 !important;
-    color: #64748b !important;
+    background: #070811 !important;
+    border-color: #221c3d !important;
+    color: #7b8199 !important;
 }
 
 [data-theme="dark"] .mode-badge.mode-disabled {
-    background: #0f172a !important;
-    color: #94a3b8 !important;
+    background: #070811 !important;
+    color: #8e92b2 !important;
 }
 
 [data-theme="dark"] .tag-pill {
-    background: #1e293b !important;
-    border-color: #334155 !important;
+    background: #0c0e1a !important;
+    border-color: #262044 !important;
     color: #cbd5e1 !important;
 }
 
@@ -591,39 +591,39 @@ button.channel-icon-pill:hover {
 }
 
 [data-theme="dark"] .channel-subform-card {
-    background: #1e293b !important;
-    border-color: #334155 !important;
+    background: #0a0c16 !important;
+    border-color: #1f1a38 !important;
 }
 
 [data-theme="dark"] .channel-subform-card.channel-off {
-    background: #151f2e !important;
+    background: #070811 !important;
 }
 
 [data-theme="dark"] .channel-subform-header {
-    border-bottom-color: #334155 !important;
+    border-bottom-color: #1f1a38 !important;
 }
 
 [data-theme="dark"] .channel-help-btn {
-    background: #0f172a !important;
-    border-color: #334155 !important;
-    color: #94a3b8 !important;
+    background: #070811 !important;
+    border-color: #262044 !important;
+    color: #8e92b2 !important;
 }
 
 [data-theme="dark"] .channel-help-btn:hover {
-    background: #1e293b !important;
+    background: rgba(131, 4, 243, 0.14) !important;
     color: #c084fc !important;
     border-color: #a855f7 !important;
 }
 
 [data-theme="dark"] .channel-guide-box {
-    background: #0f172a !important;
-    border-color: #334155 !important;
+    background: #070811 !important;
+    border-color: #1f1a38 !important;
     color: #cbd5e1 !important;
 }
 
 [data-theme="dark"] .channel-expandable-panel {
-    background: #0f172a !important;
-    border-color: #334155 !important;
+    background: #070811 !important;
+    border-color: #1f1a38 !important;
 }
 
 [data-theme="dark"] .preview-whatsapp-bubble {

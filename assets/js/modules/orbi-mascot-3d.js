@@ -846,65 +846,124 @@
         };
     }
 
-    function renderRackSvgFallback(container, isLeftSide) {
-        if (isLeftSide) {
-            container.innerHTML =
-                '<svg viewBox="0 0 320 340" width="100%" height="100%" aria-hidden="true">' +
-                '  <rect x="34" y="28" width="132" height="278" rx="10" fill="#334155" stroke="#7f03e5" stroke-width="2.5"/>' +
-                '  <rect x="46" y="46" width="108" height="32" rx="4" fill="#1e293b"/>' +
-                '  <circle cx="58" cy="62" r="4" fill="#10b981"/><circle cx="71" cy="62" r="4" fill="#7f03e5"/>' +
-                '  <rect x="46" y="88" width="108" height="32" rx="4" fill="#1e293b"/>' +
-                '  <circle cx="58" cy="104" r="4" fill="#10b981"/><circle cx="71" cy="104" r="4" fill="#f59e0b"/>' +
-                '  <rect x="46" y="130" width="108" height="36" rx="4" fill="#1e293b"/>' +
-                '  <circle cx="58" cy="148" r="4" fill="#7f03e5"/><circle cx="71" cy="148" r="4" fill="#10b981"/>' +
-                '  <rect x="46" y="176" width="108" height="32" rx="4" fill="#1e293b"/>' +
-                '  <circle cx="58" cy="192" r="4" fill="#10b981"/><circle cx="71" cy="192" r="4" fill="#0284c7"/>' +
-                '  <circle cx="225" cy="148" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
-                '  <ellipse cx="220" cy="148" rx="24" ry="20" fill="#7f03e5"/>' +
-                '  <ellipse cx="225" cy="212" rx="28" ry="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
-                '  <path d="M 198 192 Q 165 170 148 152" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round"/>' +
-                '</svg>';
-            return { destroy: function () { container.innerHTML = ''; }, resize: function () { } };
-        }
+    function renderWorkerSvgFallback(container) {
         container.innerHTML =
-            '<svg viewBox="0 0 320 340" width="100%" height="100%" aria-hidden="true">' +
-            '  <rect x="154" y="28" width="132" height="278" rx="10" fill="#334155" stroke="#7f03e5" stroke-width="2.5"/>' +
-            '  <rect x="166" y="46" width="108" height="32" rx="4" fill="#1e293b"/>' +
-            '  <circle cx="178" cy="62" r="4" fill="#10b981"/><circle cx="191" cy="62" r="4" fill="#7f03e5"/>' +
-            '  <rect x="166" y="88" width="108" height="32" rx="4" fill="#1e293b"/>' +
-            '  <circle cx="178" cy="104" r="4" fill="#10b981"/><circle cx="191" cy="104" r="4" fill="#f59e0b"/>' +
-            '  <rect x="166" y="130" width="108" height="36" rx="4" fill="#1e293b"/>' +
-            '  <circle cx="178" cy="148" r="4" fill="#7f03e5"/><circle cx="191" cy="148" r="4" fill="#10b981"/>' +
-            '  <rect x="166" y="176" width="108" height="32" rx="4" fill="#1e293b"/>' +
-            '  <circle cx="178" cy="192" r="4" fill="#10b981"/><circle cx="191" cy="192" r="4" fill="#0284c7"/>' +
-            '  <circle cx="95" cy="148" r="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
-            '  <ellipse cx="100" cy="148" rx="24" ry="20" fill="#7f03e5"/>' +
-            '  <ellipse cx="95" cy="212" rx="28" ry="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
-            '  <path d="M 122 192 Q 155 170 172 152" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round"/>' +
+            '<svg viewBox="0 0 180 215" width="100%" height="100%" aria-hidden="true">' +
+            '  <path d="M 80 32 Q 87 28 87 14 L 93 14 Q 93 28 100 32 Z" fill="#f8fafc"/>' +
+            '  <circle cx="90" cy="12" r="8" fill="#10b981"/>' +
+            '  <ellipse cx="90" cy="64" rx="49" ry="40" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>' +
+            '  <ellipse cx="98" cy="64" rx="35" ry="28" fill="#7f03e5"/>' +
+            '  <path d="M 48 68 Q 52 108 90 112 Q 128 108 132 68" fill="none" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>' +
+            '  <ellipse cx="90" cy="144" rx="40" ry="48" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>' +
+            '  <path d="M 90 112 Q 118 122 146 156" fill="none" stroke="#6904ca" stroke-width="4.5" stroke-linecap="round"/>' +
+            '  <path d="M 122 126 Q 146 144 152 162" fill="none" stroke="#f8fafc" stroke-width="14" stroke-linecap="round"/>' +
+            '  <circle cx="154" cy="166" r="10" fill="#cbd5e1" stroke="#7f03e5" stroke-width="3"/>' +
             '</svg>';
-        return { destroy: function () { container.innerHTML = ''; }, resize: function () { } };
+        return {
+            setTargetDirection: function () {},
+            setListening: function () {},
+            destroy: function () { container.innerHTML = ''; },
+            resize: function () {}
+        };
     }
 
     /**
-     * Mounts a 3D datacenter Server Rack with a second Orbi mascot actively inspecting and working on its blades.
+     * Attaches a 3D acoustic stethoscope (ear binaurals, shoulder tubing, and hand chestpiece drum) to a rig.
      */
-    function createOrbiRackScene(container, options) {
+    function attachStethoscope(rig) {
+        var metalMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0xcbd5e1),
+            roughness: 0.22,
+            metalness: 0.78
+        });
+        var tubeMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0x6904ca),
+            roughness: 0.36,
+            metalness: 0.14
+        });
+        var diaphragmMat = new THREE.MeshPhysicalMaterial({
+            color: srgbColor(0x7f03e5),
+            roughness: 0.18,
+            metalness: 0.12,
+            clearcoat: 0.75
+        });
+
+        // Binaural headset arcs from both ear-pods down to collar Y-junction
+        var binauralCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.74, -0.02, 0.06),
+            new THREE.Vector3(-0.62, -0.44, 0.30),
+            new THREE.Vector3(0.0, -0.66, 0.42),
+            new THREE.Vector3(0.62, -0.44, 0.30),
+            new THREE.Vector3(0.74, -0.02, 0.06)
+        ]);
+        var binauralMesh = new THREE.Mesh(new THREE.TubeGeometry(binauralCurve, 28, 0.025, 10, false), metalMat);
+        rig.headGroup.add(binauralMesh);
+
+        // Y-splitter hub resting cleanly at upper chest collar
+        var yHub = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), metalMat);
+        yHub.position.set(0, 0.68, 0.36);
+        rig.torsoGroup.add(yHub);
+
+        // Flexible violet tubing from collar Y-hub over to right shoulder
+        var chestTubeCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.0, 0.68, 0.36),
+            new THREE.Vector3(0.32, 0.52, 0.40),
+            new THREE.Vector3(0.58, 0.44, 0.22),
+            new THREE.Vector3(0.68, 0.35, 0.08)
+        ]);
+        var chestTube = new THREE.Mesh(new THREE.TubeGeometry(chestTubeCurve, 22, 0.024, 10, false), tubeMat);
+        rig.torsoGroup.add(chestTube);
+
+        // Arm tubing running seamlessly along the outer right forearm to the chestpiece stem
+        var armTubeCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.02, -0.02, 0.04),
+            new THREE.Vector3(0.18, -0.26, 0.14),
+            new THREE.Vector3(0.22, -0.50, 0.16),
+            new THREE.Vector3(0.19, -0.60, 0.13)
+        ]);
+        var armTube = new THREE.Mesh(new THREE.TubeGeometry(armTubeCurve, 18, 0.024, 10, false), tubeMat);
+        rig.rightArmPivot.add(armTube);
+
+        // Chestpiece (acoustic drum + violet diaphragm + metallic stem) held at hand tip
+        var chestPiece = new THREE.Group();
+        chestPiece.position.set(0.19, -0.64, 0.14);
+        chestPiece.rotation.x = Math.PI * 0.46;
+        chestPiece.rotation.z = -0.18;
+
+        var drumShell = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.132, 0.048, 24), metalMat);
+        chestPiece.add(drumShell);
+
+        var drumFace = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.052, 24), diaphragmMat);
+        chestPiece.add(drumFace);
+
+        var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.095, 12), metalMat);
+        stem.position.set(0, 0.055, -0.055);
+        stem.rotation.x = -Math.PI * 0.42;
+        chestPiece.add(stem);
+
+        rig.rightArmPivot.add(chestPiece);
+        return chestPiece;
+    }
+
+    /**
+     * Mounts a 3D Orbi mascot with a stethoscope patrolling and checking isometric network devices.
+     */
+    function createOrbiTopologyWorker(container, options) {
         options = options || {};
         if (!container) return null;
 
-        var isLeftSide = options.side === 'left';
         if (typeof global.THREE === 'undefined') {
-            return renderRackSvgFallback(container, isLeftSide);
+            return renderWorkerSvgFallback(container);
         }
 
-        var width = options.width || container.clientWidth || 420;
-        var height = options.height || container.clientHeight || 470;
+        var width = options.width || container.clientWidth || 175;
+        var height = options.height || container.clientHeight || 195;
 
         var renderer;
         try {
             renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
         } catch (err) {
-            return renderRackSvgFallback(container, isLeftSide);
+            return renderWorkerSvgFallback(container);
         }
 
         renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
@@ -919,128 +978,35 @@
         renderer.domElement.style.height = '100%';
 
         var scene = new THREE.Scene();
-        var camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-        camera.position.set(0.15, 0.25, 7.9);
-        camera.lookAt(0.05, 0.05, 0);
+        var camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 30);
+        camera.position.set(0, 0.22, 6.45);
+        camera.lookAt(0, 0.14, 0);
 
         addStudioLights(scene);
 
-        // 1. 42U Network & Server Rack Assembly (Left or Right stage orientation)
-        var rackGroup = new THREE.Group();
-        rackGroup.position.set(isLeftSide ? -0.64 : 0.64, -0.06, -0.25);
-        rackGroup.rotation.y = isLeftSide ? 0.44 : -0.44;
-        scene.add(rackGroup);
-
-        var chassisMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0x334155),
-            roughness: 0.42,
-            metalness: 0.48
-        });
-        var frameMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0x475569),
-            roughness: 0.35,
-            metalness: 0.55
-        });
-        var bladeMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0x1e293b),
-            roughness: 0.38,
-            metalness: 0.35
-        });
-        var portMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0x0f172a),
-            roughness: 0.5,
-            metalness: 0.2
-        });
-        var accentRailMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0x7f03e5),
-            roughness: 0.28,
-            metalness: 0.3
-        });
-
-        // Main Rack Cabinet Body
-        var cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.36, 3.25, 0.92), chassisMat);
-        rackGroup.add(cabinet);
-
-        // Top & Bottom Caps + Side Vertical Brand Trim Rails
-        var topCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.11, 1.0), frameMat);
-        topCap.position.y = 1.66;
-        rackGroup.add(topCap);
-
-        var bottomCap = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.12, 1.0), frameMat);
-        bottomCap.position.y = -1.66;
-        rackGroup.add(bottomCap);
-
-        [-0.65, 0.65].forEach(function (rx) {
-            var sideTrim = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.2, 0.06), accentRailMat);
-            sideTrim.position.set(rx, 0, 0.46);
-            rackGroup.add(sideTrim);
-        });
-
-        // 6 Server / OLT / Switch Blades with Ports & Blinking LEDs
-        var ledMeshes = [];
-        var ledColors = [0x10b981, 0x7f03e5, 0x10b981, 0xf59e0b, 0x0284c7];
-        var bladeYPositions = [1.22, 0.74, 0.24, -0.26, -0.76, -1.24];
-
-        bladeYPositions.forEach(function (by, idx) {
-            var blade = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.34, 0.08), bladeMat);
-            blade.position.set(0, by, 0.455);
-            rackGroup.add(blade);
-
-            // Front port strip
-            var ports = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.03), portMat);
-            ports.position.set(-0.20, by, 0.495);
-            rackGroup.add(ports);
-
-            // Handle brackets
-            [-0.52, 0.52].forEach(function (hx) {
-                var handle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.22, 0.05), frameMat);
-                handle.position.set(hx, by, 0.51);
-                rackGroup.add(handle);
-            });
-
-            // Status LEDs on right edge of each blade
-            for (var l = 0; l < 4; l++) {
-                var colHex = ledColors[(idx + l) % ledColors.length];
-                var ledMat = new THREE.MeshBasicMaterial({ color: srgbColor(colHex) });
-                var led = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), ledMat);
-                led.position.set(0.18 + l * 0.085, by + (l % 2 === 0 ? 0.05 : -0.05), 0.505);
-                led.userData = {
-                    baseColor: srgbColor(colHex),
-                    dimColor: srgbColor(0x334155),
-                    phase: idx * 1.1 + l * 0.7,
-                    speed: 2.2 + ((idx + l) % 3) * 1.1
-                };
-                rackGroup.add(led);
-                ledMeshes.push(led);
-            }
-        });
-
-        // Fiber Patch Jumpers arcing cleanly beside the middle OLT blade
-        var cableMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0xa855f7),
-            roughness: 0.3,
-            metalness: 0.1
-        });
-        [0.14, -0.34].forEach(function (cy) {
-            var arc = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.016, 10, 24, Math.PI * 0.9), cableMat);
-            arc.position.set(0.45, cy, 0.49);
-            arc.rotation.z = -Math.PI * 0.45;
-            rackGroup.add(arc);
-        });
-
-        // 2. Second Orbi Robot working on the Server Rack
         var workerRig = buildOrbiRig('healthy');
+        attachStethoscope(workerRig);
         var workerRoot = workerRig.root;
-        workerRoot.scale.setScalar(0.68);
-        workerRoot.position.set(isLeftSide ? 0.78 : -0.78, -0.18, 0.58);
-        workerRoot.rotation.y = isLeftSide ? -0.78 : 0.78;
+        workerRoot.scale.setScalar(0.84);
+        workerRoot.rotation.y = 0.45;
+        workerRoot.rotation.x = 0.08;
         scene.add(workerRoot);
 
-        var blinkTimer = 2.8;
+        var activeState = 'healthy';
+        var isListening = true;
+        var dirTarget = { x: 0.45, y: 0.35 };
+        var smoothDir = { x: 0.45, y: 0.35 };
+        var blinkTimer = 2.6;
         var blinkVal = 0;
         var animFrameId = null;
         var destroyed = false;
         var startTs = performance.now();
+
+        function applyWorkerColors(stateKey) {
+            var cfg = STATES[stateKey] || STATES.healthy;
+            workerRig.antennaOrbMat.color.setHex(cfg.accent).convertSRGBToLinear();
+            workerRig.earAccentMat.color.setHex(cfg.accent).convertSRGBToLinear();
+        }
 
         function animate(now) {
             if (destroyed) return;
@@ -1049,39 +1015,34 @@
             var t = (now - startTs) * 0.001;
             var dt = 0.016;
 
-            // Gentle hover alongside the middle OLT/switch shelf
-            workerRoot.position.y = -0.18 + Math.sin(t * 2.0) * 0.065;
-            workerRoot.rotation.z = Math.sin(t * 1.2) * 0.03;
+            smoothDir.x += (dirTarget.x - smoothDir.x) * 0.05;
+            smoothDir.y += (dirTarget.y - smoothDir.y) * 0.05;
 
-            // Head inspects rack LEDs attentively
-            workerRig.headGroup.rotation.y = (isLeftSide ? -0.18 : 0.18) + Math.sin(t * 0.85) * 0.16;
-            workerRig.headGroup.rotation.x = 0.05 + Math.sin(t * 1.4) * 0.06;
-            workerRig.antennaGroup.rotation.z = Math.sin(t * 2.4) * 0.04;
+            // Slow, weightless floating hover and body tilt
+            workerRoot.position.y = 0.03 + Math.sin(t * 1.45) * 0.075;
+            workerRoot.rotation.y = 0.30 + smoothDir.x * 0.38;
+            workerRoot.rotation.x = (isListening ? 0.14 : 0.06) + smoothDir.y * 0.14;
+            workerRoot.rotation.z = Math.sin(t * 1.05) * 0.045 - smoothDir.x * 0.06;
 
-            if (isLeftSide) {
-                workerRig.leftArmPivot.rotation.z = 0.44 + Math.cos(t * 2.8) * 0.12;
-                workerRig.leftArmPivot.rotation.x = -0.95 + Math.sin(t * 3.6) * 0.16;
-                workerRig.rightArmPivot.rotation.z = -0.14 + Math.sin(t * 2.0) * 0.06;
-                workerRig.rightArmPivot.rotation.x = 0.08 + Math.cos(t * 1.7) * 0.05;
-            } else {
-                workerRig.rightArmPivot.rotation.z = -0.44 - Math.cos(t * 2.8) * 0.12;
-                workerRig.rightArmPivot.rotation.x = -0.95 + Math.sin(t * 3.6) * 0.16;
-                workerRig.leftArmPivot.rotation.z = 0.14 + Math.sin(t * 2.0) * 0.06;
-                workerRig.leftArmPivot.rotation.x = 0.08 + Math.cos(t * 1.7) * 0.05;
-            }
+            workerRig.headGroup.rotation.y = smoothDir.x * 0.26;
+            workerRig.headGroup.rotation.x = (isListening ? 0.12 : 0.03) + smoothDir.y * 0.18;
+            workerRig.antennaGroup.rotation.z = Math.sin(t * 1.8) * 0.045;
 
-            // Animate server rack telemetry LEDs
-            for (var i = 0; i < ledMeshes.length; i++) {
-                var led = ledMeshes[i];
-                var pulse = Math.sin(t * led.userData.speed + led.userData.phase);
-                led.material.color.copy(pulse > -0.25 ? led.userData.baseColor : led.userData.dimColor);
-            }
+            // Stethoscope hand smoothly reaches toward device when listening, or relaxes gently during flight
+            var targetArmX = isListening ? (-1.26 + Math.sin(t * 2.1) * 0.08) : (-0.64 + Math.sin(t * 1.5) * 0.08);
+            var targetArmZ = isListening ? (-0.28 - Math.cos(t * 1.9) * 0.06) : (-0.16 + Math.cos(t * 1.4) * 0.06);
+            workerRig.rightArmPivot.rotation.x += (targetArmX - workerRig.rightArmPivot.rotation.x) * 0.07;
+            workerRig.rightArmPivot.rotation.z += (targetArmZ - workerRig.rightArmPivot.rotation.z) * 0.07;
+
+            // Left arm balances naturally
+            workerRig.leftArmPivot.rotation.z = 0.18 + Math.sin(t * 1.4) * 0.07;
+            workerRig.leftArmPivot.rotation.x = 0.12 + Math.cos(t * 1.3) * 0.06;
 
             blinkTimer -= dt;
             if (blinkTimer <= 0) {
                 blinkVal = Math.min(1, blinkVal + 0.28);
                 if (blinkVal >= 1) {
-                    blinkTimer = 2.6 + Math.random() * 2.2;
+                    blinkTimer = 2.6 + Math.random() * 2.4;
                 }
             } else if (blinkVal > 0) {
                 blinkVal = Math.max(0, blinkVal - 0.24);
@@ -1091,10 +1052,10 @@
                 workerRig.faceCtx,
                 workerRig.faceCanvas.width,
                 workerRig.faceCanvas.height,
-                'healthy',
+                activeState,
                 blinkVal,
-                (isLeftSide ? -0.25 : 0.25) + Math.sin(t * 0.85) * 0.2,
-                0.08,
+                smoothDir.x * 0.55,
+                smoothDir.y * 0.45,
                 t
             );
             workerRig.faceTex.needsUpdate = true;
@@ -1102,9 +1063,21 @@
             renderer.render(scene, camera);
         }
 
+        applyWorkerColors(activeState);
         animFrameId = global.requestAnimationFrame(animate);
 
         return {
+            setTargetDirection: function (dx, dy, nextState) {
+                if (typeof dx === 'number') dirTarget.x = Math.max(-1, Math.min(1, dx));
+                if (typeof dy === 'number') dirTarget.y = Math.max(-1, Math.min(1, dy));
+                if (nextState && STATES[nextState]) {
+                    activeState = nextState;
+                    applyWorkerColors(activeState);
+                }
+            },
+            setListening: function (listening) {
+                isListening = !!listening;
+            },
             resize: function (w, h) {
                 if (destroyed || !w || !h) return;
                 camera.aspect = w / h;
@@ -1122,7 +1095,7 @@
 
     global.OrbiMascot3D = {
         create: createOrbiMascot3D,
-        createRackScene: createOrbiRackScene,
+        createTopologyWorker: createOrbiTopologyWorker,
         STATES: STATES
     };
 })(window);

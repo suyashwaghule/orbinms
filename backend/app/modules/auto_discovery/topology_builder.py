@@ -1,5 +1,6 @@
 """Topology Correlation & NetworkX Graph Engine (Confirmed vs Inferred Relationships)."""
 
+import ipaddress
 import json
 import logging
 from datetime import datetime
@@ -224,6 +225,39 @@ def correlate_and_build_topology(
     }
 
 
+def _normalize_monitored_device_type(dev: NetworkDevice) -> str:
+    raw = f"{getattr(dev, 'device_category', '') or ''} {getattr(dev, 'device_type', '') or ''} {getattr(dev, 'role', '') or ''}".lower()
+    if any(k in raw for k in ('olt', 'gpon', 'epon')):
+        return 'OLT'
+    if any(k in raw for k in ('camera', 'cctv', 'ipcam', 'nvr')):
+        return 'IP Camera'
+    if any(k in raw for k in ('firewall', 'forti', 'pfsense', 'sophos', 'vpn')):
+        return 'Firewall'
+    if any(k in raw for k in ('router', 'mikrotik', 'ccr', 'leased', 'gateway', 'bgp')):
+        return 'Router'
+    if 'switch' in raw:
+        return 'Switch'
+    if any(k in raw for k in ('wireless', 'wifi', 'ptp', 'ap', 'radio')):
+        return 'Wireless Access Point'
+    if any(k in raw for k in ('ups', 'power', 'pdu', 'rectifier')):
+        return 'Power / UPS'
+    if any(k in raw for k in ('server', 'dns', 'radius', 'web', 'db', 'host')):
+        return 'Server'
+    if any(k in raw for k in ('onu', 'ont')):
+        return 'ONU/ONT'
+    return 'Network Appliance'
+
+
+def _infer_subnet_24(ip_str: str) -> str:
+    try:
+        ip = ipaddress.ip_address((ip_str or '').strip())
+        if isinstance(ip, ipaddress.IPv4Address):
+            return str(ipaddress.ip_network(f'{ip}/24', strict=False))
+    except Exception:
+        pass
+    return ''
+
+
 def get_cytoscape_topology(
     tenant_id: Optional[str] = None,
     vendor: Optional[str] = None,
@@ -232,9 +266,11 @@ def get_cytoscape_topology(
     subnet_cidr: Optional[str] = None,
     site: Optional[str] = None,
     confirmed_only: bool = False,
+    include_monitored: bool = False,
 ) -> Dict[str, Any]:
     """
     Build Cytoscape.js nodes/edges + NetworkX graph analytics from DiscoveredDevice + TopologyLink.
+    When include_monitored=True, merges active monitored NetworkDevice inventory and parent/subnet links.
     Includes external LLDP/CDP endpoint stubs when a neighbor isn't yet scanned.
     """
     dev_q = DiscoveredDevice.query.filter_by(is_deleted=False, ignored=False)
@@ -289,25 +325,103 @@ def get_cytoscape_topology(
             }
         })
 
+    # Merge active monitored NetworkDevice inventory not already represented in DiscoveredDevice
+    mon_id_to_nid: Dict[int, str] = {}
+    ip_to_nid: Dict[str, str] = {}
+    for d in devices:
+        nid = f"disc_{d.id}"
+        if d.monitoring_device_id:
+            mon_id_to_nid[d.monitoring_device_id] = nid
+        if d.ip_address:
+            ip_to_nid[d.ip_address.strip()] = nid
+
+    mon_devices_by_id: Dict[int, NetworkDevice] = {}
+    if include_monitored:
+        mon_q = NetworkDevice.query.filter_by(is_deleted=False)
+        if tenant_id is not None:
+            mon_q = mon_q.filter(db.or_(NetworkDevice.tenant_id == tenant_id, NetworkDevice.tenant_id.is_(None)))
+        for md in mon_q.all():
+            mon_devices_by_id[md.id] = md
+            ip_clean = (md.ip_address or '').strip()
+            existing_nid = mon_id_to_nid.get(md.id) or (ip_to_nid.get(ip_clean) if ip_clean else None)
+            if existing_nid:
+                mon_id_to_nid[md.id] = existing_nid
+                # Enrich matching node with live latency / monitored id
+                for n in nodes:
+                    if n['data']['id'] == existing_nid:
+                        if not n['data'].get('monitoring_device_id'):
+                            n['data']['monitoring_device_id'] = md.id
+                        n['data']['latency_ms'] = round(float(md.last_response_time_ms or 0.0), 1)
+                        n['data']['role'] = md.role or ''
+                        break
+                continue
+
+            norm_dtype = _normalize_monitored_device_type(md)
+            norm_status = (md.status or 'UNKNOWN').strip().upper()
+            inferred_sub = _infer_subnet_24(ip_clean)
+            if vendor and (md.vendor or '').strip().lower() != vendor.strip().lower():
+                continue
+            if device_type and norm_dtype.lower() != device_type.strip().lower():
+                continue
+            if status and norm_status != status.strip().upper():
+                continue
+            if subnet_cidr and inferred_sub != subnet_cidr.strip():
+                continue
+            if site and (md.site or md.location or '').strip().lower() != site.strip().lower():
+                continue
+
+            nid = f"mon_{md.id}"
+            node_ids_present.add(nid)
+            mon_id_to_nid[md.id] = nid
+            if ip_clean:
+                ip_to_nid[ip_clean] = nid
+            if inferred_sub:
+                subnets_set.add(inferred_sub)
+            nodes.append({
+                'data': {
+                    'id': nid,
+                    'discovered_id': None,
+                    'monitoring_device_id': md.id,
+                    'label': md.name or ip_clean or f"Device #{md.id}",
+                    'ip_address': ip_clean,
+                    'mac_address': '',
+                    'vendor': md.vendor or 'Unknown',
+                    'model': md.model or '',
+                    'device_type': norm_dtype,
+                    'role': md.role or '',
+                    'status': norm_status,
+                    'snmp_status': 'MONITORED',
+                    'subnet_cidr': inferred_sub,
+                    'site': md.site or md.location or '',
+                    'import_status': 'MONITORED',
+                    'latency_ms': round(float(md.last_response_time_ms or 0.0), 1),
+                    'confidence': 1.0,
+                }
+            })
+
     # Include un-filtered TopologyLinks whose endpoints match displayed nodes
     edges: List[Dict[str, Any]] = []
     external_stubs_added = set()
     edge_dedupe = set()
+    connected_pairs = set()
 
     for l in all_links:
         src_disc = dev_by_id.get(l.source_discovered_device_id) if l.source_discovered_device_id else dev_by_mon_id.get(l.source_device_id)
-        if not src_disc:
+        src_nid = f"disc_{src_disc.id}" if src_disc else (mon_id_to_nid.get(l.source_device_id) if include_monitored and l.source_device_id else None)
+        if not src_nid or src_nid not in node_ids_present:
             continue
-        tgt_disc = dev_by_id.get(l.target_discovered_device_id) if l.target_discovered_device_id else dev_by_mon_id.get(l.target_device_id)
 
-        src_nid = f"disc_{src_disc.id}"
+        tgt_disc = dev_by_id.get(l.target_discovered_device_id) if l.target_discovered_device_id else dev_by_mon_id.get(l.target_device_id)
         if tgt_disc:
             tgt_nid = f"disc_{tgt_disc.id}"
+        elif include_monitored and l.target_device_id and l.target_device_id in mon_id_to_nid:
+            tgt_nid = mon_id_to_nid[l.target_device_id]
         elif not any([vendor, device_type, status, subnet_cidr, site]):
             stub_key = (l.target_sysname or 'unknown').lower()
             tgt_nid = f"ext_{stub_key}"
             if tgt_nid not in external_stubs_added:
                 external_stubs_added.add(tgt_nid)
+                node_ids_present.add(tgt_nid)
                 nodes.append({
                     'data': {
                         'id': tgt_nid,
@@ -316,10 +430,10 @@ def get_cytoscape_topology(
                         'ip_address': '',
                         'vendor': 'External Neighbor',
                         'model': '',
-                        'device_type': 'Unknown Device',
+                        'device_type': 'Internet',
                         'status': 'UNMANAGED',
                         'subnet_cidr': '',
-                        'site': src_disc.site or '',
+                        'site': src_disc.site if src_disc else '',
                     }
                 })
         else:
@@ -333,6 +447,7 @@ def get_cytoscape_topology(
         if pair in edge_dedupe:
             continue
         edge_dedupe.add(pair)
+        connected_pairs.add(tuple(sorted([src_nid, tgt_nid])))
 
         port_lbl = f"{l.source_port or '?'} <-> {l.target_port or '?'}" if (l.source_port or l.target_port) else (l.protocol or '')
         edges.append({
@@ -351,6 +466,85 @@ def get_cytoscape_topology(
                 'last_verified_at': l.last_verified_at.isoformat() if l.last_verified_at else None,
             }
         })
+
+    # Add explicit NetworkDevice parent_device_id uplinks + subnet-gateway links when showing full topology
+    if include_monitored and nodes:
+        for md_id, md in mon_devices_by_id.items():
+            if not md.parent_device_id:
+                continue
+            src_nid = mon_id_to_nid.get(md.parent_device_id)
+            tgt_nid = mon_id_to_nid.get(md_id)
+            if not src_nid or not tgt_nid or src_nid == tgt_nid:
+                continue
+            undir = tuple(sorted([src_nid, tgt_nid]))
+            if undir in connected_pairs:
+                continue
+            connected_pairs.add(undir)
+            edges.append({
+                'data': {
+                    'id': f"uplink_{md.parent_device_id}_{md_id}",
+                    'link_id': None,
+                    'source': src_nid,
+                    'target': tgt_nid,
+                    'source_port': 'Uplink',
+                    'target_port': 'Downlink',
+                    'port_label': 'UPLINK',
+                    'protocol': 'UPLINK',
+                    'link_type': 'configured_uplink',
+                    'confidence': 1.0,
+                    'is_confirmed': True,
+                    'last_verified_at': None,
+                }
+            })
+
+        if not confirmed_only:
+            # Infer subnet gateway tree for unlinked nodes sharing a /24 subnet
+            priority = {
+                'Router': 0, 'Firewall': 1, 'Switch': 2, 'OLT': 3,
+                'Wireless Access Point': 4, 'Server': 5, 'Power / UPS': 6,
+                'IP Camera': 7, 'ONU/ONT': 8, 'Client': 9, 'Network Appliance': 10, 'Unknown Device': 11,
+            }
+            by_sub: Dict[str, List[Dict[str, Any]]] = {}
+            for n in nodes:
+                d = n['data']
+                sub = d.get('subnet_cidr') or _infer_subnet_24(d.get('ip_address') or '')
+                if sub:
+                    by_sub.setdefault(sub, []).append(d)
+
+            for sub, group in by_sub.items():
+                if len(group) < 2:
+                    continue
+                group.sort(key=lambda item: (priority.get(item.get('device_type', ''), 99), item.get('ip_address', '')))
+                gw = group[0]
+                gw_id = gw['id']
+                for peer in group[1:]:
+                    peer_id = peer['id']
+                    if peer_id == gw_id:
+                        continue
+                    undir = tuple(sorted([gw_id, peer_id]))
+                    if undir in connected_pairs:
+                        continue
+                    # Only attach nodes that currently have zero explicit edges in this subnet view
+                    has_any = any(gw_id in cp or peer_id in cp for cp in connected_pairs if peer_id in cp)
+                    if has_any:
+                        continue
+                    connected_pairs.add(undir)
+                    edges.append({
+                        'data': {
+                            'id': f"sub_{sub}_{gw_id}_{peer_id}",
+                            'link_id': None,
+                            'source': gw_id,
+                            'target': peer_id,
+                            'source_port': sub,
+                            'target_port': peer.get('ip_address') or '',
+                            'port_label': 'SUBNET',
+                            'protocol': 'SUBNET',
+                            'link_type': 'inferred_subnet',
+                            'confidence': 0.55,
+                            'is_confirmed': False,
+                            'last_verified_at': None,
+                        }
+                    })
 
     # NetworkX structural metrics
     graph_stats: Dict[str, Any] = {

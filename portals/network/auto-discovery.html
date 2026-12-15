@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
     <script src="/assets/vendor/cytoscape/cytoscape.min.js"></script>
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <style>
         .disc-kpi-grid {
             display: grid;
@@ -67,16 +67,116 @@
 
         #cyTopology {
             width: 100%;
-            height: 560px;
+            height: 580px;
             background: #f8fafc;
             border-radius: 10px;
             border: 1px solid #e2e8f0;
             position: relative;
+            overflow: hidden;
+            --iso-grid: rgba(127, 3, 229, 0.10);
+            --iso-stroke: #7f03e5;
+            --iso-fill: #ffffff;
+            --iso-fill-side: #ede9fe;
+            --iso-shadow: rgba(127, 3, 229, 0.14);
+            --iso-link-confirmed: #7f03e5;
+            --iso-link-inferred: #f59e0b;
+            --iso-label: #0f172a;
+            --iso-sublabel: #64748b;
         }
         [data-theme="dark"] #cyTopology {
-            background: #0b1120;
-            border-color: #1d2943;
+            background: #05070e;
+            border-color: #1f1a38;
+            --iso-grid: rgba(131, 4, 243, 0.12);
+            --iso-stroke: #a855f7;
+            --iso-fill: #090b16;
+            --iso-fill-side: #130d2b;
+            --iso-shadow: rgba(0, 0, 0, 0.72);
+            --iso-link-confirmed: #a855f7;
+            --iso-link-inferred: #f59e0b;
+            --iso-label: #f8fafc;
+            --iso-sublabel: #9d95c7;
         }
+
+        .orbi-iso-stage-shell { position: relative; width: 100%; height: 100%; }
+        .orbi-iso-canvas-svg { width: 100%; height: 100%; display: block; user-select: none; touch-action: none; }
+        .orbi-iso-hud-top-left {
+            position: absolute; top: 12px; left: 12px; z-index: 6;
+            display: inline-flex; padding: 3px; gap: 3px; border-radius: 7px;
+            background: rgba(255, 255, 255, 0.9); border: 1px solid #cbd5e1;
+            backdrop-filter: blur(8px);
+        }
+        [data-theme="dark"] .orbi-iso-hud-top-left {
+            background: rgba(7, 8, 17, 0.9); border-color: #262044;
+        }
+        .orbi-iso-mode-btn {
+            border: none; background: transparent; color: #64748b;
+            font-family: 'Geist Mono', monospace; font-size: 0.71rem; font-weight: 700;
+            letter-spacing: 0.06em; padding: 5px 11px; border-radius: 5px;
+            display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        [data-theme="dark"] .orbi-iso-mode-btn { color: #8e92b2; }
+        .orbi-iso-mode-btn:hover { color: #0f172a; }
+        [data-theme="dark"] .orbi-iso-mode-btn:hover { color: #f8fafc; }
+        .orbi-iso-mode-btn.active {
+            background: linear-gradient(135deg, #8304f3 0%, #6d04d0 100%);
+            color: #ffffff !important; box-shadow: 0 2px 10px rgba(131, 4, 243, 0.35);
+        }
+        .orbi-iso-hud-zoom {
+            position: absolute; bottom: 12px; right: 12px; z-index: 6;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .orbi-iso-zoom-btn {
+            width: 30px; height: 30px; border-radius: 6px;
+            border: 1px solid #cbd5e1; background: rgba(255, 255, 255, 0.9);
+            color: #334155; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 0.78rem;
+        }
+        [data-theme="dark"] .orbi-iso-zoom-btn {
+            border-color: #262044; background: rgba(7, 8, 17, 0.9); color: #cbd5e1;
+        }
+        .orbi-iso-zoom-btn:hover { border-color: #8304f3; color: #ffffff; background: #8304f3; }
+        .orbi-iso-node-title {
+            fill: var(--iso-label); font-family: 'Geist Mono', Consolas, monospace;
+            font-size: 13px; font-weight: 700;
+        }
+        .orbi-iso-node-sub {
+            fill: var(--iso-sublabel); font-family: 'Geist Mono', Consolas, monospace;
+            font-size: 11.5px; font-weight: 500;
+        }
+        .orbi-iso-edge-tag {
+            fill: var(--iso-stroke); font-family: 'Geist Mono', Consolas, monospace;
+            font-size: 10px; font-weight: 700; opacity: 0.85;
+        }
+        .orbi-iso-link-fwd { stroke-dasharray: 7 5; animation: orbiIsoFlowFwd 14s linear infinite; }
+        .orbi-iso-link-rev { stroke-dasharray: 7 5; animation: orbiIsoFlowRev 14s linear infinite; }
+        .orbi-iso-node-ring { fill: none; stroke: var(--iso-stroke); stroke-width: 1.7; opacity: 0; }
+        .orbi-iso-topo-node.is-active-scan { filter: drop-shadow(0 0 11px rgba(131, 4, 243, 0.58)); }
+        .orbi-iso-topo-node.is-active-scan .orbi-iso-node-ring { animation: orbiIsoNodePing 2.2s ease-out infinite; }
+        .orbi-iso-edge-group.is-selected-edge line { stroke-width: 2.6 !important; filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.75)); }
+        @keyframes orbiIsoFlowFwd { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+        @keyframes orbiIsoFlowRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 120; } }
+        @keyframes orbiIsoNodePing { 0% { opacity: 0.85; stroke-width: 2.2; } 100% { opacity: 0; stroke-width: 0.4; } }
+
+        .orbi-iso-sequence-wrap {
+            position: absolute; inset: 54px 12px 12px 12px; z-index: 5;
+            overflow: auto; border-radius: 8px;
+            border: 1px solid var(--border-color, #1f1a38);
+            background: rgba(10, 12, 22, 0.94);
+        }
+        [data-theme="light"] .orbi-iso-sequence-wrap { background: rgba(255, 255, 255, 0.96); }
+        .orbi-seq-actors {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 6px; padding: 10px; border-bottom: 1px solid var(--border-color, #1f1a38);
+        }
+        .orbi-seq-col-head {
+            padding: 6px 9px; border-radius: 6px; cursor: pointer;
+            border: 1px solid rgba(131, 4, 243, 0.25); background: rgba(131, 4, 243, 0.08);
+            font-size: 0.74rem; text-align: center;
+        }
+        .orbi-seq-col-head:hover { border-color: #a855f7; }
+        .orbi-seq-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-bottom: 2px; }
+        .orbi-seq-row { cursor: pointer; }
 
         .topo-legend-pill {
             display: inline-flex;
@@ -249,11 +349,13 @@
                                     <option>Cisco</option><option>TP-Link</option><option>Ubiquiti</option>
                                     <option>Juniper</option><option>Nokia</option>
                                 </select>
-                                <select class="form-select form-select-sm" id="topoTypeFilter" style="width: 145px;" onchange="loadTopology()">
+                                <select class="form-select form-select-sm" id="topoTypeFilter" style="width: 155px;" onchange="loadTopology()">
                                     <option value="">All Types</option>
                                     <option>OLT</option><option>Router</option><option>Switch</option>
                                     <option>Firewall</option><option>Wireless Access Point</option>
-                                    <option>Server</option><option>ONU/ONT</option><option>Unknown Device</option>
+                                    <option>Server</option><option>IP Camera</option>
+                                    <option>Power / UPS</option><option>ONU/ONT</option>
+                                    <option>Network Appliance</option><option>Unknown Device</option>
                                 </select>
                                 <select class="form-select form-select-sm" id="topoStatusFilter" style="width: 120px;" onchange="loadTopology()">
                                     <option value="">All Status</option>
@@ -263,12 +365,12 @@
                                 <select class="form-select form-select-sm" id="topoSubnetFilter" style="width: 145px;" onchange="loadTopology()">
                                     <option value="">All Subnets</option>
                                 </select>
-                                <select class="form-select form-select-sm" id="topoLayoutSelect" style="width: 135px;" onchange="applyTopoLayout()">
-                                    <option value="cose">Force (COSE)</option>
-                                    <option value="breadthfirst">Hierarchical Tree</option>
-                                    <option value="concentric">Concentric Rings</option>
-                                    <option value="circle">Circle</option>
-                                    <option value="grid">Grid</option>
+                                <select class="form-select form-select-sm" id="topoLayoutSelect" style="width: 150px;" onchange="applyTopoLayout()">
+                                    <option value="isometric" selected>Isometric 3D</option>
+                                    <option value="breadthfirst">Isometric Tree</option>
+                                    <option value="circle">Isometric Ring</option>
+                                    <option value="cose">Force (Cytoscape)</option>
+                                    <option value="grid">Grid (Cytoscape)</option>
                                 </select>
                                 <div class="form-check form-check-inline mb-0 ms-1">
                                     <input class="form-check-input" type="checkbox" id="topoConfirmedOnly" onchange="loadTopology()">
@@ -276,9 +378,9 @@
                                 </div>
                             </div>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-outline-secondary btn-sm" onclick="if(cy) cy.fit(undefined, 35)" title="Fit to Screen"><i class="bi bi-arrows-fullscreen"></i></button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="fitTopologyView()" title="Fit to Screen"><i class="bi bi-arrows-fullscreen"></i></button>
                                 <button class="btn btn-outline-secondary btn-sm" onclick="exportTopologyPng()" title="Export PNG"><i class="bi bi-file-earmark-image me-1"></i>PNG</button>
-                                <button class="btn btn-outline-secondary btn-sm" onclick="exportTopologySvg()" title="Export JSON/SVG Snapshot"><i class="bi bi-filetype-svg me-1"></i>SVG</button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="exportTopologySvg()" title="Export SVG Snapshot"><i class="bi bi-filetype-svg me-1"></i>SVG</button>
                             </div>
                         </div>
 
@@ -616,9 +718,11 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.1"></script>
+    <script src="../../assets/js/modules/isometric-topology.js?v=1.0.0"></script>
     <script>
         let cy = null;
+        let isoEngine = null;
         let currentPage = 1;
         let currentSortBy = 'last_discovered_at';
         let currentSortDir = 'desc';
@@ -1047,26 +1151,69 @@
             new bootstrap.Modal(document.getElementById('deviceDetailsModal')).show();
         }
 
-        async function loadTopology() {
-            const params = new URLSearchParams({
-                vendor: document.getElementById('topoVendorFilter').value,
-                device_type: document.getElementById('topoTypeFilter').value,
-                status: document.getElementById('topoStatusFilter').value,
-                subnet_cidr: document.getElementById('topoSubnetFilter').value,
-                confirmed_only: document.getElementById('topoConfirmedOnly').checked,
-            });
-            const r = await fetch(`/api/auto-discovery/topology?${params}`, { headers: apiHeaders(), credentials: 'include' });
-            const j = await r.json();
-            if (!j.success) return;
-            lastTopologyPayload = j;
+        function portalLinkForType(dtype) {
+            const m = {
+                'OLT': 'olt-details.html',
+                'Switch': 'switches.html',
+                'Router': 'routers.html',
+                'Firewall': 'firewalls.html',
+                'Wireless Access Point': 'wireless.html',
+                'Power / UPS': 'power-ups.html',
+                'Server': 'servers.html',
+                'ONU/ONT': 'onu-operations.html',
+            };
+            return m[dtype] || 'dashboard.html';
+        }
 
-            const subSel = document.getElementById('topoSubnetFilter');
-            const prevSub = subSel.value;
-            subSel.innerHTML = '<option value="">All Subnets</option>' + (j.subnets || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-            subSel.value = prevSub;
+        function renderNodeInspector(d) {
+            const isMon = !!d.monitoring_device_id;
+            const latStr = (typeof d.latency_ms === 'number' && d.latency_ms > 0) ? `${d.latency_ms} ms` : '-';
+            document.getElementById('topoInspector').innerHTML = `
+                <h6 class="fw-bold mb-1">${esc(d.label)}</h6>
+                <div class="disc-mono text-muted mb-2">${esc(d.ip_address || 'Unmanaged External')}</div>
+                <div class="small mb-1"><strong>Type:</strong> ${esc(d.device_type)}</div>
+                <div class="small mb-1"><strong>Vendor:</strong> ${esc(d.vendor || 'Unknown')} ${esc(d.model || '')}</div>
+                <div class="small mb-1"><strong>Status:</strong> ${esc(d.status)}</div>
+                <div class="small mb-1"><strong>Latency:</strong> <span class="disc-mono">${esc(latStr)}</span></div>
+                <div class="small mb-2"><strong>Subnet:</strong> <span class="disc-mono">${esc(d.subnet_cidr || '-')}</span></div>
+                ${d.discovered_id ? `
+                    <button class="btn btn-outline-primary btn-sm w-100 mb-1" onclick="viewDeviceDetails(${d.discovered_id})">Inspect Interfaces &amp; Neighbors</button>
+                    ${!isMon ? `<button class="btn btn-success btn-sm w-100" onclick="importDevice(${d.discovered_id})">Import to Monitoring</button>` : `<a class="btn btn-primary btn-sm w-100" href="${portalLinkForType(d.device_type)}">Open in ${esc(d.device_type)} Portal</a>`}
+                ` : (isMon ? `<a class="btn btn-primary btn-sm w-100" href="${portalLinkForType(d.device_type)}">Open in ${esc(d.device_type)} Portal</a>` : '')}`;
+        }
 
-            document.getElementById('topoStatsText').textContent = `Nodes: ${j.stats.node_count} | Links: ${j.stats.edge_count} (${j.stats.confirmed_edges} confirmed, ${j.stats.inferred_edges} inferred)`;
+        function renderEdgeInspector(e) {
+            document.getElementById('topoInspector').innerHTML = `
+                <h6 class="fw-bold mb-1">${e.is_confirmed ? 'Confirmed / Uplink Path' : 'Inferred Relationship'}</h6>
+                <div class="small mb-1"><strong>Protocol:</strong> ${esc(e.protocol)} (${esc(e.link_type)})</div>
+                <div class="small mb-1"><strong>Confidence:</strong> ${Math.round((e.confidence || 0) * 100)}%</div>
+                <div class="small mb-1"><strong>Source Port:</strong> <span class="disc-mono">${esc(e.source_port || '-')}</span></div>
+                <div class="small mb-1"><strong>Target Port:</strong> <span class="disc-mono">${esc(e.target_port || '-')}</span></div>`;
+        }
 
+        function renderTopologyView() {
+            const j = lastTopologyPayload;
+            if (!j) return;
+            const layoutSel = (document.getElementById('topoLayoutSelect').value || 'isometric');
+            const useIso = (layoutSel === 'isometric' || layoutSel === 'breadthfirst' || layoutSel === 'circle') && typeof window.OrbiIsoTopology !== 'undefined';
+            const container = document.getElementById('cyTopology');
+
+            if (useIso) {
+                if (cy) { try { cy.destroy(); } catch (_) {} cy = null; }
+                if (!isoEngine) {
+                    isoEngine = window.OrbiIsoTopology.create(container, {
+                        onSelectNode: renderNodeInspector,
+                        onSelectEdge: renderEdgeInspector,
+                    });
+                }
+                isoEngine.setLayout(layoutSel);
+                isoEngine.setData(j.nodes || [], j.edges || []);
+                return;
+            }
+
+            if (isoEngine) { try { isoEngine.destroy(); } catch (_) {} isoEngine = null; }
+            if (typeof cytoscape === 'undefined') return;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             const elements = [
                 ...(j.nodes || []).map(n => ({
                     data: {
@@ -1078,11 +1225,8 @@
                 ...(j.edges || []),
             ];
 
-            if (typeof cytoscape === 'undefined') return;
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-
             cy = cytoscape({
-                container: document.getElementById('cyTopology'),
+                container,
                 elements,
                 style: [
                     {
@@ -1115,7 +1259,7 @@
                             'font-size': 9,
                             'color': isDark ? '#94a3b8' : '#475569',
                             'text-rotation': 'autorotate',
-                            'text-background-color': isDark ? '#0b1120' : '#f8fafc',
+                            'text-background-color': isDark ? '#05070e' : '#f8fafc',
                             'text-background-opacity': 0.85,
                             'text-background-padding': '2px',
                         }
@@ -1133,48 +1277,58 @@
                         style: { 'border-width': 5, 'border-color': '#8304f3', 'width': 54, 'height': 54 }
                     },
                 ],
-                layout: { name: document.getElementById('topoLayoutSelect').value || 'cose', animate: false, padding: 30 },
+                layout: { name: layoutSel || 'cose', animate: false, padding: 30 },
             });
 
-            cy.on('tap', 'node', ev => {
-                const d = ev.target.data();
-                document.getElementById('topoInspector').innerHTML = `
-                    <h6 class="fw-bold mb-1">${esc(d.label)}</h6>
-                    <div class="disc-mono text-muted mb-2">${esc(d.ip_address || 'Unmanaged External')}</div>
-                    <div class="small mb-1"><strong>Type:</strong> ${esc(d.device_type)}</div>
-                    <div class="small mb-1"><strong>Vendor:</strong> ${esc(d.vendor)} ${esc(d.model)}</div>
-                    <div class="small mb-1"><strong>Status:</strong> ${esc(d.status)}</div>
-                    <div class="small mb-2"><strong>Subnet:</strong> <span class="disc-mono">${esc(d.subnet_cidr || '-')}</span></div>
-                    ${d.discovered_id ? `
-                        <button class="btn btn-outline-primary btn-sm w-100 mb-1" onclick="viewDeviceDetails(${d.discovered_id})">Inspect Interfaces &amp; Neighbors</button>
-                        ${!d.monitoring_device_id ? `<button class="btn btn-success btn-sm w-100" onclick="importDevice(${d.discovered_id})">Import to Monitoring</button>` : '<span class="badge disc-badge-info w-100 py-2">Already Monitored</span>'}
-                    ` : ''}`;
-            });
+            cy.on('tap', 'node', ev => renderNodeInspector(ev.target.data()));
+            cy.on('tap', 'edge', ev => renderEdgeInspector(ev.target.data()));
+        }
 
-            cy.on('tap', 'edge', ev => {
-                const e = ev.target.data();
-                document.getElementById('topoInspector').innerHTML = `
-                    <h6 class="fw-bold mb-1">${e.is_confirmed ? 'Confirmed Neighbor Link' : 'Inferred Relationship'}</h6>
-                    <div class="small mb-1"><strong>Protocol:</strong> ${esc(e.protocol)} (${esc(e.link_type)})</div>
-                    <div class="small mb-1"><strong>Confidence:</strong> ${Math.round((e.confidence || 0) * 100)}%</div>
-                    <div class="small mb-1"><strong>Source Port:</strong> <span class="disc-mono">${esc(e.source_port || '-')}</span></div>
-                    <div class="small mb-1"><strong>Target Port:</strong> <span class="disc-mono">${esc(e.target_port || '-')}</span></div>`;
+        async function loadTopology() {
+            const params = new URLSearchParams({
+                vendor: document.getElementById('topoVendorFilter').value,
+                device_type: document.getElementById('topoTypeFilter').value,
+                status: document.getElementById('topoStatusFilter').value,
+                subnet_cidr: document.getElementById('topoSubnetFilter').value,
+                confirmed_only: document.getElementById('topoConfirmedOnly').checked,
+                include_monitored: 'true',
             });
+            const r = await fetch(`/api/auto-discovery/topology?${params}`, { headers: apiHeaders(), credentials: 'include' });
+            const j = await r.json();
+            if (!j.success) return;
+            lastTopologyPayload = j;
+
+            const subSel = document.getElementById('topoSubnetFilter');
+            const prevSub = subSel.value;
+            subSel.innerHTML = '<option value="">All Subnets</option>' + (j.subnets || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+            subSel.value = prevSub;
+
+            document.getElementById('topoStatsText').textContent = `Nodes: ${j.stats.node_count} | Links: ${j.stats.edge_count} (${j.stats.confirmed_edges} confirmed, ${j.stats.inferred_edges} inferred)`;
+            renderTopologyView();
         }
 
         function applyTopoLayout() {
-            if (!cy) return;
-            cy.layout({ name: document.getElementById('topoLayoutSelect').value || 'cose', animate: true, padding: 30 }).run();
+            renderTopologyView();
+        }
+
+        function fitTopologyView() {
+            if (isoEngine) isoEngine.fit();
+            else if (cy) cy.fit(undefined, 35);
         }
 
         function highlightTopoNode() {
+            const q = (document.getElementById('topoSearch').value || '').trim();
+            if (isoEngine) {
+                isoEngine.highlightQuery(q);
+                return;
+            }
             if (!cy) return;
-            const q = (document.getElementById('topoSearch').value || '').trim().toLowerCase();
+            const ql = q.toLowerCase();
             cy.nodes().removeClass('highlighted');
-            if (!q) return;
+            if (!ql) return;
             const matches = cy.nodes().filter(n =>
-                (n.data('label') || '').toLowerCase().includes(q) ||
-                (n.data('ip_address') || '').toLowerCase().includes(q)
+                (n.data('label') || '').toLowerCase().includes(ql) ||
+                (n.data('ip_address') || '').toLowerCase().includes(ql)
             );
             matches.addClass('highlighted');
             if (matches.length) cy.center(matches[0]);
@@ -1183,6 +1337,10 @@
         function focusDeviceInTopology(discId) {
             switchTab('topology-tab');
             setTimeout(() => {
+                if (isoEngine) {
+                    isoEngine.focusNode(`disc_${discId}`);
+                    return;
+                }
                 if (!cy) return;
                 const node = cy.getElementById(`disc_${discId}`);
                 if (node && node.length) {
@@ -1194,6 +1352,26 @@
         }
 
         function exportTopologyPng() {
+            if (isoEngine) {
+                const svgStr = isoEngine.getSvgString();
+                const img = new Image();
+                const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1600;
+                    canvas.height = 960;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    const a = document.createElement('a');
+                    a.href = canvas.toDataURL('image/png');
+                    a.download = 'orbinms_topology_isometric.png';
+                    a.click();
+                };
+                img.src = url;
+                return;
+            }
             if (!cy) return;
             const url = cy.png({ full: true, scale: 2, bg: '#ffffff' });
             const a = document.createElement('a');
@@ -1203,6 +1381,15 @@
         }
 
         function exportTopologySvg() {
+            if (isoEngine) {
+                const svgStr = isoEngine.getSvgString();
+                const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'orbinms_topology_isometric.svg';
+                a.click();
+                return;
+            }
             if (!cy) return;
             // Render clean vector SVG snapshot from current node/edge coordinates
             const bb = cy.elements().boundingBox();

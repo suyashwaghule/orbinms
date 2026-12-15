@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 let loginMascotBot = null;
-let loginRackScene = null;
+let loginBgWorker = null;
 
 function setOrbiFeedback(message, tone, botState) {
     const bubble = document.getElementById('orbiLoginBubble');
@@ -45,16 +45,133 @@ function setOrbiFeedback(message, tone, botState) {
     }
 }
 
-function initLoginMascot() {
-    if (typeof window.OrbiMascot3D === 'undefined') return;
-    const rackContainer = document.getElementById('orbiBgRackScene');
-    if (rackContainer && window.innerWidth > 1024 && typeof window.OrbiMascot3D.createRackScene === 'function') {
-        loginRackScene = window.OrbiMascot3D.createRackScene(rackContainer, {
-            side: 'left',
-            width: rackContainer.clientWidth || 350,
-            height: rackContainer.clientHeight || 395
+function initIsometricPatrol() {
+    const targets = [
+        { key: 'client', dx: 0.48, dy: 0.36, state: 'healthy', offsetX: -0.62, offsetY: -0.55 },
+        { key: 'edge', dx: 0.45, dy: 0.38, state: 'healthy', offsetX: -0.65, offsetY: -0.60 },
+        { key: 'olt', dx: 0.42, dy: 0.42, state: 'thinking', offsetX: -0.62, offsetY: -0.58 },
+        { key: 'transit', dx: -0.42, dy: 0.38, state: 'thinking', offsetX: 0.65, offsetY: -0.58 },
+        { key: 'core', dx: -0.45, dy: 0.40, state: 'healthy', offsetX: 0.65, offsetY: -0.58 },
+        { key: 'server', dx: 0.48, dy: 0.30, state: 'healthy', offsetX: -0.78, offsetY: -0.35 }
+    ];
+    const workerEl = document.getElementById('orbiBgWorkerMascot');
+    const wrapEl = document.querySelector('.orbi-iso-bg-wrap');
+    if (!workerEl || !wrapEl) return;
+
+    function getTargetXY(cur) {
+        const nodeEl = document.querySelector('.orbi-iso-node[data-iso-node="' + cur.key + '"]');
+        if (!nodeEl) return null;
+        const wrapRect = wrapEl.getBoundingClientRect();
+        const nodeRect = nodeEl.getBoundingClientRect();
+        const w = workerEl.offsetWidth || 175;
+        const h = workerEl.offsetHeight || 195;
+        const x = (nodeRect.left - wrapRect.left) + nodeRect.width * 0.5 - w * 0.5 + w * cur.offsetX;
+        const y = (nodeRect.top - wrapRect.top) + nodeRect.height * 0.35 - h * 0.5 + h * cur.offsetY;
+        return {
+            x: Math.max(12, Math.min(wrapRect.width - w - 12, x)),
+            y: Math.max(68, Math.min(wrapRect.height - h - 42, y))
+        };
+    }
+
+    function quinticEase(u) {
+        return u * u * u * (10 + u * (-15 + 6 * u));
+    }
+
+    const FLIGHT_MS = 3800; // Slow serene floating glide between devices
+    const LISTEN_MS = 3400; // Hover & check device health with stethoscope
+    const CYCLE_MS = FLIGHT_MS + LISTEN_MS;
+
+    let fromIdx = 1; // Start parked beside Edge Router
+    let toIdx = 1;
+    let phaseStart = performance.now();
+    let wasListening = null;
+
+    function setActiveIsoNode(key) {
+        document.querySelectorAll('.orbi-iso-node').forEach(el => {
+            el.classList.toggle('is-active-scan', key && el.getAttribute('data-iso-node') === key);
         });
     }
+
+    setActiveIsoNode(targets[toIdx].key);
+    if (loginBgWorker && loginBgWorker.setTargetDirection) {
+        loginBgWorker.setTargetDirection(targets[toIdx].dx, targets[toIdx].dy, targets[toIdx].state);
+    }
+
+    function tick(now) {
+        if (!document.body.contains(workerEl)) return;
+        const elapsed = now - phaseStart;
+
+        if (elapsed >= CYCLE_MS) {
+            fromIdx = toIdx;
+            toIdx = (toIdx + 1) % targets.length;
+            phaseStart = now;
+        }
+
+        const stepElapsed = now - phaseStart;
+        const curFrom = targets[fromIdx];
+        const curTo = targets[toIdx];
+        const pFrom = getTargetXY(curFrom);
+        const pTo = getTargetXY(curTo);
+
+        if (pFrom && pTo) {
+            let x = pTo.x;
+            let y = pTo.y;
+            let isListening = true;
+
+            if (stepElapsed < FLIGHT_MS && fromIdx !== toIdx) {
+                isListening = false;
+                const u = Math.max(0, Math.min(1, stepElapsed / FLIGHT_MS));
+                const e = quinticEase(u);
+                x = pFrom.x + (pTo.x - pFrom.x) * e;
+                // Buoyant upward arc while floating slowly from one node to the next
+                y = pFrom.y + (pTo.y - pFrom.y) * e - Math.sin(Math.PI * u) * 26;
+                if (wasListening !== false) {
+                    wasListening = false;
+                    setActiveIsoNode(null);
+                    const dirX = pTo.x >= pFrom.x ? 0.45 : -0.45;
+                    if (loginBgWorker && loginBgWorker.setListening) loginBgWorker.setListening(false);
+                    if (loginBgWorker && loginBgWorker.setTargetDirection) {
+                        loginBgWorker.setTargetDirection(dirX, 0.08, 'thinking');
+                    }
+                }
+            } else {
+                isListening = true;
+                if (wasListening !== true) {
+                    wasListening = true;
+                    setActiveIsoNode(curTo.key);
+                    if (loginBgWorker && loginBgWorker.setListening) loginBgWorker.setListening(true);
+                    if (loginBgWorker && loginBgWorker.setTargetDirection) {
+                        loginBgWorker.setTargetDirection(curTo.dx, curTo.dy, curTo.state);
+                    }
+                }
+            }
+
+            // Continuous slow weightless floating drift + gentle banking
+            const tSec = now * 0.001;
+            const floatY = Math.sin(tSec * 1.35) * 7.5;
+            const floatX = Math.cos(tSec * 0.9) * 3.5;
+            const tiltDeg = Math.sin(tSec * 1.05) * 2.2;
+            workerEl.style.transform =
+                'translate3d(' + (x + floatX).toFixed(1) + 'px, ' + (y + floatY).toFixed(1) + 'px, 0) rotate(' + tiltDeg.toFixed(2) + 'deg)';
+        }
+
+        requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+}
+
+function initLoginMascot() {
+    if (typeof window.OrbiMascot3D === 'undefined') return;
+    const workerEl = document.getElementById('orbiBgWorkerMascot');
+    if (workerEl && window.innerWidth > 1024 && typeof window.OrbiMascot3D.createTopologyWorker === 'function') {
+        loginBgWorker = window.OrbiMascot3D.createTopologyWorker(workerEl, {
+            width: workerEl.clientWidth || 175,
+            height: workerEl.clientHeight || 195
+        });
+    }
+    initIsometricPatrol();
+
     const container = document.getElementById('orbiLoginMascot');
     if (!container || window.innerWidth <= 820) return;
     loginMascotBot = window.OrbiMascot3D.create(container, {
@@ -338,13 +455,20 @@ function initThemeToggle() {
     const darkBtn = document.getElementById('themeDarkBtn');
     const label = document.getElementById('themeLabel');
 
-    // Read stored theme, defaulting to LIGHT for Studio presentation
-    const savedTheme = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'light';
+    // Read stored theme, defaulting to OrbiNMS Obsidian Dark
+    try {
+        if (!localStorage.getItem('orbinms_dark_default_v1')) {
+            localStorage.setItem('orbinms_dark_default_v1', '1');
+            localStorage.setItem('joitex_theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    } catch (_) { }
+    const savedTheme = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'dark';
     applyTheme(savedTheme, false);
 
     if (toggleBtn) {
         toggleBtn.addEventListener('click', function () {
-            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             applyTheme(newTheme, true);
         });

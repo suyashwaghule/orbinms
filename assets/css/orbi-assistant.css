@@ -190,10 +190,10 @@
 }
 
 [data-theme="dark"] .orbi-popup-panel {
-    background: #0f172a;
+    background: #0a0c16;
     color: #f1f5f9;
-    border-color: rgba(168, 85, 247, 0.34);
-    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.65);
+    border-color: rgba(131, 4, 243, 0.42);
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.72), 0 0 24px rgba(131, 4, 243, 0.14);
 }
 
 /* Popped-Out Floating 3D Orbi Stage on Actual Page (Outside Chat Window) */
@@ -249,9 +249,9 @@
 }
 
 [data-theme="dark"] .orbi-hero-greet {
-    background: rgba(15, 23, 42, 0.92);
-    border-color: rgba(168, 85, 247, 0.42);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    background: rgba(10, 12, 22, 0.96);
+    border-color: rgba(168, 85, 247, 0.48);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 22px rgba(131, 4, 243, 0.18);
 }
 
 .orbi-page-stage.is-greeting .orbi-hero-greet {
@@ -407,7 +407,7 @@
 }
 
 [data-theme="dark"] .orbi-messages {
-    background: #0b1120;
+    background: #06070f;
 }
 
 .orbi-msg {
@@ -452,9 +452,9 @@
 }
 
 [data-theme="dark"] .orbi-msg.orbi .orbi-bubble {
-    background: #1e293b;
-    color: #e2e8f0;
-    border-color: rgba(148, 163, 184, 0.18);
+    background: #0d0f1d;
+    color: #e6e8f5;
+    border-color: #241d42;
 }
 
 /* Structured Diagnostic Cards */
@@ -468,8 +468,8 @@
 }
 
 [data-theme="dark"] .orbi-card {
-    background: #162033;
-    border-color: rgba(148, 163, 184, 0.2);
+    background: #0a0c16;
+    border-color: #241d42;
 }
 
 .orbi-card-title {
@@ -502,8 +502,8 @@
 }
 
 [data-theme="dark"] .orbi-metric-cell {
-    background: #0f172a;
-    border-color: rgba(148, 163, 184, 0.16);
+    background: #070811;
+    border-color: #1f1a38;
 }
 
 .orbi-metric-label {
@@ -692,8 +692,8 @@
     background: #faf5ff;
 }
 [data-theme="dark"] .orbi-chip-btn {
-    background: #1e293b;
-    border-color: rgba(148, 163, 184, 0.25);
+    background: #0d0f1d;
+    border-color: #262044;
     color: #cbd5e1;
 }
 [data-theme="dark"] .orbi-chip-btn:hover {
@@ -746,8 +746,8 @@
     flex-shrink: 0;
 }
 [data-theme="dark"] .orbi-composer {
-    background: #0f172a;
-    border-top-color: rgba(148, 163, 184, 0.18);
+    background: #0a0c16;
+    border-top-color: #1f1a38;
 }
 
 .orbi-input {
@@ -765,8 +765,8 @@
     box-shadow: 0 0 0 3px rgba(131, 4, 243, 0.14);
 }
 [data-theme="dark"] .orbi-input {
-    background: #1e293b;
-    border-color: rgba(148, 163, 184, 0.25);
+    background: #070811;
+    border-color: #262044;
     color: #f8fafc;
 }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark" class="dark">
 
 <head>
     <meta name="theme-color" content="#7f03e5">
@@ -16,8 +16,13 @@
     <script>
         (function () {
             try {
+                if (!localStorage.getItem('orbinms_dark_default_v1')) {
+                    localStorage.setItem('orbinms_dark_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                }
                 var saved = localStorage.getItem('joitex_theme');
-                var theme = saved || 'light';
+                var theme = saved || 'dark';
                 document.documentElement.setAttribute('data-theme', theme);
                 if (theme === 'dark') {
                     document.documentElement.classList.add('dark');
@@ -39,7 +44,7 @@
     <link rel="stylesheet" href="/assets/css/interactive-bg.css?v=20260920_orbital_v4">
 
     <!-- OrbiNMS Login Studio Styles -->
-    <link rel="stylesheet" href="/assets/css/login.css?v=20261215_orbi_v9">
+    <link rel="stylesheet" href="/assets/css/login.css?v=20261215_orbi_v14">
 </head>
 
 <body class="login-body">
@@ -49,9 +54,157 @@
     <div class="ambient-orb orb-2" aria-hidden="true"></div>
     <div class="ambient-orb orb-3" aria-hidden="true"></div>
 
-    <!-- Perspective NOC Floor Grid -->
-    <div class="orbi-floor-grid-wrap" aria-hidden="true">
-        <div class="orbi-floor-grid-plane"></div>
+    <!-- Isometric Network Topology Background -->
+    <div class="orbi-iso-bg-wrap" aria-hidden="true">
+        <svg class="orbi-iso-bg-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"
+            xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="orbiIsoGrid" width="84" height="48.5" patternUnits="userSpaceOnUse">
+                    <path d="M 42 0 L 84 24.25 L 42 48.5 L 0 24.25 Z" fill="none"
+                        stroke="var(--iso-grid)" stroke-width="1" />
+                </pattern>
+                <marker id="isoArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6"
+                    orient="auto-start-reverse">
+                    <path d="M 1 2 L 8 5 L 1 8 z" fill="var(--iso-link)" />
+                </marker>
+                <g id="isoRouterBox">
+                    <!-- Floor shadow -->
+                    <polygon points="0,42 54,11 108,42 54,73" fill="var(--iso-shadow)" transform="translate(0,12)" />
+                    <!-- Top isometric face -->
+                    <polygon points="0,24 54,-7 108,24 54,55" fill="var(--iso-fill)" stroke="var(--iso-stroke)"
+                        stroke-width="1.8" stroke-linejoin="round" />
+                    <!-- Left front face -->
+                    <polygon points="0,24 54,55 54,76 0,45" fill="var(--iso-fill-side)" stroke="var(--iso-stroke)"
+                        stroke-width="1.8" stroke-linejoin="round" />
+                    <!-- Right front face -->
+                    <polygon points="54,55 108,24 108,45 54,76" fill="var(--iso-fill)" stroke="var(--iso-stroke)"
+                        stroke-width="1.8" stroke-linejoin="round" />
+                    <!-- Top 4 LED / vent bars -->
+                    <polygon points="44,17 50,13.5 55,16.5 49,20" fill="var(--iso-stroke)" />
+                    <polygon points="53,22 59,18.5 64,21.5 58,25" fill="var(--iso-stroke)" />
+                    <polygon points="62,27 68,23.5 73,26.5 67,30" fill="var(--iso-stroke)" />
+                    <!-- Front-left badge + port detail -->
+                    <ellipse cx="14" cy="41" rx="4.2" ry="5.5" fill="none" stroke="var(--iso-stroke)" stroke-width="1.4" />
+                    <line x1="23" y1="43" x2="23" y2="52" stroke="var(--iso-stroke)" stroke-width="1.4" />
+                    <polygon points="31,49 41,54.8 41,62 31,56.2" fill="none" stroke="var(--iso-stroke)" stroke-width="1.3" />
+                    <!-- Front-right cooling grill lines -->
+                    <line x1="63" y1="57" x2="99" y2="36.2" stroke="var(--iso-stroke)" stroke-width="1.2" opacity="0.7" />
+                    <line x1="63" y1="63" x2="99" y2="42.2" stroke="var(--iso-stroke)" stroke-width="1.2" opacity="0.7" />
+                </g>
+            </defs>
+
+            <!-- Isometric Lattice Plane -->
+            <rect width="1600" height="900" fill="url(#orbiIsoGrid)" />
+
+            <!-- Bidirectional Isometric Packet Links -->
+            <g fill="none" stroke="var(--iso-link)" stroke-width="1.7" marker-end="url(#isoArrow)">
+                <!-- Client <-> Edge CPE -->
+                <line x1="252" y1="612" x2="368" y2="545" class="orbi-iso-link-fwd" />
+                <line x1="378" y1="561" x2="262" y2="628" class="orbi-iso-link-rev" />
+                <!-- Edge CPE <-> OLT Core -->
+                <line x1="482" y1="528" x2="592" y2="592" class="orbi-iso-link-fwd" />
+                <line x1="582" y1="608" x2="472" y2="544" class="orbi-iso-link-rev" />
+                <!-- OLT Core <-> Transit Router -->
+                <line x1="712" y1="600" x2="880" y2="503" class="orbi-iso-link-fwd" />
+                <line x1="890" y1="519" x2="722" y2="616" class="orbi-iso-link-rev" />
+                <!-- Transit Router <-> Core Switch -->
+                <line x1="1002" y1="488" x2="1115" y2="553" class="orbi-iso-link-fwd" />
+                <line x1="1105" y1="569" x2="992" y2="504" class="orbi-iso-link-rev" />
+                <!-- Core Switch <-> Server Tower -->
+                <line x1="1226" y1="556" x2="1326" y2="412" class="orbi-iso-link-fwd" />
+                <line x1="1342" y1="422" x2="1242" y2="566" class="orbi-iso-link-rev" />
+            </g>
+
+            <!-- Node 1: Isometric NOC Laptop Client -->
+            <g class="orbi-iso-node" data-iso-node="client" transform="translate(132, 588)">
+                <ellipse cx="64" cy="82" rx="68" ry="38" class="orbi-iso-node-ring" />
+                <polygon points="10,72 64,41 118,72 64,103" fill="var(--iso-shadow)" transform="translate(0,12)" />
+                <!-- Screen lid -->
+                <polygon points="48,44 102,13 102,-32 48,-1" fill="var(--iso-fill)" stroke="var(--iso-stroke)"
+                    stroke-width="1.8" stroke-linejoin="round" />
+                <polygon points="54,37 96,13 96,-23 54,1" fill="var(--iso-fill-side)" stroke="var(--iso-stroke)"
+                    stroke-width="1.2" />
+                <!-- Keyboard base -->
+                <polygon points="4,70 58,39 108,68 54,99" fill="var(--iso-fill)" stroke="var(--iso-stroke)"
+                    stroke-width="1.8" stroke-linejoin="round" />
+                <line x1="22" y1="68" x2="62" y2="45" stroke="var(--iso-stroke)" stroke-width="1.1" opacity="0.7" />
+                <line x1="30" y1="73" x2="70" y2="50" stroke="var(--iso-stroke)" stroke-width="1.1" opacity="0.7" />
+                <line x1="38" y1="78" x2="78" y2="55" stroke="var(--iso-stroke)" stroke-width="1.1" opacity="0.7" />
+                <text x="-44" y="106" font-family="Geist Mono, Consolas, monospace" font-size="13" font-weight="700"
+                    fill="var(--iso-label)">NOC Client</text>
+                <text x="-44" y="124" font-family="Geist Mono, Consolas, monospace" font-size="12"
+                    fill="var(--iso-sublabel)">10.10.0.15</text>
+            </g>
+
+            <!-- Node 2: Isometric CPE Router with Antenna -->
+            <g class="orbi-iso-node" data-iso-node="edge" transform="translate(372, 476)">
+                <ellipse cx="54" cy="54" rx="66" ry="38" class="orbi-iso-node-ring" />
+                <use href="#isoRouterBox" />
+                <line x1="70" y1="6" x2="70" y2="-36" stroke="var(--iso-stroke)" stroke-width="2.2" />
+                <circle cx="70" cy="-39" r="3.8" fill="var(--iso-stroke)" />
+                <text x="18" y="104" font-family="Geist Mono, Consolas, monospace" font-size="13" font-weight="700"
+                    fill="var(--iso-label)">Edge Router</text>
+                <text x="18" y="122" font-family="Geist Mono, Consolas, monospace" font-size="12"
+                    fill="var(--iso-sublabel)">192.168.1.1</text>
+            </g>
+
+            <!-- Node 3: Isometric ISP / OLT Router -->
+            <g class="orbi-iso-node" data-iso-node="olt" transform="translate(600, 594)">
+                <ellipse cx="54" cy="54" rx="66" ry="38" class="orbi-iso-node-ring" />
+                <use href="#isoRouterBox" />
+                <text x="18" y="104" font-family="Geist Mono, Consolas, monospace" font-size="13" font-weight="700"
+                    fill="var(--iso-label)">OLT Core</text>
+                <text x="18" y="122" font-family="Geist Mono, Consolas, monospace" font-size="12"
+                    fill="var(--iso-sublabel)">AS 64500</text>
+            </g>
+
+            <!-- Node 4: Isometric Transit Router -->
+            <g class="orbi-iso-node" data-iso-node="transit" transform="translate(894, 424)">
+                <ellipse cx="54" cy="54" rx="66" ry="38" class="orbi-iso-node-ring" />
+                <use href="#isoRouterBox" />
+                <text x="14" y="-26" font-family="Geist Mono, Consolas, monospace" font-size="13" font-weight="700"
+                    fill="var(--iso-label)">Transit Router</text>
+                <text x="14" y="-8" font-family="Geist Mono, Consolas, monospace" font-size="12"
+                    fill="var(--iso-sublabel)">AS 64510</text>
+            </g>
+
+            <!-- Node 5: Isometric Hosting / Core Switch -->
+            <g class="orbi-iso-node" data-iso-node="core" transform="translate(1122, 548)">
+                <ellipse cx="54" cy="54" rx="66" ry="38" class="orbi-iso-node-ring" />
+                <use href="#isoRouterBox" />
+                <text x="14" y="104" font-family="Geist Mono, Consolas, monospace" font-size="13" font-weight="700"
+                    fill="var(--iso-label)">Core Switch</text>
+                <text x="14" y="122" font-family="Geist Mono, Consolas, monospace" font-size="12"
+                    fill="var(--iso-sublabel)">AS 64511</text>
+            </g>
+
+            <!-- Node 6: Isometric Multi-Blade NOC Server Tower -->
+            <g class="orbi-iso-node" data-iso-node="server" transform="translate(1318, 250)">
+                <ellipse cx="52" cy="138" rx="66" ry="38" class="orbi-iso-node-ring" />
+                <polygon points="0,126 52,96 104,126 52,156" fill="var(--iso-shadow)" transform="translate(0,12)" />
+                <polygon points="0,30 52,0 104,30 52,60" fill="var(--iso-fill)" stroke="var(--iso-stroke)"
+                    stroke-width="1.8" stroke-linejoin="round" />
+                <polygon points="0,30 52,60 52,150 0,120" fill="var(--iso-fill-side)" stroke="var(--iso-stroke)"
+                    stroke-width="1.8" stroke-linejoin="round" />
+                <polygon points="52,60 104,30 104,120 52,150" fill="var(--iso-fill)" stroke="var(--iso-stroke)"
+                    stroke-width="1.8" stroke-linejoin="round" />
+                <!-- 3 Blade shelves on front-left -->
+                <line x1="6" y1="60" x2="46" y2="83" stroke="var(--iso-stroke)" stroke-width="1.6" />
+                <line x1="6" y1="88" x2="46" y2="111" stroke="var(--iso-stroke)" stroke-width="1.6" />
+                <line x1="6" y1="116" x2="46" y2="139" stroke="var(--iso-stroke)" stroke-width="1.6" />
+                <!-- Rack LEDs on right side -->
+                <polygon points="60,64 96,43 96,60 60,81" fill="none" stroke="var(--iso-stroke)" stroke-width="1.3" />
+                <polygon points="60,90 96,69 96,86 60,107" fill="none" stroke="var(--iso-stroke)" stroke-width="1.3" />
+                <polygon points="60,116 96,95 96,112 60,133" fill="none" stroke="var(--iso-stroke)" stroke-width="1.3" />
+                <circle cx="68" cy="70" r="2.2" fill="var(--iso-stroke)" />
+                <circle cx="68" cy="96" r="2.2" fill="var(--iso-stroke)" />
+                <text x="116" y="76" font-family="Geist Mono, Consolas, monospace" font-size="13" font-weight="700"
+                    fill="var(--iso-label)">orbinms.local</text>
+                <text x="116" y="94" font-family="Geist Mono, Consolas, monospace" font-size="12"
+                    fill="var(--iso-sublabel)">203.0.113.10</text>
+            </g>
+        </svg>
+        <div class="orbi-bg-worker-stage" id="orbiBgWorkerMascot"></div>
     </div>
 
     <div id="app" class="portal-page">
@@ -99,9 +252,8 @@
         <!-- --- MAIN 3-COLUMN CONTENT --- -->
         <main class="portal-main">
 
-            <!-- LEFT: OrbiNMS Display Typography (Fixed Left Position) with Server Rack + Working Orbi Behind -->
+            <!-- LEFT: OrbiNMS Display Typography (Fixed Left Position) -->
             <div class="hero-section">
-                <div class="orbi-hero-rack-backdrop" id="orbiBgRackScene" aria-hidden="true"></div>
                 <div class="orbi-left-hero-copy">
                     <span class="orbi-hero-kicker">OrbiNMS Co-Pilot</span>
                     <h1 class="hero-heading">
@@ -346,11 +498,11 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Vendored 3D Engine & Orbi Mascot -->
     <script src="/assets/js/three.min.js"></script>
-    <script src="/assets/js/modules/orbi-mascot-3d.js?v=1.1.3"></script>
+    <script src="/assets/js/modules/orbi-mascot-3d.js?v=1.1.5"></script>
     <!-- Authentication Core -->
     <script src="/assets/js/auth.js"></script>
     <!-- Login Controller -->
-    <script src="/assets/js/login.js?v=20261215_orbi_v7"></script>
+    <script src="/assets/js/login.js?v=20261215_orbi_v11"></script>
 </body>
 
 </html>

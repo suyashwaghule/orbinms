@@ -21,9 +21,9 @@
     <!-- Google Fonts: Geist, Geist Mono, Inter for Modern Technical NOC Look -->
     <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <style>
         /* Globally Enforced Compact Table Headers (Golden Rule 3) */
         .table thead th,
@@ -1175,7 +1175,7 @@
            Carrier-Grade Light Theme OLT Operations Dashboard Styles
            ========================================================= */
         :root,
-        body[data-theme="light"] {
+        body[data-theme="dark"] {
             --olt-body-bg: #f8fafc;
             --olt-card-bg: #ffffff;
             --olt-card-border: #e2e8f0;
@@ -2440,7 +2440,7 @@
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
 </head>
 
-<body data-theme="light" data-portal="network">
+<body data-theme="dark" data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <!-- Sidebar -->
@@ -6356,7 +6356,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.1"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 

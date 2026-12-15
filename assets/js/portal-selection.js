@@ -44,7 +44,14 @@
 
   /* ── Theme Switcher Controller ── */
   function getStoredTheme() {
-    return localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'light';
+    try {
+      if (!localStorage.getItem('orbinms_dark_default_v1')) {
+        localStorage.setItem('orbinms_dark_default_v1', '1');
+        localStorage.setItem('joitex_theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    } catch (_) { }
+    return localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'dark';
   }
 
   function applyTheme(theme) {

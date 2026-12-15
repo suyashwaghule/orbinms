@@ -34,7 +34,7 @@
         cyan: new THREE.Color(0xc084fc),
         deepNavy: new THREE.Color(0x6904ca),
         studioBg: new THREE.Color(0xfaf8ff),
-        voidBg: new THREE.Color(0x080412),
+        voidBg: new THREE.Color(0x05070e),
         white: new THREE.Color(0xffffff),
         electricBlue: new THREE.Color(0xa855f7)
     };

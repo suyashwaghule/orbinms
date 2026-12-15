@@ -4,8 +4,21 @@
 
 // Theme Management
 var ThemeManager = window.ThemeManager = window.ThemeManager || {
+    resolveDefaultTheme() {
+        try {
+            if (!localStorage.getItem('orbinms_dark_default_v1')) {
+                localStorage.setItem('orbinms_dark_default_v1', '1');
+                localStorage.setItem('joitex_theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            return localStorage.getItem('joitex_theme') || 'dark';
+        } catch (_) {
+            return 'dark';
+        }
+    },
+
     init() {
-        const savedTheme = localStorage.getItem('joitex_theme') || 'light';
+        const savedTheme = this.resolveDefaultTheme();
         this.setTheme(savedTheme);
 
         const themeToggle = document.getElementById('themeToggle');
@@ -3033,7 +3046,7 @@ if (document.readyState === 'loading') {
         const link = document.createElement('link');
         link.id = 'orbiAssistantCss';
         link.rel = 'stylesheet';
-        link.href = '/assets/css/orbi-assistant.css?v=1.0.9';
+        link.href = '/assets/css/orbi-assistant.css?v=1.1.0';
         head.appendChild(link);
     }
 
@@ -3054,7 +3067,7 @@ if (document.readyState === 'loading') {
         if (window.OrbiMascot3D) {
             appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
         } else {
-            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=1.1.3', function () {
+            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=1.1.5', function () {
                 appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
             });
         }

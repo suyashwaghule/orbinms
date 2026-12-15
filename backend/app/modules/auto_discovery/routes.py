@@ -406,6 +406,7 @@ def get_auto_discovery_topology():
         subnet_cidr=request.args.get('subnet_cidr'),
         site=request.args.get('site'),
         confirmed_only=str(request.args.get('confirmed_only', 'false')).lower() == 'true',
+        include_monitored=str(request.args.get('include_monitored', 'false')).lower() == 'true',
     )
     return jsonify({'success': True, **topo}), 200
 

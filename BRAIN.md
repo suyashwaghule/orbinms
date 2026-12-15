@@ -9,7 +9,7 @@
 
 ## 1. Platform Identity & Origin
 - **OrbiNMS** is a standalone multi-vendor Network Management System extracted from `joitex_IVM` (`1ebc4c9`) and hardened for multi-device SNMP RO/RW monitoring, auto-discovery, L2/L3 topology mapping, GPON/EPON OLT telemetry, alerting, and PWA support.
-- **Branding & Theme:** Orbital Violet (`#7F03E5` logo violet / `#8304F3` / `#6904CA` / `#A855F7`, SVG badge `#6D28D9`) brand system with strict semantic alert/status separation (Emerald `#10B981`, Amber `#F59E0B`, Red `#EF4444`, Info `#0284C7`) across `index.html`, `assets/css/tokens.css`, `portals/css/tokens.css`, `assets/css/style.css`, `assets/css/dashboard.css`, `assets/css/login.css`, `assets/css/interactive-bg.css`, `assets/css/notification-policy.css`, `assets/js/common.js`, `assets/js/login.js`, `assets/js/modules/olt-telemetry-charts.js`, and all `portals/` HTML pages, using custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon_io/*`) and the 3D **Orbi** login & floating co-pilot mascot (`assets/js/modules/orbi-mascot-3d.js`).
+- **Branding & Theme:** Default **Obsidian Protocol Dark Theme** (`#05070e` void canvas with subtle blueprint grid, `#0a0c16` technical panels, `#070811` nested/table surfaces, `#1f1a38` hairline borders, light toggleable) paired with **Orbital Violet** (`#7F03E5` logo violet / `#8304F3` / `#6904CA` / `#A855F7`, SVG badge `#6D28D9`) brand system and strict semantic alert/status separation (Emerald `#10B981`, Amber `#F59E0B`, Red `#EF4444`, Info `#0284C7`) across `index.html`, `assets/css/tokens.css`, `portals/css/tokens.css`, `assets/css/style.css`, `assets/css/dashboard.css`, `assets/css/login.css`, `assets/css/interactive-bg.css`, `assets/css/notification-policy.css`, `assets/css/orbi-assistant.css`, `assets/js/common.js`, `assets/js/login.js`, `assets/js/portal-selection.js`, `assets/js/modules/olt-telemetry-charts.js`, and all `portals/` HTML pages, using custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon_io/*`) and the 3D **Orbi** login & floating co-pilot mascot (`assets/js/modules/orbi-mascot-3d.js`).
 
 ---
 
@@ -60,9 +60,9 @@ Head revision chain (oldest -> newest):
 
 ### Frontend Category Portals (`portals/network/`)
 - Category pages: `olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`
-- Discovery & Topology: `auto-discovery.html`, `gis-map.html`
+- Discovery & Topology: `auto-discovery.html` (interactive 3D isometric wireframe hardware topology + sequence view & Cytoscape fallback via `assets/js/modules/isometric-topology.js` and `/api/auto-discovery/topology?include_monitored=true`), `gis-map.html`
 - Operations & Admin: `dashboard.html`, `alerts.html`, `downtime.html`, `ip-management.html`, `leased-lines.html`, `services.html`, `workbench.html`, `notifications.html`, `settings.html`
-- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`, `assets/js/modules/device-guide.js`, `assets/js/modules/orbi-mascot-3d.js`, `assets/js/modules/orbi-assistant.js` (auto-injected across portals via `assets/js/common.js`, with 3D preview page `portals/network/mascot-preview.html`)
+- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`, `assets/js/modules/device-guide.js`, `assets/js/modules/isometric-topology.js`, `assets/js/modules/orbi-mascot-3d.js`, `assets/js/modules/orbi-assistant.js` (auto-injected across portals via `assets/js/common.js`, with 3D preview page `portals/network/mascot-preview.html`)
 
 ### Vendor MIB Library (`mibs/`)
 - Structured vendor MIBs under `mibs/vendors/`, standard RFC MIBs under `mibs/_standards/`, and catalog metadata under `mibs/_catalog/`.

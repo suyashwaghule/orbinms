@@ -20,8 +20,8 @@
     <!-- Socket.IO Client -->
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
     <!-- Base Stylesheets -->
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.0">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
     
     <style>
         /* ==========================================================================
@@ -47,14 +47,14 @@
         }
 
         [data-theme="dark"] {
-            --noc-bg-base: #080412;
-            --noc-card-bg: #100921;
-            --noc-card-border: #241645;
-            --noc-card-hover: #170e2e;
+            --noc-bg-base: #05070e;
+            --noc-card-bg: #0a0c16;
+            --noc-card-border: #1f1a38;
+            --noc-card-hover: #130f26;
             --noc-text-primary: #f8fafc;
-            --noc-text-secondary: #cbd5e1;
-            --noc-text-muted: #94a3b8;
-            --noc-hud-glow: rgba(131, 4, 243, 0.22);
+            --noc-text-secondary: #b4b8cc;
+            --noc-text-muted: #7b8199;
+            --noc-hud-glow: rgba(131, 4, 243, 0.25);
         }
 
         body[data-portal="network"] {
@@ -79,8 +79,8 @@
             z-index: 1020;
         }
         [data-theme="dark"] .sidebar {
-            background: linear-gradient(180deg, #0d193d 0%, #09122a 100%) !important;
-            border-right: 1px solid rgba(147, 197, 253, 0.14) !important;
+            background: #080a13 !important;
+            border-right: 1px solid #1e1936 !important;
         }
         .sidebar .brand,
         .sidebar .sidebar-header {
@@ -104,7 +104,7 @@
         .sidebar .sidebar-logo-img { width: 28px; height: 28px; object-fit: contain; }
         [data-theme="dark"] .sidebar .brand,
         [data-theme="dark"] .sidebar .sidebar-header {
-            border-bottom-color: rgba(147, 197, 253, 0.14) !important;
+            border-bottom-color: #1e1936 !important;
         }
         .sidebar-brand-emblem {
             width: 32px;
@@ -170,7 +170,7 @@
             color: #0f172a !important;
         }
         [data-theme="dark"] .sidebar .nav-link:hover {
-            background: #172338 !important;
+            background: rgba(131, 4, 243, 0.12) !important;
             color: #f8fafc !important;
         }
         .sidebar .nav-link.active {
@@ -494,7 +494,7 @@
             background: rgba(255, 255, 255, 0.4);
         }
         [data-theme="dark"] .noc-panel-head {
-            background: rgba(22, 37, 87, 0.7);
+            background: #070811;
         }
         .noc-panel-title {
             font-size: 0.72rem;
@@ -635,7 +635,7 @@
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
         }
         [data-theme="dark"] .hardware-node-card:hover {
-            border-color: #334155;
+            border-color: rgba(131, 4, 243, 0.45);
             background: var(--noc-card-hover);
         }
         .hardware-node-head {
@@ -733,7 +733,7 @@
         }
     </style>
 </head>
-<body data-theme="light" data-portal="network">
+<body data-theme="dark" data-portal="network">
 
     <!-- Minimalist Sidebar -->
     <aside class="sidebar">
@@ -1041,7 +1041,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.0"></script>
+    <script src="../../assets/js/common.js?v=2.6.1"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 

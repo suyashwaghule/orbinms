@@ -78,45 +78,45 @@
     --border-color: #e2e8f0;
 }
 
-/* Dark Mode Variables - OrbiNMS Orbital Violet Void Architecture */
+/* Dark Mode Variables - OrbiNMS Obsidian Protocol Architecture */
 [data-theme="dark"] {
-    /* Tier 0: Stage/Canvas Deep Obsidian-Violet Void */
-    --bg-canvas: #080412;
-    --bg-secondary: #080412;
+    /* Tier 0: Deep Obsidian Void Canvas */
+    --bg-canvas: #05070e;
+    --bg-secondary: #05070e;
 
-    /* Tier 1: Primary Surfaces, Main Cards & Table Containers */
-    --bg-surface: #100921;
-    --bg-primary: #100921;
+    /* Tier 1: Primary Crisp Dark Panels & Cards */
+    --bg-surface: #0a0c16;
+    --bg-primary: #0a0c16;
 
-    /* Tier 2: Mid Surfaces, Section Headers, Nested Panels, KPI Cards */
-    --bg-tertiary: #170e2e;
+    /* Tier 2: Recessed Containers, Table Headers, Inputs */
+    --bg-tertiary: #070811;
 
-    /* Tier 3: Elevated Surfaces, Modals, Dropdowns, Hovered Rows */
-    --bg-elevated: #20153f;
+    /* Tier 3: Elevated Modals, Dropdowns, Hovered States */
+    --bg-elevated: #121024;
 
     /* High-Contrast Technical Typography */
-    --text-primary: #ffffff;
-    --text-secondary: #c4b5d8;
-    --text-muted: #8876a6;
+    --text-primary: #f8fafc;
+    --text-secondary: #b4b8cc;
+    --text-muted: #7b8199;
 
-    /* Precise Violet-Slate Hairline Borders */
-    --border-color: #2b1e4d;
-    --border-hover: #432e78;
+    /* Precision Violet-Slate Hairline Borders */
+    --border-color: #1f1a38;
+    --border-hover: #3c2868;
     --border-focus: #8304f3;
 
     /* Form Controls */
-    --input-bg: #0c0618;
-    --input-border: #2b1e4d;
-    --input-color: #ffffff;
-    --input-placeholder: #8876a6;
+    --input-bg: #070811;
+    --input-border: #262044;
+    --input-color: #f8fafc;
+    --input-placeholder: #7b8199;
 
     /* Dark Mode Glassmorphism & Elevation Shadows */
-    --glass-bg: rgba(16, 9, 33, 0.94);
-    --glass-border: #2b1e4d;
-    --shadow-sm: 0 1px 3px rgba(4, 1, 12, 0.45);
-    --shadow-md: 0 4px 16px rgba(4, 1, 12, 0.55);
-    --shadow-lg: 0 12px 32px rgba(4, 1, 12, 0.7);
-    --shadow-micro: 0 1px 2px rgba(4, 1, 12, 0.35);
+    --glass-bg: rgba(10, 12, 22, 0.94);
+    --glass-border: #1f1a38;
+    --shadow-sm: 0 1px 3px rgba(2, 2, 10, 0.55);
+    --shadow-md: 0 4px 18px rgba(2, 2, 10, 0.65);
+    --shadow-lg: 0 12px 34px rgba(2, 2, 10, 0.78);
+    --shadow-micro: 0 1px 2px rgba(2, 2, 10, 0.45);
 }
 
 [data-theme="light"], :root:not([data-theme="dark"]) {

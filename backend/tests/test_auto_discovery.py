@@ -494,3 +494,40 @@ def test_snmp_probe_fallbacks_monitored_creds_and_gevent_dispatch(app):
     with patch.dict('sys.modules', {'gevent': fake_gevent, 'gevent.monkey': fake_gm}):
         assert _run_async(_ping_coro()) == 'ok-from-threadpool'
         assert len(spawned) == 1
+
+
+def test_topology_includes_all_monitored_devices_and_uplinks(app, client, admin_headers):
+    """Verify GET /api/auto-discovery/topology?include_monitored=true merges NetworkDevice rows and parent uplinks."""
+    with app.app_context():
+        core_rtr = NetworkDevice(
+            name='CORE-EDGE-RTR',
+            ip_address='172.16.10.1',
+            device_type='router',
+            device_category='router',
+            vendor='MikroTik',
+            status='ONLINE',
+        )
+        db.session.add(core_rtr)
+        db.session.flush()
+
+        edge_cam = NetworkDevice(
+            name='NOC-CAM-01',
+            ip_address='172.16.10.64',
+            device_type='ip_camera',
+            device_category='other',
+            vendor='Hikvision',
+            parent_device_id=core_rtr.id,
+            status='ONLINE',
+        )
+        db.session.add(edge_cam)
+        db.session.commit()
+
+    resp = client.get('/api/auto-discovery/topology?include_monitored=true', headers=admin_headers)
+    assert resp.status_code == 200
+    data = resp.get_json()
+    labels = {n['data']['label']: n['data'] for n in data['nodes']}
+    assert 'CORE-EDGE-RTR' in labels
+    assert labels['CORE-EDGE-RTR']['device_type'] == 'Router'
+    assert 'NOC-CAM-01' in labels
+    assert labels['NOC-CAM-01']['device_type'] == 'IP Camera'
+    assert any(e['data']['protocol'] == 'UPLINK' for e in data['edges'])

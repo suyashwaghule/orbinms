@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark" class="dark">
 
 <head>
   <meta name="theme-color" content="#8304f3">
@@ -18,7 +18,12 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'light';
+        if (!localStorage.getItem('orbinms_dark_default_v1')) {
+          localStorage.setItem('orbinms_dark_default_v1', '1');
+          localStorage.setItem('joitex_theme', 'dark');
+          localStorage.setItem('theme', 'dark');
+        }
+        var t = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'dark';
         document.documentElement.setAttribute('data-theme', t);
         if (t === 'dark') document.documentElement.classList.add('dark');
         else document.documentElement.classList.remove('dark');
@@ -68,17 +73,17 @@
     }
 
     .dark, [data-theme="dark"] {
-      --text-primary: #ffffff;
-      --text-secondary: #8e9db5;
-      --text-muted: #62748e;
-      --glass-bg: rgba(17, 26, 46, 0.88);
-      --glass-border: #1d2943;
-      --surface: #111a2e;
-      --surface-border: #1d2943;
-      --topbar-bg: rgba(11, 16, 30, 0.85);
-      --card-bg: rgba(17, 26, 46, 0.92);
-      --card-border: #1d2943;
-      --card-shadow: 0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 25px rgba(37, 99, 235, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #9b97b8;
+      --text-muted: #7b8199;
+      --glass-bg: rgba(10, 12, 22, 0.92);
+      --glass-border: #221c3d;
+      --surface: #0a0c16;
+      --surface-border: #221c3d;
+      --topbar-bg: rgba(8, 10, 19, 0.92);
+      --card-bg: rgba(10, 12, 22, 0.94);
+      --card-border: #262044;
+      --card-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.8), 0 0 28px rgba(131, 4, 243, 0.18);
     }
 
     html, body {
@@ -92,7 +97,7 @@
     }
 
     .dark html, .dark body, [data-theme="dark"] body {
-      background: #090d15;
+      background: #05070e;
     }
 
     /* ── Fullscreen Page Shell ── */
