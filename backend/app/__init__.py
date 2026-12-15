@@ -293,7 +293,7 @@ def create_app(config_override=None):
     from .routes.auth            import bp               as auth_bp
     from .routes.admin           import bp               as admin_bp
     from .routes.network         import network_bp
-    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp
+    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp, assistant_bp
     from .routes.notifications   import notifications_bp
     from .openapi                import openapi_bp
     from .modules.auto_discovery import auto_discovery_bp
@@ -308,6 +308,7 @@ def create_app(config_override=None):
     app.register_blueprint(enterprise_bp,       url_prefix='/api/network')
     app.register_blueprint(mib_ops_bp,          url_prefix='/api/network')
     app.register_blueprint(category_devices_bp, url_prefix='/api/network')
+    app.register_blueprint(assistant_bp,        url_prefix='/api/network')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     app.register_blueprint(auto_discovery_bp, url_prefix='/api/auto-discovery')
     limiter.exempt(openapi_bp)

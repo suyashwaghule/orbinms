@@ -1703,9 +1703,69 @@ a:hover {
 :root {
     --bs-primary: #8304f3;
     --bs-primary-rgb: 131, 4, 243;
+    --bs-primary-text-emphasis: #5803ab;
+    --bs-primary-bg-subtle: #f3e8ff;
+    --bs-primary-border-subtle: #d8b4fe;
     --bs-link-color: #8304f3;
     --bs-link-hover-color: #6904ca;
     --bs-focus-ring-color: rgba(131, 4, 243, 0.25);
+}
+
+[data-theme="dark"] {
+    --bs-primary-text-emphasis: #e9d5ff;
+    --bs-primary-bg-subtle: rgba(131, 4, 243, 0.18);
+    --bs-primary-border-subtle: rgba(168, 85, 247, 0.35);
+    --bs-link-color: #c084fc;
+    --bs-link-hover-color: #e9d5ff;
+}
+
+.text-primary {
+    color: #8304f3 !important;
+}
+
+[data-theme="dark"] .text-primary {
+    color: #c084fc !important;
+}
+
+.bg-primary {
+    background-color: #8304f3 !important;
+}
+
+.border-primary {
+    border-color: #8304f3 !important;
+}
+
+.bg-primary-subtle {
+    background-color: rgba(131, 4, 243, 0.12) !important;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
+    color: #ffffff !important;
+}
+
+.page-item.active .page-link {
+    background-color: #8304f3 !important;
+    border-color: #8304f3 !important;
+    color: #ffffff !important;
+}
+
+/* Brand vs Semantic Alert Card Role Helpers */
+.orbi-card-brand {
+    border-top: 2px solid var(--brand-primary, #8304f3);
+}
+
+.orbi-card-alert-critical {
+    border-left: 3px solid var(--status-danger, #ef4444) !important;
+}
+
+.orbi-card-alert-warning {
+    border-left: 3px solid var(--status-warning, #f59e0b) !important;
+}
+
+.orbi-card-alert-healthy {
+    border-left: 3px solid var(--status-success, #10b981) !important;
 }
 
 .btn-primary {

@@ -340,6 +340,7 @@
         #onuOperationsDrawer {
             z-index: 1070 !important;
             border-left: 3px solid #0284c7;
+            border-left: 3px solid #8304f3;
             background: #f8fafc;
         }
 
@@ -1059,6 +1060,9 @@
             border-color: #2563eb;
             background: #eff6ff;
             box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+            border-color: #8304f3;
+            background: #f3e8ff;
+            box-shadow: 0 0 0 2px rgba(131, 4, 243, 0.18);
         }
 
         .chassis-port-cage .pon-count-text {
@@ -1093,6 +1097,8 @@
         .chassis-rj45-cage.active-uplink {
             border-color: #2563eb;
             background: #eff6ff;
+            border-color: #8304f3;
+            background: #f3e8ff;
         }
 
         .rj45-clip {
@@ -1178,6 +1184,7 @@
             --olt-text-muted: #64748b;
             --olt-text-sub: #475569;
             --olt-blue-accent: #2563eb;
+            --olt-blue-accent: #8304f3;
             --olt-emerald: #059669;
             --olt-crimson: #ef4444;
             --olt-primary: #8304f3;
@@ -1195,6 +1202,7 @@
             --olt-text-muted: #94a3b8;
             --olt-text-sub: #cbd5e1;
             --olt-blue-accent: #3b82f6;
+            --olt-blue-accent: #a855f7;
             --olt-emerald: #10b981;
             --olt-crimson: #ef4444;
             --olt-primary: #8304f3;
@@ -1372,6 +1380,9 @@
             background: #eff6ff;
             color: #2563eb;
             border: 1px solid #dbeafe;
+            background: #f3e8ff;
+            color: #8304f3;
+            border: 1px solid #d8b4fe;
         }
 
         .kpi-icon-green {
@@ -1402,6 +1413,9 @@
             background: #f0f9ff;
             color: #0284c7;
             border: 1px solid #bae6fd;
+            background: #f3e8ff;
+            color: #6904ca;
+            border: 1px solid #d8b4fe;
         }
 
 
@@ -2070,6 +2084,9 @@
             background: #38bdf8 !important;
             border-color: #38bdf8 !important;
             color: #0f172a !important;
+            background: #8304f3 !important;
+            border-color: #8304f3 !important;
+            color: #ffffff !important;
         }
 
         [data-theme="dark"] .onu-cols-menu {
@@ -2275,6 +2292,7 @@
         [data-theme="dark"] .optics-scope-btn.active,
         [data-bs-theme="dark"] .optics-scope-btn.active {
             background: #2563eb;
+            background: #8304f3;
             color: #ffffff;
         }
 
@@ -2358,6 +2376,9 @@
             background: #eff6ff;
             color: #2563eb;
             border: 1px solid #bfdbfe;
+            background: #f3e8ff;
+            color: #8304f3;
+            border: 1px solid #d8b4fe;
         }
 
         .optics-icon-badge.pon-perf {
@@ -2656,7 +2677,8 @@
                     <div class="olt-hud-cell">
                         <div class="olt-hud-cell-top">
                             <span class="olt-hud-label">Attention Nodes</span>
-                            <span class="olt-hud-icon-box" id="iconAttentionBox"><i class="bi bi-shield-check" id="iconAttentionShield"></i></span>
+                            <span class="olt-hud-icon-box" id="iconAttentionBox"><i class="bi bi-shield-check"
+                                    id="iconAttentionShield"></i></span>
                         </div>
                         <div class="olt-hud-val" id="fleetOfflineOlts">0</div>
                         <div class="olt-micro-track">
@@ -2684,14 +2706,14 @@
                     <!-- Status Filter Group -->
                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
                         <div class="olt-status-filter-pills" id="fleetStatusFilterGroup" role="group">
-                            <button type="button" class="olt-status-filter-pill active"
-                                id="btnFilterAll" data-status="ALL" onclick="setFleetFilter('ALL', this)">All</button>
-                            <button type="button" class="olt-status-filter-pill"
-                                data-status="ONLINE" onclick="setFleetFilter('ONLINE', this)">Online</button>
-                            <button type="button" class="olt-status-filter-pill"
-                                data-status="DEGRADED" onclick="setFleetFilter('DEGRADED', this)">Degraded</button>
-                            <button type="button" class="olt-status-filter-pill"
-                                data-status="OFFLINE" onclick="setFleetFilter('OFFLINE', this)">Offline</button>
+                            <button type="button" class="olt-status-filter-pill active" id="btnFilterAll"
+                                data-status="ALL" onclick="setFleetFilter('ALL', this)">All</button>
+                            <button type="button" class="olt-status-filter-pill" data-status="ONLINE"
+                                onclick="setFleetFilter('ONLINE', this)">Online</button>
+                            <button type="button" class="olt-status-filter-pill" data-status="DEGRADED"
+                                onclick="setFleetFilter('DEGRADED', this)">Degraded</button>
+                            <button type="button" class="olt-status-filter-pill" data-status="OFFLINE"
+                                onclick="setFleetFilter('OFFLINE', this)">Offline</button>
                         </div>
                     </div>
 
@@ -8873,6 +8895,7 @@
                                             <span class="text-muted">Rx:</span> <strong class="text-dark">${p.avg_rx_power_dbm ? p.avg_rx_power_dbm + ' dBm' : '-'}</strong>
                                         </div>
                                         <div class="font-monospace text-truncate text-end flex-shrink-0">
+... [truncated for diff preview]
                                             <span class="${p.lowest_rx_power_dbm && p.lowest_rx_power_dbm < -27 ? 'badge bg-danger-subtle text-danger border border-danger px-1 py-0' : 'text-muted'}">${p.lowest_rx_power_dbm ? p.lowest_rx_power_dbm + ' dBm' : (p.tx_power_dbm ? 'Tx: ' + p.tx_power_dbm : '-')}</span>
                                         </div>
                                     </div>
@@ -9065,18 +9088,18 @@
             // Locate target PON port
             fetch(`/api/network/olts/${currentOltId}/pons`, {
                 headers: { 'Authorization': `Bearer ${auth.token}` }
-        }).then(r => r.json()).then(data => {
-            const ports = data.ports || [];
-            const targetPort = ports.find(p => p.port_id == portNum || p.name === `PON ${portNum}` || p.name === `GPON0/${portNum}` || p.name === `EPON0/${portNum}`) || ports[portNum - 1];
-            if (targetPort) {
-                if (selectedPonId === targetPort.id) {
-                    selectedPonId = null;
-                } else {
-                    selectedPonId = targetPort.id;
+            }).then(r => r.json()).then(data => {
+                const ports = data.ports || [];
+                const targetPort = ports.find(p => p.port_id == portNum || p.name === `PON ${portNum}` || p.name === `GPON0/${portNum}` || p.name === `EPON0/${portNum}`) || ports[portNum - 1];
+                if (targetPort) {
+                    if (selectedPonId === targetPort.id) {
+                        selectedPonId = null;
+                    } else {
+                        selectedPonId = targetPort.id;
+                    }
+                    loadPonAndOnus();
                 }
-                loadPonAndOnus();
-            }
-        }).catch(e => console.error('Rack PON select error:', e));
+            }).catch(e => console.error('Rack PON select error:', e));
         }
 
         let currentOnuMacMode = 'onu'; // 'onu', 'mac', or 'autofind'

@@ -5,6 +5,24 @@
    ========================================================================== */
 
 :root {
+    /* Brand & Semantic Color Governance (OrbiNMS Orbital Violet + Standard Alert Coding) */
+    --brand-primary: #8304f3;
+    --brand-primary-rgb: 131, 4, 243;
+    --brand-primary-dark: #6904ca;
+    --brand-primary-accent: #a855f7;
+    --brand-primary-light: #f3e8ff;
+    --brand-mark: #6d28d9;
+
+    /* Standard Semantic Alert & Health Coding (Preserved Across Alerts, Incidents & Thresholds) */
+    --status-success: #10b981;
+    --status-success-rgb: 16, 185, 129;
+    --status-warning: #f59e0b;
+    --status-warning-rgb: 245, 158, 11;
+    --status-danger: #ef4444;
+    --status-danger-rgb: 239, 68, 68;
+    --status-info: #0284c7;
+    --status-info-rgb: 2, 132, 199;
+
     --table-header-padding: 0.38rem 0.65rem;
     --table-header-font-size: 0.68rem;
     --table-header-font-weight: 700;

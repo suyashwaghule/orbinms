@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbiNMS - 3D Assistant Mascot Preview</title>
+    <link rel="icon" type="image/png" href="../../assets/images/favicon-32x32.png">
+    <link rel="stylesheet" href="../../assets/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/tokens.css">
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: radial-gradient(circle at 25% 20%, #3b0764 0%, #140826 55%, #090412 100%);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .studio-shell {
+            width: 100%;
+            max-width: 960px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(168, 85, 247, 0.28);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+        .studio-header {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .brand-pill img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+        }
+        .stage-wrap {
+            position: relative;
+            height: 440px;
+            background: radial-gradient(circle at 50% 45%, rgba(131, 4, 243, 0.24) 0%, rgba(15, 23, 42, 0) 68%);
+            cursor: grab;
+        }
+        .stage-wrap:active { cursor: grabbing; }
+        .stage-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 999px;
+            padding: 0.25rem 0.85rem;
+            pointer-events: none;
+        }
+        .controls-panel {
+            padding: 1.4rem;
+            border-left: 1px solid rgba(148, 163, 184, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .state-btn {
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            background: rgba(30, 41, 59, 0.6);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.18s ease;
+        }
+        .state-btn:hover,
+        .state-btn.active {
+            border-color: #a855f7;
+            background: rgba(131, 4, 243, 0.24);
+            color: #ffffff;
+        }
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .floating-dock-demo {
+            margin-top: auto;
+            padding: 0.85rem;
+            border-radius: 14px;
+            background: rgba(2, 6, 23, 0.55);
+            border: 1px solid rgba(168, 85, 247, 0.24);
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .dock-bubble {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, rgba(168, 85, 247, 0.35), rgba(15, 23, 42, 0.92));
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            box-shadow: 0 10px 26px rgba(131, 4, 243, 0.38);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="studio-shell">
+        <div class="studio-header">
+            <div class="brand-pill">
+                <img src="../../assets/images/orbinms-icon.png" alt="OrbiNMS">
+                <span>OrbiNMS 3D Assistant Mascot — Design Studio</span>
+            </div>
+            <span class="badge rounded-pill" style="background: rgba(131, 4, 243, 0.28); border: 1px solid rgba(168, 85, 247, 0.45); color: #f3e8ff;">
+                Three.js Offline WebGL
+            </span>
+        </div>
+
+        <div class="row g-0">
+            <div class="col-lg-7">
+                <div class="stage-wrap" id="mascotStage">
+                    <div class="stage-hint">Drag to rotate 360 deg | Double-click to wave</div>
+                </div>
+            </div>
+            <div class="col-lg-5 controls-panel">
+                <div>
+                    <div class="text-uppercase small fw-bold text-secondary mb-2" style="letter-spacing: 0.06em;">Mascot Expression &amp; Health State</div>
+                    <div class="d-grid gap-2" id="stateControls">
+                        <button class="state-btn active" data-state="idle">
+                            <span><i class="bi bi-stars me-2"></i>Idle / Ready</span>
+                            <span class="dot" style="background: #a855f7;"></span>
+                        </button>
+                        <button class="state-btn" data-state="wave">
+                            <span><i class="bi bi-hand-index-thumb me-2"></i>Greeting Wave</span>
+                            <span class="dot" style="background: #c084fc;"></span>
+                        </button>
+                        <button class="state-btn" data-state="thinking">
+                            <span><i class="bi bi-cpu me-2"></i>Thinking / Analyzing</span>
+                            <span class="dot" style="background: #c084fc;"></span>
+                        </button>
+                        <button class="state-btn" data-state="healthy">
+                            <span><i class="bi bi-check-circle me-2"></i>Network Healthy</span>
+                            <span class="dot" style="background: #10b981;"></span>
+                        </button>
+                        <button class="state-btn" data-state="warning">
+                            <span><i class="bi bi-exclamation-triangle me-2"></i>Warning / Optical Drift</span>
+                            <span class="dot" style="background: #f59e0b;"></span>
+                        </button>
+                        <button class="state-btn" data-state="critical">
+                            <span><i class="bi bi-shield-exclamation me-2"></i>Critical Alert</span>
+                            <span class="dot" style="background: #ef4444;"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="floating-dock-demo">
+                    <div class="dock-bubble" id="dockMiniStage"></div>
+                    <div class="small">
+                        <div class="fw-bold text-white mb-1">Floating Widget Size</div>
+                        <div class="text-secondary" style="font-size: 0.78rem;">
+                            Synced live preview of how the 3D mascot sits in the bottom-right launcher across all OrbiNMS portals.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/js/three.min.js"></script>
+    <script src="../../assets/js/modules/orbi-mascot-3d.js"></script>
+    <script>
+        (function () {
+            var mainStage = document.getElementById('mascotStage');
+            var miniStage = document.getElementById('dockMiniStage');
+
+            var mainBot = window.OrbiMascot3D.create(mainStage, {
+                state: 'idle',
+                width: mainStage.clientWidth,
+                height: mainStage.clientHeight,
+                interactiveRotate: true
+            });
+
+            var miniBot = window.OrbiMascot3D.create(miniStage, {
+                state: 'idle',
+                width: 82,
+                height: 82,
+                interactiveRotate: false
+            });
+
+            window.addEventListener('resize', function () {
+                if (mainBot && mainBot.resize) {
+                    mainBot.resize(mainStage.clientWidth, mainStage.clientHeight);
+                }
+            });
+
+            document.querySelectorAll('#stateControls .state-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('#stateControls .state-btn').forEach(function (b) {
+                        b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    var st = btn.getAttribute('data-state');
+                    if (mainBot) mainBot.setState(st);
+                    if (miniBot) miniBot.setState(st);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

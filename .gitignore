@@ -17,3 +17,5 @@ mibs/_catalog/*.sqlite
 mibs/_catalog/oid_index.tsv
 mibs/vendors/
 Robot Planet Orbit Logo.png
+backend/ml_models/
+desktop.ini

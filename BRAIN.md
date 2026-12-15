@@ -1,6 +1,6 @@
 # OrbiNMS - Persistent Project Brain & Architecture Memory
 
-**Last Updated:** 2026-12-13  
+**Last Updated:** 2026-12-14  
 **Production Domain:** `https://orbi.shyamsundarwaghule.online`  
 **VPS Host:** `joitex@103.153.167.202` (`Ubuntu 24.04.4 LTS`, `/var/www/orbinms`)  
 **GitHub Repository:** `https://github.com/suyashwaghule/orbinms.git` (`main`)
@@ -9,7 +9,7 @@
 
 ## 1. Platform Identity & Origin
 - **OrbiNMS** is a standalone multi-vendor Network Management System extracted from `joitex_IVM` (`1ebc4c9`) and hardened for multi-device SNMP RO/RW monitoring, auto-discovery, L2/L3 topology mapping, GPON/EPON OLT telemetry, alerting, and PWA support.
-- **Branding & Theme:** Orbital Violet visual theme with custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon*.png`, `favicon.ico`, `apple-touch-icon.png`, `android-chrome-*.png`) across `assets/css/style.css`, `assets/css/login.css`, and `assets/css/interactive-bg.css`.
+- **Branding & Theme:** Orbital Violet (`#8304F3` / `#6904CA` / `#A855F7`, SVG badge `#6D28D9`) brand system with strict semantic alert/status separation (Emerald `#10B981`, Amber `#F59E0B`, Red `#EF4444`, Info `#0284C7`) across `assets/css/tokens.css`, `portals/css/tokens.css`, `assets/css/style.css`, `assets/css/dashboard.css`, `assets/css/login.css`, `assets/css/interactive-bg.css`, `assets/css/notification-policy.css`, `assets/js/common.js`, `assets/js/modules/olt-telemetry-charts.js`, and all `portals/` HTML pages, using custom OrbiNMS logo/icon assets (`assets/images/orbinms-logo.png`, `assets/images/orbinms-icon.png`, `favicon_io/*`).
 
 ---
 
@@ -36,6 +36,7 @@ Head revision chain (oldest -> newest):
 5. `e9a1c4b28f10` (`e9a1c4b28f10_auto_discovery_and_topology.py`) — Auto-discovery credentials, scopes, jobs, discovered devices, interfaces, links
 6. `f1a2b3c4d5e6` (`f1a2b3c4d5e6_phase1_rw_creds_and_device_audit.py`) — `network_devices.device_category`, `network_devices.snmp_rw_community`, `olt_credentials.rw_community`, `device_write_audit_logs`
 7. `a2b4c6d8e0f2` (`a2b4c6d8e0f2_pon_onu_telemetry_graphs.py`) — ONU traffic telemetry (`rx_peak_mbps`, `tx_peak_mbps`, `rx_pps`, `tx_pps`, `rx_peak_pps`, `tx_peak_pps`, `rx_packets`, `tx_packets`), `onu_optical_metrics.bias_current`, `onu_traffic_metrics`, and `olt_pon_perf_metrics`
+8. `b3c5d7e9f1a2` (`b3c5d7e9f1a2_orbi_interaction_logs.py`) — `orbi_interaction_logs` (`OrbiInteractionLog` Q&A history, intent/confidence, operator feedback, `resolved_by_orbi` boolean)
 
 ---
 
@@ -47,6 +48,9 @@ Head revision chain (oldest -> newest):
   - `category_devices.py` — Unified category endpoints (Switches, Routers, Firewalls, Wireless, Power/UPS, Servers)
   - `mib_ops.py` — MIB browser, OID lookup, SNMP GET/SET read-write operations with `device_write_audit_logs`
   - `ops.py` — Operational tools
+  - `assistant.py` — Orbi assistant endpoints (`/api/network/orbi/ask`, `/api/network/orbi/context-summary`, `/api/network/orbi/actions/execute`, `/api/network/orbi/feedback`, `/api/network/orbi/feedback/stats`, `/api/network/orbi/ai-config`, `/api/network/orbi/ai-tools`, `/api/network/orbi/ml/retrain`)
+- **Orbi Predefined & ML/LLM Assistant (`backend/app/modules/orbi_assistant/`):**
+  - `intent_engine.py` (NLU entity extraction & intent scoring), `analytics.py` (7-day rolling mean/std/P95/Z-score baselines & linear-regression optical drift slope), `playbooks.py` (stateful `snmp_unreachable`, `pon_mass_los`, `high_latency`, and `onu_auth_fail` troubleshooting wizards), `advisors.py` (IPAM overlap/duplicate/free-IP advisor, Auto-Discovery missed-SNMP advisor, LeasedLine & SyntheticProbe TLS advisor), `actions.py` (confirmation-gated, RBAC & `DeviceWriteAuditLog`-enforced operational actions), `ml_engine.py` (`IsolationForest` multi-metric anomaly detection, calibrated ONU optical failure risk + `LogisticRegression` training, periodic 15m `monitor_service.py` refresh), `llm_router.py` (credential sanitizer, OpenAI/Gemini-compatible tool schemas, encrypted `SystemSetting` config, deterministic fallback), and `diagnostics.py` (tenant-scoped live device/OLT/ONU health, root-cause correlation, vendor setup CLI, MIB lookup, proactive context summaries)
 - **Auto-Discovery (`backend/app/modules/auto_discovery/`):**
   - Scanners & protocols: `ip_scanner.py`, `icmp_scanner.py`, `snmp_discovery.py`, `arp_discovery.py`, `bridge_mib_discovery.py`, `cdp_discovery.py`, `lldp_discovery.py`
   - Pipeline: `vendor_detector.py`, `device_identifier.py`, `device_synchronizer.py`, `topology_builder.py`, `discovery_controller.py`, `discovery_scheduler.py`, `discovery_tasks.py`
@@ -58,7 +62,7 @@ Head revision chain (oldest -> newest):
 - Category pages: `olt-details.html`, `onu-operations.html`, `switches.html`, `routers.html`, `mikrotik-ccr.html`, `firewalls.html`, `wireless.html`, `power-ups.html`, `servers.html`
 - Discovery & Topology: `auto-discovery.html`, `gis-map.html`
 - Operations & Admin: `dashboard.html`, `alerts.html`, `downtime.html`, `ip-management.html`, `leased-lines.html`, `services.html`, `workbench.html`, `notifications.html`, `settings.html`
-- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`, `assets/js/modules/device-guide.js`
+- Shared modular JS: `assets/js/modules/category-devices.js`, `assets/js/modules/routers.js`, `assets/js/modules/workbench.js`, `assets/js/modules/olt-telemetry-charts.js`, `assets/js/modules/device-guide.js`, `assets/js/modules/orbi-mascot-3d.js`, `assets/js/modules/orbi-assistant.js` (auto-injected across portals via `assets/js/common.js`, with 3D preview page `portals/network/mascot-preview.html`)
 
 ### Vendor MIB Library (`mibs/`)
 - Structured vendor MIBs under `mibs/vendors/`, standard RFC MIBs under `mibs/_standards/`, and catalog metadata under `mibs/_catalog/`.
@@ -79,4 +83,5 @@ Head revision chain (oldest -> newest):
 - `test_phase5_e2e_scheduler_and_pwa.py`
 - `test_pon_onu_telemetry_graphs.py`
 - `test_olt_ssh_provisioning.py`
+- `test_orbi_assistant.py`
 - `test_snmpsim_integration.py`

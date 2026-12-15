@@ -3107,5 +3107,54 @@ class OLTPonPerfMetric(BaseModel):
         }
 
 
+class OrbiInteractionLog(BaseModel):
+    """Persisted Orbi assistant Q&A interactions and operator feedback for accuracy tuning."""
+    __tablename__ = 'orbi_interaction_logs'
+    __table_args__ = (
+        db.Index('idx_orbi_log_user_created', 'user_id', 'created_at'),
+        db.Index('idx_orbi_log_intent_fb', 'intent', 'feedback'),
+        {'extend_existing': True}
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, nullable=True, index=True)
+    username = db.Column(db.String(120), nullable=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    page_key = db.Column(db.String(64), nullable=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    onu_id = db.Column(db.Integer, nullable=True)
+    question = db.Column(db.Text, nullable=False)
+    intent = db.Column(db.String(50), nullable=False)
+    confidence = db.Column(db.Float, default=0.0)
+    response_state = db.Column(db.String(24), default='idle')
+    reply_summary = db.Column(db.String(600), nullable=True)
+    feedback = db.Column(db.String(24), nullable=True)  # helpful, not_helpful
+    actual_root_cause = db.Column(db.String(255), nullable=True)
+    resolved_by_orbi = db.Column(db.Boolean, default=False, nullable=False)
+    feedback_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'username': self.username or '',
+            'tenant_id': self.tenant_id,
+            'page_key': self.page_key or '',
+            'device_id': self.device_id,
+            'onu_id': self.onu_id,
+            'question': self.question,
+            'intent': self.intent,
+            'confidence': safe_float(self.confidence),
+            'response_state': self.response_state or 'idle',
+            'reply_summary': self.reply_summary or '',
+            'feedback': self.feedback,
+            'actual_root_cause': self.actual_root_cause or '',
+            'resolved_by_orbi': bool(self.resolved_by_orbi),
+            'feedback_at': safe_isoformat(self.feedback_at),
+            'created_at': safe_isoformat(self.created_at),
+        }
+
+
 
 

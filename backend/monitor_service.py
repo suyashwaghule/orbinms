@@ -120,7 +120,9 @@ def main():
 
     # Main supervisory loop
     report_interval = 60  # Log status summary every 60 seconds
+    ml_refresh_interval = 900  # Refresh Phase 5 Orbi ML anomaly & optical risk models every 15 minutes
     last_report = time.time()
+    last_ml_refresh = time.time()
 
     while _running:
         try:
@@ -154,6 +156,14 @@ def main():
                     run_notification_daemon_tick(app)
                 except Exception as n_err:
                     logger.debug("Notification queue tick notice: %s", n_err)
+
+            if now - last_ml_refresh >= ml_refresh_interval:
+                last_ml_refresh = now
+                try:
+                    from app.modules.orbi_assistant.ml_engine import run_periodic_ml_refresh
+                    run_periodic_ml_refresh(app)
+                except Exception as ml_err:
+                    logger.debug("Orbi ML refresh notice: %s", ml_err)
         except KeyboardInterrupt:
 
             _running = False

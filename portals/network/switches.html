@@ -22,7 +22,7 @@
             border-radius: 12px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-left: 4px solid #0284c7;
+            border-left: 4px solid #8304f3;
             padding: 1.1rem;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -45,7 +45,7 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
         [data-theme="dark"] .switch-card:hover {
-            border-color: #2563eb;
+            border-color: #8304f3;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
         }
 
@@ -211,14 +211,14 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 1px solid #bae6fd;
+            background: #f3e8ff;
+            color: #6904ca;
+            border: 1px solid #d8b4fe;
         }
         [data-theme="dark"] .role-pill {
-            background: rgba(3, 105, 161, 0.2);
-            color: #38bdf8;
-            border-color: rgba(56, 189, 248, 0.3);
+            background: rgba(131, 4, 243, 0.2);
+            color: #c084fc;
+            border-color: rgba(168, 85, 247, 0.35);
         }
 
         .port-badge {
@@ -319,8 +319,8 @@
         }
         .switch-port-jack:hover {
             transform: translateY(-2px);
-            border-color: #38bdf8;
-            box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+            border-color: #8304f3;
+            box-shadow: 0 0 8px rgba(131, 4, 243, 0.42);
         }
         .switch-port-jack.port-active {
             border-color: #10b981;
@@ -366,9 +366,13 @@
             color: #94a3b8;
         }
         .nav-tabs .nav-link.active {
-            color: #ffffff !important;
+            color: #8304f3 !important;
             background: transparent;
-            border-bottom-color: #38bdf8 !important;
+            border-bottom-color: #8304f3 !important;
+        }
+        [data-theme="dark"] .nav-tabs .nav-link.active {
+            color: #ffffff !important;
+            border-bottom-color: #a855f7 !important;
         }
     </style>
 </head>

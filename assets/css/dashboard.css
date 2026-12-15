@@ -1132,9 +1132,16 @@ i.bi, .bi {
 }
 
 /* Text Utility Clamping: Strictly Primary, Status Accent, or Slate */
-[data-portal] .text-primary,
-[data-portal] .text-info {
+[data-portal] .text-primary {
     color: var(--primary) !important;
+}
+
+[data-portal] .text-info {
+    color: #0284c7 !important;
+}
+
+[data-theme="dark"] [data-portal] .text-info {
+    color: #38bdf8 !important;
 }
 
 [data-portal] .text-muted,
@@ -1164,9 +1171,7 @@ i.bi, .bi {
 
 /* Badge Utility Clamping */
 [data-portal] .badge.bg-primary,
-[data-portal] .badge.bg-info,
 [data-portal] .badge-primary,
-[data-portal] .badge-info,
 [data-portal] .badge-pending,
 [data-portal] .badge-forwarded,
 [data-portal] .badge-open,
@@ -1174,6 +1179,18 @@ i.bi, .bi {
     background-color: rgba(var(--primary-rgb), 0.1) !important;
     color: var(--primary) !important;
     border: 1px solid rgba(var(--primary-rgb), 0.22) !important;
+}
+
+[data-portal] .badge.bg-info,
+[data-portal] .badge-info {
+    background-color: rgba(2, 132, 199, 0.12) !important;
+    color: #0284c7 !important;
+    border: 1px solid rgba(2, 132, 199, 0.25) !important;
+}
+
+[data-theme="dark"] [data-portal] .badge.bg-info,
+[data-theme="dark"] [data-portal] .badge-info {
+    color: #38bdf8 !important;
 }
 
 [data-portal] .badge.bg-success,
@@ -1283,17 +1300,27 @@ i.bi, .bi {
     color: #ffffff !important;
 }
 
-[data-portal] .btn-success,
-[data-portal] .btn-warning {
+[data-portal] .btn-success {
     background-color: var(--accent-status, var(--primary)) !important;
     border-color: var(--accent-status, var(--primary)) !important;
     color: #ffffff !important;
 }
 
-[data-portal] .btn-outline-success,
-[data-portal] .btn-outline-warning {
+[data-portal] .btn-warning {
+    background-color: #f59e0b !important;
+    border-color: #f59e0b !important;
+    color: #ffffff !important;
+}
+
+[data-portal] .btn-outline-success {
     border-color: var(--accent-status, var(--primary)) !important;
     color: var(--accent-status, var(--primary)) !important;
+    background-color: transparent !important;
+}
+
+[data-portal] .btn-outline-warning {
+    border-color: #f59e0b !important;
+    color: #d97706 !important;
     background-color: transparent !important;
 }
 
@@ -1864,7 +1891,7 @@ table th.text-end,
 
 [data-theme="dark"] .badge.bg-primary {
     background-color: rgba(var(--primary-rgb), 0.18) !important;
-    color: var(--primary-light, #93c5fd) !important;
+    color: var(--primary-light, #e9d5ff) !important;
     border: 1px solid rgba(var(--primary-rgb), 0.32) !important;
     font-weight: 600;
 }

@@ -67,15 +67,15 @@ var ThemeManager = window.ThemeManager = window.ThemeManager || {
                                 });
                                 chart.update('none');
                             }
-                        } catch (_) {}
+                        } catch (_) { }
                     });
                 }
-            } catch (_) {}
+            } catch (_) { }
         }
 
         try {
             window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme } }));
-        } catch (_) {}
+        } catch (_) { }
     },
 
     toggle() {
@@ -325,7 +325,7 @@ var Toast = window.Toast = window.Toast || {
             try {
                 const bsInst = (typeof bootstrap !== 'undefined' && bootstrap.Toast) ? bootstrap.Toast.getInstance(oldest) : null;
                 if (bsInst) bsInst.dispose();
-            } catch (_) {}
+            } catch (_) { }
             oldest.remove();
         }
 
@@ -396,7 +396,7 @@ var Toast = window.Toast = window.Toast || {
 };
 
 // Global showToast helper
-window.showToast = function(message, type = 'info', duration = 3000) {
+window.showToast = function (message, type = 'info', duration = 3000) {
     const toastType = type === 'danger' ? 'error' : type;
     if (window.Toast && typeof window.Toast[toastType] === 'function') {
         window.Toast[toastType](message, duration);
@@ -479,9 +479,9 @@ if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
                     this._config = { backdrop: true, keyboard: true, focus: true };
                 }
                 try {
-                    return this._origInitBackdrop ? this._origInitBackdrop.call(this) : { hide: () => {}, dispose: () => {} };
+                    return this._origInitBackdrop ? this._origInitBackdrop.call(this) : { hide: () => { }, dispose: () => { } };
                 } catch (e) {
-                    return { hide: () => {}, dispose: () => {}, _element: null };
+                    return { hide: () => { }, dispose: () => { }, _element: null };
                 }
             };
         }
@@ -504,16 +504,16 @@ if (typeof window.Modal === 'undefined') {
 }
 
 // Universal Fallback Action Functions for SPA page transitions
-window.resetFilters = window.resetFilters || function() {
+window.resetFilters = window.resetFilters || function () {
     if (typeof Toast !== 'undefined') Toast.info('Filters reset', 2000);
 };
-window.exportLogs = window.exportLogs || function() {
+window.exportLogs = window.exportLogs || function () {
     if (typeof Toast !== 'undefined') Toast.info('Exporting logs...', 2000);
 };
-window.exportReport = window.exportReport || function(format = 'csv') {
+window.exportReport = window.exportReport || function (format = 'csv') {
     if (typeof Toast !== 'undefined') Toast.info(`Exporting report as ${typeof format === 'string' ? format.toUpperCase() : 'CSV'}...`, 2000);
 };
-window.exportPools = window.exportPools || function() {
+window.exportPools = window.exportPools || function () {
     if (typeof Toast !== 'undefined') Toast.info('Exporting IP pools...', 2000);
 };
 
@@ -719,9 +719,9 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
             return;
         }
 
-        const headerRight = document.querySelector('.header-right') || 
-                            document.querySelector('.noc-topbar .d-flex.align-items-center:last-child') ||
-                            document.querySelector('.header .d-flex.align-items-center:last-child');
+        const headerRight = document.querySelector('.header-right') ||
+            document.querySelector('.noc-topbar .d-flex.align-items-center:last-child') ||
+            document.querySelector('.header .d-flex.align-items-center:last-child');
         if (!headerRight) return;
 
         // Prevent duplicate injection
@@ -732,20 +732,20 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
 
         // OrbiNMS module shortcuts
         const portals = [
-            { key: 'dashboard.html', label: 'NOC Home', name: 'NOC Command', icon: 'bi-speedometer2', color: '#8b5cf6', url: '/portals/network/dashboard.html' },
+            { key: 'dashboard.html', label: 'NOC Home', name: 'NOC Command', icon: 'bi-speedometer2', color: '#8304f3', url: '/portals/network/dashboard.html' },
             { key: 'olt-details.html', label: 'OLTs', name: 'OLT Fleet', icon: 'bi-hdd-network', color: '#8304f3', url: '/portals/network/olt-details.html' },
-            { key: 'switches.html', label: 'Switches', name: 'Switches', icon: 'bi-hdd-stack', color: '#3b82f6', url: '/portals/network/switches.html' },
+            { key: 'switches.html', label: 'Switches', name: 'Switches', icon: 'bi-hdd-stack', color: '#6d28d9', url: '/portals/network/switches.html' },
             { key: 'routers.html', label: 'Routers', name: 'Routers', icon: 'bi-signpost-split', color: '#8b5cf6', url: '/portals/network/routers.html' },
-            { key: 'firewalls.html', label: 'Firewalls', name: 'Firewalls & VPN', icon: 'bi-shield-check', color: '#ec4899', url: '/portals/network/firewalls.html' },
-            { key: 'wireless.html', label: 'Wireless', name: 'Wireless & PtP', icon: 'bi-wifi', color: '#06b6d4', url: '/portals/network/wireless.html' },
+            { key: 'firewalls.html', label: 'Firewalls', name: 'Firewalls & VPN', icon: 'bi-shield-check', color: '#a855f7', url: '/portals/network/firewalls.html' },
+            { key: 'wireless.html', label: 'Wireless', name: 'Wireless & PtP', icon: 'bi-wifi', color: '#7c3aed', url: '/portals/network/wireless.html' },
             { key: 'power-ups.html', label: 'Power/UPS', name: 'Power & UPS', icon: 'bi-lightning-charge', color: '#eab308', url: '/portals/network/power-ups.html' },
             { key: 'mikrotik-ccr.html', label: 'MikroTik', name: 'MikroTik CCR', icon: 'bi-router', color: '#10b981', url: '/portals/network/mikrotik-ccr.html' },
             { key: 'servers.html', label: 'Servers', name: 'Servers', icon: 'bi-server', color: '#f59e0b', url: '/portals/network/servers.html' },
             { key: 'leased-lines.html', label: 'Leased Lines', name: 'Leased Lines', icon: 'bi-broadcast-pin', color: '#f97316', url: '/portals/network/leased-lines.html' },
-            { key: 'ip-management.html', label: 'IPAM', name: 'IPAM & Subnets', icon: 'bi-diagram-3', color: '#0ea5e9', url: '/portals/network/ip-management.html' },
+            { key: 'ip-management.html', label: 'IPAM', name: 'IPAM & Subnets', icon: 'bi-diagram-3', color: '#9333ea', url: '/portals/network/ip-management.html' },
             { key: 'gis-map.html', label: 'GIS Map', name: 'GIS Fiber Map', icon: 'bi-geo-alt', color: '#16a34a', url: '/portals/network/gis-map.html' },
             { key: 'alerts.html', label: 'Alerts', name: 'Active Alerts', icon: 'bi-bell-fill', color: '#ef4444', url: '/portals/network/alerts.html' },
-            { key: 'workbench.html', label: 'Workbench', name: 'Ops Workbench', icon: 'bi-tools', color: '#6366f1', url: '/portals/network/workbench.html' },
+            { key: 'workbench.html', label: 'Workbench', name: 'Ops Workbench', icon: 'bi-tools', color: '#6904ca', url: '/portals/network/workbench.html' },
             { key: 'settings.html', label: 'Settings', name: 'System Settings', icon: 'bi-shield-lock', color: '#64748b', url: '/portals/network/settings.html' }
         ];
 
@@ -769,7 +769,7 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
             const activeClass = isCurrent ? 'portal-grid-item-active' : '';
             const lockClass = !accessible ? 'opacity-50 pe-none' : '';
             const lockIcon = !accessible ? '<i class="bi bi-lock-fill position-absolute top-0 end-0 m-1 text-muted" style="font-size: 0.65rem;"></i>' : '';
-            const activeBadge = isCurrent ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace" style="font-size: 0.55rem; padding: 1px 4px;">ACTIVE</span>' : '';
+            const activeBadge = isCurrent ? '<span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace" style="font-size: 0.55rem; padding: 1px 4px;">ACTIVE</span>' : '';
 
             itemsHtml += `
                 <div class="col-4">
@@ -787,12 +787,12 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
 
         container.innerHTML = `
             <button class="header-action position-relative" type="button" id="headerPortalSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false" title="OrbiNMS Modules">
-                <i class="bi bi-grid-3x3-gap-fill text-danger fs-5"></i>
+                <i class="bi bi-grid-3x3-gap-fill text-primary fs-5"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-end shadow-lg border p-2.5" style="width: 320px; border-radius: 16px; z-index: 1070;" aria-labelledby="headerPortalSwitcherBtn">
                 <div class="d-flex align-items-center justify-content-between px-1.5 pb-2 mb-2 border-bottom">
                     <div class="d-flex align-items-center gap-1.5">
-                        <i class="bi bi-grid-fill text-danger"></i>
+                        <i class="bi bi-grid-fill text-primary"></i>
                         <span class="fw-bold text-dark small">OrbiNMS Modules</span>
                     </div>
                     <span class="badge bg-light text-muted border font-monospace text-uppercase" style="font-size: 0.65rem;">
@@ -854,7 +854,7 @@ function syncHeaderUserProfile() {
         document.querySelectorAll('.dropdown-menu a[href*="select-portal"]').forEach(a => {
             a.closest('li')?.remove();
         });
-    } catch (_) {}
+    } catch (_) { }
 }
 
 // Floating Bottom-Right Quick Portal Switcher & Logout Widget (Hover Speed-Dial Standard)
@@ -879,7 +879,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
         if (typeof auth !== 'undefined' && typeof auth.isAuthenticated === 'function') {
             try {
                 if (!auth.isAuthenticated()) return;
-            } catch (_) {}
+            } catch (_) { }
         }
 
         // Ensure stylesheet exists for the widget
@@ -919,7 +919,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 </button>
                 <button type="button" class="quick-fab-item quick-fab-item-switch" id="quickSwitchPortalBtn" role="menuitem" title="NOC Dashboard">
                     <span class="quick-fab-item-icon">
-                        <i class="bi bi-speedometer2 text-danger"></i>
+                        <i class="bi bi-speedometer2 text-primary"></i>
                     </span>
                     <span class="quick-fab-item-label">NOC Dashboard</span>
                 </button>
@@ -950,12 +950,12 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 </div>
                 <div class="notification-items-list" id="trayNotificationList" style="max-height: 380px; overflow-y: auto;">
                     <div class="p-4 text-center text-muted" style="font-size: 0.8rem;">
-                        <div class="spinner-border spinner-border-sm text-danger mb-2" role="status"></div>
+                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
                         <div>Loading notifications...</div>
                     </div>
                 </div>
                 <div class="quick-fab-tray-footer">
-                    <a href="/portals/network/notifications.html" class="text-decoration-none text-danger fw-medium" style="font-size: 0.75rem;">
+                    <a href="/portals/network/notifications.html" class="text-decoration-none text-primary fw-medium" style="font-size: 0.75rem;">
                         <i class="bi bi-sliders me-1"></i>Manage Notification Policies
                     </a>
                 </div>
@@ -1004,7 +1004,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     widget.classList.toggle('dock-down', pos.dockDown || clampT < 170);
                     widget.classList.toggle('dock-left', pos.dockLeft || clampL < 200);
                 }
-            } catch (_) {}
+            } catch (_) { }
         };
         restoreSavedPosition();
 
@@ -1049,7 +1049,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     widget.classList.remove('is-open', 'is-hovered', 'tray-open');
                     try {
                         trigger.setPointerCapture(e.pointerId);
-                    } catch (_) {}
+                    } catch (_) { }
                 }
 
                 if (isDragging) {
@@ -1086,7 +1086,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     widget.classList.remove('is-dragging');
                     try {
                         trigger.releasePointerCapture(e.pointerId);
-                    } catch (_) {}
+                    } catch (_) { }
 
                     const rect = widget.getBoundingClientRect();
                     try {
@@ -1096,7 +1096,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                             dockDown: widget.classList.contains('dock-down'),
                             dockLeft: widget.classList.contains('dock-left')
                         }));
-                    } catch (_) {}
+                    } catch (_) { }
 
                     setTimeout(() => {
                         hasDragged = false;
@@ -1113,7 +1113,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                 e.preventDefault();
                 try {
                     localStorage.removeItem('joitex_fab_position');
-                } catch (_) {}
+                } catch (_) { }
                 widget.style.left = '';
                 widget.style.top = '';
                 widget.style.right = '';
@@ -1707,7 +1707,7 @@ var ReportExporter = window.ReportExporter = window.ReportExporter || {
             return;
         }
         const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
-        const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr => 
+        const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr =>
             Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim())
         );
         this.exportToCSV(filename, headers, rows);
@@ -1723,7 +1723,7 @@ var ReportExporter = window.ReportExporter = window.ReportExporter || {
         // Primary: Official Joitex Minimal Letterhead & Report Template
         if (typeof JoitexLetterhead !== 'undefined' && JoitexLetterhead.presets && typeof JoitexLetterhead.presets.executiveReport === 'function') {
             const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim()).filter(Boolean);
-            const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr => 
+            const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr =>
                 Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim())
             ).filter(r => r.length > 0 && r.some(c => c !== ''));
 
@@ -2033,7 +2033,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Centralized Socket.IO Initializer (Singleton Manager with Fallback & Throttling)
 window._joitexSocket = null;
-window.initSocketIO = function(onConnectCallback) {
+window.initSocketIO = function (onConnectCallback) {
     if (typeof io === 'undefined') return null;
 
     // Singleton check: reuse existing socket instance to prevent duplicate connections
@@ -2075,7 +2075,7 @@ window.initSocketIO = function(onConnectCallback) {
     }
 };
 
-window.getSocketIO = function() {
+window.getSocketIO = function () {
     return window._joitexSocket || (typeof window.initSocketIO === 'function' ? window.initSocketIO() : null);
 };
 
@@ -2148,21 +2148,21 @@ var DateUtils = window.DateUtils = window.DateUtils || {
 };
 
 // Global convenience functions (Rule 8 IST Enforced)
-window.formatDateTime = function(val, opts) { return window.DateUtils.formatDateTime(val, opts); };
-window.formatDate = function(val, opts) { return window.DateUtils.formatDate(val, opts); };
-window.formatTime = function(val, opts) { return window.DateUtils.formatTime(val, opts); };
-window.formatIstDateTime = function(val, opts) { return window.DateUtils.formatDateTime(val, opts); };
-window.formatIstTime = function(val, opts) { return window.DateUtils.formatTime(val, opts); };
+window.formatDateTime = function (val, opts) { return window.DateUtils.formatDateTime(val, opts); };
+window.formatDate = function (val, opts) { return window.DateUtils.formatDate(val, opts); };
+window.formatTime = function (val, opts) { return window.DateUtils.formatTime(val, opts); };
+window.formatIstDateTime = function (val, opts) { return window.DateUtils.formatDateTime(val, opts); };
+window.formatIstTime = function (val, opts) { return window.DateUtils.formatTime(val, opts); };
 
 // Defect 481: Programmatic Modal Backdrop Cleanup Helper
-window.dismissModalSafely = function(modalEl) {
+window.dismissModalSafely = function (modalEl) {
     if (!modalEl) return;
     try {
         const inst = (typeof bootstrap !== 'undefined' && bootstrap.Modal)
             ? (bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl))
             : null;
         if (inst) inst.hide();
-    } catch (_) {}
+    } catch (_) { }
     setTimeout(() => {
         document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
         if (document.body) {
@@ -2213,8 +2213,8 @@ document.addEventListener('keydown', (e) => {
     const isSlash = e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
     if (isCmdK || isSlash) {
         const searchInput = document.getElementById('subscriberGlobalSearch') ||
-                            document.querySelector('.header-search-priority input') ||
-                            document.querySelector('.header-search input');
+            document.querySelector('.header-search-priority input') ||
+            document.querySelector('.header-search input');
         if (searchInput) {
             e.preventDefault();
             searchInput.focus();
@@ -2282,7 +2282,7 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
                     });
                 }
             });
-        } catch (_) {}
+        } catch (_) { }
 
         // Ensure floating action widget is initialized
         if (typeof QuickPortalWidget !== 'undefined' && QuickPortalWidget.init) {
@@ -2332,7 +2332,7 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
                 const data = await res.json();
                 this.updateBadge(data.unread_count || 0);
             }
-        } catch (_) {}
+        } catch (_) { }
     },
 
     updateBadge(count) {
@@ -2419,7 +2419,7 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
 
         const categoryIcons = {
             'WAREHOUSE': 'bi-box-seam text-primary',
-            'NETWORK': 'bi-hdd-network text-danger',
+            'NETWORK': 'bi-hdd-network text-primary',
             'FINANCE': 'bi-credit-card text-success',
             'SALES': 'bi-people text-info',
             'CALLCENTER': 'bi-headset text-warning',
@@ -2456,7 +2456,7 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
             await fetch(`/api/notifications/in-app/${id}/mark-read`, { method: 'POST', headers });
             this.fetchUnreadCount();
-        } catch (_) {}
+        } catch (_) { }
 
         this.closeTray();
 
@@ -2475,7 +2475,7 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
                 this.updateBadge(0);
                 this.loadNotifications();
             }
-        } catch (_) {}
+        } catch (_) { }
     },
 
     onRealtimeNotification(data) {
@@ -2531,7 +2531,7 @@ var UserProfileModalManager = window.UserProfileModalManager = window.UserProfil
             const text = (link.textContent || '').trim().toLowerCase();
             const href = link.getAttribute('href');
             const hasPersonIcon = Boolean(link.querySelector('.bi-person, .bi-person-circle, .bi-person-badge'));
-            const isProfileTrigger = link.dataset.action === 'profile' || 
+            const isProfileTrigger = link.dataset.action === 'profile' ||
                 link.id === 'userProfileBtn' ||
                 (hasPersonIcon && text.includes('profile')) ||
                 (href === '#profile' || (href === '#' && text === 'profile'));
@@ -2708,7 +2708,7 @@ var UserProfileModalManager = window.UserProfileModalManager = window.UserProfil
             try {
                 const sess = JSON.parse(localStorage.getItem('joitex_session') || sessionStorage.getItem('joitex_session') || '{}');
                 token = sess.token || '';
-            } catch (e) {}
+            } catch (e) { }
         }
         if (!token) {
             token = localStorage.getItem('token') || localStorage.getItem('access_token') || '';
@@ -2888,7 +2888,7 @@ var UserProfileModalManager = window.UserProfileModalManager = window.UserProfil
             } else if (showToastMsg) {
                 if (typeof Toast !== 'undefined') Toast.info('Not linked yet. Click "Connect via Telegram App" and tap Start in Telegram.');
             }
-        } catch (_) {}
+        } catch (_) { }
     },
 
     async saveManualLink() {
@@ -3017,6 +3017,54 @@ if (document.readyState === 'loading') {
     s.src = '/assets/js/components/command-palette.js';
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
+})();
+
+// Auto-inject global floating "Orbi" 3D Assistant button & popup across all portals
+(function loadOrbiAssistantWidget() {
+    if (typeof window === 'undefined' || window.OrbiAssistant || document.getElementById('orbiAssistantScript')) {
+        return;
+    }
+    const path = ((window.location && window.location.pathname) || '').toLowerCase();
+    if (path.indexOf('login') !== -1 || path.indexOf('403') !== -1 || path.indexOf('mascot-preview') !== -1) {
+        return;
+    }
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('orbiAssistantCss')) {
+        const link = document.createElement('link');
+        link.id = 'orbiAssistantCss';
+        link.rel = 'stylesheet';
+        link.href = '/assets/css/orbi-assistant.css?v=1.0.9';
+        head.appendChild(link);
+    }
+
+    function appendScript(id, src, onload) {
+        if (document.getElementById(id)) {
+            if (onload) onload();
+            return;
+        }
+        const s = document.createElement('script');
+        s.id = id;
+        s.src = src;
+        s.async = true;
+        if (onload) s.onload = onload;
+        head.appendChild(s);
+    }
+
+    function loadMascotAndAssistant() {
+        if (window.OrbiMascot3D) {
+            appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
+        } else {
+            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=1.0.9', function () {
+                appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
+            });
+        }
+    }
+
+    if (typeof window.THREE === 'undefined') {
+        appendScript('orbiThreeJsScript', '/assets/js/three.min.js', loadMascotAndAssistant);
+    } else {
+        loadMascotAndAssistant();
+    }
 })();
 
 

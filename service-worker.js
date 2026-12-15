@@ -19,7 +19,10 @@ const STATIC_ASSETS = [
   '/assets/js/components/api-client.js',
   '/assets/js/modules/routers.js',
   '/assets/js/modules/category-devices.js',
-  '/assets/js/modules/workbench.js'
+  '/assets/js/modules/workbench.js',
+  '/assets/css/orbi-assistant.css',
+  '/assets/js/modules/orbi-mascot-3d.js',
+  '/assets/js/modules/orbi-assistant.js'
 ];
 
 self.addEventListener('install', (event) => {

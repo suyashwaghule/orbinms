@@ -99,7 +99,7 @@
         .disc-badge-online { background: #ecfdf5; color: #15803d; border: 1px solid #bbf7d0; }
         .disc-badge-offline { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
         .disc-badge-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-        .disc-badge-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .disc-badge-info { background: #f3e8ff; color: #6904ca; border: 1px solid #d8b4fe; }
         .disc-badge-neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
     </style>
 </head>
@@ -287,7 +287,7 @@
                                 <div id="cyTopology"></div>
                                 <div class="d-flex flex-wrap gap-2 mt-2 align-items-center justify-content-between">
                                     <div class="d-flex flex-wrap gap-2">
-                                        <span class="topo-legend-pill"><span style="width:20px;height:3px;background:#0ea5e9;display:inline-block;"></span>Confirmed LLDP/CDP Link</span>
+                                        <span class="topo-legend-pill"><span style="width:20px;height:3px;background:#8304f3;display:inline-block;"></span>Confirmed LLDP/CDP Link</span>
                                         <span class="topo-legend-pill"><span style="width:20px;height:0;border-top:2px dashed #f59e0b;display:inline-block;"></span>Inferred ARP / Bridge FDB</span>
                                         <span class="topo-legend-pill"><span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#10b981;"></span>Online</span>
                                         <span class="topo-legend-pill"><span class="rounded-circle d-inline-block" style="width:9px;height:9px;background:#ef4444;"></span>Offline</span>
@@ -654,14 +654,14 @@
 
         function nodeColorForType(dtype) {
             const m = {
-                'OLT': '#0284c7',
-                'Router': '#7c3aed',
+                'OLT': '#8304f3',
+                'Router': '#6d28d9',
                 'Switch': '#059669',
                 'Firewall': '#dc2626',
                 'Wireless Access Point': '#0891b2',
                 'Server': '#475569',
                 'ONU/ONT': '#d97706',
-                'Network Appliance': '#2563eb',
+                'Network Appliance': '#a855f7',
             };
             return m[dtype] || '#64748b';
         }
@@ -1107,8 +1107,8 @@
                         selector: 'edge',
                         style: {
                             'width': 2.2,
-                            'line-color': 'mapData(confidence, 0, 1, #f59e0b, #0284c7)',
-                            'target-arrow-color': 'mapData(confidence, 0, 1, #f59e0b, #0284c7)',
+                            'line-color': 'mapData(confidence, 0, 1, #f59e0b, #8304f3)',
+                            'target-arrow-color': 'mapData(confidence, 0, 1, #f59e0b, #8304f3)',
                             'target-arrow-shape': 'triangle',
                             'curve-style': 'bezier',
                             'label': 'data(port_label)',
@@ -1122,7 +1122,7 @@
                     },
                     {
                         selector: 'edge[?is_confirmed]',
-                        style: { 'line-style': 'solid', 'line-color': '#0ea5e9', 'target-arrow-color': '#0ea5e9' }
+                        style: { 'line-style': 'solid', 'line-color': '#8304f3', 'target-arrow-color': '#8304f3' }
                     },
                     {
                         selector: 'edge[!is_confirmed]',
@@ -1130,7 +1130,7 @@
                     },
                     {
                         selector: '.highlighted',
-                        style: { 'border-width': 5, 'border-color': '#fc012e', 'width': 54, 'height': 54 }
+                        style: { 'border-width': 5, 'border-color': '#8304f3', 'width': 54, 'height': 54 }
                     },
                 ],
                 layout: { name: document.getElementById('topoLayoutSelect').value || 'cose', animate: false, padding: 30 },
@@ -1216,7 +1216,7 @@
                 const p1 = e.source().position();
                 const p2 = e.target().position();
                 const dash = e.data('is_confirmed') ? '' : 'stroke-dasharray="6 4"';
-                const col = e.data('is_confirmed') ? '#0ea5e9' : '#f59e0b';
+                const col = e.data('is_confirmed') ? '#8304f3' : '#f59e0b';
                 body += `<line x1="${(p1.x - ox).toFixed(1)}" y1="${(p1.y - oy).toFixed(1)}" x2="${(p2.x - ox).toFixed(1)}" y2="${(p2.y - oy).toFixed(1)}" stroke="${col}" stroke-width="2" ${dash}/>`;
             });
             cy.nodes().forEach(n => {

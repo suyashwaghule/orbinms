@@ -471,14 +471,14 @@
                             <h6 class="fw-bold mb-1">Module &amp; Status Indication Colours</h6>
                             <p class="text-muted mb-3">Customize accent colors for OrbiNMS modules and table status indications.</p>
                             <div class="row g-3">
-                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Brand Primary</label><input type="color" class="form-control form-control-color w-100" id="colPrimary" value="#fc012e"></div>
-                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Dashboard</label><input type="color" class="form-control form-control-color w-100" id="colDashboard" value="#8b5cf6"></div>
-                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">OLT Management</label><input type="color" class="form-control form-control-color w-100" id="colOlt" value="#fc012e"></div>
-                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Switches</label><input type="color" class="form-control form-control-color w-100" id="colSwitches" value="#3b82f6"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Brand Primary</label><input type="color" class="form-control form-control-color w-100" id="colPrimary" value="#8304f3"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Dashboard</label><input type="color" class="form-control form-control-color w-100" id="colDashboard" value="#8304f3"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">OLT Management</label><input type="color" class="form-control form-control-color w-100" id="colOlt" value="#8304f3"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">Switches</label><input type="color" class="form-control form-control-color w-100" id="colSwitches" value="#6d28d9"></div>
                                 <div class="col-md-3 col-6"><label class="form-label fw-semibold">MikroTik CCR</label><input type="color" class="form-control form-control-color w-100" id="colMikrotik" value="#10b981"></div>
                                 <div class="col-md-3 col-6"><label class="form-label fw-semibold">Servers</label><input type="color" class="form-control form-control-color w-100" id="colServers" value="#f59e0b"></div>
                                 <div class="col-md-3 col-6"><label class="form-label fw-semibold">Leased Lines</label><input type="color" class="form-control form-control-color w-100" id="colLeased" value="#f97316"></div>
-                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">IPAM &amp; GIS</label><input type="color" class="form-control form-control-color w-100" id="colIpam" value="#0ea5e9"></div>
+                                <div class="col-md-3 col-6"><label class="form-label fw-semibold">IPAM &amp; GIS</label><input type="color" class="form-control form-control-color w-100" id="colIpam" value="#a855f7"></div>
                                 <div class="col-md-3 col-6"><label class="form-label fw-semibold">Status Online</label><input type="color" class="form-control form-control-color w-100" id="colStOnline" value="#10b981"></div>
                                 <div class="col-md-3 col-6"><label class="form-label fw-semibold">Status Warning</label><input type="color" class="form-control form-control-color w-100" id="colStWarn" value="#f59e0b"></div>
                                 <div class="col-md-3 col-6"><label class="form-label fw-semibold">Status Critical / LOS</label><input type="color" class="form-control form-control-color w-100" id="colStCrit" value="#ef4444"></div>
@@ -875,14 +875,14 @@
                     document.getElementById('ssoApiKey').value = sso.apiKey || '';
 
                     // Module Colours
-                    document.getElementById('colPrimary').value = col.primary || '#fc012e';
-                    document.getElementById('colDashboard').value = col.dashboard || '#8b5cf6';
-                    document.getElementById('colOlt').value = col.olt || '#fc012e';
-                    document.getElementById('colSwitches').value = col.switches || '#3b82f6';
+                    document.getElementById('colPrimary').value = col.primary || '#8304f3';
+                    document.getElementById('colDashboard').value = col.dashboard || '#8304f3';
+                    document.getElementById('colOlt').value = col.olt || '#8304f3';
+                    document.getElementById('colSwitches').value = col.switches || '#6d28d9';
                     document.getElementById('colMikrotik').value = col.mikrotik || '#10b981';
                     document.getElementById('colServers').value = col.servers || '#f59e0b';
                     document.getElementById('colLeased').value = col.leased_lines || '#f97316';
-                    document.getElementById('colIpam').value = col.ipam || '#0ea5e9';
+                    document.getElementById('colIpam').value = col.ipam || '#a855f7';
                     document.getElementById('colStOnline').value = col.status_online || '#10b981';
                     document.getElementById('colStWarn').value = col.status_warning || '#f59e0b';
                     document.getElementById('colStCrit').value = col.status_critical || '#ef4444';
@@ -1109,14 +1109,14 @@
             },
 
             resetModuleColors() {
-                document.getElementById('colPrimary').value = '#fc012e';
-                document.getElementById('colDashboard').value = '#8b5cf6';
-                document.getElementById('colOlt').value = '#fc012e';
-                document.getElementById('colSwitches').value = '#3b82f6';
+                document.getElementById('colPrimary').value = '#8304f3';
+                document.getElementById('colDashboard').value = '#8304f3';
+                document.getElementById('colOlt').value = '#8304f3';
+                document.getElementById('colSwitches').value = '#6d28d9';
                 document.getElementById('colMikrotik').value = '#10b981';
                 document.getElementById('colServers').value = '#f59e0b';
                 document.getElementById('colLeased').value = '#f97316';
-                document.getElementById('colIpam').value = '#0ea5e9';
+                document.getElementById('colIpam').value = '#a855f7';
                 document.getElementById('colStOnline').value = '#10b981';
                 document.getElementById('colStWarn').value = '#f59e0b';
                 document.getElementById('colStCrit').value = '#ef4444';

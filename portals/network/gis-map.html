@@ -28,7 +28,7 @@
         :root {
             --gis-palette-width: 330px;
             --gis-inspector-width: 360px;
-            --gis-primary-color: #0284c7;
+            --gis-primary-color: #8304f3;
         }
 
         .gis-workbench {
@@ -139,7 +139,7 @@
         }
 
         .gis-palette-tab-btn.active {
-            color: #0284c7;
+            color: #8304f3;
             background: #ffffff;
             border-color: #cbd5e1;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -172,9 +172,9 @@
         }
 
         .gis-palette-toggle-btn:hover {
-            background: #f1f5f9;
-            color: #0284c7;
-            border-color: #0284c7;
+            background: #f3e8ff;
+            color: #8304f3;
+            border-color: #8304f3;
         }
 
         /* Draggable Cards & Chips */
@@ -193,10 +193,10 @@
         }
 
         .draggable-card:hover {
-            border-color: #0284c7;
-            background: #f0f9ff;
+            border-color: #8304f3;
+            background: #faf5ff;
             transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.15);
+            box-shadow: 0 4px 10px rgba(131, 4, 243, 0.16);
         }
 
         .draggable-card:active {
@@ -218,10 +218,10 @@
         }
 
         .draggable-chip:hover {
-            background: #e0f2fe;
-            border-color: #0284c7;
+            background: #f3e8ff;
+            border-color: #8304f3;
             transform: translateY(-1px);
-            box-shadow: 0 3px 8px rgba(2, 132, 199, 0.12);
+            box-shadow: 0 3px 8px rgba(131, 4, 243, 0.14);
         }
 
         .draggable-chip:active {
@@ -294,10 +294,10 @@
             display: none;
             background: #0f172a;
             color: #ffffff;
-            border: 1.5px solid #0284c7;
+            border: 1.5px solid #8304f3;
             padding: 0.55rem 1.25rem;
             border-radius: 30px;
-            box-shadow: 0 10px 30px rgba(2, 132, 199, 0.45);
+            box-shadow: 0 10px 30px rgba(131, 4, 243, 0.45);
             animation: bounceIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
@@ -385,7 +385,7 @@
         .gis-marker-olt {
             width: 38px;
             height: 38px;
-            background: #0284c7;
+            background: #8304f3;
             border: 2px solid #ffffff;
             color: #ffffff;
         }
@@ -393,7 +393,7 @@
         .gis-marker-switch {
             width: 32px;
             height: 32px;
-            background: #4f46e5;
+            background: #6d28d9;
             border: 2px solid #ffffff;
             color: #ffffff;
         }
@@ -471,7 +471,7 @@
         .gis-vertex-handle {
             width: 14px;
             height: 14px;
-            background: #0284c7;
+            background: #8304f3;
             border: 2px solid #ffffff;
             border-radius: 50%;
             cursor: grab;
@@ -499,7 +499,7 @@
         .fiber-hover-popup .leaflet-popup-content-wrapper {
             background: #0f172a !important;
             color: #ffffff !important;
-            border: 1px solid #38bdf8 !important;
+            border: 1px solid #a855f7 !important;
             border-radius: 8px !important;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
             padding: 0 !important;
@@ -551,7 +551,7 @@
         }
 
         .map-drag-over-active {
-            outline: 3px dashed #0284c7;
+            outline: 3px dashed #8304f3;
             outline-offset: -3px;
         }
 
@@ -622,9 +622,9 @@
         }
 
         .gis-legend-pill:hover {
-            background: #f8fafc;
-            border-color: #0284c7;
-            color: #0284c7;
+            background: #faf5ff;
+            border-color: #8304f3;
+            color: #8304f3;
         }
 
         .gis-legend-card {
@@ -787,12 +787,12 @@
             width: 26px;
             height: 26px;
             border-radius: 6px;
-            background: #0284c7;
+            background: #8304f3;
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.4);
             border: 1.5px solid #ffffff;
             position: relative;
         }
@@ -841,7 +841,7 @@
             z-index: 1014;
             background: #0f172a;
             color: #f8fafc;
-            border: 1.5px solid #0284c7;
+            border: 1.5px solid #8304f3;
             padding: 0.45rem 1.15rem;
             border-radius: 8px;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.4);
@@ -886,8 +886,8 @@
         }
 
         .gis-drop-zone:hover, .gis-drop-zone.dragover {
-            border-color: #0284c7;
-            background: #f0f9ff;
+            border-color: #8304f3;
+            background: #faf5ff;
         }
 
         [data-theme="dark"] .splice-tray-container,
@@ -899,7 +899,7 @@
     </style>
 </head>
 
-<body>
+<body data-portal="network">
     <div class="app-container">
         <!-- Sidebar Navigation -->
     <aside class="sidebar">
@@ -960,7 +960,7 @@
                     </button>
                     <div class="dropdown">
                         <div class="user-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor: pointer;">
-                            <div class="user-avatar text-white fw-bold" style="background: #0284c7 !important;">GIS</div>
+                            <div class="user-avatar text-white fw-bold" style="background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;">GIS</div>
                             <div class="user-info d-none d-md-block">
                                 <div class="user-name" id="userName">NOC Engineer</div>
                                 <div class="user-role">NOC Admin</div>
@@ -1562,8 +1562,8 @@
                             </div>
                             <div class="gis-legend-body">
                                 <div class="gis-legend-section-title">Hardware Devices</div>
-                                <div class="gis-legend-item"><span class="gis-legend-dot" style="background:#0284c7;"></span><span>SyROtech OLT Chassis</span></div>
-                                <div class="gis-legend-item"><span class="gis-legend-dot" style="background:#4f46e5;"></span><span>Network Switch</span></div>
+                                <div class="gis-legend-item"><span class="gis-legend-dot" style="background:#8304f3;"></span><span>SyROtech OLT Chassis</span></div>
+                                <div class="gis-legend-item"><span class="gis-legend-dot" style="background:#6d28d9;"></span><span>Network Switch</span></div>
                                 <div class="gis-legend-item"><span class="gis-legend-dot" style="background:#d97706;"></span><span>MikroTik CCR (Router)</span></div>
                                 <div class="gis-legend-item"><span class="gis-legend-dot" style="background:#9333ea;"></span><span>Core Server</span></div>
                                 <div class="gis-legend-item"><span class="gis-legend-beacon" style="background:#10b981;"></span><span>Online / Active SNMP</span></div>
@@ -1575,8 +1575,8 @@
                                 <div class="gis-legend-item"><span class="gis-legend-box" style="background:#b45309;"></span><span>Underground Chamber (MH)</span></div>
 
                                 <div class="gis-legend-section-title mt-2">Subscribers &amp; Last-Mile</div>
-                                <div class="gis-legend-item"><span class="gis-legend-box" style="background:#0284c7;"></span><span>Subscriber ONT Premise</span></div>
-                                <div class="gis-legend-item"><span class="gis-legend-line" style="border-top: 2px dashed #0ea5e9; height: 0;"></span><span>Dashed Last-Mile Drop Cable</span></div>
+                                <div class="gis-legend-item"><span class="gis-legend-box" style="background:#8304f3;"></span><span>Subscriber ONT Premise</span></div>
+                                <div class="gis-legend-item"><span class="gis-legend-line" style="border-top: 2px dashed #a855f7; height: 0;"></span><span>Dashed Last-Mile Drop Cable</span></div>
 
                                 <div class="gis-legend-section-title mt-2">Optical Fiber Paths</div>
                                 <div class="gis-legend-item"><span class="gis-legend-line" style="background:#10b981;"></span><span>Healthy Primary / Feeder Span</span></div>
@@ -3496,7 +3496,7 @@
 
             // Preview curved polyline
             curvePreviewPolyline = L.polyline(curvingCoords, {
-                color: '#0284c7',
+                color: '#8304f3',
                 weight: 6,
                 dashArray: '5, 5'
             }).addTo(layerCurveEdit);
@@ -4536,7 +4536,7 @@
 
             // 1. Prospect Pin
             const prospectIcon = L.divIcon({
-                html: `<div class="gis-marker-pin" style="background:#0284c7; width:34px; height:34px; border:2px solid #fff;"><i class="bi bi-geo-alt-fill text-white"></i></div>`,
+                html: `<div class="gis-marker-pin" style="background:#8304f3; width:34px; height:34px; border:2px solid #fff;"><i class="bi bi-geo-alt-fill text-white"></i></div>`,
                 className: '',
                 iconSize: [34, 34],
                 iconAnchor: [17, 17]

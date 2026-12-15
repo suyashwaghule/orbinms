@@ -326,7 +326,7 @@ body.login-body {
 }
 
 .sun-icon { color: #f59e0b; }
-.moon-icon { color: #38bdf8; transform: rotateY(180deg); }
+.moon-icon { color: #a855f7; transform: rotateY(180deg); }
 
 :root:not([data-theme="light"]) .toggle-icon-wrap,
 [data-theme="dark"] .toggle-icon-wrap,
