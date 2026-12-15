@@ -577,7 +577,7 @@
         pill.className = 'theme-toggle-3d';
         pill.title = 'Configure OrbiNMS Server Endpoint';
         var curHost = getConfiguredServerUrl().replace(/^https?:\/\//i, '');
-        pill.innerHTML = '<i class="bi bi-hdd-network" style="color:#a855f7;"></i><span style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + curHost + '</span>';
+        pill.innerHTML = '<i class="bi bi-hdd-network" style="color:#a855f7;flex-shrink:0;"></i><span style="max-width:98px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;">' + curHost + '</span>';
         pill.addEventListener('click', function () {
             var current = getConfiguredServerUrl();
             var next = global.prompt('Enter OrbiNMS Server URL (HTTPS recommended):', current);

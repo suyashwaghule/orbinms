@@ -78,6 +78,13 @@ class Config:
     ENABLE_PROXY_FIX = os.environ.get('ENABLE_PROXY_FIX', 'true').lower() != 'false'
     RATELIMIT_STORAGE_URI = os.environ.get('RATELIMIT_STORAGE_URI') or os.environ.get('REDIS_URL') or 'memory://'
 
+    _MOBILE_SHELL_ORIGINS = [
+        'http://localhost',
+        'https://localhost',
+        'capacitor://localhost',
+        'ionic://localhost',
+    ]
+
     # Strict CORS & Origin Policy (Web + Capacitor/Mobile WebView Origins)
     _raw_origins = os.environ.get(
         'ALLOWED_ORIGINS',
@@ -92,6 +99,10 @@ class Config:
         ])
     )
     ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(',') if o.strip()]
+    if os.environ.get('STRICT_ALLOWED_ORIGINS_ONLY', 'false').lower() != 'true':
+        for _mob_origin in _MOBILE_SHELL_ORIGINS:
+            if _mob_origin not in ALLOWED_ORIGINS:
+                ALLOWED_ORIGINS.append(_mob_origin)
 
     # Production PostgreSQL Connection Pooling & Liveness Configuration
     _db_uri = (os.environ.get('SQLALCHEMY_DATABASE_URI') or '').lower()

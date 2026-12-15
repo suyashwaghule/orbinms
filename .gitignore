@@ -32,3 +32,4 @@ google-services.json
 mobile/android/keystore.properties
 mobile/android/app/*.keystore
 mobile/android/app/*.jks
+mobile/android/.idea/

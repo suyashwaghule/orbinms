@@ -92,7 +92,7 @@ def create_app(config_override=None):
     jwt.init_app(app)
     limiter.init_app(app)
     migrate.init_app(app, db)
-    allowed_origins = app.config.get('ALLOWED_ORIGINS') or [
+    allowed_origins = list(app.config.get('ALLOWED_ORIGINS') or [
         'http://localhost:5000', 'http://127.0.0.1:5000',
         'http://localhost:5002', 'http://127.0.0.1:5002',
         'http://localhost:5003', 'http://127.0.0.1:5003',
@@ -100,7 +100,11 @@ def create_app(config_override=None):
         'http://localhost', 'https://localhost',
         'capacitor://localhost', 'ionic://localhost',
         'https://orbi.shyamsundarwaghule.online',
-    ]
+    ])
+    if os.environ.get('STRICT_ALLOWED_ORIGINS_ONLY', 'false').lower() != 'true':
+        for mob_origin in ('http://localhost', 'https://localhost', 'capacitor://localhost', 'ionic://localhost'):
+            if mob_origin not in allowed_origins:
+                allowed_origins.append(mob_origin)
     socketio.init_app(app, cors_allowed_origins=allowed_origins)
     CORS(app, origins=allowed_origins, supports_credentials=True)
     # Apply ProxyFix outermost so both Socket.IO handshakes and Flask requests honor Nginx X-Forwarded-* headers

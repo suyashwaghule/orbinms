@@ -293,11 +293,26 @@ def test_mobile_cors_samesite_lax_bearer_refresh_and_rate_limit_key(app, client,
     assert ref_json['access_token']
     assert ref_json['refresh_token']
 
-    # 2. Mobile Capacitor & production origins allowed via CORS
+    # 2. Mobile Capacitor & production origins allowed via CORS (even if config overrides web origin only)
     for origin in ('https://localhost', 'capacitor://localhost', 'https://orbi.shyamsundarwaghule.online'):
         cors_resp = client.get('/api/healthz', headers={'Origin': origin})
         assert cors_resp.status_code == 200
         assert cors_resp.headers.get('Access-Control-Allow-Origin') == origin
+
+    from app import create_app
+    restricted_app = create_app({'TESTING': True, 'ALLOWED_ORIGINS': ['https://orbi.shyamsundarwaghule.online']})
+    restricted_client = restricted_app.test_client()
+    for mob_origin in ('https://localhost', 'capacitor://localhost'):
+        preflight = restricted_client.options(
+            '/api/auth/login',
+            headers={
+                'Origin': mob_origin,
+                'Access-Control-Request-Method': 'POST',
+                'Access-Control-Request-Headers': 'content-type,authorization',
+            },
+        )
+        assert preflight.status_code in (200, 204)
+        assert preflight.headers.get('Access-Control-Allow-Origin') == mob_origin
 
     # 3. Rate limit key isolates authenticated JWT users behind CGNAT and ProxyFix wraps WSGI app
     from werkzeug.middleware.proxy_fix import ProxyFix
