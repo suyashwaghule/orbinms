@@ -1162,8 +1162,34 @@
         @media (max-width: 767.98px) {
             .olt-command-actions {
                 width: 100%;
-                justify-content: flex-end;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+                gap: 4px !important;
                 margin-top: 4px;
+            }
+            #fleetGridContainer {
+                grid-template-columns: 1fr !important;
+                gap: 0.75rem !important;
+            }
+            .olt-fleet-hud-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 0.5rem !important;
+            }
+            .olt-hud-cell {
+                padding: 0.65rem 0.75rem;
+            }
+            .olt-hud-val {
+                font-size: 1.25rem;
+            }
+            .multi-olt-quick-bar {
+                top: 52px;
+            }
+            .chassis-rack-card .card-body {
+                padding: 0.5rem !important;
+                overflow-x: auto;
+            }
+            .rack-ear {
+                display: none !important;
             }
         }
 

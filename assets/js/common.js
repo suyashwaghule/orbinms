@@ -171,12 +171,33 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
         const sidebar = document.querySelector('.sidebar');
         this.renderCanonicalNetworkSidebar(sidebar);
         const sidebarToggle = document.getElementById('sidebarToggle');
-        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        let mobileMenuToggle = document.getElementById('mobileMenuToggle');
         let sidebarOverlay = document.querySelector('.sidebar-overlay');
         if (!sidebarOverlay && sidebar) {
             sidebarOverlay = document.createElement('div');
             sidebarOverlay.className = 'sidebar-overlay';
             document.body.appendChild(sidebarOverlay);
+        }
+
+        // Guarantee every portal header has a working mobile drawer toggle wired to sidebar + overlay
+        if (sidebar) {
+            const headerTarget = document.querySelector('.header .header-left, .noc-topbar > div:first-child');
+            if (!mobileMenuToggle && headerTarget) {
+                const legacyToggle = headerTarget.querySelector('button[onclick*="sidebar"]');
+                if (legacyToggle) {
+                    legacyToggle.id = 'mobileMenuToggle';
+                    legacyToggle.removeAttribute('onclick');
+                    mobileMenuToggle = legacyToggle;
+                } else {
+                    mobileMenuToggle = document.createElement('button');
+                    mobileMenuToggle.type = 'button';
+                    mobileMenuToggle.id = 'mobileMenuToggle';
+                    mobileMenuToggle.className = 'btn btn-link mobile-menu-toggle d-lg-none p-1 me-1';
+                    mobileMenuToggle.setAttribute('aria-label', 'Toggle Navigation Menu');
+                    mobileMenuToggle.innerHTML = '<i class="bi bi-list fs-4"></i>';
+                    headerTarget.insertBefore(mobileMenuToggle, headerTarget.firstChild);
+                }
+            }
         }
 
         // Load saved state
@@ -1106,10 +1127,11 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     let newLeft = initialWidgetLeft + dx;
                     let newTop = initialWidgetTop + dy;
 
-                    const minTop = Math.max(380, window.innerHeight - 350); // Keep clear of upper viewport/headers/KPI cards
+                    const bottomReserve = (window.innerWidth <= 768) ? 68 : margin;
+                    const minTop = Math.min(window.innerHeight - widgetHeight - bottomReserve, Math.max(220, window.innerHeight - 350));
                     const minLeft = (window.innerWidth > 992) ? 250 : margin; // Keep clear of sidebar
                     const maxLeft = window.innerWidth - widgetWidth - margin;
-                    const maxTop = window.innerHeight - widgetHeight - margin;
+                    const maxTop = window.innerHeight - widgetHeight - bottomReserve;
                     newLeft = Math.max(minLeft, Math.min(newLeft, maxLeft));
                     newTop = Math.max(minTop, Math.min(newTop, maxTop));
 
@@ -3133,14 +3155,21 @@ if (document.readyState === 'loading') {
     }
 })();
 
-// Auto-inject Phase M1 Mobile Responsive Card & Pull-to-Refresh Helpers
+// Auto-inject Phase M1 Mobile Responsive Tokens, Card Transformer & Pull-to-Refresh Helpers
 (function loadOrbiMobileEnhancements() {
     if (typeof document === 'undefined') return;
     const p = ((window.location && window.location.pathname) || '').toLowerCase();
     if (!p.includes('/portals/')) return;
     const head = document.head || document.documentElement;
+    if (!document.querySelector('link[href*="tokens.css"]') && !document.getElementById('orbiTokensCss')) {
+        const l = document.createElement('link');
+        l.id = 'orbiTokensCss';
+        l.rel = 'stylesheet';
+        l.href = '/assets/css/tokens.css?v=2.6.2';
+        head.appendChild(l);
+    }
     [
-        ['orbiMobileCardsScript', '/assets/js/mobile/mobile-cards.js?v=1.0.0'],
+        ['orbiMobileCardsScript', '/assets/js/mobile/mobile-cards.js?v=1.0.1'],
         ['orbiMobilePtrScript', '/assets/js/mobile/pull-to-refresh.js?v=1.0.0'],
     ].forEach(function (pair) {
         if (!document.getElementById(pair[0])) {

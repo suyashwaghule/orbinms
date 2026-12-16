@@ -62,7 +62,7 @@
 
     function enhanceAllTables() {
         if (typeof document === 'undefined') return;
-        document.querySelectorAll('.table-responsive table.table').forEach(enhanceSingleTable);
+        document.querySelectorAll('.table-responsive table.table, main table.table, .content table.table, .content-wrapper table.table').forEach(enhanceSingleTable);
     }
 
     let observerTimer = null;

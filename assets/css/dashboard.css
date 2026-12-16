@@ -4517,3 +4517,254 @@ table th.text-end,
     margin-bottom: 0.85rem;
 }
 
+
+/* ==========================================================================
+   Global Mobile Responsiveness Shield (All Portals <= 1024px / <= 768px)
+   Ensures zero horizontal overflow, wrapping headers/toolbars, drawer z-index,
+   safe-area bottom bar clearance, and card-grid fluidity across all portal pages.
+   ========================================================================== */
+html, body {
+    max-width: 100%;
+    overflow-x: clip !important;
+}
+
+.main-content {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+@media (max-width: 1024px) {
+    .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px !important;
+        transform: translateX(-100%) !important;
+        z-index: 1055 !important;
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.show {
+        transform: translateX(0) !important;
+        box-shadow: 6px 0 32px rgba(2, 2, 12, 0.55);
+    }
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 4, 12, 0.58);
+        backdrop-filter: blur(2px);
+        z-index: 1053 !important;
+        display: none;
+    }
+    .sidebar-overlay.show {
+        display: block !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    #mobileMenuToggle,
+    .mobile-menu-toggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 38px;
+        min-height: 38px;
+        border-radius: 8px;
+        color: var(--text-primary, #f8fafc) !important;
+        text-decoration: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* Sticky Top Headers Across All Portals */
+    .header {
+        height: auto !important;
+        min-height: 52px;
+        padding: 6px 10px !important;
+        gap: 6px !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+    }
+    .header-left {
+        min-width: 0;
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+    }
+    .header-left .content-title,
+    .header-left h1,
+    .header-left h5 {
+        font-size: 0.96rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin: 0 !important;
+    }
+    .header-right {
+        min-width: 0;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px !important;
+    }
+    .header-right .badge {
+        max-width: 145px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .header-action {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+    }
+
+    /* Content Padding & Headers */
+    [data-portal="network"] .content,
+    .content,
+    .content-wrapper {
+        padding: 0.65rem 0.65rem !important;
+    }
+    [data-portal="network"] .content-header,
+    .content-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.5rem !important;
+    }
+    .content-header > .d-flex {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+        width: 100%;
+    }
+    .content-header .btn {
+        min-height: 38px;
+    }
+
+    /* Universal Card & KPI Grids (Never Overflow 360px Viewports) */
+    .cat-grid,
+    #fleetGridContainer {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) !important;
+        gap: 0.75rem !important;
+    }
+    .cat-metric-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.35rem !important;
+        padding: 0.5rem !important;
+    }
+    .noc-kpi-strip,
+    .olt-fleet-hud-grid,
+    .noc-hud-grid,
+    .kpi-grid,
+    .disc-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+    }
+    .noc-ops-matrix {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Filter Bars, Search Inputs, Panel Heads & Button Strips */
+    .noc-panel-head,
+    .olt-fleet-toolbar,
+    .network-filter-toolbar,
+    .filter-bar,
+    .card-header {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+        padding: 0.55rem 0.7rem !important;
+    }
+    .olt-fleet-toolbar > div,
+    .network-filter-toolbar > div,
+    .disc-card .d-flex.flex-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+    .olt-fleet-toolbar input.form-control,
+    .olt-fleet-toolbar select.form-select,
+    .network-filter-toolbar input.form-control,
+    .network-filter-toolbar select.form-select,
+    .filter-bar input.form-control,
+    .filter-bar select.form-select,
+    .disc-card .form-control,
+    .disc-card .form-select,
+    .card-body .d-flex .input-group[style*="max-width"],
+    .card-body .d-flex select[style*="max-width"],
+    .card-body .d-flex input[style*="max-width"] {
+        flex: 1 1 140px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+    .olt-status-filter-pills {
+        flex-wrap: wrap !important;
+        max-width: 100%;
+    }
+
+    /* Horizontal Swipeable Navigation Tabs */
+    .nav-tabs,
+    #oltArchNavTabs,
+    .nav-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+    }
+    .nav-tabs::-webkit-scrollbar,
+    .nav-pills::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-tabs .nav-link,
+    .nav-pills .nav-link {
+        white-space: nowrap !important;
+        flex-shrink: 0;
+    }
+
+    /* Tables & Modals */
+    .table-responsive {
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+    }
+    .modal-dialog {
+        margin: 0.35rem auto !important;
+        max-width: calc(100vw - 0.7rem) !important;
+        width: calc(100vw - 0.7rem) !important;
+    }
+    .modal-header,
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .modal-body {
+        padding: 0.75rem !important;
+    }
+
+    /* Quick Portal Widget Clearance above Bottom Nav */
+    #quickFabContainer {
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 12px !important;
+    }
+}
+
+@media (max-width: 400px) {
+    .noc-kpi-strip,
+    .olt-fleet-hud-grid,
+    .noc-hud-grid,
+    .kpi-grid,
+    .disc-kpi-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .header-right .badge {
+        display: none !important;
+    }
+}

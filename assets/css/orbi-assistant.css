@@ -790,42 +790,45 @@
 
 @media (max-width: 768px) {
     .orbi-launcher-wrap {
-        bottom: calc(70px + env(safe-area-inset-bottom, 0px));
-        right: 72px;
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        right: 70px;
     }
     .orbi-fab-btn {
-        width: 50px;
-        height: 50px;
+        width: 48px;
+        height: 48px;
     }
     .orbi-fab-mascot {
-        width: 46px;
-        height: 46px;
+        width: 44px;
+        height: 44px;
     }
     .orbi-popup-panel {
-        right: 12px;
-        left: 12px;
-        width: auto;
-        bottom: calc(130px + env(safe-area-inset-bottom, 0px));
-        height: 52vh;
+        right: 8px !important;
+        left: 8px !important;
+        width: auto !important;
+        max-width: calc(100vw - 16px) !important;
+        bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+        height: 54vh;
+        max-height: calc(100vh - 148px) !important;
     }
     .orbi-page-stage {
-        left: 12px;
+        left: 8px;
         right: auto;
-        bottom: calc(52vh + 96px);
-        width: 145px;
-        height: 160px;
+        bottom: calc(54vh + 86px);
+        width: 120px;
+        height: 132px;
     }
     .orbi-page-stage.is-tucked {
-        transform: translate(10px, 38px) scale(0.88);
+        transform: translate(8px, 28px) scale(0.86);
     }
     .orbi-hero-greet {
-        left: calc(100% - 8px);
+        left: calc(100% - 10px);
         right: auto;
-        top: 16px;
-        border-radius: 16px 16px 16px 4px;
-        padding: 8px 12px;
+        top: 12px;
+        border-radius: 14px 14px 14px 4px;
+        padding: 7px 10px;
+        max-width: calc(100vw - 140px);
     }
     .orbi-hero-greet-main {
-        font-size: 1.25rem;
+        font-size: 1.1rem;
     }
 }

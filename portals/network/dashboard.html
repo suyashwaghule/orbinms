@@ -200,10 +200,55 @@
         }
         .sidebar.collapsed { width: 60px; }
         .sidebar.collapsed ~ .main-content { margin-left: 60px; }
-        @media (max-width: 991.98px) {
+        @media (max-width: 1024px) {
             .sidebar { transform: translateX(-100%); position: fixed; }
             .sidebar.show { transform: translateX(0); }
             .main-content { margin-left: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .noc-topbar {
+                height: auto !important;
+                min-height: 52px;
+                padding: 8px 10px !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .noc-topbar > div:first-child {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            .noc-topbar > div:last-child {
+                flex-shrink: 0;
+                gap: 4px !important;
+            }
+            .noc-omnibar-box {
+                order: 3;
+                flex: 1 0 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .noc-hud-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 0.5rem !important;
+            }
+            .noc-hud-cell {
+                padding: 0.65rem 0.72rem;
+            }
+            .noc-hud-val {
+                font-size: 1.25rem;
+            }
+            .hardware-node-grid {
+                grid-template-columns: 1fr !important;
+                padding: 0.5rem;
+            }
+            .noc-footer {
+                height: auto;
+                min-height: 36px;
+                padding: 0.45rem 0.75rem;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
         }
 
         .noc-topbar {
@@ -778,7 +823,7 @@
         <header class="noc-topbar">
             <!-- Left: Beacon Status & Mobile Menu Toggle -->
             <div class="d-flex align-items-center gap-2.5">
-                <button class="btn btn-sm d-lg-none p-1 text-muted" onclick="document.querySelector('.sidebar').classList.toggle('show')">
+                <button type="button" class="btn btn-sm d-lg-none p-1 text-muted" id="mobileMenuToggle" aria-label="Toggle Navigation Menu">
                     <i class="bi bi-list fs-5"></i>
                 </button>
                 <div class="status-beacon-pill active" id="nocEngineBeacon">
