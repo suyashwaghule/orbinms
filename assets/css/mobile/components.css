@@ -917,6 +917,31 @@
     100% { transform: translateX(100%); }
 }
 
+/* ---------- Pull-to-Refresh Pill ---------- */
+.m-ptr {
+    position: fixed;
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) - 42px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 39;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease, transform 150ms ease, border-color 150ms ease;
+}
+.m-ptr.is-visible { opacity: 1; }
+.m-ptr.is-armed { border-color: var(--accent-border); color: var(--accent); }
+
 /* ---------- Toast ---------- */
 .m-toast {
     position: fixed;

@@ -3,13 +3,15 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v10';
+const CACHE_NAME = 'orbinms-v20';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
   '/assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
   '/assets/vendor/fonts/fonts.css',
   '/assets/vendor/chartjs/chart.min.js',
+  '/assets/vendor/leaflet/leaflet.css',
+  '/assets/vendor/leaflet/leaflet.js',
   '/assets/vendor/socketio/socket.io.min.js',
   '/assets/css/tokens.css',
   '/assets/css/style.css',
@@ -23,6 +25,18 @@ const STATIC_ASSETS = [
   '/assets/js/portal-selection.js',
   '/assets/js/components/api-client.js',
   '/assets/js/components/table-tools.js',
+  '/assets/js/mobile/core/store.js',
+  '/assets/js/mobile/core/api.js',
+  '/assets/js/mobile/core/ui.js',
+  '/assets/js/mobile/core/charts.js',
+  '/assets/js/mobile/core/router.js',
+  '/assets/js/mobile/core/auth.js',
+  '/assets/js/mobile/screens/home.js',
+  '/assets/js/mobile/screens/devices.js',
+  '/assets/js/mobile/screens/olt.js',
+  '/assets/js/mobile/screens/infra.js',
+  '/assets/js/mobile/screens/network-tools.js',
+  '/assets/js/mobile/screens/ops.js',
   '/assets/js/mobile/app.js',
   '/assets/js/modules/routers.js',
   '/assets/js/modules/category-devices.js',

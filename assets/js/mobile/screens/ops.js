@@ -43,25 +43,90 @@
     }
 
     async function renderServices({ container }) {
-        M.ui.setTopbar({ title: 'External Services', back: true });
-        container.innerHTML = `<div class="m-screen">${M.ui.skelList(4)}</div>`;
+        M.ui.setTopbar({ title: 'External Services', back: true, actions: [{ icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }] });
+        container.innerHTML = `
+            <div class="m-screen">
+                <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mSvcQ" type="search" placeholder="Search probe name or target..."></div></div>
+                <div class="m-chips" id="mSvcSt">
+                    <button type="button" class="m-chip is-active" data-st="">All</button>
+                    <button type="button" class="m-chip" data-st="UP">Up</button>
+                    <button type="button" class="m-chip" data-st="DOWN">Down</button>
+                </div>
+                <div id="mSvcList">${M.ui.skelList(4)}</div>
+            </div>
+        `;
+        const listEl = container.querySelector('#mSvcList');
+        let rows = [];
+        let stFilt = '';
+        let q = '';
+
+        function paint() {
+            const { esc, statusClass } = M.ui;
+            const list = rows.filter((p) => {
+                const st = String(p.status || '').toUpperCase();
+                if (stFilt === 'UP' && st !== 'UP' && st !== 'OK' && st !== 'ONLINE') return false;
+                if (stFilt === 'DOWN' && (st === 'UP' || st === 'OK' || st === 'ONLINE')) return false;
+                if (q && !`${p.name || ''} ${p.target || p.host || ''} ${p.probe_type || p.type || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            if (!list.length) { listEl.innerHTML = M.ui.empty('bi-cpu', 'No matching external probes'); return; }
+            listEl.innerHTML = `<div class="m-card-list">${list.map((p, idx) => {
+                const sc = statusClass(p.status);
+                return `<div class="m-status-card st-${sc}" data-si="${idx}">
+                    <div class="m-row"><div class="m-card-title">${esc(p.name || p.target || 'Probe')}</div><span class="m-pill m-pill-${sc}">${esc(String(p.status || 'UNK').toUpperCase())}</span></div>
+                    <div class="m-card-sub m-mono">${esc(p.target || p.host || '-')}</div>
+                    <div class="m-meta-strip"><span>Type <strong>${esc(p.probe_type || p.type || '-')}</strong></span><span>Latency <strong>${p.latency_ms ?? '-'} ms</strong></span>${p.tls_days_left != null ? `<span>TLS <strong>${p.tls_days_left}d</strong></span>` : ''}</div>
+                </div>`;
+            }).join('')}</div>`;
+            listEl.querySelectorAll('[data-si]').forEach((el) => el.addEventListener('click', () => {
+                const p = list[Number(el.dataset.si)];
+                if (!p) return;
+                M.ui.openSheet(`
+                    <div class="m-row" style="margin-bottom:10px;">
+                        <div style="font-size:16px;font-weight:700;">${esc(p.name || p.target)}</div>
+                        <span class="m-pill m-pill-${statusClass(p.status)}">${esc(String(p.status || '').toUpperCase())}</span>
+                    </div>
+                    <div class="m-kv-grid" style="margin-bottom:14px;">
+                        <div class="m-kv"><div class="m-kv-k">Target</div><div class="m-kv-v m-mono" style="font-size:12px;">${esc(p.target || p.host || '-')}</div></div>
+                        <div class="m-kv"><div class="m-kv-k">Type</div><div class="m-kv-v">${esc(p.probe_type || p.type || '-')}</div></div>
+                        <div class="m-kv"><div class="m-kv-k">Latency</div><div class="m-kv-v">${p.latency_ms ?? '-'} ms</div></div>
+                        <div class="m-kv"><div class="m-kv-k">TLS Days Left</div><div class="m-kv-v">${p.tls_days_left != null ? p.tls_days_left : '-'}</div></div>
+                    </div>
+                    ${p.id ? '<button type="button" class="m-btn m-btn-primary m-btn-block" id="mRunProbeBtn"><i class="bi bi-play-fill"></i>Run Probe Now</button>' : ''}
+                `, (sb) => sb.querySelector('#mRunProbeBtn')?.addEventListener('click', async () => {
+                    try { await M.api.post(`/api/network/probes/${p.id}/run`); M.ui.toast('Probe executed'); M.ui.closeSheet(); M.router.refresh(); }
+                    catch (e) { M.ui.toast(e.message || 'Probe failed'); }
+                }));
+            }));
+        }
+
         try {
             const res = await M.api.get('/api/network/probes').catch(() => M.api.get('/api/network/services'));
-            const rows = res.probes || res.services || [];
-            if (!rows.length) { container.innerHTML = `<div class="m-screen">${M.ui.empty('bi-cpu', 'No external probes configured')}</div>`; return; }
-            const { esc, statusClass } = M.ui;
-            container.innerHTML = `<div class="m-screen"><div class="m-card-list">${rows.map((p) => {
-                const sc = statusClass(p.status);
-                return `<div class="m-status-card st-${sc}">
-                    <div class="m-row"><div class="m-card-title">${esc(p.name || p.target || 'Probe')}</div><span class="m-pill m-pill-${sc}">${esc(String(p.status || 'UNK').toUpperCase())}</span></div>
-                    <div class="m-meta-strip"><span>Type <strong>${esc(p.probe_type || p.type || '-')}</strong></span><span>Latency <strong>${p.latency_ms ?? '-'} ms</strong></span></div>
-                </div>`;
-            }).join('')}</div></div>`;
-        } catch (e) { container.innerHTML = `<div class="m-screen">${M.ui.errorState(e.message)}</div>`; }
+            rows = res.probes || res.services || [];
+            paint();
+        } catch (e) { listEl.innerHTML = M.ui.errorState(e.message); }
+
+        container.querySelector('#mSvcQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); paint(); });
+        container.querySelectorAll('#mSvcSt .m-chip').forEach((c) => c.addEventListener('click', () => {
+            container.querySelectorAll('#mSvcSt .m-chip').forEach((x) => x.classList.remove('is-active'));
+            c.classList.add('is-active');
+            stFilt = c.dataset.st;
+            paint();
+        }));
     }
 
     async function renderNotifications({ container }) {
-        M.ui.setTopbar({ title: 'Notifications', back: true });
+        M.ui.setTopbar({
+            title: 'Notifications',
+            back: true,
+            actions: [{
+                icon: 'bi-send', label: 'Test Alert',
+                onClick: async () => {
+                    try { await M.api.post('/api/notifications/test', {}); M.ui.toast('Test notification triggered'); }
+                    catch (e) { M.ui.toast(e.message || 'Test failed'); }
+                }
+            }]
+        });
         container.innerHTML = `
             <div class="m-screen">
                 <div class="m-tabs" id="mNotifTabs">
@@ -80,21 +145,59 @@
                 if (t === 'rules') {
                     const res = await M.api.get('/api/notifications/rules');
                     const rows = res.rules || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((r) => `
-                        <div class="m-card m-card-tight">
-                            <div class="m-row"><strong>${esc(r.name || r.event_key || 'Rule')}</strong><span class="m-pill ${r.enabled !== false && r.is_active !== false ? 'm-pill-ok' : ''}">${r.enabled !== false && r.is_active !== false ? 'ON' : 'OFF'}</span></div>
-                            <div class="m-card-sub">${esc(Array.isArray(r.channels) ? r.channels.join(', ') : (r.channels || '-'))}</div>
-                        </div>
-                    `).join('')}</div>` : M.ui.empty('bi-sliders', 'No notification rules');
+                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((r) => {
+                        const on = r.enabled !== false && r.is_active !== false;
+                        const chans = Array.isArray(r.channels) ? r.channels : String(r.channels || '').split(',').map((s) => s.trim()).filter(Boolean);
+                        return `<div class="m-card m-card-tight">
+                            <div class="m-row">
+                                <div style="min-width:0;flex:1;">
+                                    <div class="m-card-title">${esc(r.name || r.event_key || 'Rule')}</div>
+                                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+                                        ${chans.map((c) => `<span class="m-pill">${esc(c)}</span>`).join('') || '<span class="m-muted" style="font-size:12px;">No channels</span>'}
+                                    </div>
+                                </div>
+                                <label class="m-switch"><input type="checkbox" data-rule-id="${r.id}" ${on ? 'checked' : ''}><span class="m-switch-track"></span></label>
+                            </div>
+                        </div>`;
+                    }).join('')}</div>` : M.ui.empty('bi-sliders', 'No notification rules');
+                    body.querySelectorAll('[data-rule-id]').forEach((chk) => {
+                        chk.addEventListener('change', async () => {
+                            try {
+                                await M.api.put(`/api/notifications/rules/${chk.dataset.ruleId}`, { enabled: chk.checked, is_active: chk.checked });
+                                M.ui.toast(`Rule ${chk.checked ? 'enabled' : 'disabled'}`);
+                            } catch (e) {
+                                chk.checked = !chk.checked;
+                                M.ui.toast(e.message || 'Update failed');
+                            }
+                        });
+                    });
                 } else {
                     const res = await M.api.get('/api/notifications/logs?limit=40');
                     const rows = res.logs || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((l) => `
-                        <div class="m-status-card st-${statusClass(l.status)}">
-                            <div class="m-row"><div class="m-card-title">${esc(l.event_name || l.event_key || 'Dispatch')}</div><span class="m-pill">${esc(l.channel || '-')}</span></div>
-                            <div class="m-card-sub">${esc(l.recipient || '-')} · ${timeAgo(l.created_at)}</div>
+                    body.innerHTML = `
+                        <div class="m-chips" id="mNlFilt">
+                            <button type="button" class="m-chip is-active" data-f="">All</button>
+                            <button type="button" class="m-chip" data-f="SENT">Sent</button>
+                            <button type="button" class="m-chip" data-f="FAIL">Failed</button>
                         </div>
-                    `).join('')}</div>` : M.ui.empty('bi-journal-text', 'No delivery logs');
+                        <div id="mNlList"></div>
+                    `;
+                    const listEl = body.querySelector('#mNlList');
+                    function paintLogs(f = '') {
+                        const list = rows.filter((l) => !f || String(l.status || '').toUpperCase().includes(f));
+                        listEl.innerHTML = list.length ? `<div class="m-card-list">${list.map((l) => `
+                            <div class="m-status-card st-${statusClass(l.status)}">
+                                <div class="m-row"><div class="m-card-title">${esc(l.event_name || l.event_key || 'Dispatch')}</div><span class="m-pill">${esc(l.channel || '-')}</span></div>
+                                <div class="m-card-sub">${esc(l.recipient || '-')} · ${timeAgo(l.created_at)}</div>
+                            </div>
+                        `).join('')}</div>` : M.ui.empty('bi-journal-text', 'No delivery logs');
+                    }
+                    body.querySelectorAll('#mNlFilt .m-chip').forEach((c) => c.addEventListener('click', () => {
+                        body.querySelectorAll('#mNlFilt .m-chip').forEach((x) => x.classList.remove('is-active'));
+                        c.classList.add('is-active');
+                        paintLogs(c.dataset.f);
+                    }));
+                    paintLogs('');
                 }
             } catch (e) { body.innerHTML = M.ui.errorState(e.message); }
         }
@@ -110,6 +213,7 @@
                     <button type="button" class="m-tab is-active" data-t="traps">Traps</button>
                     <button type="button" class="m-tab" data-t="syslog">Syslog</button>
                     <button type="button" class="m-tab" data-t="maint">Maintenance</button>
+                    <button type="button" class="m-tab" data-t="pollers">Pollers</button>
                     <button type="button" class="m-tab" data-t="mibs">MIB Lookup</button>
                     <button type="button" class="m-tab" data-t="audit">RW Audit</button>
                 </div>
@@ -117,6 +221,32 @@
             </div>
         `;
         const body = container.querySelector('#mWbBody');
+
+        function openCreateMaintSheet(reloadFn) {
+            M.ui.openSheet(`
+                <div style="font-size:16px;font-weight:700;margin-bottom:12px;">New Maintenance Window</div>
+                <div class="m-field"><label class="m-label">Title</label><input id="mMwTitle" class="m-input" placeholder="e.g. Core Fiber Splice"></div>
+                <div class="m-field"><label class="m-label">Duration (minutes)</label><input id="mMwDur" class="m-input" type="number" value="60" min="5" max="1440"></div>
+                <button type="button" class="m-btn m-btn-primary m-btn-block" id="mMwSave">Create Window</button>
+            `, (sb) => {
+                sb.querySelector('#mMwSave').addEventListener('click', async () => {
+                    const title = sb.querySelector('#mMwTitle').value.trim();
+                    const mins = Math.max(5, parseInt(sb.querySelector('#mMwDur').value, 10) || 60);
+                    if (!title) { M.ui.toast('Enter a title'); return; }
+                    const start = new Date();
+                    const end = new Date(start.getTime() + mins * 60000);
+                    try {
+                        await M.api.post('/api/network/maintenance-windows', {
+                            title, start_time: start.toISOString(), end_time: end.toISOString(), scope: 'all'
+                        });
+                        M.ui.toast('Maintenance window created');
+                        M.ui.closeSheet();
+                        reloadFn();
+                    } catch (e) { M.ui.toast(e.message || 'Create failed'); }
+                });
+            });
+        }
+
         async function loadTab(t) {
             container.querySelectorAll('#mWbTabs .m-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.t === t));
             body.innerHTML = M.ui.skelList(3);
@@ -125,15 +255,51 @@
                 if (t === 'traps') {
                     const res = await M.api.get('/api/network/traps/recent');
                     const rows = res.traps || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((x) => `<div class="m-status-card st-${statusClass(x.severity)}"><div class="m-row"><div class="m-card-title">${esc(x.trap_name || x.trap || 'Trap')}</div><span class="m-muted" style="font-size:11px;">${timeAgo(x.received_at || x.created_at)}</span></div><div class="m-card-body-text">${esc(x.summary || x.message || x.source_ip || '-')}</div></div>`).join('')}</div>` : M.ui.empty('bi-broadcast', 'No recent SNMP traps');
+                    body.innerHTML = `<div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mTrQ" type="search" placeholder="Filter traps..."></div></div><div id="mTrList"></div>`;
+                    const out = body.querySelector('#mTrList');
+                    const draw = (q = '') => {
+                        const list = rows.filter((x) => !q || `${x.trap_name || x.trap || ''} ${x.summary || x.message || x.source_ip || ''}`.toLowerCase().includes(q));
+                        out.innerHTML = list.length ? `<div class="m-card-list">${list.map((x) => `<div class="m-status-card st-${statusClass(x.severity)}"><div class="m-row"><div class="m-card-title">${esc(x.trap_name || x.trap || 'Trap')}</div><span class="m-muted" style="font-size:11px;">${timeAgo(x.received_at || x.created_at)}</span></div><div class="m-card-body-text">${esc(x.summary || x.message || x.source_ip || '-')}</div></div>`).join('')}</div>` : M.ui.empty('bi-broadcast', 'No recent SNMP traps');
+                    };
+                    body.querySelector('#mTrQ').addEventListener('input', (e) => draw(e.target.value.trim().toLowerCase()));
+                    draw('');
                 } else if (t === 'syslog') {
                     const res = await M.api.get('/api/network/syslog/recent');
                     const rows = res.messages || res.logs || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((x) => `<div class="m-card m-card-tight"><div class="m-row"><strong class="m-mono" style="font-size:12px;">${esc(x.source || x.host || '-')}</strong><span class="m-pill">${esc(x.level || x.severity || 'INFO')}</span></div><div class="m-card-body-text m-mono" style="font-size:11.5px;">${esc(x.message || '-')}</div></div>`).join('')}</div>` : M.ui.empty('bi-terminal', 'No recent syslog entries');
+                    body.innerHTML = `<div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mSyQ" type="search" placeholder="Search syslog..."></div></div><div class="m-chips" id="mSyLvl"><button type="button" class="m-chip is-active" data-l="">All</button><button type="button" class="m-chip" data-l="ERR">Error</button><button type="button" class="m-chip" data-l="WARN">Warn</button><button type="button" class="m-chip" data-l="INFO">Info</button></div><div id="mSyList"></div>`;
+                    const out = body.querySelector('#mSyList');
+                    let lvl = '';
+                    let q = '';
+                    const draw = () => {
+                        const list = rows.filter((x) => (!lvl || String(x.level || x.severity || '').toUpperCase().includes(lvl)) && (!q || `${x.source || x.host || ''} ${x.message || ''}`.toLowerCase().includes(q)));
+                        out.innerHTML = list.length ? `<div class="m-card-list">${list.map((x) => `<div class="m-card m-card-tight"><div class="m-row"><strong class="m-mono" style="font-size:12px;">${esc(x.source || x.host || '-')}</strong><span class="m-pill">${esc(x.level || x.severity || 'INFO')}</span></div><div class="m-card-body-text m-mono" style="font-size:11.5px;">${esc(x.message || '-')}</div></div>`).join('')}</div>` : M.ui.empty('bi-terminal', 'No matching syslog entries');
+                    };
+                    body.querySelector('#mSyQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
+                    body.querySelectorAll('#mSyLvl .m-chip').forEach((c) => c.addEventListener('click', () => {
+                        body.querySelectorAll('#mSyLvl .m-chip').forEach((x) => x.classList.remove('is-active'));
+                        c.classList.add('is-active');
+                        lvl = c.dataset.l;
+                        draw();
+                    }));
+                    draw();
                 } else if (t === 'maint') {
                     const res = await M.api.get('/api/network/maintenance-windows');
                     const rows = res.windows || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((w) => `<div class="m-card m-card-tight"><div class="m-row"><strong>${esc(w.title || 'Window')}</strong><span class="m-pill">${esc(w.status || 'Active')}</span></div><div class="m-card-sub">${esc(w.start_time || '')} - ${esc(w.end_time || '')}</div></div>`).join('')}</div>` : M.ui.empty('bi-calendar-event', 'No maintenance windows');
+                    body.innerHTML = `
+                        <div class="m-row" style="margin-bottom:10px;"><span class="m-sec-title">Windows (${rows.length})</span><button type="button" class="m-btn m-btn-primary m-btn-sm" id="mMwNew"><i class="bi bi-plus-lg"></i>New</button></div>
+                        ${rows.length ? `<div class="m-card-list">${rows.map((w) => `<div class="m-card m-card-tight"><div class="m-row"><div><strong>${esc(w.title || 'Window')}</strong><div class="m-card-sub">${esc(w.start_time || '')} - ${esc(w.end_time || '')}</div></div><button type="button" class="m-btn m-btn-danger m-btn-sm" data-mw-del="${w.id}"><i class="bi bi-trash3"></i></button></div></div>`).join('')}</div>` : M.ui.empty('bi-calendar-event', 'No maintenance windows')}
+                    `;
+                    body.querySelector('#mMwNew').addEventListener('click', () => openCreateMaintSheet(() => loadTab('maint')));
+                    body.querySelectorAll('[data-mw-del]').forEach((b) => b.addEventListener('click', async () => {
+                        const ok = await M.ui.confirmSheet({ title: 'Delete Window?', message: 'Alerts will resume normally for devices in this window.', confirmLabel: 'Delete', danger: true });
+                        if (!ok) return;
+                        try { await M.api.del(`/api/network/maintenance-windows/${b.dataset.mwDel}`); M.ui.toast('Deleted'); loadTab('maint'); }
+                        catch (e) { M.ui.toast(e.message || 'Delete failed'); }
+                    }));
+                } else if (t === 'pollers') {
+                    const res = await M.api.get('/api/network/pollers');
+                    const rows = res.pollers || res.nodes || [];
+                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((p) => `<div class="m-status-card st-${statusClass(p.status)}"><div class="m-row"><div class="m-card-title">${esc(p.name || p.node_id || 'Poller')}</div><span class="m-pill m-pill-${statusClass(p.status)}">${esc(p.status || 'UP')}</span></div><div class="m-card-sub m-mono">${esc(p.host || p.site || '-')} · ${timeAgo(p.last_heartbeat || p.updated_at)}</div></div>`).join('')}</div>` : M.ui.empty('bi-hdd-stack', 'No poller nodes registered');
                 } else if (t === 'mibs') {
                     body.innerHTML = `<div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mMibQ" type="search" placeholder="Search OID symbol or name..."></div></div><div id="mMibOut">${M.ui.empty('bi-book', 'Search vendor MIB OIDs')}</div>`;
                     let mt = null;
@@ -153,9 +319,16 @@
                         }, 240);
                     });
                 } else {
-                    const res = await M.api.get('/api/network/write-audit-logs?limit=30');
+                    const res = await M.api.get('/api/network/write-audit-logs?limit=35');
                     const rows = res.logs || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((l) => `<div class="m-status-card st-${statusClass(l.status)}"><div class="m-row"><div class="m-card-title">${esc(l.operation || l.oid || 'RW Op')}</div><span class="m-pill">${esc(l.status || '-')}</span></div><div class="m-card-sub">${esc(l.operator || '-')} · ${timeAgo(l.created_at)}</div></div>`).join('')}</div>` : M.ui.empty('bi-shield-check', 'No write audit logs');
+                    body.innerHTML = `<div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mAuQ" type="search" placeholder="Filter by operator or op..."></div></div><div id="mAuList"></div>`;
+                    const out = body.querySelector('#mAuList');
+                    const draw = (q = '') => {
+                        const list = rows.filter((l) => !q || `${l.operation || ''} ${l.oid || ''} ${l.operator || ''}`.toLowerCase().includes(q));
+                        out.innerHTML = list.length ? `<div class="m-card-list">${list.map((l) => `<div class="m-status-card st-${statusClass(l.status)}"><div class="m-row"><div class="m-card-title">${esc(l.operation || l.oid || 'RW Op')}</div><span class="m-pill">${esc(l.status || '-')}</span></div><div class="m-card-sub">${esc(l.operator || '-')} · ${timeAgo(l.created_at)}</div>${l.old_value || l.new_value ? `<div class="m-card-body-text m-mono" style="font-size:11.5px;">${esc(l.old_value || '')} -> ${esc(l.new_value || '')}</div>` : ''}</div>`).join('')}</div>` : M.ui.empty('bi-shield-check', 'No write audit logs');
+                    };
+                    body.querySelector('#mAuQ').addEventListener('input', (e) => draw(e.target.value.trim().toLowerCase()));
+                    draw('');
                 }
             } catch (e) { body.innerHTML = M.ui.errorState(e.message); }
         }
@@ -164,17 +337,28 @@
     }
 
     function renderAssistant({ container }) {
-        M.ui.setTopbar({ title: 'Orbi Assistant', subtitle: 'Text diagnostic chat', back: true });
+        const listElInit = '<div class="m-msg m-msg-bot">Ask me about offline devices, active alarms, optical health, or troubleshooting steps.</div>';
+        M.ui.setTopbar({
+            title: 'Orbi Assistant',
+            subtitle: 'Text diagnostic chat',
+            back: true,
+            actions: [{
+                icon: 'bi-trash3', label: 'Clear Chat',
+                onClick: () => {
+                    const cl = container.querySelector('#mChatList');
+                    if (cl) cl.innerHTML = listElInit;
+                }
+            }]
+        });
         container.innerHTML = `
             <div class="m-screen">
                 <div class="m-chips" id="mOrbiChips" style="margin-bottom:10px;">
                     <button type="button" class="m-chip" data-q="Summarize current outages">Outage summary</button>
                     <button type="button" class="m-chip" data-q="Which devices are offline?">Offline devices</button>
                     <button type="button" class="m-chip" data-q="Show weakest optical Rx ONUs">Weakest ONUs</button>
+                    <button type="button" class="m-chip" data-q="List active critical alerts">Critical alerts</button>
                 </div>
-                <div class="m-chat-list" id="mChatList">
-                    <div class="m-msg m-msg-bot">Ask me about offline devices, active alarms, optical health, or troubleshooting steps.</div>
-                </div>
+                <div class="m-chat-list" id="mChatList">${listElInit}</div>
                 <div class="m-chat-bar">
                     <input id="mChatInput" class="m-input" type="text" placeholder="Ask Orbi..." style="min-height:40px;height:40px;">
                     <button type="button" class="m-btn m-btn-primary m-btn-sm" id="mChatSend" style="height:40px;flex-shrink:0;"><i class="bi bi-send"></i></button>
@@ -195,8 +379,10 @@
             window.scrollTo(0, document.body.scrollHeight);
             try {
                 const res = await M.api.post('/api/network/orbi/ask', { query: q, question: q, page: 'mobile' });
+                const reply = res.answer || res.reply || res.message || res.summary || 'No response available.';
                 pending.classList.remove('m-muted');
-                pending.textContent = res.answer || res.reply || res.message || res.summary || 'No response available.';
+                pending.innerHTML = `<div style="white-space:pre-wrap;">${M.ui.esc(reply)}</div><button type="button" class="m-text-btn" style="font-size:11px;margin-top:6px;" data-copy-reply>Copy</button>`;
+                pending.querySelector('[data-copy-reply]')?.addEventListener('click', () => M.ui.copy(reply, 'Reply copied'));
             } catch (err) {
                 pending.classList.remove('m-muted');
                 pending.textContent = err.message || 'Assistant unavailable right now.';
@@ -213,8 +399,10 @@
         const st = M.store.state;
         const u = st.user || {};
         const d = st.device || {};
+        const isAdmin = M.store.isAdmin();
         const savedTheme = (() => { try { return localStorage.getItem(M.auth.KEYS.THEME) || 'dark'; } catch (_) { return 'dark'; } })();
         const bioOn = (() => { try { return localStorage.getItem('orbinms_biometric_lock_v1') === '1'; } catch (_) { return false; } })();
+        const bioGrace = (() => { try { return localStorage.getItem('orbi_bio_grace_v1') || 'immediate'; } catch (_) { return 'immediate'; } })();
         const pushSev = (() => { try { return localStorage.getItem('orbi_mobile_push_sev_v1') || 'CRITICAL'; } catch (_) { return 'CRITICAL'; } })();
 
         container.innerHTML = `
@@ -256,6 +444,14 @@
                         <div><div class="m-group-label">Biometric Lock</div><div class="m-group-desc">Require unlock on resume</div></div>
                         <label class="m-switch"><input type="checkbox" id="mSetBio" ${bioOn ? 'checked' : ''}><span class="m-switch-track"></span></label>
                     </div>
+                    <div class="m-group-row" style="cursor:default;">
+                        <div><div class="m-group-label">Auto-Lock Timing</div><div class="m-group-desc">Background grace period</div></div>
+                        <select id="mSetBioGrace" class="m-select" style="width:auto;min-height:36px;">
+                            <option value="immediate" ${bioGrace === 'immediate' ? 'selected' : ''}>Immediate</option>
+                            <option value="60" ${bioGrace === '60' ? 'selected' : ''}>1 min</option>
+                            <option value="300" ${bioGrace === '300' ? 'selected' : ''}>5 min</option>
+                        </select>
+                    </div>
                     <button type="button" class="m-group-row" id="mSetTestPush">
                         <div><div class="m-group-label">Send Test Push</div><div class="m-group-desc">Verify FCM notification delivery</div></div>
                         <i class="bi bi-send m-muted"></i>
@@ -263,6 +459,27 @@
                     <button type="button" class="m-group-row" id="mSetClearCache">
                         <div><div class="m-group-label">Clear Offline Cache</div><div class="m-group-desc">Keeps you signed in</div></div>
                         <i class="bi bi-trash3 m-muted"></i>
+                    </button>
+                </div>
+
+                ${isAdmin ? `
+                <div class="m-sec-title" style="margin:0 2px 8px;">Admin</div>
+                <div class="m-group">
+                    <button type="button" class="m-group-row" id="mAdmUsers">
+                        <div><div class="m-group-label">Users</div><div class="m-group-desc">View accounts &amp; roles</div></div>
+                        <i class="bi bi-chevron-right m-muted"></i>
+                    </button>
+                    <button type="button" class="m-group-row" id="mAdmApk">
+                        <div><div class="m-group-label">Mobile APK Settings</div><div class="m-group-desc">Update download URL &amp; version</div></div>
+                        <i class="bi bi-chevron-right m-muted"></i>
+                    </button>
+                </div>` : ''}
+
+                <div class="m-sec-title" style="margin:0 2px 8px;">App Info</div>
+                <div class="m-group">
+                    <button type="button" class="m-group-row" id="mSetCheckUpdate">
+                        <div><div class="m-group-label">OrbiNMS Mobile v2.0.0</div><div class="m-group-desc">Tap to check for update</div></div>
+                        <i class="bi bi-arrow-repeat m-muted"></i>
                     </button>
                 </div>
 
@@ -291,6 +508,10 @@
             try { localStorage.setItem('orbinms_biometric_lock_v1', e.target.checked ? '1' : '0'); } catch (_) { }
             M.ui.toast(e.target.checked ? 'Biometric lock enabled' : 'Biometric lock disabled');
         });
+        container.querySelector('#mSetBioGrace').addEventListener('change', (e) => {
+            try { localStorage.setItem('orbi_bio_grace_v1', e.target.value); } catch (_) { }
+            M.ui.toast('Auto-lock updated');
+        });
         container.querySelector('#mSetTestPush').addEventListener('click', async () => {
             try {
                 const r = await M.api.post('/api/mobile/push/test');
@@ -301,6 +522,54 @@
             M.store.cacheClear();
             M.ui.toast('Offline cache cleared');
         });
+        container.querySelector('#mSetCheckUpdate').addEventListener('click', async () => {
+            try {
+                const info = await M.api.get('/api/mobile/app-info');
+                M.ui.openSheet(`
+                    <div style="font-size:16px;font-weight:700;margin-bottom:8px;">App Version</div>
+                    <div class="m-kv-grid" style="margin-bottom:14px;">
+                        <div class="m-kv"><div class="m-kv-k">Installed</div><div class="m-kv-v">2.0.0</div></div>
+                        <div class="m-kv"><div class="m-kv-k">Recommended</div><div class="m-kv-v">${M.ui.esc(info.recommended_version || '1.0.0')}</div></div>
+                    </div>
+                    <a class="m-btn m-btn-primary m-btn-block" href="${M.ui.esc(info.download_url)}" target="_blank" rel="noopener"><i class="bi bi-download"></i>Download Latest APK${info.apk_size_mb ? ` (${info.apk_size_mb} MB)` : ''}</a>
+                `);
+            } catch (e) { M.ui.toast(e.message || 'Could not check updates'); }
+        });
+
+        container.querySelector('#mAdmUsers')?.addEventListener('click', async () => {
+            M.ui.openSheet(`<div style="font-size:16px;font-weight:700;margin-bottom:10px;">Users</div><div id="mAdmUsersList">${M.ui.skelList(3)}</div>`, async (sb) => {
+                try {
+                    const res = await M.api.get('/api/admin/users');
+                    const users = res.users || res.items || [];
+                    sb.querySelector('#mAdmUsersList').innerHTML = users.length ? `<div class="m-card-list">${users.map((usr) => `
+                        <div class="m-card m-card-tight">
+                            <div class="m-row"><strong>${M.ui.esc(usr.name || usr.email)}</strong><span class="m-pill">${M.ui.esc(String(usr.role || '').toUpperCase())}</span></div>
+                            <div class="m-card-sub">${M.ui.esc(usr.email || '')}</div>
+                        </div>
+                    `).join('')}</div>` : M.ui.empty('bi-people', 'No users found');
+                } catch (e) { sb.querySelector('#mAdmUsersList').innerHTML = M.ui.errorState(e.message); }
+            });
+        });
+
+        container.querySelector('#mAdmApk')?.addEventListener('click', async () => {
+            const info = await M.api.get('/api/mobile/app-info').catch(() => ({}));
+            M.ui.openSheet(`
+                <div style="font-size:16px;font-weight:700;margin-bottom:12px;">APK Settings</div>
+                <div class="m-field"><label class="m-label">Download URL (blank = server APK)</label><input id="mApkUrl" class="m-input m-mono" value="${M.ui.esc(info.apk_configured ? info.download_url : '')}" placeholder="https://..."></div>
+                <div class="m-field"><label class="m-label">Recommended Version</label><input id="mApkVer" class="m-input m-mono" value="${M.ui.esc(info.recommended_version || '2.0.0')}"></div>
+                <button type="button" class="m-btn m-btn-primary m-btn-block" id="mApkSave">Save</button>
+            `, (sb) => sb.querySelector('#mApkSave').addEventListener('click', async () => {
+                try {
+                    await M.api.post('/api/mobile/app-info', {
+                        download_url: sb.querySelector('#mApkUrl').value.trim(),
+                        recommended_version: sb.querySelector('#mApkVer').value.trim() || '2.0.0'
+                    });
+                    M.ui.toast('APK settings saved');
+                    M.ui.closeSheet();
+                } catch (e) { M.ui.toast(e.message || 'Save failed'); }
+            }));
+        });
+
         container.querySelector('#mSetLogout').addEventListener('click', () => M.auth.logout());
 
         try {

@@ -91,14 +91,25 @@ def test_mobile_bootstrap_bounded_lists_and_tenant_scope(app, client, admin_head
     assert bdata['fleet']['total_devices'] == 1
     assert bdata['fleet']['online_devices'] == 1
     assert bdata['fleet']['critical_alerts'] == 1
+    assert 'warning_alerts' in bdata['fleet']
+    assert 'attention_devices' in bdata
+    assert 'synced_at' in bdata
     assert len(bdata['recent_alerts']) == 1
     assert bdata['recent_alerts'][0]['olt_name'] == 'OLT-TENANT-A'
 
-    # Bounded pagination cap <= 50
+    # Bounded pagination cap <= 50 + facets & filters
     devs = client.get('/api/mobile/devices?per_page=500', headers=admin_headers)
     assert devs.status_code == 200
-    assert devs.get_json()['pagination']['per_page'] == 50
-    assert len(devs.get_json()['devices']) == 2
+    djson = devs.get_json()
+    assert djson['pagination']['per_page'] == 50
+    assert len(djson['devices']) == 2
+    assert 'Huawei' in djson['facets']['vendors']
+    assert 'Pune' in djson['facets']['sites']
+
+    devs_filt = client.get('/api/mobile/devices?vendor=mikrotik&sort=name', headers=admin_headers)
+    assert devs_filt.status_code == 200
+    assert len(devs_filt.get_json()['devices']) == 1
+    assert devs_filt.get_json()['devices'][0]['name'] == 'RTR-TENANT-B'
 
     alerts = client.get('/api/mobile/alerts?severity=critical', headers=headers_a)
     assert alerts.status_code == 200

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OrbiNMS Mobile Screens - IPAM (#/ipam), Auto-Discovery (#/discovery),
+   OrbiNMS Mobile Screens - Phase 9: IPAM (#/ipam), Auto-Discovery (#/discovery),
    and GIS Fiber Map (#/map, vendored Leaflet with subtle Light/Dark theme)
    ========================================================================== */
 (function (global) {
@@ -8,13 +8,19 @@
 
     async function renderIpam({ container }) {
         M.ui.setTopbar({ title: 'IPAM & Subnets', back: true, actions: [{ icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }] });
-        container.innerHTML = `<div class="m-screen">${M.ui.skelList(4)}</div>`;
-        try {
-            const res = await M.api.get('/api/network/ipam/pools');
-            const pools = res.pools || res.items || [];
-            if (!pools.length) { container.innerHTML = `<div class="m-screen">${M.ui.empty('bi-diagram-3', 'No IP pools configured')}</div>`; return; }
+        container.innerHTML = `
+            <div class="m-screen">
+                <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mPoolQ" type="search" placeholder="Search pool name, CIDR, type..."></div></div>
+                <div id="mPoolList">${M.ui.skelList(4)}</div>
+            </div>
+        `;
+        const listEl = container.querySelector('#mPoolList');
+        let pools = [];
+        function paint(q = '') {
             const { esc } = M.ui;
-            container.innerHTML = `<div class="m-screen"><div class="m-card-list">${pools.map((p) => {
+            const list = pools.filter((p) => !q || `${p.name || ''} ${p.cidr || p.network || ''} ${p.pool_type || p.type || ''}`.toLowerCase().includes(q));
+            if (!list.length) { listEl.innerHTML = M.ui.empty('bi-diagram-3', 'No IP pools found'); return; }
+            listEl.innerHTML = `<div class="m-card-list">${list.map((p) => {
                 const cap = Number(p.total_ips || p.capacity || 0);
                 const used = Number(p.used_ips || p.used || 0);
                 const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : Math.round(Number(p.usage_pct || 0));
@@ -32,36 +38,116 @@
                         <span>Type <strong>${esc(p.pool_type || p.type || '-')}</strong></span>
                     </div>
                 </div>`;
-            }).join('')}</div></div>`;
-            container.querySelectorAll('[data-pool-id]').forEach((el) => el.addEventListener('click', () => M.router.navigate(`#/ipam/pool/${el.dataset.poolId}`)));
-        } catch (e) {
-            container.innerHTML = `<div class="m-screen">${M.ui.errorState(e.message)}</div>`;
+            }).join('')}</div>`;
+            listEl.querySelectorAll('[data-pool-id]').forEach((el) => el.addEventListener('click', () => M.router.navigate(`#/ipam/pool/${el.dataset.poolId}`)));
         }
+        try {
+            const res = await M.api.get('/api/network/ipam/pools');
+            pools = res.pools || res.items || [];
+            paint('');
+        } catch (e) { listEl.innerHTML = M.ui.errorState(e.message); }
+        container.querySelector('#mPoolQ').addEventListener('input', (e) => paint(e.target.value.trim().toLowerCase()));
     }
 
     async function renderIpamPool({ container, params }) {
-        M.ui.setTopbar({ title: 'Pool IPs', back: true });
-        container.innerHTML = `<div class="m-screen">${M.ui.skelList(4)}</div>`;
-        try {
-            const res = await M.api.get(`/api/network/ipam/pools/${params.id}/ips`);
-            const ips = res.ips || res.allocations || [];
-            if (!ips.length) { container.innerHTML = `<div class="m-screen">${M.ui.empty('bi-hdd', 'No IP records in this pool')}</div>`; return; }
-            const { esc, statusClass } = M.ui;
-            container.innerHTML = `<div class="m-screen"><div class="m-card-list">${ips.slice(0, 80).map((ip) => {
-                const st = String(ip.status || 'FREE').toUpperCase();
-                const sc = st === 'USED' || st === 'ALLOCATED' ? 'accent' : (st === 'RESERVED' ? 'warn' : 'ok');
-                return `<div class="m-status-card st-${sc}" data-ip="${esc(ip.ip_address || '')}">
-                    <div class="m-row">
-                        <div class="m-card-title m-mono">${esc(ip.ip_address)}</div>
-                        <span class="m-pill m-pill-${sc}">${esc(st)}</span>
-                    </div>
-                    <div class="m-card-sub">${esc(ip.customer_name || ip.assigned_to || ip.device_name || ip.notes || '-')}</div>
-                </div>`;
-            }).join('')}</div></div>`;
-            container.querySelectorAll('[data-ip]').forEach((el) => el.addEventListener('click', () => M.ui.copy(el.dataset.ip, 'IP copied')));
-        } catch (e) {
-            container.innerHTML = `<div class="m-screen">${M.ui.errorState(e.message)}</div>`;
+        M.ui.setTopbar({ title: 'Pool Detail', back: true });
+        container.innerHTML = `
+            <div class="m-screen">
+                <div class="m-tabs" id="mIpamTabs">
+                    <button type="button" class="m-tab is-active" data-t="ips">IP Allocations</button>
+                    <button type="button" class="m-tab" data-t="subs">Sub-Pools</button>
+                </div>
+                <div id="mIpamBody">${M.ui.skelList(4)}</div>
+            </div>
+        `;
+        const body = container.querySelector('#mIpamBody');
+
+        async function loadTab(t) {
+            container.querySelectorAll('#mIpamTabs .m-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.t === t));
+            body.innerHTML = M.ui.skelList(3);
+            const { esc } = M.ui;
+            try {
+                if (t === 'subs') {
+                    const res = await M.api.get('/api/network/ipam/sub-pools');
+                    const all = res.sub_pools || res.items || [];
+                    const subs = all.filter((s) => String(s.parent_pool_id || s.pool_id) === String(params.id));
+                    body.innerHTML = subs.length ? `<div class="m-card-list">${subs.map((s) => {
+                        const pct = Math.min(100, Math.round(Number(s.usage_pct || 0)));
+                        const cls = pct >= 90 ? 'err' : (pct >= 75 ? 'warn' : 'ok');
+                        return `<div class="m-status-card st-${cls}">
+                            <div class="m-row"><div class="m-card-title">${esc(s.name || 'Sub-Pool')}</div><span class="m-pill m-pill-${cls}">${pct}%</span></div>
+                            <div class="m-card-sub m-mono">${esc(s.cidr || '')}${s.vlan ? ' · VLAN ' + esc(s.vlan) : ''}</div>
+                            <div class="m-bar" style="margin-top:8px;"><span class="${cls}" style="width:${pct}%;"></span></div>
+                        </div>`;
+                    }).join('')}</div>` : M.ui.empty('bi-diagram-2', 'No sub-pools carved in this pool');
+                } else {
+                    const res = await M.api.get(`/api/network/ipam/pools/${params.id}/ips`);
+                    const ips = res.ips || res.allocations || [];
+                    body.innerHTML = `
+                        <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mIpQ" type="search" placeholder="Search IP, customer, device..."></div></div>
+                        <div class="m-chips" id="mIpSt">
+                            <button type="button" class="m-chip is-active" data-st="">All</button>
+                            <button type="button" class="m-chip" data-st="FREE">Free</button>
+                            <button type="button" class="m-chip" data-st="USED">Used</button>
+                            <button type="button" class="m-chip" data-st="RESERVED">Reserved</button>
+                        </div>
+                        <div id="mIpList"></div>
+                    `;
+                    const ipListEl = body.querySelector('#mIpList');
+                    let stFilt = '';
+                    let q = '';
+                    function paintIps() {
+                        const list = ips.filter((ip) => {
+                            const st = String(ip.status || 'FREE').toUpperCase();
+                            if (stFilt === 'USED' && st !== 'USED' && st !== 'ALLOCATED') return false;
+                            if (stFilt === 'FREE' && st !== 'FREE' && st !== 'AVAILABLE') return false;
+                            if (stFilt === 'RESERVED' && st !== 'RESERVED') return false;
+                            if (q && !`${ip.ip_address || ''} ${ip.customer_name || ''} ${ip.assigned_to || ''} ${ip.device_name || ''} ${ip.notes || ''}`.toLowerCase().includes(q)) return false;
+                            return true;
+                        });
+                        if (!list.length) { ipListEl.innerHTML = M.ui.empty('bi-hdd', 'No matching IP records'); return; }
+                        ipListEl.innerHTML = `<div class="m-card-list">${list.slice(0, 80).map((ip, idx) => {
+                            const st = String(ip.status || 'FREE').toUpperCase();
+                            const sc = st === 'USED' || st === 'ALLOCATED' ? 'accent' : (st === 'RESERVED' ? 'warn' : 'ok');
+                            return `<div class="m-status-card st-${sc}" data-ip-idx="${idx}">
+                                <div class="m-row">
+                                    <div class="m-card-title m-mono">${esc(ip.ip_address)}</div>
+                                    <span class="m-pill m-pill-${sc}">${esc(st)}</span>
+                                </div>
+                                <div class="m-card-sub">${esc(ip.customer_name || ip.assigned_to || ip.device_name || ip.notes || '-')}</div>
+                            </div>`;
+                        }).join('')}</div>`;
+                        ipListEl.querySelectorAll('[data-ip-idx]').forEach((el) => el.addEventListener('click', () => {
+                            const ip = list[Number(el.dataset.ipIdx)];
+                            if (!ip) return;
+                            M.ui.openSheet(`
+                                <div class="m-row" style="margin-bottom:10px;">
+                                    <div style="font-size:17px;font-weight:700;" class="m-mono">${esc(ip.ip_address)}</div>
+                                    <span class="m-pill">${esc(String(ip.status || 'FREE').toUpperCase())}</span>
+                                </div>
+                                <div class="m-kv-grid" style="margin-bottom:14px;">
+                                    <div class="m-kv"><div class="m-kv-k">Assigned To</div><div class="m-kv-v">${esc(ip.customer_name || ip.assigned_to || ip.device_name || '-')}</div></div>
+                                    <div class="m-kv"><div class="m-kv-k">Type</div><div class="m-kv-v">${esc(ip.type || ip.allocation_type || '-')}</div></div>
+                                </div>
+                                ${ip.notes ? `<div class="m-muted" style="font-size:13px;margin-bottom:14px;">${esc(ip.notes)}</div>` : ''}
+                                <button type="button" class="m-btn m-btn-primary m-btn-block" id="mIpCopyBtn"><i class="bi bi-copy"></i>Copy IP</button>
+                            `, (sb) => sb.querySelector('#mIpCopyBtn').addEventListener('click', () => M.ui.copy(ip.ip_address, 'IP copied')));
+                        }));
+                    }
+                    body.querySelector('#mIpQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); paintIps(); });
+                    body.querySelectorAll('#mIpSt .m-chip').forEach((c) => c.addEventListener('click', () => {
+                        body.querySelectorAll('#mIpSt .m-chip').forEach((x) => x.classList.remove('is-active'));
+                        c.classList.add('is-active');
+                        stFilt = c.dataset.st;
+                        paintIps();
+                    }));
+                    paintIps();
+                }
+            } catch (e) { body.innerHTML = M.ui.errorState(e.message); }
         }
+
+        container.querySelectorAll('#mIpamTabs .m-tab').forEach((b) => b.addEventListener('click', () => loadTab(b.dataset.t)));
+        loadTab('ips');
     }
 
     async function renderDiscovery({ container }) {
@@ -72,6 +158,7 @@
                     <button type="button" class="m-tab is-active" data-t="devices">Discovered</button>
                     <button type="button" class="m-tab" data-t="jobs">Jobs</button>
                     <button type="button" class="m-tab" data-t="scopes">Scopes</button>
+                    <button type="button" class="m-tab" data-t="topo">Topology</button>
                 </div>
                 <div id="mDiscBody">${M.ui.skelList(4)}</div>
             </div>
@@ -84,15 +171,29 @@
             const { esc, statusClass } = M.ui;
             try {
                 if (t === 'devices') {
-                    const res = await M.api.get('/api/auto-discovery/devices?per_page=40');
+                    const res = await M.api.get('/api/auto-discovery/devices?per_page=50');
                     const rows = res.devices || res.items || [];
-                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((d) => {
+                    body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((d, idx) => {
                         const sc = statusClass(d.availability || d.status);
-                        return `<div class="m-status-card st-${sc}">
+                        return `<div class="m-status-card st-${sc}" data-di="${idx}">
                             <div class="m-row"><div class="m-card-title">${esc(d.name || d.hostname || d.ip_address)}</div><span class="m-pill">${esc(d.device_type || 'Unknown')}</span></div>
                             <div class="m-card-sub m-mono">${esc(d.ip_address || '-')}${d.vendor ? ' · ' + esc(d.vendor) : ''}</div>
                         </div>`;
                     }).join('')}</div>` : M.ui.empty('bi-radar', 'No discovered devices yet');
+                    body.querySelectorAll('[data-di]').forEach((el) => el.addEventListener('click', () => {
+                        const d = rows[Number(el.dataset.di)];
+                        if (!d) return;
+                        M.ui.openSheet(`
+                            <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${esc(d.name || d.hostname || d.ip_address)}</div>
+                            <div class="m-card-sub m-mono" style="margin-bottom:12px;">${esc(d.ip_address || '')}</div>
+                            <div class="m-kv-grid">
+                                <div class="m-kv"><div class="m-kv-k">Vendor</div><div class="m-kv-v">${esc(d.vendor || '-')}</div></div>
+                                <div class="m-kv"><div class="m-kv-k">Model</div><div class="m-kv-v">${esc(d.model || '-')}</div></div>
+                                <div class="m-kv"><div class="m-kv-k">MAC</div><div class="m-kv-v m-mono" style="font-size:11.5px;">${esc(d.mac_address || '-')}</div></div>
+                                <div class="m-kv"><div class="m-kv-k">SNMP</div><div class="m-kv-v">${esc(d.snmp_status || d.snmp_version || '-')}</div></div>
+                            </div>
+                        `);
+                    }));
                 } else if (t === 'jobs') {
                     const res = await M.api.get('/api/auto-discovery/jobs');
                     const rows = res.jobs || [];
@@ -102,7 +203,7 @@
                             <div class="m-card-sub m-mono">${esc(j.targets || j.cidr || '-')}</div>
                         </div>
                     `).join('')}</div>` : M.ui.empty('bi-list-task', 'No discovery jobs');
-                } else {
+                } else if (t === 'scopes') {
                     const res = await M.api.get('/api/auto-discovery/scopes');
                     const rows = res.scopes || [];
                     body.innerHTML = rows.length ? `<div class="m-card-list">${rows.map((s) => `
@@ -110,10 +211,44 @@
                             <div class="m-row"><strong class="m-mono">${esc(s.cidr || s.name)}</strong><span class="m-pill">${s.authorized ? 'Authorized' : 'Pending'}</span></div>
                         </div>
                     `).join('')}</div>` : M.ui.empty('bi-shield', 'No scopes configured');
+                } else {
+                    const res = await M.api.get('/api/auto-discovery/topology?include_monitored=true');
+                    const nodes = res.nodes || [];
+                    const edges = res.edges || res.links || [];
+                    if (!nodes.length) { body.innerHTML = M.ui.empty('bi-diagram-3', 'No topology links discovered'); return; }
+                    const adj = new Map();
+                    edges.forEach((e) => {
+                        const s = String(e.source || e.from || '');
+                        const tg = String(e.target || e.to || '');
+                        if (!adj.has(s)) adj.set(s, []);
+                        if (!adj.has(tg)) adj.set(tg, []);
+                        adj.get(s).push({ id: tg, proto: e.protocol || e.type || '' });
+                        adj.get(tg).push({ id: s, proto: e.protocol || e.type || '' });
+                    });
+                    const nodeMap = new Map(nodes.map((n) => [String(n.id), n]));
+                    body.innerHTML = `<div class="m-card-list">${nodes.slice(0, 50).map((n) => {
+                        const nbrs = adj.get(String(n.id)) || [];
+                        return `<div class="m-status-card st-${statusClass(n.status)}" data-tn="${esc(n.id)}">
+                            <div class="m-row"><div class="m-card-title">${esc(n.label || n.name || n.id)}</div><span class="m-pill">${nbrs.length} links</span></div>
+                            <div class="m-card-sub m-mono">${esc(n.ip_address || n.ip || n.device_type || '')}</div>
+                        </div>`;
+                    }).join('')}</div>`;
+                    body.querySelectorAll('[data-tn]').forEach((el) => el.addEventListener('click', () => {
+                        const nid = el.dataset.tn;
+                        const n = nodeMap.get(nid) || {};
+                        const nbrs = adj.get(nid) || [];
+                        M.ui.openSheet(`
+                            <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${esc(n.label || n.name || nid)}</div>
+                            <div class="m-card-sub m-mono" style="margin-bottom:12px;">${esc(n.ip_address || n.ip || '')}</div>
+                            <div class="m-sec-title" style="margin-bottom:8px;">Neighbors (${nbrs.length})</div>
+                            ${nbrs.length ? `<div class="m-card-list">${nbrs.map((nb) => {
+                                const peer = nodeMap.get(nb.id) || {};
+                                return `<div class="m-card m-card-tight"><div class="m-row"><strong>${esc(peer.label || peer.name || nb.id)}</strong><span class="m-pill">${esc(nb.proto || 'LINK')}</span></div></div>`;
+                            }).join('')}</div>` : M.ui.empty('bi-link', 'No linked neighbors')}
+                        `);
+                    }));
                 }
-            } catch (e) {
-                body.innerHTML = M.ui.errorState(e.message);
-            }
+            } catch (e) { body.innerHTML = M.ui.errorState(e.message); }
         }
 
         container.querySelectorAll('#mDiscTabs .m-tab').forEach((b) => b.addEventListener('click', () => loadTab(b.dataset.t)));
@@ -123,7 +258,10 @@
     async function renderMap({ container }) {
         M.ui.setTopbar({
             title: 'GIS Map',
-            actions: [{ icon: 'bi-arrow-clockwise', label: 'Reload', onClick: () => M.router.refresh() }]
+            actions: [
+                { icon: 'bi-search', label: 'Find Pin', onClick: () => openPinSearch() },
+                { icon: 'bi-arrow-clockwise', label: 'Reload', onClick: () => M.router.refresh() }
+            ]
         });
         container.innerHTML = `
             <div class="m-screen m-screen-flush">
@@ -131,6 +269,7 @@
                     <div class="m-map-overlay-top">
                         <button type="button" class="m-chip is-active" data-layer="devices">Devices</button>
                         <button type="button" class="m-chip" data-layer="routes">Fiber Routes</button>
+                        <button type="button" class="m-chip" data-layer="junctions">Junctions</button>
                     </div>
                     <div id="mLeafletCanvas" class="m-map-canvas"></div>
                     <button type="button" class="m-map-fab" id="mMapGpsBtn" aria-label="Locate Me"><i class="bi bi-crosshair"></i></button>
@@ -144,19 +283,40 @@
         }
 
         const map = L.map('mLeafletCanvas', { zoomControl: false }).setView([18.5204, 73.8567], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: ''
-        }).addTo(map);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '' }).addTo(map);
 
         const devLayer = L.layerGroup().addTo(map);
         const routeLayer = L.layerGroup();
+        const juncLayer = L.layerGroup();
+        let allPins = [];
+
+        function openPinSearch() {
+            M.ui.openSheet(`
+                <div style="font-size:16px;font-weight:700;margin-bottom:10px;">Jump to Device</div>
+                <div class="m-search-wrap" style="margin-bottom:10px;"><i class="bi bi-search"></i><input id="mPinQ" type="search" placeholder="Name or IP..."></div>
+                <div id="mPinList" class="m-card-list"></div>
+            `, (sb) => {
+                const inp = sb.querySelector('#mPinQ');
+                const out = sb.querySelector('#mPinList');
+                function draw(q = '') {
+                    const hits = allPins.filter((d) => !q || `${d.name || ''} ${d.ip_address || ''}`.toLowerCase().includes(q)).slice(0, 15);
+                    out.innerHTML = hits.map((d, i) => `<div class="m-card m-card-tight" data-pi="${i}"><strong>${M.ui.esc(d.name)}</strong><div class="m-card-sub m-mono">${M.ui.esc(d.ip_address || '')}</div></div>`).join('');
+                    out.querySelectorAll('[data-pi]').forEach((el) => el.addEventListener('click', () => {
+                        const d = hits[Number(el.dataset.pi)];
+                        M.ui.closeSheet();
+                        map.setView([Number(d.latitude), Number(d.longitude)], 16);
+                    }));
+                }
+                inp.addEventListener('input', () => draw(inp.value.trim().toLowerCase()));
+                draw('');
+            });
+        }
 
         try {
             const devRes = await M.api.get('/api/network/gis/devices');
-            const devs = (devRes.devices || devRes.items || []).filter((d) => d.latitude && d.longitude);
+            allPins = (devRes.devices || devRes.items || []).filter((d) => d.latitude && d.longitude);
             const bounds = [];
-            devs.forEach((d) => {
+            allPins.forEach((d) => {
                 const lat = Number(d.latitude);
                 const lng = Number(d.longitude);
                 if (!isFinite(lat) || !isFinite(lng)) return;
@@ -194,9 +354,10 @@
             btn.addEventListener('click', async () => {
                 btn.classList.toggle('is-active');
                 const on = btn.classList.contains('is-active');
-                if (btn.dataset.layer === 'devices') {
+                const lyr = btn.dataset.layer;
+                if (lyr === 'devices') {
                     if (on) devLayer.addTo(map); else map.removeLayer(devLayer);
-                } else {
+                } else if (lyr === 'routes') {
                     if (on) {
                         routeLayer.addTo(map);
                         if (!routeLayer.getLayers().length) {
@@ -209,6 +370,21 @@
                             });
                         }
                     } else map.removeLayer(routeLayer);
+                } else if (lyr === 'junctions') {
+                    if (on) {
+                        juncLayer.addTo(map);
+                        if (!juncLayer.getLayers().length) {
+                            const r = await M.api.get('/api/network/gis/fiber-junctions').catch(() => ({ junctions: [] }));
+                            (r.junctions || r.fiber_junctions || []).forEach((j) => {
+                                const lat = Number(j.latitude);
+                                const lng = Number(j.longitude);
+                                if (isFinite(lat) && isFinite(lng)) {
+                                    L.circleMarker([lat, lng], { radius: 6, color: '#fff', weight: 1.5, fillColor: '#8b5cf6', fillOpacity: 0.9 })
+                                        .bindTooltip(j.name || 'Junction').addTo(juncLayer);
+                                }
+                            });
+                        }
+                    } else map.removeLayer(juncLayer);
                 }
             });
         });

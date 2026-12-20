@@ -34,7 +34,7 @@ What [deploy/deploy_production.sh](deploy/deploy_production.sh) executes automat
 6. Preserves an existing `/etc/nginx/sites-available/orbinms` (to protect active Certbot SSL lines; pass `OVERWRITE_NGINX=true bash deploy/deploy_production.sh` only for fresh server installs)
 7. Runs `sudo nginx -t && sudo systemctl reload nginx` and verifies `http://127.0.0.1:5004/api/healthz`
 
-> **Frontend Cache & Migration Note (2026-12-20):** Service worker cache bumped to `orbinms-v10` (includes `table-tools.{css,js}` and Mobile App v2 SPA under `assets/css/mobile/*` and `assets/js/mobile/*`). Run `AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade` on production to apply migration `d5e7f9a1b3c4` (`mobile_pairing_codes`, `mobile_paired_devices`). Rebuild APK via `npm install && npm run build:release` inside `mobile/` (camera/ML Kit removed for a significantly smaller APK).
+> **Frontend Cache & Migration Note (2026-12-20):** Service worker cache bumped to `orbinms-v20` (precaches `table-tools.{css,js}`, all Mobile App v2 SPA modules under `assets/css/mobile/*` and `assets/js/mobile/*`, and vendored Leaflet). Run `AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade` on production to apply migration `d5e7f9a1b3c4` (`mobile_pairing_codes`, `mobile_paired_devices`). Release APK (`downloads/orbinms-latest.apk`, no camera/ML Kit) is served via `GET /api/mobile/download`.
 
 ---
 

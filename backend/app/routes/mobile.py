@@ -87,7 +87,30 @@ def mobile_bootstrap():
     )
     active_alerts = active_alarm_q.count()
     critical_alerts = active_alarm_q.filter(func.lower(OLTAlarm.severity) == 'critical').count()
+    warning_alerts = active_alarm_q.filter(func.lower(OLTAlarm.severity).in_(['warning', 'major', 'minor'])).count()
     recent_rows = active_alarm_q.order_by(OLTAlarm.created_at.desc()).limit(10).all()
+
+    attention_rows = (
+        dev_q
+        .filter(func.upper(NetworkDevice.status).in_(['OFFLINE', 'PING_UNAVAILABLE', 'DEGRADED', 'SNMP_UNAVAILABLE']))
+        .order_by(NetworkDevice.active_alarms_count.desc(), NetworkDevice.last_offline_at.desc())
+        .limit(10)
+        .all()
+    )
+    attention_devices = [
+        {
+            'id': d.id,
+            'name': d.name,
+            'ip_address': d.ip_address,
+            'device_type': d.device_type or '',
+            'device_category': d.device_category or '',
+            'status': (d.status or 'UNKNOWN').upper(),
+            'site': d.site or d.location or '',
+            'latency_ms': round(float(d.last_response_time_ms or 0.0), 1),
+            'active_alarms_count': int(d.active_alarms_count or 0),
+        }
+        for d in attention_rows
+    ]
 
     recent_alerts = []
     for a in recent_rows:
@@ -131,8 +154,11 @@ def mobile_bootstrap():
             'degraded_devices': degraded_devices,
             'active_alerts': active_alerts,
             'critical_alerts': critical_alerts,
+            'warning_alerts': warning_alerts,
         },
+        'attention_devices': attention_devices,
         'recent_alerts': recent_alerts,
+        'synced_at': format_iso_ist(datetime.utcnow()),
         'push_devices_count': push_count,
     }), 200
 
@@ -313,17 +339,34 @@ def mobile_list_alerts():
 @mobile_bp.route('/devices', methods=['GET'])
 @auth_or_apikey_required('network:read')
 def mobile_list_devices():
-    """Paginated compact device inventory (max 50/page) for mobile 4G views."""
+    """Paginated compact device inventory (max 50/page) with vendor/site/alert filters, sort & facets."""
     user = get_current_authenticated_user()
     page = max(1, request.args.get('page', default=1, type=int) or 1)
     per_page = min(50, max(1, request.args.get('per_page', default=20, type=int) or 20))
     status = (request.args.get('status') or '').strip().upper()
     category = (request.args.get('category') or '').strip().lower()
+    vendor = (request.args.get('vendor') or '').strip().lower()
+    site = (request.args.get('site') or '').strip().lower()
+    has_alerts = str(request.args.get('has_alerts') or 'false').strip().lower() == 'true'
+    sort_by = (request.args.get('sort') or 'status').strip().lower()
     search = (request.args.get('q') or '').strip()
 
-    q = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+    base_q = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+    vendor_rows = base_q.with_entities(NetworkDevice.vendor).filter(NetworkDevice.vendor.isnot(None), NetworkDevice.vendor != '').distinct().all()
+    site_rows = base_q.with_entities(NetworkDevice.site).filter(NetworkDevice.site.isnot(None), NetworkDevice.site != '').distinct().all()
+    facets = {
+        'vendors': sorted({str(v[0]).strip() for v in vendor_rows if v[0] and str(v[0]).strip()}, key=str.lower),
+        'sites': sorted({str(s[0]).strip() for s in site_rows if s[0] and str(s[0]).strip()}, key=str.lower),
+    }
+
+    q = base_q
     if status:
-        q = q.filter(func.upper(NetworkDevice.status) == status)
+        if status == 'OFFLINE':
+            q = q.filter(func.upper(NetworkDevice.status).in_(['OFFLINE', 'PING_UNAVAILABLE']))
+        elif status == 'DEGRADED':
+            q = q.filter(func.upper(NetworkDevice.status).in_(['DEGRADED', 'SNMP_UNAVAILABLE']))
+        else:
+            q = q.filter(func.upper(NetworkDevice.status) == status)
     if category:
         q = q.filter(
             db.or_(
@@ -331,12 +374,35 @@ def mobile_list_devices():
                 func.lower(NetworkDevice.device_type).contains(category),
             )
         )
+    if vendor:
+        q = q.filter(func.lower(NetworkDevice.vendor) == vendor)
+    if site:
+        q = q.filter(db.or_(func.lower(NetworkDevice.site) == site, func.lower(NetworkDevice.location) == site))
+    if has_alerts:
+        q = q.filter(NetworkDevice.active_alarms_count > 0)
     if search:
         like_pat = f"%{search}%"
-        q = q.filter(db.or_(NetworkDevice.name.ilike(like_pat), NetworkDevice.ip_address.ilike(like_pat)))
+        q = q.filter(db.or_(
+            NetworkDevice.name.ilike(like_pat),
+            NetworkDevice.ip_address.ilike(like_pat),
+            NetworkDevice.vendor.ilike(like_pat),
+            NetworkDevice.model.ilike(like_pat),
+            NetworkDevice.site.ilike(like_pat),
+        ))
+
+    if sort_by == 'name':
+        order_expr = [NetworkDevice.name.asc()]
+    elif sort_by == 'latency':
+        order_expr = [NetworkDevice.last_response_time_ms.desc().nullslast(), NetworkDevice.name.asc()]
+    elif sort_by == 'cpu':
+        order_expr = [NetworkDevice.cpu_usage.desc().nullslast(), NetworkDevice.name.asc()]
+    elif sort_by == 'alerts':
+        order_expr = [NetworkDevice.active_alarms_count.desc().nullslast(), NetworkDevice.name.asc()]
+    else:
+        order_expr = [NetworkDevice.status.desc(), NetworkDevice.active_alarms_count.desc().nullslast(), NetworkDevice.name.asc()]
 
     total = q.count()
-    rows = q.order_by(NetworkDevice.status.desc(), NetworkDevice.name.asc()).offset((page - 1) * per_page).limit(per_page).all()
+    rows = q.order_by(*order_expr).offset((page - 1) * per_page).limit(per_page).all()
     devices = [
         {
             'id': d.id,
@@ -360,6 +426,7 @@ def mobile_list_devices():
     return jsonify({
         'success': True,
         'devices': devices,
+        'facets': facets,
         'pagination': {
             'page': page,
             'per_page': per_page,

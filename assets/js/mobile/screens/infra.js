@@ -1,6 +1,7 @@
 /* ==========================================================================
-   OrbiNMS Mobile Screens - Category Device Details & Leased Lines
-   Switches, Routers, MikroTik, Firewalls, Wireless, Power/UPS, Servers
+   OrbiNMS Mobile Screens - Phase 7: Network Infrastructure Suite
+   Switches, Routers, MikroTik CCR, Firewalls, Wireless, Power/UPS, Servers,
+   and Leased Lines — all card-based, zero desktop tables.
    ========================================================================== */
 (function (global) {
     'use strict';
@@ -11,6 +12,13 @@
         if (mbps >= 1000) return `${(mbps / 1000).toFixed(2)} G`;
         if (mbps >= 1) return `${mbps.toFixed(1)} M`;
         return `${Math.round(mbps * 1000)} K`;
+    }
+
+    function pctCls(v) {
+        const n = Number(v || 0);
+        if (n >= 90) return 'err';
+        if (n >= 75) return 'warn';
+        return 'ok';
     }
 
     async function renderDeviceDetail({ container, params, path }) {
@@ -33,16 +41,22 @@
         const downtime = data.downtime || [];
         const { esc, statusClass, fmtUptime, timeAgo } = M.ui;
         const sc = statusClass(d.status);
+        const canRw = Boolean(d.write_privilege_enabled) && M.store.can('network:write');
 
-        M.ui.setTopbar({
-            title: d.name,
-            subtitle: d.ip_address,
-            back: true,
-            actions: [
-                { icon: 'bi-copy', label: 'Copy IP', onClick: () => M.ui.copy(d.ip_address, 'IP copied') },
-                { icon: 'bi-arrow-repeat', label: 'Refresh', onClick: () => M.router.refresh() }
-            ]
-        });
+        const actions = [{ icon: 'bi-copy', label: 'Copy IP', onClick: () => M.ui.copy(d.ip_address, 'IP copied') }];
+        if (kind === 'servers') {
+            actions.push({
+                icon: 'bi-arrow-repeat', label: 'Poll',
+                onClick: async () => {
+                    try { M.ui.toast('Polling server...'); await M.api.post(`/api/network/servers/${devId}/poll`); M.ui.toast('Polled'); M.router.refresh(); }
+                    catch (e) { M.ui.toast(e.message || 'Poll failed'); }
+                }
+            });
+        } else {
+            actions.push({ icon: 'bi-arrow-repeat', label: 'Refresh', onClick: () => M.router.refresh() });
+        }
+
+        M.ui.setTopbar({ title: d.name, subtitle: d.ip_address, back: true, actions });
 
         const tabs = [
             { id: 'overview', label: 'Overview' },
@@ -50,7 +64,13 @@
         ];
         if (kind === 'switches') tabs.push({ id: 'vlans', label: 'VLANs' }, { id: 'poe', label: 'PoE' });
         if (kind === 'servers') tabs.push({ id: 'health', label: 'Diagnostics' });
+        if (['routers', 'mikrotik', 'firewalls', 'wireless', 'switches', 'power'].includes(kind)) {
+            tabs.push({ id: 'audit', label: 'RW Audit' });
+        }
         tabs.push({ id: 'alarms', label: `Alarms (${alarms.length})` }, { id: 'logs', label: 'Logs' });
+
+        const cpuPct = Math.min(100, Math.round(Number(d.cpu_usage || 0)));
+        const memPct = Math.min(100, Math.round(Number(d.memory_usage || 0)));
 
         container.innerHTML = `
             <div class="m-screen">
@@ -62,11 +82,21 @@
                         </div>
                         <span class="m-pill m-pill-${sc}">${esc(d.status)}</span>
                     </div>
-                    <div class="m-kv-grid">
+                    <div class="m-kv-grid" style="margin-bottom:10px;">
                         <div class="m-kv"><div class="m-kv-k">Latency</div><div class="m-kv-v">${d.latency_ms} ms</div></div>
                         <div class="m-kv"><div class="m-kv-k">Loss</div><div class="m-kv-v">${d.packet_loss}%</div></div>
-                        <div class="m-kv"><div class="m-kv-k">CPU / RAM</div><div class="m-kv-v">${d.cpu_usage}% / ${d.memory_usage}%</div></div>
                         <div class="m-kv"><div class="m-kv-k">Uptime</div><div class="m-kv-v">${fmtUptime(d.uptime_seconds)}</div></div>
+                        <div class="m-kv"><div class="m-kv-k">Temp</div><div class="m-kv-v">${d.temperature != null ? d.temperature + ' C' : '-'}</div></div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <div>
+                            <div class="m-row" style="font-size:12px;margin-bottom:3px;"><span class="m-muted">CPU</span><strong class="m-num">${cpuPct}%</strong></div>
+                            <div class="m-bar"><span class="${pctCls(cpuPct)}" style="width:${cpuPct}%;"></span></div>
+                        </div>
+                        <div>
+                            <div class="m-row" style="font-size:12px;margin-bottom:3px;"><span class="m-muted">Memory</span><strong class="m-num">${memPct}%</strong></div>
+                            <div class="m-bar"><span class="${pctCls(memPct)}" style="width:${memPct}%;"></span></div>
+                        </div>
                     </div>
                 </div>
                 <div class="m-tabs" id="mDevTabs">
@@ -89,31 +119,107 @@
                             <div class="m-kv"><div class="m-kv-k">Role</div><div class="m-kv-v">${esc(d.role || '-')}</div></div>
                             <div class="m-kv"><div class="m-kv-k">Serial</div><div class="m-kv-v m-mono" style="font-size:12px;">${esc(d.serial_number || '-')}</div></div>
                             <div class="m-kv"><div class="m-kv-k">OS / Platform</div><div class="m-kv-v">${esc(d.os_platform || '-')}</div></div>
-                            <div class="m-kv"><div class="m-kv-k">Temp</div><div class="m-kv-v">${d.temperature != null ? d.temperature + ' C' : '-'}</div></div>
+                            <div class="m-kv"><div class="m-kv-k">SNMP RW</div><div class="m-kv-v">${d.write_privilege_enabled ? 'Enabled' : 'Read-Only'}</div></div>
                             <div class="m-kv"><div class="m-kv-k">Last Poll</div><div class="m-kv-v">${timeAgo(d.last_polled_at)}</div></div>
                             ${d.cpu_specs ? `<div class="m-kv"><div class="m-kv-k">CPU Spec</div><div class="m-kv-v">${esc(d.cpu_specs)}</div></div>` : ''}
                             ${d.ram_specs ? `<div class="m-kv"><div class="m-kv-k">RAM Spec</div><div class="m-kv-v">${esc(d.ram_specs)}</div></div>` : ''}
+                            ${d.disk_specs ? `<div class="m-kv"><div class="m-kv-k">Disk Spec</div><div class="m-kv-v">${esc(d.disk_specs)}</div></div>` : ''}
+                            ${d.total_ports ? `<div class="m-kv"><div class="m-kv-k">Total Ports</div><div class="m-kv-v">${d.total_ports}</div></div>` : ''}
                         </div>
                     </div>
                 `;
             } else if (t === 'ports') {
                 if (!ifaces.length) { bodyEl.innerHTML = M.ui.empty('bi-ethernet', 'No interfaces discovered'); return; }
-                bodyEl.innerHTML = `<div class="m-card-list">${ifaces.map((i) => {
-                    const isc = statusClass(i.oper_status);
-                    return `<div class="m-status-card st-${isc}">
-                        <div class="m-row">
-                            <div class="m-card-title m-mono">${esc(i.name)}</div>
-                            <span class="m-pill m-pill-${isc}">${esc(i.oper_status || 'UNK')}</span>
-                        </div>
-                        <div class="m-meta-strip">
-                            <span>Speed <strong>${i.speed_mbps ? i.speed_mbps + 'M' : '-'}</strong></span>
-                            <span>Rx <strong>${formatRate(i.rx_bytes_sec)}</strong></span>
-                            <span>Tx <strong>${formatRate(i.tx_bytes_sec)}</strong></span>
-                            ${(i.rx_errors || i.tx_errors) ? `<span style="color:var(--err);">Err <strong>${i.rx_errors + i.tx_errors}</strong></span>` : ''}
-                            ${i.rx_power_dbm != null ? `<span>Rx <strong>${i.rx_power_dbm} dBm</strong></span>` : ''}
-                        </div>
-                    </div>`;
-                }).join('')}</div>`;
+                let pf = 'all';
+                let pq = '';
+                bodyEl.innerHTML = `
+                    <div class="m-search-row">
+                        <div class="m-search-wrap"><i class="bi bi-search"></i><input id="mIfQ" type="search" placeholder="Search port name..."></div>
+                    </div>
+                    <div class="m-chips" id="mIfFilter">
+                        <button type="button" class="m-chip is-active" data-f="all">All (${ifaces.length})</button>
+                        <button type="button" class="m-chip" data-f="up">Up</button>
+                        <button type="button" class="m-chip" data-f="down">Down</button>
+                        <button type="button" class="m-chip" data-f="err">Errors</button>
+                    </div>
+                    <div id="mIfList"></div>
+                `;
+                const ifList = bodyEl.querySelector('#mIfList');
+                function paintPorts() {
+                    const list = ifaces.filter((i) => {
+                        const op = String(i.oper_status || '').toUpperCase();
+                        if (pf === 'up' && op !== 'UP') return false;
+                        if (pf === 'down' && op === 'UP') return false;
+                        if (pf === 'err' && !(i.rx_errors || i.tx_errors)) return false;
+                        if (pq && !String(i.name || '').toLowerCase().includes(pq)) return false;
+                        return true;
+                    });
+                    if (!list.length) { ifList.innerHTML = M.ui.empty('bi-ethernet', 'No matching interfaces'); return; }
+                    ifList.innerHTML = `<div class="m-card-list">${list.map((i) => {
+                        const isc = statusClass(i.oper_status);
+                        return `<div class="m-status-card st-${isc}" data-if-idx="${i.if_index}">
+                            <div class="m-row">
+                                <div class="m-card-title m-mono">${esc(i.name)}</div>
+                                <span class="m-pill m-pill-${isc}">${esc(i.oper_status || 'UNK')}</span>
+                            </div>
+                            <div class="m-meta-strip">
+                                <span>Speed <strong>${i.speed_mbps ? i.speed_mbps + 'M' : '-'}</strong></span>
+                                <span>Rx <strong>${formatRate(i.rx_bytes_sec)}</strong></span>
+                                <span>Tx <strong>${formatRate(i.tx_bytes_sec)}</strong></span>
+                                ${(i.rx_errors || i.tx_errors) ? `<span style="color:var(--err);">Err <strong>${i.rx_errors + i.tx_errors}</strong></span>` : ''}
+                                ${i.rx_power_dbm != null ? `<span>Rx <strong>${i.rx_power_dbm} dBm</strong></span>` : ''}
+                            </div>
+                        </div>`;
+                    }).join('')}</div>`;
+                    ifList.querySelectorAll('[data-if-idx]').forEach((el) => {
+                        el.addEventListener('click', () => {
+                            const iface = ifaces.find((x) => String(x.if_index) === el.dataset.ifIdx);
+                            if (!iface) return;
+                            const isUp = String(iface.admin_status || iface.oper_status).toUpperCase() === 'UP';
+                            const nextState = isUp ? 'down' : 'up';
+                            const rwEndpoint = kind === 'switches'
+                                ? `/api/network/switches/${devId}/ports/${iface.if_index}/admin`
+                                : (kind === 'servers' ? `/api/network/servers/${devId}/interfaces/${iface.if_index}/admin` : '');
+                            M.ui.openSheet(`
+                                <div class="m-row" style="margin-bottom:10px;">
+                                    <div style="font-size:16px;font-weight:700;" class="m-mono">${esc(iface.name)}</div>
+                                    <span class="m-pill m-pill-${statusClass(iface.oper_status)}">${esc(iface.oper_status || 'UNK')}</span>
+                                </div>
+                                <div class="m-kv-grid" style="margin-bottom:14px;">
+                                    <div class="m-kv"><div class="m-kv-k">ifIndex</div><div class="m-kv-v">${iface.if_index}</div></div>
+                                    <div class="m-kv"><div class="m-kv-k">Admin</div><div class="m-kv-v">${esc(iface.admin_status || '-')}</div></div>
+                                    <div class="m-kv"><div class="m-kv-k">Rx / Tx Rate</div><div class="m-kv-v">${formatRate(iface.rx_bytes_sec)} / ${formatRate(iface.tx_bytes_sec)}</div></div>
+                                    <div class="m-kv"><div class="m-kv-k">Errors</div><div class="m-kv-v">${iface.rx_errors} / ${iface.tx_errors}</div></div>
+                                </div>
+                                ${canRw && rwEndpoint ? `<button type="button" class="m-btn ${isUp ? 'm-btn-danger' : 'm-btn-primary'} m-btn-block" id="mPortToggleBtn">Set Admin ${nextState.toUpperCase()}</button>` : '<div class="m-muted" style="font-size:12px;text-align:center;">Read-only view</div>'}
+                            `, (sb) => {
+                                sb.querySelector('#mPortToggleBtn')?.addEventListener('click', async () => {
+                                    M.ui.closeSheet();
+                                    const ok = await M.ui.confirmSheet({
+                                        title: `Set ${iface.name} ${nextState.toUpperCase()}?`,
+                                        message: 'This executes an audited SNMP SET write command on the device.',
+                                        confirmLabel: `Set ${nextState.toUpperCase()}`,
+                                        danger: nextState === 'down'
+                                    });
+                                    if (!ok) return;
+                                    try {
+                                        await M.api.post(rwEndpoint, { state: nextState, admin_status: nextState });
+                                        M.ui.toast(`Port set ${nextState.toUpperCase()}`);
+                                        M.router.refresh();
+                                    } catch (e) { M.ui.toast(e.message || 'SNMP write failed'); }
+                                });
+                            });
+                        });
+                    });
+                }
+                bodyEl.querySelector('#mIfQ').addEventListener('input', (e) => { pq = e.target.value.trim().toLowerCase(); paintPorts(); });
+                bodyEl.querySelectorAll('#mIfFilter .m-chip').forEach((c) => c.addEventListener('click', () => {
+                    bodyEl.querySelectorAll('#mIfFilter .m-chip').forEach((x) => x.classList.remove('is-active'));
+                    c.classList.add('is-active');
+                    pf = c.dataset.f;
+                    paintPorts();
+                }));
+                paintPorts();
             } else if (t === 'vlans') {
                 bodyEl.innerHTML = M.ui.skelList(3);
                 try {
@@ -137,14 +243,37 @@
                 try {
                     const res = await M.api.get(`/api/network/servers/${devId}/diagnostics`);
                     const vols = res.volumes || res.disks || [];
-                    bodyEl.innerHTML = vols.length ? `<div class="m-card-list">${vols.map((v) => {
-                        const pct = Math.min(100, Math.round(Number(v.usage_pct || v.percent || 0)));
-                        const cls = pct >= 90 ? 'err' : (pct >= 75 ? 'warn' : 'ok');
-                        return `<div class="m-card m-card-tight">
-                            <div class="m-row"><strong>${esc(v.name || v.mount || 'Volume')}</strong><span class="m-pill m-pill-${cls}">${pct}%</span></div>
-                            <div class="m-bar" style="margin-top:8px;"><span class="${cls}" style="width:${pct}%;"></span></div>
-                        </div>`;
-                    }).join('')}</div>` : M.ui.empty('bi-hdd', 'No disk volume telemetry');
+                    const drives = res.drives || res.storage_arrays || [];
+                    let html = '';
+                    if (vols.length) {
+                        html += `<div class="m-sec-title" style="margin:0 2px 8px;">Volumes</div><div class="m-card-list" style="margin-bottom:12px;">${vols.map((v) => {
+                            const pct = Math.min(100, Math.round(Number(v.usage_pct || v.percent || 0)));
+                            const cls = pctCls(pct);
+                            return `<div class="m-card m-card-tight">
+                                <div class="m-row"><strong>${esc(v.name || v.mount || 'Volume')}</strong><span class="m-pill m-pill-${cls}">${pct}%</span></div>
+                                <div class="m-bar" style="margin-top:8px;"><span class="${cls}" style="width:${pct}%;"></span></div>
+                            </div>`;
+                        }).join('')}</div>`;
+                    }
+                    if (drives.length) {
+                        html += `<div class="m-sec-title" style="margin:0 2px 8px;">Drives / Arrays</div><div class="m-card-list">${drives.map((dr) => `
+                            <div class="m-card m-card-tight"><div class="m-row"><strong>${esc(dr.name || 'Drive')}</strong><span class="m-pill m-pill-${statusClass(dr.status)}">${esc(dr.status || 'OK')}</span></div>${dr.temp_c != null ? `<div class="m-card-sub">Temp: ${dr.temp_c} C</div>` : ''}</div>
+                        `).join('')}</div>`;
+                    }
+                    bodyEl.innerHTML = html || M.ui.empty('bi-hdd', 'No disk volume telemetry');
+                } catch (e) { bodyEl.innerHTML = M.ui.errorState(e.message); }
+            } else if (t === 'audit') {
+                bodyEl.innerHTML = M.ui.skelList(3);
+                try {
+                    const res = await M.api.get(`/api/network/write-audit-logs?device_id=${devId}&limit=25`);
+                    const logs = res.logs || [];
+                    bodyEl.innerHTML = logs.length ? `<div class="m-card-list">${logs.map((l) => `
+                        <div class="m-status-card st-${statusClass(l.status)}">
+                            <div class="m-row"><div class="m-card-title">${esc(l.operation || l.oid || 'RW Op')}</div><span class="m-pill">${esc(l.status || '-')}</span></div>
+                            <div class="m-card-sub">${esc(l.operator || '-')} · ${timeAgo(l.created_at)}</div>
+                            ${l.old_value || l.new_value ? `<div class="m-card-body-text m-mono" style="font-size:11.5px;">${esc(l.old_value || '')} -> ${esc(l.new_value || '')}</div>` : ''}
+                        </div>
+                    `).join('')}</div>` : M.ui.empty('bi-shield-check', 'No write audit logs for this device');
                 } catch (e) { bodyEl.innerHTML = M.ui.errorState(e.message); }
             } else if (t === 'alarms') {
                 bodyEl.innerHTML = alarms.length ? `<div class="m-card-list">${alarms.map((a) => {
@@ -174,16 +303,49 @@
     }
 
     async function renderLeasedLines({ container }) {
-        M.ui.setTopbar({ title: 'Leased Lines', back: true, actions: [{ icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }] });
-        container.innerHTML = `<div class="m-screen">${M.ui.skelList(4)}</div>`;
-        try {
-            const res = await M.api.get('/api/network/leased-lines').catch(() => M.api.get('/api/mobile/devices?category=leased&per_page=50'));
-            const rows = res.leased_lines || res.circuits || res.devices || [];
-            if (!rows.length) { container.innerHTML = `<div class="m-screen">${M.ui.empty('bi-broadcast-pin', 'No leased line circuits')}</div>`; return; }
+        M.ui.setTopbar({
+            title: 'Leased Lines',
+            back: true,
+            actions: [
+                {
+                    icon: 'bi-broadcast', label: 'Ping All',
+                    onClick: async () => {
+                        try { M.ui.toast('Pinging circuits...'); await M.api.post('/api/network/leased-lines/ping-all'); M.ui.toast('Ping complete'); M.router.refresh(); }
+                        catch (e) { M.ui.toast(e.message || 'Ping failed'); }
+                    }
+                },
+                { icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }
+            ]
+        });
+        container.innerHTML = `
+            <div class="m-screen">
+                <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mLlQ" type="search" placeholder="Circuit ID, customer, provider..."></div></div>
+                <div class="m-chips" id="mLlSt">
+                    <button type="button" class="m-chip is-active" data-st="">All</button>
+                    <button type="button" class="m-chip" data-st="UP">Up</button>
+                    <button type="button" class="m-chip" data-st="DOWN">Down</button>
+                </div>
+                <div id="mLlList">${M.ui.skelList(4)}</div>
+            </div>
+        `;
+        let rows = [];
+        let stFilt = '';
+        let q = '';
+        const listEl = container.querySelector('#mLlList');
+
+        function paint() {
             const { esc, statusClass } = M.ui;
-            container.innerHTML = `<div class="m-screen"><div class="m-card-list">${rows.map((c) => {
+            const list = rows.filter((c) => {
+                const st = String(c.status || '').toUpperCase();
+                if (stFilt === 'UP' && st !== 'UP' && st !== 'ONLINE') return false;
+                if (stFilt === 'DOWN' && (st === 'UP' || st === 'ONLINE')) return false;
+                if (q && !`${c.circuit_id || ''} ${c.name || ''} ${c.customer_name || c.customer || ''} ${c.provider || ''} ${c.ptp_ip || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            if (!list.length) { listEl.innerHTML = M.ui.empty('bi-broadcast-pin', 'No leased line circuits'); return; }
+            listEl.innerHTML = `<div class="m-card-list">${list.map((c) => {
                 const sc = statusClass(c.status);
-                return `<div class="m-status-card st-${sc}">
+                return `<div class="m-status-card st-${sc}" data-ll-id="${c.id}">
                     <div class="m-row">
                         <div class="m-card-title">${esc(c.circuit_id || c.name || 'Circuit')}</div>
                         <span class="m-pill m-pill-${sc}">${esc(String(c.status || 'UNKNOWN').toUpperCase())}</span>
@@ -195,10 +357,51 @@
                         ${c.ptp_ip || c.ip_address ? `<span class="m-mono">${esc(c.ptp_ip || c.ip_address)}</span>` : ''}
                     </div>
                 </div>`;
-            }).join('')}</div></div>`;
-        } catch (e) {
-            container.innerHTML = `<div class="m-screen">${M.ui.errorState(e.message)}</div>`;
+            }).join('')}</div>`;
+            listEl.querySelectorAll('[data-ll-id]').forEach((el) => {
+                el.addEventListener('click', () => {
+                    const c = rows.find((x) => String(x.id) === el.dataset.llId);
+                    if (!c) return;
+                    const ip = c.ptp_ip || c.ip_address || '';
+                    M.ui.openSheet(`
+                        <div class="m-row" style="margin-bottom:10px;">
+                            <div style="font-size:16px;font-weight:700;">${esc(c.circuit_id || c.name)}</div>
+                            <span class="m-pill m-pill-${statusClass(c.status)}">${esc(String(c.status || '').toUpperCase())}</span>
+                        </div>
+                        <div class="m-kv-grid" style="margin-bottom:14px;">
+                            <div class="m-kv"><div class="m-kv-k">Customer</div><div class="m-kv-v">${esc(c.customer_name || c.customer || '-')}</div></div>
+                            <div class="m-kv"><div class="m-kv-k">Provider</div><div class="m-kv-v">${esc(c.provider || '-')}</div></div>
+                            <div class="m-kv"><div class="m-kv-k">Bandwidth</div><div class="m-kv-v">${esc(c.bandwidth || '-')}</div></div>
+                            <div class="m-kv"><div class="m-kv-k">PTP IP</div><div class="m-kv-v m-mono" style="font-size:12px;">${esc(ip || '-')}</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            ${ip ? `<button type="button" class="m-btn m-btn-sm" style="flex:1;" id="mLlCopy">Copy IP</button>` : ''}
+                            <button type="button" class="m-btn m-btn-primary m-btn-sm" style="flex:1;" id="mLlPoll">Poll Circuit</button>
+                        </div>
+                    `, (sb) => {
+                        sb.querySelector('#mLlCopy')?.addEventListener('click', () => M.ui.copy(ip, 'IP copied'));
+                        sb.querySelector('#mLlPoll')?.addEventListener('click', async () => {
+                            try { await M.api.post(`/api/network/leased-lines/${c.id}/poll`); M.ui.toast('Circuit polled'); M.ui.closeSheet(); M.router.refresh(); }
+                            catch (e) { M.ui.toast(e.message || 'Poll failed'); }
+                        });
+                    });
+                });
+            });
         }
+
+        try {
+            const res = await M.api.get('/api/network/leased-lines');
+            rows = res.leased_lines || res.circuits || res.items || [];
+            paint();
+        } catch (e) { listEl.innerHTML = M.ui.errorState(e.message); }
+
+        container.querySelector('#mLlQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); paint(); });
+        container.querySelectorAll('#mLlSt .m-chip').forEach((c) => c.addEventListener('click', () => {
+            container.querySelectorAll('#mLlSt .m-chip').forEach((x) => x.classList.remove('is-active'));
+            c.classList.add('is-active');
+            stFilt = c.dataset.st;
+            paint();
+        }));
     }
 
     M.screens = M.screens || {};
