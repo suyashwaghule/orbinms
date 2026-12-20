@@ -159,7 +159,7 @@
                     const bucket = mHours === '168' ? 60 : (mHours === '24' ? 15 : 5);
                     try {
                         const res = await M.api.get(`/api/network/devices/${devId}/metrics/rollup?metric_type=${mType}&hours=${mHours}&bucket_minutes=${bucket}`);
-                        const pts = res.points || res.buckets || res.data || [];
+                        const pts = res.series || res.points || res.buckets || res.data || [];
                         if (!pts.length) {
                             wrap.innerHTML = `<div class="m-empty" style="padding:28px 10px;"><i class="bi bi-graph-up"></i>No ${mType} history samples yet</div>`;
                             return;
@@ -221,17 +221,24 @@
                     if (!list.length) { ifList.innerHTML = M.ui.empty('bi-ethernet', 'No matching interfaces'); return; }
                     ifList.innerHTML = `<div class="m-card-list">${list.map((i) => {
                         const isc = statusClass(i.oper_status);
-                        return `<div class="m-status-card st-${isc}" data-if-idx="${i.if_index}">
+                        const errs = Number(i.rx_errors || 0) + Number(i.tx_errors || 0);
+                        return `<div class="m-bento-card" data-if-idx="${i.if_index}" style="border-left:3px solid var(--${isc === 'ok' ? 'ok' : (isc === 'err' ? 'err' : 'warn')});">
                             <div class="m-row">
                                 <div class="m-card-title m-mono">${esc(i.name)}</div>
-                                <span class="m-pill m-pill-${isc}">${esc(i.oper_status || 'UNK')}</span>
+                                <div class="m-row-start" style="gap:6px;">
+                                    ${errs > 0 ? `<span class="m-pill m-pill-err">ERR ${errs}</span>` : ''}
+                                    <span class="m-pill m-pill-${isc}">${esc(i.oper_status || 'UNK')}</span>
+                                </div>
                             </div>
-                            <div class="m-meta-strip">
-                                <span>Speed <strong>${i.speed_mbps ? i.speed_mbps + 'M' : '-'}</strong></span>
-                                <span>Rx <strong>${formatRate(i.rx_bytes_sec)}</strong></span>
-                                <span>Tx <strong>${formatRate(i.tx_bytes_sec)}</strong></span>
-                                ${(i.rx_errors || i.tx_errors) ? `<span style="color:var(--err);">Err <strong>${i.rx_errors + i.tx_errors}</strong></span>` : ''}
-                                ${i.rx_power_dbm != null ? `<span>Rx <strong>${i.rx_power_dbm} dBm</strong></span>` : ''}
+                            <div class="m-row" style="margin-top:8px;flex-wrap:wrap;gap:6px;">
+                                <div class="m-row-start" style="gap:6px;">
+                                    <span class="m-pill m-pill-ok m-num"><i class="bi bi-arrow-down-short"></i>${formatRate(i.rx_bytes_sec)}</span>
+                                    <span class="m-pill m-pill-info m-num"><i class="bi bi-arrow-up-short"></i>${formatRate(i.tx_bytes_sec)}</span>
+                                </div>
+                                <div class="m-row-start m-muted" style="gap:6px;font-size:11px;">
+                                    ${i.speed_mbps ? `<span class="m-muted m-mono">${i.speed_mbps}M</span>` : ''}
+                                    ${i.rx_power_dbm != null ? `<span class="m-pill m-pill-${M.ui.rxClass(i.rx_power_dbm) || 'info'} m-num">${i.rx_power_dbm} dBm</span>` : ''}
+                                </div>
                             </div>
                         </div>`;
                     }).join('')}</div>`;
@@ -310,21 +317,28 @@
                     const drives = res.drives || res.storage_arrays || [];
                     let html = '';
                     if (vols.length) {
+                        const avgPct = Math.round(vols.reduce((a, v) => a + Math.min(100, Number(v.usage_pct || v.percent || 0)), 0) / vols.length);
+                        html += `<div class="m-chart-card"><div class="m-row" style="gap:16px;align-items:center;"><div style="width:86px;height:86px;position:relative;flex-shrink:0;"><canvas id="mSrvDiskDonut"></canvas><div class="m-ring-label" style="font-size:15px;">${avgPct}%</div></div><div style="flex:1;"><div class="m-chart-title">Storage Utilization</div><div class="m-chart-sub">${vols.length} volume${vols.length === 1 ? '' : 's'} monitored</div></div></div></div>`;
                         html += `<div class="m-sec-title" style="margin:0 2px 8px;">Volumes</div><div class="m-card-list" style="margin-bottom:12px;">${vols.map((v) => {
                             const pct = Math.min(100, Math.round(Number(v.usage_pct || v.percent || 0)));
                             const cls = pctCls(pct);
-                            return `<div class="m-card m-card-tight">
+                            return `<div class="m-bento-card">
                                 <div class="m-row"><strong>${esc(v.name || v.mount || 'Volume')}</strong><span class="m-pill m-pill-${cls}">${pct}%</span></div>
-                                <div class="m-bar" style="margin-top:8px;"><span class="${cls}" style="width:${pct}%;"></span></div>
+                                <div class="m-bar" style="height:6px;margin-top:8px;"><span style="width:${pct}%;background:var(--${cls});"></span></div>
                             </div>`;
                         }).join('')}</div>`;
                     }
                     if (drives.length) {
                         html += `<div class="m-sec-title" style="margin:0 2px 8px;">Drives / Arrays</div><div class="m-card-list">${drives.map((dr) => `
-                            <div class="m-card m-card-tight"><div class="m-row"><strong>${esc(dr.name || 'Drive')}</strong><span class="m-pill m-pill-${statusClass(dr.status)}">${esc(dr.status || 'OK')}</span></div>${dr.temp_c != null ? `<div class="m-card-sub">Temp: ${dr.temp_c} C</div>` : ''}</div>
+                            <div class="m-bento-card"><div class="m-row"><strong>${esc(dr.name || 'Drive')}</strong><span class="m-pill m-pill-${statusClass(dr.status)}">${esc(dr.status || 'OK')}</span></div>${dr.temp_c != null ? `<div class="m-card-sub">Temp: ${dr.temp_c} C</div>` : ''}</div>
                         `).join('')}</div>`;
                     }
                     bodyEl.innerHTML = html || M.ui.empty('bi-hdd', 'No disk volume telemetry');
+                    if (vols.length) {
+                        const avgPct = Math.round(vols.reduce((a, v) => a + Math.min(100, Number(v.usage_pct || v.percent || 0)), 0) / vols.length);
+                        const pal = M.charts.palette();
+                        M.charts.donut(bodyEl.querySelector('#mSrvDiskDonut'), ['Used', 'Free'], [avgPct, Math.max(0, 100 - avgPct)], [avgPct >= 85 ? pal.err : pal.accent, pal.grid]);
+                    }
                 } catch (e) { bodyEl.innerHTML = M.ui.errorState(e.message); }
             } else if (t === 'audit') {
                 bodyEl.innerHTML = M.ui.skelList(3);
@@ -384,6 +398,7 @@
         });
         container.innerHTML = `
             <div class="m-screen">
+                <div id="mLlSummary" class="m-bento-3" style="margin-bottom:10px;"></div>
                 <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mLlQ" type="search" placeholder="Circuit ID, customer, provider..."></div></div>
                 <div class="m-chips" id="mLlSt">
                     <button type="button" class="m-chip is-active" data-st="">All</button>
@@ -407,10 +422,19 @@
                 if (q && !`${c.circuit_id || ''} ${c.name || ''} ${c.customer_name || c.customer || ''} ${c.provider || ''} ${c.ptp_ip || ''}`.toLowerCase().includes(q)) return false;
                 return true;
             });
+            const upCnt = rows.filter((c) => ['UP', 'ONLINE'].includes(String(c.status || '').toUpperCase())).length;
+            const downCnt = Math.max(0, rows.length - upCnt);
+            const sumEl = container.querySelector('#mLlSummary');
+            if (sumEl) {
+                sumEl.innerHTML = `
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;">Circuits</div><div class="m-num" style="font-size:18px;font-weight:800;">${rows.length}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;color:var(--ok);">Up</div><div class="m-num" style="font-size:18px;font-weight:800;color:var(--ok);">${upCnt}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;color:var(--err);">Down</div><div class="m-num" style="font-size:18px;font-weight:800;color:${downCnt > 0 ? 'var(--err)' : 'var(--text-primary)'};">${downCnt}</div></div>`;
+            }
             if (!list.length) { listEl.innerHTML = M.ui.empty('bi-broadcast-pin', 'No leased line circuits'); return; }
             listEl.innerHTML = `<div class="m-card-list">${list.map((c) => {
                 const sc = statusClass(c.status);
-                return `<div class="m-status-card st-${sc}" data-ll-id="${c.id}">
+                return `<div class="m-bento-card" data-ll-id="${c.id}" style="border-left:3px solid var(--${sc});">
                     <div class="m-row">
                         <div class="m-card-title">${esc(c.circuit_id || c.name || 'Circuit')}</div>
                         <span class="m-pill m-pill-${sc}">${esc(String(c.status || 'UNKNOWN').toUpperCase())}</span>

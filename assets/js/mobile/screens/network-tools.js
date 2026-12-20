@@ -203,6 +203,7 @@
         M.ui.setTopbar({ title: 'Auto Discovery', back: true });
         container.innerHTML = `
             <div class="m-screen">
+                <div id="mDiscSummary" class="m-bento-3" style="margin-bottom:10px;"></div>
                 <div class="m-tabs" id="mDiscTabs">
                     <button type="button" class="m-tab is-active" data-t="devices">Discovered</button>
                     <button type="button" class="m-tab" data-t="jobs">Jobs</button>
@@ -213,6 +214,25 @@
             </div>
         `;
         const body = container.querySelector('#mDiscBody');
+        const discSum = container.querySelector('#mDiscSummary');
+        async function loadDiscSummary() {
+            if (!discSum) return;
+            try {
+                const [dv, jb, sc] = await Promise.all([
+                    M.api.get('/api/auto-discovery/devices?per_page=1').catch(() => ({})),
+                    M.api.get('/api/auto-discovery/jobs').catch(() => ({})),
+                    M.api.get('/api/auto-discovery/scopes').catch(() => ({}))
+                ]);
+                const devTot = (dv.pagination && dv.pagination.total) || (dv.devices || dv.items || []).length || 0;
+                const jobsTot = (jb.jobs || []).length || 0;
+                const authTot = (sc.scopes || []).filter((x) => x.authorized).length;
+                discSum.innerHTML = `
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;">Nodes</div><div class="m-num" style="font-size:18px;font-weight:800;">${devTot}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;color:var(--ok);">Scopes</div><div class="m-num" style="font-size:18px;font-weight:800;color:var(--ok);">${authTot}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;">Jobs</div><div class="m-num" style="font-size:18px;font-weight:800;">${jobsTot}</div></div>`;
+            } catch (_) { }
+        }
+        loadDiscSummary();
 
         async function loadTab(t) {
             container.querySelectorAll('#mDiscTabs .m-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.t === t));
@@ -277,9 +297,19 @@
                     const nodeMap = new Map(nodes.map((n) => [String(n.id), n]));
                     body.innerHTML = `<div class="m-card-list">${nodes.slice(0, 50).map((n) => {
                         const nbrs = adj.get(String(n.id)) || [];
-                        return `<div class="m-status-card st-${statusClass(n.status)}" data-tn="${esc(n.id)}">
-                            <div class="m-row"><div class="m-card-title">${esc(n.label || n.name || n.id)}</div><span class="m-pill">${nbrs.length} links</span></div>
-                            <div class="m-card-sub m-mono">${esc(n.ip_address || n.ip || n.device_type || '')}</div>
+                        const protos = Array.from(new Set(nbrs.map((x) => String(x.proto || '').toUpperCase()).filter(Boolean))).slice(0, 3);
+                        return `<div class="m-bento-card" data-tn="${esc(n.id)}" style="border-left:3px solid var(--${statusClass(n.status)});">
+                            <div class="m-row">
+                                <div class="m-row-start" style="min-width:0;flex:1;">
+                                    ${M.ui.deviceAvatarHtml(n.device_type || n.category)}
+                                    <div style="min-width:0;">
+                                        <div class="m-card-title">${esc(n.label || n.name || n.id)}</div>
+                                        <div class="m-card-sub m-mono">${esc(n.ip_address || n.ip || n.device_type || '')}</div>
+                                    </div>
+                                </div>
+                                <span class="m-pill">${nbrs.length} links</span>
+                            </div>
+                            ${protos.length ? `<div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;">${protos.map((pr) => `<span class="m-pill m-pill-info" style="font-size:10px;">${esc(pr)}</span>`).join('')}</div>` : ''}
                         </div>`;
                     }).join('')}</div>`;
                     body.querySelectorAll('[data-tn]').forEach((el) => el.addEventListener('click', () => {
@@ -377,14 +407,22 @@
                 }).addTo(devLayer);
                 marker.on('click', () => {
                     M.ui.openSheet(`
-                        <div class="m-row" style="margin-bottom:8px;">
-                            <div>
-                                <div style="font-size:16px;font-weight:700;">${M.ui.esc(d.name)}</div>
-                                <div class="m-card-sub m-mono">${M.ui.esc(d.ip_address || '')}</div>
+                        <div class="m-row" style="margin-bottom:10px;gap:10px;">
+                            <div class="m-row-start" style="min-width:0;flex:1;">
+                                ${M.ui.deviceAvatarHtml(d.device_category || d.device_type)}
+                                <div style="min-width:0;">
+                                    <div style="font-size:16px;font-weight:800;" class="m-truncate">${M.ui.esc(d.name)}</div>
+                                    <div class="m-card-sub m-mono">${M.ui.esc(d.ip_address || '')}${d.site ? ' · ' + M.ui.esc(d.site) : ''}</div>
+                                </div>
                             </div>
                             <span class="m-pill m-pill-${st}">${M.ui.esc(String(d.status || '').toUpperCase())}</span>
                         </div>
-                        <div style="display:flex;gap:8px;margin-top:12px;">
+                        <div class="m-stat-strip" style="margin-bottom:12px;">
+                            <div class="m-stat-cell"><div class="m-stat-k">Latency</div><div class="m-stat-v">${d.latency_ms ?? d.last_response_time_ms ?? '-'} ms</div></div>
+                            <div class="m-stat-cell"><div class="m-stat-k">CPU</div><div class="m-stat-v">${d.cpu_usage != null ? d.cpu_usage + '%' : '-'}</div></div>
+                            <div class="m-stat-cell"><div class="m-stat-k">Alarms</div><div class="m-stat-v" style="color:${(d.active_alarms_count || 0) > 0 ? 'var(--err)' : 'inherit'};">${d.active_alarms_count || 0}</div></div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
                             <a class="m-btn m-btn-sm" style="flex:1;" href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener"><i class="bi bi-compass"></i>Directions</a>
                             <button type="button" class="m-btn m-btn-primary m-btn-sm" style="flex:1;" id="mMapOpenDev">Open Detail</button>
                         </div>

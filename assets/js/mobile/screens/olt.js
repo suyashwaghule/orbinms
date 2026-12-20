@@ -250,6 +250,16 @@
                     </div>
                 </div>
 
+                <div class="m-chart-card" id="mOltOptDistCard">
+                    <div class="m-chart-head">
+                        <div>
+                            <div class="m-chart-title">Optical Health Distribution</div>
+                            <div class="m-chart-sub" id="mOltOptDistSub">Tap a band to filter ONUs</div>
+                        </div>
+                    </div>
+                    <div id="mOltOptDistBody" class="m-muted" style="font-size:12px;">Analyzing optical levels...</div>
+                </div>
+
                 <div class="m-chart-card">
                     <div class="m-chart-head">
                         <div>
@@ -366,6 +376,49 @@
                 ponMode = btn.dataset.pm;
                 loadPonPerf();
             }));
+            async function loadOptDist() {
+                const body = bodyEl.querySelector('#mOltOptDistBody');
+                if (!body) return;
+                try {
+                    if (!onusCache) {
+                        const res = await M.api.get(`/api/network/olts/${oltId}/onus`);
+                        const arr = res.onus || res.items || res || [];
+                        onusCache = Array.isArray(arr) ? arr : [];
+                    }
+                    let opt = 0, marg = 0, crit = 0, noddm = 0;
+                    onusCache.forEach((x) => {
+                        const rx = x.rx_power_dbm != null ? parseFloat(x.rx_power_dbm) : (x.olt_rx_power_dbm != null ? parseFloat(x.olt_rx_power_dbm) : NaN);
+                        if (!isFinite(rx) || rx <= -45 || rx >= 0) noddm++;
+                        else if (rx < -27 || rx > -5) crit++;
+                        else if (rx < -24 || rx > -8) marg++;
+                        else opt++;
+                    });
+                    const tot = Math.max(1, opt + marg + crit + noddm);
+                    body.innerHTML = `
+                        <div class="m-bar" style="height:10px;border-radius:99px;margin-bottom:10px;">
+                            <span style="width:${((opt / tot) * 100).toFixed(1)}%;background:var(--ok);"></span>
+                            <span style="width:${((marg / tot) * 100).toFixed(1)}%;background:var(--warn);"></span>
+                            <span style="width:${((crit / tot) * 100).toFixed(1)}%;background:var(--err);"></span>
+                            <span style="width:${((noddm / tot) * 100).toFixed(1)}%;background:var(--text-muted);opacity:0.45;"></span>
+                        </div>
+                        <div class="m-bento" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:0;">
+                            <button type="button" class="m-bento-card" data-rx-jump="optimal" style="padding:7px 4px;text-align:center;background:var(--ok-bg);border-color:transparent;"><div style="font-size:10px;font-weight:700;color:var(--ok);">OPT</div><div class="m-num" style="font-size:15px;font-weight:800;color:var(--ok);">${opt}</div></button>
+                            <button type="button" class="m-bento-card" data-rx-jump="marginal" style="padding:7px 4px;text-align:center;background:var(--warn-bg);border-color:transparent;"><div style="font-size:10px;font-weight:700;color:var(--warn);">WARN</div><div class="m-num" style="font-size:15px;font-weight:800;color:var(--warn);">${marg}</div></button>
+                            <button type="button" class="m-bento-card" data-rx-jump="critical" style="padding:7px 4px;text-align:center;background:var(--err-bg);border-color:transparent;"><div style="font-size:10px;font-weight:700;color:var(--err);">CRIT</div><div class="m-num" style="font-size:15px;font-weight:800;color:var(--err);">${crit}</div></button>
+                            <button type="button" class="m-bento-card" data-rx-jump="noddm" style="padding:7px 4px;text-align:center;background:var(--bg-subtle);border-color:transparent;"><div style="font-size:10px;font-weight:700;" class="m-muted">N/A</div><div class="m-num" style="font-size:15px;font-weight:800;">${noddm}</div></button>
+                        </div>`;
+                    body.querySelectorAll('[data-rx-jump]').forEach((b) => b.addEventListener('click', () => {
+                        ponFilter = '';
+                        onuStateFilter = '';
+                        onuRxFilter = b.dataset.rxJump;
+                        switchTab('onus');
+                    }));
+                } catch (_) {
+                    body.innerHTML = '<div class="m-muted" style="font-size:12px;">Optical summary unavailable.</div>';
+                }
+            }
+
+            loadOptDist();
             loadPonPerf();
             loadUplinks();
 
@@ -545,45 +598,105 @@
         }
 
         function drawOptics() {
+            let optMode = 'pon';
             const pons = (overview && overview.pons) || [];
-            if (!pons.length) { bodyEl.innerHTML = M.ui.empty('bi-activity', 'No optical DDM data'); return; }
             const { esc } = M.ui;
+
             bodyEl.innerHTML = `
-                <div class="m-chart-card">
-                    <div class="m-chart-head">
-                        <div>
-                            <div class="m-chart-title">Per-PON Optical Levels (dBm)</div>
-                            <div class="m-chart-sub">Tx, average Rx, and weakest subscriber Rx</div>
-                        </div>
-                    </div>
-                    <div class="m-chart-box"><canvas id="mOpticsChart"></canvas></div>
+                <div class="m-chips" id="mOptSourceTabs" style="margin-bottom:10px;">
+                    <button type="button" class="m-chip is-active" data-os="pon">PON SFPs (${pons.length})</button>
+                    <button type="button" class="m-chip" data-os="uplink">Uplink SFPs</button>
                 </div>
-                <div class="m-card-list">${pons.map((p) => `
+                <div id="mOptSourceBody"></div>
+            `;
+            const outEl = bodyEl.querySelector('#mOptSourceBody');
+
+            function sfpCardHtml(p, title) {
+                const temp = p.temperature_c != null ? Number(p.temperature_c) : null;
+                const volt = p.voltage_v != null ? Number(p.voltage_v) : null;
+                const bias = p.bias_current_ma != null ? Number(p.bias_current_ma) : null;
+                const tPct = temp != null ? Math.max(4, Math.min(100, (temp / 85) * 100)) : 0;
+                const vPct = volt != null ? Math.max(4, Math.min(100, ((volt - 2.8) / 0.8) * 100)) : 0;
+                const bPct = bias != null ? Math.max(4, Math.min(100, (bias / 90) * 100)) : 0;
+                const tCol = temp != null && temp >= 65 ? 'var(--err)' : (temp != null && temp >= 52 ? 'var(--warn)' : 'var(--ok)');
+                return `
                     <div class="m-bento-card">
                         <div class="m-row" style="margin-bottom:8px;">
-                            <div class="m-card-title m-mono">${esc(p.name)}</div>
-                            <span class="m-pill">${esc(p.sfp_vendor || p.wavelength || 'SFP')}</span>
+                            <div class="m-card-title m-mono">${esc(title)}</div>
+                            <span class="m-pill">${esc(p.sfp_vendor || p.vendor || p.wavelength || 'SFP')}</span>
                         </div>
-                        <div class="m-kv-grid">
-                            <div class="m-kv"><div class="m-kv-k">Tx Power</div><div class="m-kv-v">${p.tx_power_dbm != null ? p.tx_power_dbm + ' dBm' : '-'}</div></div>
-                            <div class="m-kv"><div class="m-kv-k">Temp</div><div class="m-kv-v">${p.temperature_c != null ? p.temperature_c + ' C' : '-'}</div></div>
-                            <div class="m-kv"><div class="m-kv-k">Voltage</div><div class="m-kv-v">${p.voltage_v != null ? p.voltage_v + ' V' : '-'}</div></div>
-                            <div class="m-kv"><div class="m-kv-k">Bias</div><div class="m-kv-v">${p.bias_current_ma != null ? p.bias_current_ma + ' mA' : '-'}</div></div>
+                        <div class="m-stat-strip" style="margin-bottom:8px;">
+                            <div class="m-stat-cell"><div class="m-stat-k">Tx dBm</div><div class="m-stat-v" style="color:var(--accent);">${p.tx_power_dbm != null ? p.tx_power_dbm : '-'}</div></div>
+                            <div class="m-stat-cell"><div class="m-stat-k">Rx dBm</div><div class="m-stat-v" style="color:var(--ok);">${p.avg_rx_power_dbm ?? p.rx_power_dbm ?? '-'}</div></div>
+                            <div class="m-stat-cell"><div class="m-stat-k">Low Rx</div><div class="m-stat-v" style="color:var(--warn);">${p.lowest_rx_power_dbm != null ? p.lowest_rx_power_dbm : '-'}</div></div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px;">
+                            ${temp != null ? `<div><div class="m-row" style="font-size:11px;margin-bottom:2px;"><span class="m-muted">Temp</span><strong class="m-num">${temp} C</strong></div><div class="m-bar" style="height:4px;"><span style="width:${tPct.toFixed(0)}%;background:${tCol};"></span></div></div>` : ''}
+                            ${volt != null ? `<div><div class="m-row" style="font-size:11px;margin-bottom:2px;"><span class="m-muted">Voltage</span><strong class="m-num">${volt} V</strong></div><div class="m-bar" style="height:4px;"><span style="width:${vPct.toFixed(0)}%;background:var(--info);"></span></div></div>` : ''}
+                            ${bias != null ? `<div><div class="m-row" style="font-size:11px;margin-bottom:2px;"><span class="m-muted">Laser Bias</span><strong class="m-num">${bias} mA</strong></div><div class="m-bar" style="height:4px;"><span style="width:${bPct.toFixed(0)}%;background:var(--accent);"></span></div></div>` : ''}
                         </div>
                         ${p.sfp_serial || p.sfp_part_number ? `<div class="m-card-sub m-mono" style="margin-top:8px;">${esc([p.sfp_part_number, p.sfp_serial].filter(Boolean).join(' · '))}</div>` : ''}
-                    </div>
-                `).join('')}</div>
-            `;
-            const pal = M.charts.palette();
-            M.charts.areaChart(
-                bodyEl.querySelector('#mOpticsChart'),
-                pons.map((p) => p.name),
-                [
-                    { label: 'Tx (dBm)', data: pons.map((p) => p.tx_power_dbm), color: pal.accent, fill: false },
-                    { label: 'Avg Rx', data: pons.map((p) => p.avg_rx_power_dbm), color: pal.ok, fillAlpha: 0.1 },
-                    { label: 'Lowest Rx', data: pons.map((p) => p.lowest_rx_power_dbm), color: pal.warn, fill: false }
-                ]
-            );
+                    </div>`;
+            }
+
+            async function paintOptics() {
+                const pal = M.charts.palette();
+                if (optMode === 'pon') {
+                    if (!pons.length) { outEl.innerHTML = M.ui.empty('bi-activity', 'No optical DDM data'); return; }
+                    outEl.innerHTML = `
+                        <div class="m-chart-card">
+                            <div class="m-chart-head">
+                                <div>
+                                    <div class="m-chart-title">Per-PON Optical Levels (dBm)</div>
+                                    <div class="m-chart-sub">Tx, average Rx, and weakest subscriber Rx</div>
+                                </div>
+                            </div>
+                            <div class="m-chart-box"><canvas id="mOpticsChart"></canvas></div>
+                        </div>
+                        <div class="m-card-list">${pons.map((p) => sfpCardHtml(p, p.name)).join('')}</div>
+                    `;
+                    M.charts.barChart(
+                        outEl.querySelector('#mOpticsChart'),
+                        pons.map((p) => p.name),
+                        [
+                            { label: 'Tx (dBm)', data: pons.map((p) => p.tx_power_dbm), color: pal.accent },
+                            { label: 'Avg Rx', data: pons.map((p) => p.avg_rx_power_dbm), color: pal.ok },
+                            { label: 'Lowest Rx', data: pons.map((p) => p.lowest_rx_power_dbm), color: pal.warn }
+                        ]
+                    );
+                } else {
+                    outEl.innerHTML = M.ui.skelList(2);
+                    try {
+                        const res = await M.api.get(`/api/network/olts/${oltId}/uplink-optics`);
+                        const sfps = res.uplink_sfps || [];
+                        if (!sfps.length) {
+                            outEl.innerHTML = M.ui.empty('bi-ethernet', 'No uplink SFP+ DDM transceivers reported');
+                            return;
+                        }
+                        outEl.innerHTML = `<div class="m-card-list">${sfps.map((s) => sfpCardHtml({
+                            tx_power_dbm: s.tx_power_dbm ?? s.tx_power,
+                            rx_power_dbm: s.rx_power_dbm ?? s.rx_power,
+                            temperature_c: s.temperature_c ?? s.temperature,
+                            voltage_v: s.voltage_v ?? s.voltage,
+                            bias_current_ma: s.bias_current_ma ?? s.bias_current,
+                            sfp_vendor: s.vendor || s.sfp_vendor,
+                            sfp_serial: s.serial_number || s.sfp_serial,
+                            sfp_part_number: s.part_number || s.sfp_part_number,
+                            wavelength: s.wavelength
+                        }, s.port_name || s.name || s.interface || 'Uplink SFP+')).join('')}</div>`;
+                    } catch (_) {
+                        outEl.innerHTML = M.ui.empty('bi-info-circle', 'Uplink optical telemetry unavailable');
+                    }
+                }
+            }
+
+            bodyEl.querySelectorAll('#mOptSourceTabs .m-chip').forEach((b) => b.addEventListener('click', () => {
+                bodyEl.querySelectorAll('#mOptSourceTabs .m-chip').forEach((x) => x.classList.remove('is-active'));
+                b.classList.add('is-active');
+                optMode = b.dataset.os;
+                paintOptics();
+            }));
+            paintOptics();
         }
 
         async function drawMacs() {

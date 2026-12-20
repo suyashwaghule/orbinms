@@ -404,11 +404,68 @@
                 const res = await M.api.post('/api/network/orbi/ask', { query: q, question: q, page: 'mobile' });
                 const reply = res.answer || res.reply || res.message || res.summary || 'No response available.';
                 pending.classList.remove('m-muted');
-                const formatted = M.ui.esc(reply)
+                const { esc } = M.ui;
+                const formatted = esc(reply)
                     .replace(/```([\s\S]*?)```/g, (_, code) => `<pre style="margin:8px 0 4px;padding:10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);overflow-x:auto;font-family:var(--font-mono);font-size:11.5px;white-space:pre;">${code.trim()}</pre>`)
                     .replace(/`([^`]+)`/g, (_, c) => `<code style="padding:1px 5px;border-radius:6px;background:var(--bg-subtle);font-family:var(--font-mono);font-size:12px;">${c}</code>`);
-                pending.innerHTML = `<div style="white-space:pre-wrap;line-height:1.5;">${formatted}</div><div class="m-row" style="margin-top:8px;justify-content:flex-end;gap:10px;"><button type="button" class="m-text-btn" style="font-size:11.5px;" data-copy-reply><i class="bi bi-copy"></i> Copy</button></div>`;
+
+                function mapActionHref(href) {
+                    const h = String(href || '').toLowerCase();
+                    if (h.includes('olt')) return '#/olts';
+                    if (h.includes('auto-discovery')) return '#/discovery';
+                    if (h.includes('ip-management')) return '#/ipam';
+                    if (h.includes('leased-line')) return '#/leased-lines';
+                    if (h.includes('service')) return '#/services';
+                    if (h.includes('alert')) return '#/alerts';
+                    if (h.includes('downtime')) return '#/downtime';
+                    if (h.includes('gis-map')) return '#/map';
+                    if (h.includes('notification')) return '#/notifications';
+                    if (h.includes('workbench')) return '#/workbench';
+                    if (h.includes('switch')) return '#/devices?category=switch';
+                    if (h.includes('router') || h.includes('mikrotik')) return '#/devices?category=router';
+                    return '';
+                }
+
+                let cardsHtml = '';
+                if (Array.isArray(res.cards) && res.cards.length) {
+                    cardsHtml = res.cards.map((c) => {
+                        if (c.type === 'metrics' && Array.isArray(c.items)) {
+                            return `<div class="m-bento-card" style="margin-top:8px;padding:10px;"><div class="m-kpi-label" style="margin-bottom:6px;">${esc(c.title || 'Metrics')}</div><div class="m-bento" style="gap:6px;margin-bottom:0;">${c.items.map((it) => {
+                                const tone = it.tone === 'danger' || it.tone === 'err' ? 'err' : (it.tone === 'warn' || it.tone === 'warning' ? 'warn' : (it.tone === 'ok' || it.tone === 'success' ? 'ok' : (it.tone === 'brand' ? 'accent' : 'text-primary')));
+                                return `<div style="padding:6px 8px;border-radius:8px;background:var(--bg-subtle);"><div class="m-muted" style="font-size:10px;font-weight:700;text-transform:uppercase;">${esc(it.label || '')}</div><div class="m-num" style="font-size:13px;font-weight:800;color:var(--${tone});">${esc(it.value ?? '-')}</div></div>`;
+                            }).join('')}</div></div>`;
+                        }
+                        if (c.type === 'list' && Array.isArray(c.items)) {
+                            return `<div class="m-bento-card" style="margin-top:8px;padding:10px;"><div class="m-kpi-label" style="margin-bottom:6px;">${esc(c.title || 'Details')}</div>${c.items.slice(0, 6).map((it) => `<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--border-hairline);"><strong>${esc(it.title || it.label || it.name || '')}</strong>${it.detail || it.subtitle || it.value ? ` <span class="m-muted">${esc(it.detail || it.subtitle || it.value)}</span>` : ''}</div>`).join('')}</div>`;
+                        }
+                        if (c.type === 'steps' && Array.isArray(c.items || c.steps)) {
+                            const st = c.items || c.steps;
+                            return `<div class="m-bento-card" style="margin-top:8px;padding:10px;"><div class="m-kpi-label" style="margin-bottom:6px;">${esc(c.title || 'Steps')}</div><ol style="margin:0;padding-left:16px;font-size:12px;line-height:1.55;">${st.map((s) => `<li>${esc(typeof s === 'string' ? s : (s.text || s.label || JSON.stringify(s)))}</li>`).join('')}</ol></div>`;
+                        }
+                        if (c.type === 'cli' && (c.command || c.code || c.content)) {
+                            const cmd = String(c.command || c.code || c.content);
+                            return `<div class="m-bento-card" style="margin-top:8px;padding:10px;"><div class="m-row" style="margin-bottom:4px;"><span class="m-kpi-label" style="margin:0;">${esc(c.title || 'CLI')}</span><button type="button" class="m-text-btn" style="font-size:11px;" data-copy-cli="${esc(cmd)}">Copy</button></div><pre style="margin:0;padding:8px;border-radius:8px;background:var(--bg-subtle);overflow-x:auto;font-family:var(--font-mono);font-size:11px;">${esc(cmd)}</pre></div>`;
+                        }
+                        return '';
+                    }).join('');
+                }
+
+                const mappedActions = Array.isArray(res.actions)
+                    ? res.actions.map((a) => ({ label: a.label, route: mapActionHref(a.href) })).filter((a) => a.route && a.label)
+                    : [];
+                const actHtml = mappedActions.length
+                    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${mappedActions.map((a) => `<button type="button" class="m-chip is-active" data-orbi-nav="${esc(a.route)}">${esc(a.label)}</button>`).join('')}</div>`
+                    : '';
+
+                const sugHtml = Array.isArray(res.suggestions) && res.suggestions.length
+                    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${res.suggestions.slice(0, 3).map((s) => `<button type="button" class="m-chip" data-orbi-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>`
+                    : '';
+
+                pending.innerHTML = `<div style="white-space:pre-wrap;line-height:1.5;">${formatted}</div>${cardsHtml}${actHtml}${sugHtml}<div class="m-row" style="margin-top:8px;justify-content:flex-end;gap:10px;"><button type="button" class="m-text-btn" style="font-size:11.5px;" data-copy-reply><i class="bi bi-copy"></i> Copy</button></div>`;
                 pending.querySelector('[data-copy-reply]')?.addEventListener('click', () => M.ui.copy(reply, 'Reply copied'));
+                pending.querySelectorAll('[data-copy-cli]').forEach((b) => b.addEventListener('click', () => M.ui.copy(b.dataset.copyCli, 'CLI copied')));
+                pending.querySelectorAll('[data-orbi-nav]').forEach((b) => b.addEventListener('click', () => M.router.navigate(b.dataset.orbiNav)));
+                pending.querySelectorAll('[data-orbi-sug]').forEach((b) => b.addEventListener('click', () => send(b.dataset.orbiSug)));
             } catch (err) {
                 pending.classList.remove('m-muted');
                 pending.textContent = err.message || 'Assistant unavailable right now.';
@@ -514,7 +571,7 @@
                 <div class="m-sec-title" style="margin:0 2px 8px;">App Info</div>
                 <div class="m-group">
                     <button type="button" class="m-group-row" id="mSetCheckUpdate">
-                        <div><div class="m-group-label">OrbiNMS Mobile v3.0.0</div><div class="m-group-desc">Tap to check for update</div></div>
+                        <div><div class="m-group-label">OrbiNMS Mobile v3.1.0</div><div class="m-group-desc">Tap to check for update</div></div>
                         <i class="bi bi-arrow-repeat m-muted"></i>
                     </button>
                 </div>
@@ -564,7 +621,7 @@
                 M.ui.openSheet(`
                     <div style="font-size:16px;font-weight:700;margin-bottom:8px;">App Version</div>
                     <div class="m-kv-grid" style="margin-bottom:14px;">
-                        <div class="m-kv"><div class="m-kv-k">Installed</div><div class="m-kv-v">3.0.0</div></div>
+                        <div class="m-kv"><div class="m-kv-k">Installed</div><div class="m-kv-v">3.1.0</div></div>
                         <div class="m-kv"><div class="m-kv-k">Recommended</div><div class="m-kv-v">${M.ui.esc(info.recommended_version || '1.0.0')}</div></div>
                     </div>
                     <a class="m-btn m-btn-primary m-btn-block" href="${M.ui.esc(info.download_url)}" target="_blank" rel="noopener"><i class="bi bi-download"></i>Download Latest APK${info.apk_size_mb ? ` (${info.apk_size_mb} MB)` : ''}</a>

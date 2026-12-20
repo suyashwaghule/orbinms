@@ -70,6 +70,14 @@
     --bottomnav-h: 66px;
     --max-app-w: 600px;
 
+    /* Compatibility aliases for soft tint & border tokens */
+    --ok-bg: var(--ok-soft);
+    --warn-bg: var(--warn-soft);
+    --err-bg: var(--err-soft);
+    --accent-bg: var(--accent-soft);
+    --info-bg: var(--info-soft);
+    --border: var(--border-hairline);
+
     /* Motion */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --dur-fast: 140ms;

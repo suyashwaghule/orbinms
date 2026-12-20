@@ -977,12 +977,12 @@
 }
 .m-avatar-sm { width: 32px; height: 32px; min-width: 32px; border-radius: 9px; font-size: 15px; }
 .m-avatar-olt { background: var(--cat-olt-bg); color: var(--cat-olt); }
-.m-avatar-switch { background: var(--cat-sw-bg); color: var(--cat-sw); }
-.m-avatar-router { background: var(--cat-rtr-bg); color: var(--cat-rtr); }
-.m-avatar-server { background: var(--cat-srv-bg); color: var(--cat-srv); }
-.m-avatar-firewall { background: var(--cat-fw-bg); color: var(--cat-fw); }
-.m-avatar-wireless { background: var(--cat-wl-bg); color: var(--cat-wl); }
-.m-avatar-power { background: var(--cat-pwr-bg); color: var(--cat-pwr); }
+.m-avatar-switch, .m-avatar-sw { background: var(--cat-sw-bg); color: var(--cat-sw); }
+.m-avatar-router, .m-avatar-rtr { background: var(--cat-rtr-bg); color: var(--cat-rtr); }
+.m-avatar-server, .m-avatar-srv { background: var(--cat-srv-bg); color: var(--cat-srv); }
+.m-avatar-firewall, .m-avatar-fw { background: var(--cat-fw-bg); color: var(--cat-fw); }
+.m-avatar-wireless, .m-avatar-wl { background: var(--cat-wl-bg); color: var(--cat-wl); }
+.m-avatar-power, .m-avatar-pwr { background: var(--cat-pwr-bg); color: var(--cat-pwr); }
 .m-avatar-err { background: var(--err-soft); color: var(--err); }
 .m-avatar-warn { background: var(--warn-soft); color: var(--warn); }
 .m-avatar-ok { background: var(--ok-soft); color: var(--ok); }
@@ -1010,6 +1010,11 @@
     font-weight: 700;
     color: var(--text-primary);
     letter-spacing: -0.01em;
+}
+.m-chart-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
 }
 
 .m-chart-box {
@@ -1125,9 +1130,9 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
-.m-delta-ok { background: var(--ok-soft); color: var(--ok); }
+.m-delta-ok, .m-delta-up { background: var(--ok-soft); color: var(--ok); }
 .m-delta-warn { background: var(--warn-soft); color: var(--warn); }
-.m-delta-err { background: var(--err-soft); color: var(--err); }
+.m-delta-err, .m-delta-down { background: var(--err-soft); color: var(--err); }
 .m-delta-muted { background: var(--bg-subtle); color: var(--text-muted); }
 
 /* ---------- Sparkline Container ---------- */
@@ -1182,9 +1187,9 @@
     cursor: pointer;
     border: 1px solid transparent;
 }
-.m-ip-tile.is-free { background: var(--ok-soft); color: var(--ok); }
-.m-ip-tile.is-used { background: var(--accent-soft); color: var(--accent); }
-.m-ip-tile.is-res { background: var(--warn-soft); color: var(--warn); }
+.m-ip-tile.is-free, .m-ip-tile.free { background: var(--ok-soft); color: var(--ok); }
+.m-ip-tile.is-used, .m-ip-tile.used { background: var(--accent-soft); color: var(--accent); }
+.m-ip-tile.is-res, .m-ip-tile.reserved { background: var(--warn-soft); color: var(--warn); }
 
 /* ---------- Upgraded Modern Floating Pill Active Tab ---------- */
 .m-bottomnav {
@@ -1204,14 +1209,14 @@
     gap: 6px;
     margin-top: 10px;
 }
-.m-stat-mini {
+.m-stat-mini, .m-stat-cell {
     background: var(--bg-subtle);
     border-radius: 9px;
     padding: 7px 8px;
     text-align: center;
 }
-.m-stat-mini-k { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-.m-stat-mini-v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.m-stat-mini-k, .m-stat-k { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+.m-stat-mini-v, .m-stat-v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
 
 /* ---------- Live Pulse Dot ---------- */
 .m-live-dot {
@@ -1225,6 +1230,14 @@
 @keyframes mLivePulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.4; transform: scale(0.78); }
+}
+
+/* ---------- v3.1 Tactile Press Feedback ---------- */
+.m-bento-card:active,
+.m-bento-hero:active,
+.m-theme-card:active,
+.m-ip-tile:active {
+    transform: scale(0.985);
 }
 
 /* ---------- Pull-to-Refresh Pill ---------- */
@@ -1370,6 +1383,13 @@
     z-index: 500;
     display: flex;
     gap: 6px;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
     overflow-x: auto;
     scrollbar-width: none;
 }
