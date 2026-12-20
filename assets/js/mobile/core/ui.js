@@ -206,11 +206,23 @@
     }
 
     function skelList(n = 4) {
-        return `<div class="m-card-list">${'<div class="m-skel"></div>'.repeat(n)}</div>`;
+        return `<div class="m-card-list" aria-busy="true">${'<div class="m-skel"></div>'.repeat(n)}</div>`;
     }
 
-    function empty(icon, text) {
-        return `<div class="m-empty"><i class="bi ${esc(icon)}"></i>${esc(text)}</div>`;
+    function skelHero() {
+        return `<div class="m-skel m-skel-hero" aria-busy="true"></div>`;
+    }
+
+    function skelChart() {
+        return `<div class="m-skel m-skel-chart" aria-busy="true"></div>`;
+    }
+
+    function skelBento(n = 4) {
+        return `<div class="m-bento" aria-busy="true">${'<div class="m-skel m-skel-tile"></div>'.repeat(n)}</div>`;
+    }
+
+    function empty(icon, text, hint = '') {
+        return `<div class="m-empty"><div class="m-empty-ico"><i class="bi ${esc(icon)}"></i></div><div class="m-empty-title">${esc(text)}</div>${hint ? `<div class="m-empty-hint">${esc(hint)}</div>` : ''}</div>`;
     }
 
     function errorState(msg, retryId = 'mRetryInlineBtn') {
@@ -312,7 +324,7 @@
     M.ui = {
         esc, haptic, toast, copy, share, setOffline,
         isSheetOpen, openSheet, closeSheet, confirmSheet, openFilterSheet,
-        statusClass, rxClass, timeAgo, fmtUptime, skelList, empty, errorState,
+        statusClass, rxClass, timeAgo, fmtUptime, skelList, skelHero, skelChart, skelBento, empty, errorState,
         setTopbar, setBottomNavActive, updateAlertBadge, applyTheme, deviceDetailRoute,
         deviceAvatarHtml
     };

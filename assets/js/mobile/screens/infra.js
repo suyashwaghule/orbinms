@@ -25,7 +25,7 @@
         const devId = params.id;
         const kind = (path.split('/')[1] || 'devices').toLowerCase();
         M.ui.setTopbar({ title: 'Device', back: true });
-        container.innerHTML = `<div class="m-screen">${M.ui.skelList(3)}</div>`;
+        container.innerHTML = `<div class="m-screen">${M.ui.skelHero()}${M.ui.skelChart()}${M.ui.skelList(2)}</div>`;
 
         let data;
         try {

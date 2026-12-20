@@ -69,7 +69,7 @@
         const cached = M.store.cacheGet('bootstrap');
         const cachedAn = M.store.cacheGet('home_analytics');
         updateHeader(cached && cached.synced_at ? `Cached · ${ui.timeAgo(cached.synced_at)}` : 'Syncing fleet...');
-        container.innerHTML = `<div class="m-screen" id="mHomeRoot">${cached ? buildHomeHtml(cached, cachedAn) : ui.skelList(4)}</div>`;
+        container.innerHTML = `<div class="m-screen" id="mHomeRoot">${cached ? buildHomeHtml(cached, cachedAn) : (ui.skelHero() + ui.skelBento(4) + ui.skelChart())}</div>`;
         if (cached) {
             bindHomeEvents(container.querySelector('#mHomeRoot'), cached, () => renderHome({ container }));
             renderHomeCharts(container.querySelector('#mHomeRoot'), cachedAn);

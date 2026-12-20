@@ -135,7 +135,7 @@
 
         container.innerHTML = `
             <div class="m-screen">
-                <div id="mOltHero">${M.ui.skelList(1)}</div>
+                <div id="mOltHero">${M.ui.skelHero()}</div>
                 <div class="m-tabs" id="mOltTabs">
                     <button type="button" class="m-tab is-active" data-t="overview">Overview</button>
                     <button type="button" class="m-tab" data-t="pons">PONs</button>
@@ -857,7 +857,7 @@
     async function renderOnuDetail({ container, params }) {
         const { id: oltId, onuId } = params;
         M.ui.setTopbar({ title: 'ONU Detail', back: true });
-        container.innerHTML = `<div class="m-screen">${M.ui.skelList(4)}</div>`;
+        container.innerHTML = `<div class="m-screen">${M.ui.skelHero()}${M.ui.skelChart()}${M.ui.skelChart()}</div>`;
 
         let o = null;
         let activeOutage = null;

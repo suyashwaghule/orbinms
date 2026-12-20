@@ -61,6 +61,12 @@
             try { currentCleanup(); } catch (_) { }
             currentCleanup = null;
         }
+        if (M.charts && typeof M.charts.destroyAll === 'function') {
+            try { M.charts.destroyAll(); } catch (_) { }
+        }
+        if (M.api && typeof M.api.resetRouteAbort === 'function') {
+            M.api.resetRouteAbort();
+        }
 
         if (historyStack[historyStack.length - 1] !== full) {
             historyStack.push(full);

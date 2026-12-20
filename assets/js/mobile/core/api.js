@@ -6,6 +6,12 @@
     'use strict';
     const M = global.OrbiMobile = global.OrbiMobile || {};
     let refreshPromise = null;
+    let routeAbortCtrl = new AbortController();
+
+    function resetRouteAbort() {
+        try { routeAbortCtrl.abort(); } catch (_) { }
+        routeAbortCtrl = new AbortController();
+    }
 
     function normalizeUrl(raw) {
         let v = String(raw || '').trim().replace(/\/+$/, '');
@@ -68,6 +74,12 @@
         const ctrl = new AbortController();
         const timeoutMs = options.timeoutMs || 16000;
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        const routeSig = routeAbortCtrl ? routeAbortCtrl.signal : null;
+        const onRouteAbort = () => ctrl.abort();
+        if (routeSig && !options.signal && !options.ignoreRouteAbort) {
+            if (routeSig.aborted) ctrl.abort();
+            else routeSig.addEventListener('abort', onRouteAbort, { once: true });
+        }
         const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
         if (M.store.state.accessToken) headers['Authorization'] = `Bearer ${M.store.state.accessToken}`;
 
@@ -77,6 +89,7 @@
                 signal: options.signal || ctrl.signal
             }));
             clearTimeout(timer);
+            if (routeSig) routeSig.removeEventListener('abort', onRouteAbort);
             if (res.status === 401 && !retried && M.store.state.deviceToken) {
                 const ok = await refreshAccess();
                 if (ok) return request(path, options, true);
@@ -85,6 +98,7 @@
             return res;
         } catch (err) {
             clearTimeout(timer);
+            if (routeSig) routeSig.removeEventListener('abort', onRouteAbort);
             if (err && err.name !== 'AbortError') {
                 M.ui.setOffline(true, 'Offline mode');
             }
@@ -109,6 +123,7 @@
         buildUrl,
         normalizeUrl,
         refreshAccess,
+        resetRouteAbort,
         request,
         get: (path, opts) => json(path, Object.assign({ method: 'GET' }, opts)),
         post: (path, body, opts) => json(path, Object.assign({ method: 'POST', body: JSON.stringify(body || {}) }, opts)),

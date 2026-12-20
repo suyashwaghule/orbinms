@@ -6,6 +6,12 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-20
 ### Added & Changed
+- **OrbiNMS Mobile UI v3 Phase 15 — Motion, Shaped Skeletons, Route Abort & Accessibility (`assets/css/mobile/components.css`, `assets/js/mobile/core/{api,router,ui}.js`, `assets/js/mobile/screens/{home,olt,infra}.js`, `portals/mobile/index.html`, `service-worker.js` `orbinms-v23`, `downloads/orbinms-latest.apk`):**
+  - Added automatic **route-level `AbortController` cancellation** (`M.api.resetRouteAbort()`) and automatic `M.charts.destroyAll()` inside `router.js` so stale in-flight fetches and Chart.js instances are always torn down on navigation.
+  - Added **exact-shaped shimmer skeletons** (`skelHero`, `skelBento`, `skelChart`) across Home, OLT Detail, ONU Detail, and Device Detail screens to eliminate layout jump on load.
+  - Upgraded empty states with rounded icon avatars, concise titles, and optional hint text (`ui.empty(icon, text, hint)`).
+  - Added crisp keyboard/switch-access **`:focus-visible`** outlines and **`@media (prefers-reduced-motion: reduce)`** support across animations, shimmer, and live pulse dot.
+  - Bumped modified mobile assets to `?v=3.2.0` and `service-worker.js` to `orbinms-v23`.
 - **OrbiNMS Mobile UI v3.1 Analytics Polish, CSS Token Alignment & Orbi Rich Cards (`assets/css/mobile/{tokens,components}.css`, `assets/js/mobile/screens/{olt,infra,network-tools,ops}.js`, `portals/mobile/index.html`, `service-worker.js` `orbinms-v22`, `downloads/orbinms-latest.apk`):**
   - **Bug & Token Alignment Fixes:** Fixed `res.series` mapping on `/api/network/devices/<id>/metrics/rollup` in `infra.js` (previously read `points`/`buckets`/`data`, causing empty rollup charts), fixed duplicate `class` attribute on interface rate pills, and added CSS compatibility aliases in `tokens.css` & `components.css` for `--ok-bg`/`--warn-bg`/`--err-bg`/`--accent-bg`/`--border`, `.m-avatar-*` short/long names, `.m-ip-tile` (`.is-free`/`.free`, `.is-used`/`.used`, `.is-res`/`.reserved`), `.m-delta-up`/`.m-delta-down`, `.m-stat-cell`/`.m-stat-k`/`.m-stat-v`, and `.m-chart-sub`.
   - **OLT Optical Distribution & Uplink SFPs (`olt.js`):** Added clickable **Optical Health Distribution** segmented bar (`OPT / WARN / CRIT / N/A`) on OLT Overview jumping directly to filtered ONUs; upgraded Optics tab with **`PON SFPs` / `Uplink SFPs` toggle** (`/api/network/olts/<id>/uplink-optics`), comparative Chart.js bar chart, and Temp/Voltage/Bias mini progress bars.
