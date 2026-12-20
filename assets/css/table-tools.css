@@ -1,0 +1,397 @@
+/* ==========================================================================
+   OrbiNMS Universal Table Tools & Minimal UI Polish
+   - Per-column inline filter row (text, numeric operators, smart select)
+   - Column visibility toggle popover (Essential / All presets)
+   - Cleaner, minimal, low-noise portal layout rhythm
+   - Strict Zero Emojis, Zero External CDNs
+   ========================================================================== */
+
+:root {
+    --orbi-tbl-accent: #8304f3;
+    --orbi-tbl-accent-soft: rgba(131, 4, 243, 0.12);
+    --orbi-tbl-accent-border: rgba(168, 85, 247, 0.48);
+    --orbi-filter-bg: #f8fafc;
+    --orbi-filter-input-bg: #ffffff;
+    --orbi-filter-border: #e2e8f0;
+    --orbi-filter-text: #334155;
+    --orbi-filter-muted: #94a3b8;
+}
+
+[data-theme="dark"] {
+    --orbi-filter-bg: #070811;
+    --orbi-filter-input-bg: #0c0f1d;
+    --orbi-filter-border: #231d3d;
+    --orbi-filter-text: #e6e8f5;
+    --orbi-filter-muted: #6f6c8e;
+}
+
+/* ---------- Inline Per-Column Filter Row Inside <thead> ---------- */
+tr.orbi-col-filter-row > td {
+    padding: 4px 5px !important;
+    background: var(--orbi-filter-bg) !important;
+    border-bottom: 1px solid var(--orbi-filter-border) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+}
+
+tr.orbi-col-filter-row > td:last-child {
+    border-right: none !important;
+}
+
+[data-theme="dark"] tr.orbi-col-filter-row > td {
+    border-bottom-color: rgba(131, 4, 243, 0.24) !important;
+    border-right-color: #18142c !important;
+}
+
+table.orbi-filters-collapsed tr.orbi-col-filter-row {
+    display: none !important;
+}
+
+.orbi-col-filter-input,
+.orbi-col-filter-select {
+    width: 100%;
+    min-width: 52px;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 6px !important;
+    font-size: 0.70rem !important;
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--orbi-filter-text) !important;
+    background: var(--orbi-filter-input-bg) !important;
+    border: 1px solid var(--orbi-filter-border) !important;
+    border-radius: 5px !important;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: none !important;
+}
+
+.orbi-col-filter-input::placeholder {
+    color: var(--orbi-filter-muted);
+    font-weight: 400;
+}
+
+.orbi-col-filter-input:focus,
+.orbi-col-filter-select:focus {
+    border-color: var(--orbi-tbl-accent) !important;
+    box-shadow: 0 0 0 2px var(--orbi-tbl-accent-soft) !important;
+}
+
+.orbi-col-filter-input.is-active,
+.orbi-col-filter-select.is-active {
+    border-color: var(--orbi-tbl-accent-border) !important;
+    background: rgba(131, 4, 243, 0.06) !important;
+}
+
+[data-theme="dark"] .orbi-col-filter-input.is-active,
+[data-theme="dark"] .orbi-col-filter-select.is-active {
+    background: rgba(131, 4, 243, 0.18) !important;
+    color: #ffffff !important;
+}
+
+.orbi-col-filter-select {
+    cursor: pointer;
+    padding-right: 16px !important;
+}
+
+/* ---------- Compact Table Controls Bar ---------- */
+.orbi-tbl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 4px 10px;
+    min-height: 30px;
+    background: transparent;
+    border-bottom: 1px solid var(--orbi-filter-border);
+    flex-wrap: wrap;
+}
+
+[data-theme="dark"] .orbi-tbl-bar {
+    border-bottom-color: #18142c;
+}
+
+.orbi-tbl-bar-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 6px;
+    flex-wrap: nowrap;
+}
+
+.orbi-tbl-count {
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--orbi-filter-muted);
+    font-family: var(--font-mono, monospace);
+    padding: 2px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.orbi-tbl-count.is-filtered {
+    color: var(--orbi-tbl-accent);
+    background: var(--orbi-tbl-accent-soft);
+}
+
+[data-theme="dark"] .orbi-tbl-count.is-filtered {
+    color: #d8b4fe;
+    background: rgba(131, 4, 243, 0.22);
+}
+
+.orbi-tbl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 25px;
+    padding: 0 8px;
+    font-size: 0.70rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--orbi-filter-text);
+    background: var(--orbi-filter-input-bg);
+    border: 1px solid var(--orbi-filter-border);
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.orbi-tbl-btn:hover {
+    border-color: var(--orbi-tbl-accent);
+    color: var(--orbi-tbl-accent);
+    background: var(--orbi-tbl-accent-soft);
+}
+
+[data-theme="dark"] .orbi-tbl-btn:hover {
+    color: #e9d5ff;
+    background: rgba(131, 4, 243, 0.18);
+}
+
+.orbi-tbl-btn.is-active {
+    border-color: var(--orbi-tbl-accent-border);
+    color: var(--orbi-tbl-accent);
+    background: var(--orbi-tbl-accent-soft);
+}
+
+[data-theme="dark"] .orbi-tbl-btn.is-active {
+    color: #ffffff;
+    background: rgba(131, 4, 243, 0.28);
+}
+
+.orbi-tbl-btn-reset {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+.orbi-tbl-btn-reset:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    color: #dc2626;
+}
+
+.orbi-tbl-btn-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    background: var(--orbi-tbl-accent);
+    color: #ffffff;
+}
+
+/* ---------- Column Visibility Popover Menu ---------- */
+.orbi-col-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.orbi-col-menu {
+    position: fixed;
+    z-index: 1095;
+    min-width: 210px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+    display: none;
+}
+
+.orbi-col-menu.is-open {
+    display: block;
+}
+
+[data-theme="dark"] .orbi-col-menu {
+    background: #0a0c16;
+    border-color: #2b224d;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+    color: #e6e8f5;
+}
+
+.orbi-col-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--orbi-filter-border);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--orbi-filter-muted);
+}
+
+.orbi-col-menu-actions {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.orbi-col-menu-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--orbi-tbl-accent);
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+[data-theme="dark"] .orbi-col-menu-link {
+    color: #c4b5fd;
+}
+
+.orbi-col-menu-link:hover {
+    text-decoration: underline;
+}
+
+.orbi-col-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    user-select: none;
+    color: var(--orbi-filter-text);
+}
+
+.orbi-col-item:hover {
+    background: var(--orbi-tbl-accent-soft);
+}
+
+.orbi-col-item input[type="checkbox"] {
+    accent-color: var(--orbi-tbl-accent);
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.orbi-col-item.is-locked {
+    opacity: 0.55;
+    cursor: default;
+}
+
+/* ---------- Empty Filtered State Row ---------- */
+tr.orbi-filter-empty-row > td {
+    text-align: center !important;
+    padding: 18px 12px !important;
+    font-size: 0.78rem !important;
+    color: var(--orbi-filter-muted) !important;
+}
+
+tr.orbi-filter-empty-row button {
+    margin-left: 6px;
+    border: 1px solid var(--orbi-tbl-accent-border);
+    background: transparent;
+    color: var(--orbi-tbl-accent);
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Hidden rows via column filter */
+tr.orbi-row-filtered-out {
+    display: none !important;
+}
+
+/* ---------- Global Minimal, Low-Noise UI Layout Polish ---------- */
+.content {
+    padding-top: 0.9rem !important;
+    padding-bottom: 1.5rem !important;
+}
+
+/* Quieter, cleaner card chrome */
+.card,
+.overview-panel-card,
+.optics-hud-card {
+    border-radius: 10px !important;
+}
+
+/* Keep optics/device card & page headers concise: hide verbose subtitles */
+.optics-hud-header > .d-flex > div > .text-muted[style*="0.69rem"],
+.optics-hud-header > .d-flex > div > .text-muted[style*="0.7rem"],
+.page-header-subtitle,
+.page-subtitle,
+.content-subtitle {
+    display: none !important;
+}
+
+/* Tighter vertical rhythm on headers & toolbars */
+.optics-hud-header {
+    padding: 0.5rem 0.85rem !important;
+    min-height: 40px !important;
+}
+
+.optics-hud-header h6 {
+    font-size: 0.84rem !important;
+}
+
+.optics-icon-badge {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    font-size: 0.82rem !important;
+}
+
+/* Cleaner compact page header bars across all portals */
+.header {
+    min-height: 54px !important;
+}
+
+/* Remove cluttered wrapping inside nav pills */
+.olt-tabs-container .nav-link,
+.nav-pills .nav-link {
+    font-size: 0.78rem;
+    padding: 0.34rem 0.72rem;
+    white-space: nowrap;
+}
+
+/* Mobile: keep filter bar scrollable without breaking card layout */
+@media (max-width: 768px) {
+    tr.orbi-col-filter-row {
+        display: none !important;
+    }
+    .orbi-tbl-bar {
+        justify-content: space-between;
+        padding: 4px 8px;
+    }
+    .orbi-tbl-bar-inline {
+        margin-left: 0;
+    }
+}

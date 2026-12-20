@@ -126,6 +126,7 @@ var ORBINMS_NETWORK_NAV = window.ORBINMS_NETWORK_NAV = [
             { href: 'services.html', icon: 'bi-cpu', label: 'External Services' },
             { href: 'notifications.html', icon: 'bi-sliders', label: 'Notification Policy' },
             { href: 'workbench.html', icon: 'bi-tools', label: 'Ops Workbench' },
+            { href: 'mobile-app.html', icon: 'bi-phone', label: 'Mobile App' },
             { href: 'settings.html', icon: 'bi-shield-lock', label: 'System Settings' }
         ]
     }
@@ -3180,6 +3181,22 @@ if (document.readyState === 'loading') {
             head.appendChild(s);
         }
     });
+
+    // Auto-inject Universal Per-Column Filter, Column Visibility & Minimal UI Tools
+    if (!document.getElementById('orbiTableToolsCss')) {
+        const tl = document.createElement('link');
+        tl.id = 'orbiTableToolsCss';
+        tl.rel = 'stylesheet';
+        tl.href = '/assets/css/table-tools.css?v=1.0.0';
+        head.appendChild(tl);
+    }
+    if (!document.getElementById('orbiTableToolsScript')) {
+        const ts = document.createElement('script');
+        ts.id = 'orbiTableToolsScript';
+        ts.src = '/assets/js/components/table-tools.js?v=1.0.0';
+        ts.async = true;
+        head.appendChild(ts);
+    }
 })();
 
 

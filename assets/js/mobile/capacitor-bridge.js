@@ -58,6 +58,12 @@
     // Initialize API base synchronously BEFORE auth.js / common.js execute
     if (isNativeCapacitor()) {
         global.ORBINMS_API_BASE = getConfiguredServerUrl();
+        try {
+            var curPath = (global.location && global.location.pathname) || '';
+            if (curPath === '/' || curPath === '/index.html') {
+                global.location.replace('/portals/mobile/index.html' + (global.location.search || ''));
+            }
+        } catch (_) { }
     }
 
     function getPlugin(name) {

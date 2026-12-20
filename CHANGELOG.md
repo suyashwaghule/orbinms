@@ -4,6 +4,25 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ---
 
+## [Unreleased] - 2026-12-20
+### Added & Changed
+- **Dedicated Card-Based Mobile App UI, QR/Code Pairing & Persistent Sessions (`portals/mobile/index.html`, `portals/network/mobile-app.html`, `assets/css/mobile-app.css`, `assets/js/mobile/mobile-app.js`, `backend/app/routes/mobile.py`, `backend/app/models.py`, migration `d5e7f9a1b3c4_mobile_pairing_and_devices.py`):**
+  - Added `MobilePairingCode` (`mobile_pairing_codes`) and `MobilePairedDevice` (`mobile_paired_devices`) using PostgreSQL-safe `sa.false()`/`sa.true()` defaults.
+  - Extended `/api/mobile/*` on the same backend and database with `GET/POST /app-info`, `POST /pairing/create` (10-min single-use `ORBI-XXXX-XXXX` code + zero-CDN server-side `qrcode` SVG QR codes for both pairing and download link), `GET /pairing/status/<id>`, `POST /pairing/exchange` (issues never-expiring revocable `orbi_md_*` device refresh token), `POST /auth/refresh`, `POST /auth/logout`, `GET /devices/paired`, `POST /devices/paired/<id>/revoke`, and `POST /alerts/<id>/ack`.
+  - Built web activation page `portals/network/mobile-app.html` (linked in sidebar under `System & Policy`) for APK download link sharing (Copy, WhatsApp, Telegram, Email, Web Share, Download QR), live QR/code activation with countdown and auto-polling status, and paired device revocation table.
+  - Built dedicated mobile app UI `portals/mobile/index.html` using native-style cards, SVG availability ring, horizontal filter chips, slide-up bottom detail sheets (zero desktop tables), push severity filter, biometric lock toggle, camera QR/barcode scanner, and persistent never-logged-out session until explicit Log Out or web revoke.
+  - Routed Capacitor Android native launches (`/`, `/index.html`) straight to `/portals/mobile/index.html` in `capacitor-bridge.js`, bumped `service-worker.js` to `orbinms-v9`, and added full pairing/session/revoke/ack tests in `backend/tests/test_mobile_api.py`.
+- **Minimal UI Layout & Universal Per-Column Filtering (`assets/js/components/table-tools.js`, `assets/css/table-tools.css`, `assets/js/common.js`, `service-worker.js`):**
+  - Auto-injected `OrbiTableTools` across all portal pages via `common.js` (cached under `orbinms-v8` in `service-worker.js`).
+  - Added inline per-column filter rows inside `<thead>` (using `<td>` cells so `mobile-cards.js` header parsing stays clean): smart auto-populated `<select>` dropdowns for categorical columns (`Status`, `State`, `Type`, `Severity`, `Vendor`, `Role`, `PON`, `VLAN`, etc.) and `<input>` search fields supporting MAC/serial separator-insensitive matching and numeric comparisons (`<`, `>`, `<=`, `>=`, `=`, `!=`, `a..b`).
+  - Added a `Columns` visibility popover (`Essential` / `All` presets, persisted in `localStorage`) with default-hidden non-essential columns for wide OLT & portal tables (`fleetTableBody`, `tablePonSummaryBody`, `macTableBody`, `sfpTransceiverTbody`, `uplinkSfpTransceiverTbody`, `ponPortPerfTbody`, `uplinkPortPerfTbody`, `oltAlarmsTbody`, plus Discovery, IPAM, Switches, Routers, Servers, Leased Lines, and Downtime tables).
+  - Applied minimal global layout polish: hid verbose `.content-subtitle`, `.page-subtitle`, and 2nd-line card header descriptions, and tightened card header/tab spacing.
+- **Streamlined OLT Tables & Detail View (`portals/network/olt-details.html`):**
+  - Reduced default visible columns in `ONU_TABLE_COLUMNS` from 14 to 7 essential columns (`ONU`, `Status`, `Subscriber`, `PON`, `Serial`, `Rx (dBm)`, `Actions`), bumped storage key to `orbinms_onu_visible_cols_v4`, and added `Essential` / `All` quick presets to `#onuColumnsMenu`.
+  - Wired `window.OrbiOnuColumnFilterHook` into `filterOnusList()` so per-column filtering on `#onuMainTable` filters across all ONUs on every page (using exact fields `rx_power_dbm` / `olt_rx_power_dbm`, `tx_power_dbm`, `primary_vlan`, `pon_id`, `last_online_at`, `last_offline_at`, `last_seen_at`).
+  - Shortened OLT tab labels (`ONUs & MACs`, `PON & Optics`, `Interfaces`, `Alarms`) and removed verbose subtitles on Alarms, Downtime History, Auto-Find Queue, PON/Uplink SFP DDM, and Traffic cards.
+- **Minimal Copy Cleanup:** Shortened verbose helper text in `auto-discovery.html`, `ip-management.html`, `settings.html`, and `notifications.html`.
+
 ## [Unreleased] - 2026-12-15
 ### Added
 - Built **Orbi**, OrbiNMS's 3D floating assistant mascot and Phase 1-5 predefined diagnostic, ML, and pluggable LLM engine (zero external CDNs, zero emojis, $0 offline):

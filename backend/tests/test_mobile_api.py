@@ -173,3 +173,112 @@ def test_mobile_push_token_lifecycle_and_fcm_dispatch(app, client, admin_headers
 
     unreg = client.post('/api/mobile/push/unregister', headers=admin_headers, json={'device_token': raw_tok})
     assert unreg.status_code == 200 and unreg.get_json()['deactivated'] is True
+
+
+def test_mobile_qr_pairing_persistent_session_and_logout(app, client, admin_headers):
+    # 1. Admin generates pairing code & SVG QR from web app
+    create = client.post('/api/mobile/pairing/create', headers=admin_headers)
+    assert create.status_code == 201
+    cdata = create.get_json()
+    assert cdata['code'].startswith('ORBI-')
+    assert '<svg' in cdata['qr_svg']
+    assert '<svg' in cdata['download_qr_svg']
+    assert 'orbinms://pair?' in cdata['qr_payload']
+    pairing_id = cdata['pairing_id']
+    pair_code = cdata['code']
+
+    # Status starts as pending
+    st_pending = client.get(f'/api/mobile/pairing/status/{pairing_id}', headers=admin_headers)
+    assert st_pending.status_code == 200
+    assert st_pending.get_json()['status'] == 'pending'
+
+    # Invalid code rejected
+    bad = client.post('/api/mobile/pairing/exchange', json={'code': 'ORBI-ZZZZ-9999'})
+    assert bad.status_code == 401
+
+    # 2. Mobile app exchanges one-time code for never-expiring persistent device refresh token
+    ex = client.post('/api/mobile/pairing/exchange', json={
+        'code': pair_code,
+        'platform': 'android',
+        'device_name': 'Field Pixel 8',
+        'device_model': 'Pixel 8',
+        'app_version': '1.0.0',
+    })
+    assert ex.status_code == 200
+    edata = ex.get_json()
+    assert edata['access_token']
+    assert edata['device_refresh_token'].startswith('orbi_md_')
+    dev_tok = edata['device_refresh_token']
+    dev_id = edata['device']['id']
+
+    # Code cannot be reused
+    reused = client.post('/api/mobile/pairing/exchange', json={'code': pair_code})
+    assert reused.status_code == 401
+
+    # Status now reports paired
+    st_paired = client.get(f'/api/mobile/pairing/status/{pairing_id}', headers=admin_headers)
+    assert st_paired.status_code == 200
+    assert st_paired.get_json()['status'] == 'paired'
+    assert st_paired.get_json()['device']['device_name'] == 'Field Pixel 8'
+
+    # 3. Persistent refresh mints fresh JWT repeatedly until logout/revoke
+    ref = client.post('/api/mobile/auth/refresh', json={'device_refresh_token': dev_tok})
+    assert ref.status_code == 200
+    fresh_jwt = ref.get_json()['access_token']
+    assert fresh_jwt
+
+    boot = client.get('/api/mobile/bootstrap', headers={'Authorization': f'Bearer {fresh_jwt}'})
+    assert boot.status_code == 200
+
+    # Paired device appears in web list
+    plist = client.get('/api/mobile/devices/paired', headers=admin_headers)
+    assert plist.status_code == 200
+    assert any(d['id'] == dev_id and d['is_active'] for d in plist.get_json()['devices'])
+
+    # 4. Explicit mobile logout revokes persistent device token
+    lo = client.post('/api/mobile/auth/logout', json={'device_refresh_token': dev_tok})
+    assert lo.status_code == 200
+
+    ref_after = client.post('/api/mobile/auth/refresh', json={'device_refresh_token': dev_tok})
+    assert ref_after.status_code == 401
+    assert ref_after.get_json()['reauth_required'] is True
+
+
+def test_mobile_web_revoke_forces_reauth_and_app_info(app, client, admin_headers):
+    # Admin configures APK download URL
+    upd = client.post('/api/mobile/app-info', headers=admin_headers, json={
+        'download_url': 'https://orbi.shyamsundarwaghule.online/downloads/orbinms-latest.apk',
+        'recommended_version': '1.2.0',
+    })
+    assert upd.status_code == 200
+    assert upd.get_json()['recommended_version'] == '1.2.0'
+    assert 'orbinms-latest.apk' in upd.get_json()['download_url']
+
+    # Pair device and revoke from web portal
+    c = client.post('/api/mobile/pairing/create', headers=admin_headers).get_json()
+    ex = client.post('/api/mobile/pairing/exchange', json={'code': c['code'], 'device_name': 'Tech Phone'}).get_json()
+    dev_id = ex['device']['id']
+    dev_tok = ex['device_refresh_token']
+
+    rev = client.post(f'/api/mobile/devices/paired/{dev_id}/revoke', headers=admin_headers)
+    assert rev.status_code == 200
+    assert rev.get_json()['device']['is_active'] is False
+
+    ref = client.post('/api/mobile/auth/refresh', json={'device_refresh_token': dev_tok})
+    assert ref.status_code == 401
+    assert ref.get_json()['reauth_required'] is True
+
+
+def test_mobile_alert_ack(app, client, admin_headers):
+    with app.app_context():
+        dev = NetworkDevice(name='OLT-ACK-TEST', ip_address='10.61.1.1', device_type='olt', status='ONLINE')
+        db.session.add(dev)
+        db.session.flush()
+        al = OLTAlarm(olt_id=dev.id, alarm_type='ONU_LOS', severity='critical', source='PON1', message='Fiber down')
+        db.session.add(al)
+        db.session.commit()
+        alarm_id = al.id
+
+    ack = client.post(f'/api/mobile/alerts/{alarm_id}/ack', headers=admin_headers)
+    assert ack.status_code == 200
+    assert ack.get_json()['is_acknowledged'] is True

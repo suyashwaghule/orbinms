@@ -3201,25 +3201,25 @@
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="pons-tab" data-bs-toggle="tab" data-bs-target="#tab-pons"
                             type="button">
-                            <i class="bi bi-hdd-stack me-1"></i>Subscriber ONUs &amp; Learned MACs
+                            <i class="bi bi-hdd-stack me-1"></i>ONUs &amp; MACs
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="sfps-tab" data-bs-toggle="tab" data-bs-target="#tab-sfps"
                             type="button">
-                            <i class="bi bi-hdd-network me-1"></i>PON Ports &amp; Optics
+                            <i class="bi bi-hdd-network me-1"></i>PON &amp; Optics
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="interfaces-tab" data-bs-toggle="tab"
                             data-bs-target="#tab-interfaces" type="button">
-                            <i class="bi bi-activity me-1"></i>Interfaces &amp; Traffic
+                            <i class="bi bi-activity me-1"></i>Interfaces
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="alarms-tab" data-bs-toggle="tab" data-bs-target="#tab-alarms"
                             type="button">
-                            <i class="bi bi-bell me-1"></i>Alarms &amp; Logs
+                            <i class="bi bi-bell me-1"></i>Alarms
                         </button>
                     </li>
                 </ul>
@@ -3656,9 +3656,7 @@
                                         <i class="bi bi-bell-fill"></i>
                                     </span>
                                     <div>
-                                        <h6 class="mb-0 fw-bold text-dark">Real-Time Hardware &amp; Network Alarms</h6>
-                                        <small class="text-muted" style="font-size: 0.72rem;">Active SNMP traps, Dying
-                                            Gasp events, LOS alarms, and hardware telemetry faults</small>
+                                        <h6 class="mb-0 fw-bold text-dark">Alarms</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -3711,10 +3709,7 @@
                                         <i class="bi bi-clock-history"></i>
                                     </span>
                                     <div>
-                                        <h6 class="mb-0 fw-bold text-dark">OLT Operational Up / Down Historical Timeline
-                                        </h6>
-                                        <small class="text-muted" style="font-size: 0.72rem;">Historical reachability
-                                            and downtime tracking log with exact IST timestamps</small>
+                                        <h6 class="mb-0 fw-bold text-dark">Downtime History</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -4098,11 +4093,7 @@
                                         <span class="badge bg-warning text-dark p-1.5 px-2 rounded"><i
                                                 class="bi bi-inbox-fill"></i></span>
                                         <div>
-                                            <h6 class="mb-0 fw-bold text-dark">Unregistered / Auto-Find ONUs (Pending
-                                                Provisioning Queue)</h6>
-                                            <small class="text-muted">Newly detected optical devices on physical PON
-                                                ports awaiting authorization (onuAutoFindTable /
-                                                gOnuAutoFindBaseTable)</small>
+                                            <h6 class="mb-0 fw-bold text-dark">Auto-Find Queue</h6>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
@@ -4206,10 +4197,7 @@
                                 <div class="d-flex align-items-center gap-2.5">
                                     <div class="optics-icon-badge pon-ddm"><i class="bi bi-hdd-network"></i></div>
                                     <div>
-                                        <h6 class="fw-bold mb-0 text-dark">PON SFP Optical Transceiver DDM Table</h6>
-                                        <div class="text-muted" style="font-size: 0.69rem;">Direct hardware optical
-                                            digital diagnostic monitoring (Tx power, thermal telemetry, voltage &amp;
-                                            active ONUs)</div>
+                                        <h6 class="fw-bold mb-0 text-dark">PON SFP DDM</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -4270,10 +4258,7 @@
                                 <div class="d-flex align-items-center gap-2.5">
                                     <div class="optics-icon-badge pon-perf"><i class="bi bi-graph-up-arrow"></i></div>
                                     <div>
-                                        <h6 class="fw-bold mb-0 text-dark">Per-PON Speed, Utilization, Data Mix &amp;
-                                            Error Telemetry</h6>
-                                        <div class="text-muted" style="font-size: 0.69rem;">Live throughput vs peak
-                                            burst, % bandwidth utilization, packet mix, and CRC/drop counters</div>
+                                        <h6 class="fw-bold mb-0 text-dark">Per-PON Telemetry</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center flex-wrap gap-2">
@@ -4373,10 +4358,7 @@
                                 <div class="d-flex align-items-center gap-2.5">
                                     <div class="optics-icon-badge pon-perf"><i class="bi bi-speedometer2"></i></div>
                                     <div>
-                                        <h6 class="fw-bold mb-0 text-dark">PON Port High-Capacity Link Performance &amp;
-                                            Traffic</h6>
-                                        <div class="text-muted" style="font-size: 0.69rem;">Real-time port throughput,
-                                            64-bit frame counters, and packet drop telemetry</div>
+                                        <h6 class="fw-bold mb-0 text-dark">PON Port Traffic</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -4427,10 +4409,7 @@
                                 <div class="d-flex align-items-center gap-2.5">
                                     <div class="optics-icon-badge uplink-ddm"><i class="bi bi-broadcast-pin"></i></div>
                                     <div>
-                                        <h6 class="fw-bold mb-0 text-dark">Uplink SFP+ Optical Transceiver DDM Table
-                                        </h6>
-                                        <div class="text-muted" style="font-size: 0.69rem;">Core backbone trunk optical
-                                            link budget towards MikroTik CCR / Core Switch</div>
+                                        <h6 class="fw-bold mb-0 text-dark">Uplink SFP+ DDM</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -4483,10 +4462,7 @@
                                 <div class="d-flex align-items-center gap-2.5">
                                     <div class="optics-icon-badge uplink-perf"><i class="bi bi-shield-check"></i></div>
                                     <div>
-                                        <h6 class="fw-bold mb-0 text-dark">Uplink Port Traffic Throughput &amp; CRC
-                                            Error Statistics</h6>
-                                        <div class="text-muted" style="font-size: 0.69rem;">High-capacity 64-bit
-                                            ingress/egress bytes, backbone fiber health, and CRC error monitoring</div>
+                                        <h6 class="fw-bold mb-0 text-dark">Uplink Traffic</h6>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -4536,7 +4512,7 @@
                         <div class="card border-0 shadow-sm">
                             <div class="card-header bg-white py-1.5 px-3">
                                 <h6 class="mb-0 fw-bold" style="font-size: 0.84rem;"><i
-                                        class="bi bi-ethernet text-slate-600 me-2"></i>Network Interfaces & Uplinks</h6>
+                                        class="bi bi-ethernet text-slate-600 me-2"></i>Interfaces</h6>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive">
@@ -9286,16 +9262,16 @@
             { key: 'onu', label: 'ONU', locked: true, defaultVisible: true },
             { key: 'status', label: 'Status', locked: true, defaultVisible: true },
             { key: 'subscriber', label: 'Subscriber', locked: false, defaultVisible: true },
-            { key: 'model', label: 'Model', locked: false, defaultVisible: true },
+            { key: 'model', label: 'Model', locked: false, defaultVisible: false },
             { key: 'pon', label: 'PON', locked: false, defaultVisible: true },
             { key: 'serial', label: 'Serial', locked: false, defaultVisible: true },
-            { key: 'mac', label: 'MAC Address', locked: false, defaultVisible: true },
-            { key: 'vlan', label: 'VLAN', locked: false, defaultVisible: true },
-            { key: 'traffic', label: 'Traffic (Rx/Tx)', locked: false, defaultVisible: true },
+            { key: 'mac', label: 'MAC Address', locked: false, defaultVisible: false },
+            { key: 'vlan', label: 'VLAN', locked: false, defaultVisible: false },
+            { key: 'traffic', label: 'Traffic (Rx/Tx)', locked: false, defaultVisible: false },
             { key: 'rx', label: 'Rx (dBm)', locked: false, defaultVisible: true },
-            { key: 'tx', label: 'Tx (dBm)', locked: false, defaultVisible: true },
-            { key: 'state_change', label: 'State Change', locked: false, defaultVisible: true },
-            { key: 'last_seen', label: 'Last Seen', locked: false, defaultVisible: true },
+            { key: 'tx', label: 'Tx (dBm)', locked: false, defaultVisible: false },
+            { key: 'state_change', label: 'State Change', locked: false, defaultVisible: false },
+            { key: 'last_seen', label: 'Last Seen', locked: false, defaultVisible: false },
             { key: 'actions', label: 'Actions', locked: true, defaultVisible: true }
         ];
 
@@ -9326,7 +9302,7 @@
                 const defaults = {};
                 ONU_TABLE_COLUMNS.forEach(c => { defaults[c.key] = c.locked || c.defaultVisible !== false; });
                 try {
-                    const saved = JSON.parse(localStorage.getItem('orbinms_onu_visible_cols_v3') || 'null');
+                    const saved = JSON.parse(localStorage.getItem('orbinms_onu_visible_cols_v4') || 'null');
                     if (saved && typeof saved === 'object') {
                         ONU_TABLE_COLUMNS.forEach(c => {
                             if (!c.locked && typeof saved[c.key] === 'boolean') {
@@ -9450,8 +9426,11 @@
             const toggleable = ONU_TABLE_COLUMNS.filter(c => !c.locked);
             menu.innerHTML = `
                 <div class="d-flex align-items-center justify-content-between pb-1.5 mb-1.5 border-bottom" style="font-size: 0.72rem; border-color: #e2e8f0 !important;">
-                    <span class="fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Visible Columns</span>
-                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" onclick="resetOnuColumns()">Reset</button>
+                    <span class="fw-semibold text-muted text-uppercase" style="letter-spacing: 0.04em;">Columns</span>
+                    <div class="d-inline-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" onclick="setOnuColumnsPreset('essential')">Essential</button>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.72rem;" onclick="setOnuColumnsPreset('all')">All</button>
+                    </div>
                 </div>
                 ${toggleable.map(col => `
                     <label>
@@ -9462,21 +9441,27 @@
             `;
         }
 
+        function setOnuColumnsPreset(preset) {
+            ONU_TABLE_COLUMNS.forEach(c => {
+                onuTableState.visibleCols[c.key] = preset === 'all' ? true : (c.locked || c.defaultVisible !== false);
+            });
+            try {
+                localStorage.setItem('orbinms_onu_visible_cols_v4', JSON.stringify(onuTableState.visibleCols));
+            } catch { /* ignore storage errors */ }
+            initOnuColumnVisibilityMenu();
+            applyOnuColumnVisibility();
+        }
+
         function toggleOnuColumn(colKey, isVisible) {
             onuTableState.visibleCols[colKey] = !!isVisible;
             try {
-                localStorage.setItem('orbinms_onu_visible_cols_v3', JSON.stringify(onuTableState.visibleCols));
+                localStorage.setItem('orbinms_onu_visible_cols_v4', JSON.stringify(onuTableState.visibleCols));
             } catch { /* ignore storage errors */ }
             applyOnuColumnVisibility();
         }
 
         function resetOnuColumns() {
-            ONU_TABLE_COLUMNS.forEach(c => { onuTableState.visibleCols[c.key] = true; });
-            try {
-                localStorage.removeItem('orbinms_onu_visible_cols_v3');
-            } catch { /* ignore storage errors */ }
-            initOnuColumnVisibilityMenu();
-            applyOnuColumnVisibility();
+            setOnuColumnsPreset('essential');
         }
 
         function applyOnuColumnVisibility() {
@@ -9822,6 +9807,25 @@
             }
         }
 
+        let onuColumnFilters = {};
+
+        function matchOnuColumnFilter(val, q) {
+            if (!q) return true;
+            if (window.OrbiTableTools && typeof window.OrbiTableTools.matchesQuery === 'function') {
+                return window.OrbiTableTools.matchesQuery(val, q);
+            }
+            return String(val || '').toLowerCase().includes(String(q).toLowerCase());
+        }
+
+        window.OrbiOnuColumnFilterHook = function (filterMap) {
+            onuColumnFilters = filterMap || {};
+            filterOnusList(true);
+        };
+
+        if (window.OrbiTableTools && typeof window.OrbiTableTools.bindExternalFilter === 'function') {
+            window.OrbiTableTools.bindExternalFilter('onuMainTable', window.OrbiOnuColumnFilterHook);
+        }
+
         function filterOnusList(resetPage = false) {
             if (resetPage) {
                 onuTableState.page = 1;
@@ -9829,6 +9833,7 @@
             const search = (document.getElementById('onuSearchInput')?.value || '').trim().toLowerCase();
             const status = (document.getElementById('onuStatusFilter')?.value || '').trim().toUpperCase();
             const cleanSearch = search.replace(/[:\-\. ]/g, '');
+            const activeColFilters = Object.entries(onuColumnFilters || {}).filter(([, v]) => String(v || '').trim() !== '');
 
             const filtered = (onusListCache || []).filter(o => {
                 const oStatus = (o.status || '').toUpperCase();
@@ -9851,7 +9856,33 @@
                 } else if (status === 'OFFLINE') {
                     matchesStatus = (oStatus !== 'ONLINE' && oStatus !== 'UP');
                 }
-                return matchesSearch && matchesStatus;
+                if (!matchesSearch || !matchesStatus) return false;
+
+                for (const [colKey, rawQ] of activeColFilters) {
+                    let fieldVal = '';
+                    switch (colKey) {
+                        case 'onu': fieldVal = o.onu_id || o.onu_index || ''; break;
+                        case 'status': fieldVal = `${o.status || ''} ${o.vendor_raw_status || ''}`; break;
+                        case 'subscriber': fieldVal = `${o.customer_name || ''} ${o.name || ''} ${o.descriptions || ''}`; break;
+                        case 'model': fieldVal = o.model || ''; break;
+                        case 'pon': fieldVal = o.pon_id || (o.pon_port_number ? `PON${o.pon_port_number}` : ''); break;
+                        case 'serial': fieldVal = o.info || o.serial_number || ''; break;
+                        case 'mac': fieldVal = `${o.mac_address || ''} ${o.primary_mac || ''} ${Array.isArray(o.learned_macs) ? o.learned_macs.join(' ') : ''}`; break;
+                        case 'vlan': fieldVal = (o.primary_vlan !== undefined && o.primary_vlan !== null) ? String(o.primary_vlan) : (o.vlan_id != null ? String(o.vlan_id) : ''); break;
+                        case 'traffic': fieldVal = `${o.rx_rate_mbps || o.rx_bytes || ''} ${o.tx_rate_mbps || o.tx_bytes || ''}`; break;
+                        case 'rx': {
+                            const effRx = (o.rx_power_dbm !== null && o.rx_power_dbm !== undefined) ? o.rx_power_dbm : o.olt_rx_power_dbm;
+                            fieldVal = effRx != null ? String(effRx) : '';
+                            break;
+                        }
+                        case 'tx': fieldVal = o.tx_power_dbm != null ? String(o.tx_power_dbm) : ''; break;
+                        case 'state_change': fieldVal = `${formatTechCompactDateTime(o.last_online_at || o.last_offline_at || o.last_status_change_at)} ${o.last_down_reason || ''}`; break;
+                        case 'last_seen': fieldVal = `${formatTechCompactDateTime(o.last_seen_at || o.updated_at)}`; break;
+                        default: fieldVal = String(o[colKey] || '');
+                    }
+                    if (!matchOnuColumnFilter(fieldVal, rawQ)) return false;
+                }
+                return true;
             });
 
             renderOnusTable(filtered);
@@ -9862,6 +9893,10 @@
             const statusSelect = document.getElementById('onuStatusFilter');
             if (searchInput) searchInput.value = '';
             if (statusSelect) statusSelect.value = '';
+            onuColumnFilters = {};
+            if (window.OrbiTableTools && typeof window.OrbiTableTools.clearExternalFilters === 'function') {
+                window.OrbiTableTools.clearExternalFilters('onuMainTable');
+            }
             onuTableState.page = 1;
             if (selectedPonId !== null) {
                 clearPonFilter();

@@ -7,16 +7,24 @@ Designed for Android / Capacitor / Flutter field apps:
 - Strictly tenant-scoped, bounded-pagination alerts and compact device lists (<= 50/page)
 """
 
+import hashlib
 import os
-from datetime import datetime
+import re
+import secrets
+from datetime import datetime, timedelta
+from urllib.parse import quote
+
+import qrcode
+import qrcode.image.svg
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import create_access_token, jwt_required
 from sqlalchemy import func
 
-from app import db
-from app.models import MobilePushToken, SystemSetting
+from app import db, limiter
+from app.models import AuditLog, MobilePairedDevice, MobilePairingCode, MobilePushToken, SystemSetting, User
 from app.models_network import NetworkDevice, OLTAlarm
 from app.routes.auth_utils import (
+    admin_required,
     auth_or_apikey_required,
     apply_device_tenant_scope,
     get_current_authenticated_user,
@@ -24,6 +32,7 @@ from app.routes.auth_utils import (
     is_user_active,
 )
 from app.services_notification import dispatch_mobile_push, is_fcm_configured
+from app.utils_time import format_iso_ist
 
 mobile_bp = Blueprint('mobile', __name__)
 
@@ -361,3 +370,464 @@ def mobile_list_devices():
             'has_more': (page * per_page) < total,
         },
     }), 200
+
+
+# ==========================================================================
+# Mobile App Activation (QR / Random Code), Download Sharing & Persistent Auth
+# ==========================================================================
+_PAIR_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # excludes 0/O/1/I for easy typing
+_PAIR_TTL_MINUTES = 10
+
+
+def _hash_secret(raw: str) -> str:
+    return hashlib.sha256(str(raw).encode('utf-8')).hexdigest()
+
+
+def _normalize_pairing_code(raw: str) -> str:
+    cleaned = re.sub(r'[^A-Za-z0-9]', '', str(raw or '')).upper()
+    if cleaned.startswith('ORBI') and len(cleaned) == 12:
+        return cleaned
+    return cleaned
+
+
+def _generate_pairing_code() -> str:
+    part1 = ''.join(secrets.choice(_PAIR_ALPHABET) for _ in range(4))
+    part2 = ''.join(secrets.choice(_PAIR_ALPHABET) for _ in range(4))
+    return f'ORBI-{part1}-{part2}'
+
+
+def _render_qr_svg(data: str) -> str:
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=2,
+    )
+    qr.add_data(data)
+    qr.make(fit=True)
+    img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
+    svg = img.to_string().decode('utf-8')
+    # Ensure responsive clean styling in web UI
+    if 'width="' in svg and 'class="' not in svg:
+        svg = svg.replace('<svg ', '<svg class="orbi-qr-svg" ', 1)
+    return svg
+
+
+def _resolve_server_url() -> str:
+    configured = _parse_str_setting('orbi_public_server_url', '')
+    if configured:
+        return configured.rstrip('/')
+    host_url = (request.host_url or '').rstrip('/')
+    # Respect reverse proxy forwarded proto if present
+    fwd_proto = request.headers.get('X-Forwarded-Proto', '').split(',')[0].strip()
+    if fwd_proto in ('http', 'https') and host_url.startswith('http://') and fwd_proto == 'https':
+        host_url = 'https://' + host_url[len('http://'):]
+    return host_url or 'https://orbi.shyamsundarwaghule.online'
+
+
+def _upsert_setting(key: str, value: str):
+    row = SystemSetting.query.filter_by(key=key).first()
+    if row:
+        row.value = value
+    else:
+        row = SystemSetting(key=key, value=value, category='mobile')
+        db.session.add(row)
+
+
+def _log_mobile_audit(action: str, user, record_id=None, details: str = ''):
+    try:
+        entry = AuditLog(
+            user_id=getattr(user, 'id', None),
+            user_name=getattr(user, 'name', None) or getattr(user, 'email', None) or 'Mobile',
+            action=action,
+            module='MobileApp',
+            record_id=str(record_id) if record_id is not None else None,
+            new_value=details[:500] if details else '',
+            ip_address=request.remote_addr or '',
+        )
+        db.session.add(entry)
+    except Exception:
+        pass
+
+
+def _get_app_info_payload():
+    server_url = _resolve_server_url()
+    default_dl = f'{server_url}/portals/mobile/index.html'
+    download_url = _parse_str_setting('orbi_mobile_apk_url', default_dl)
+    rec_ver = _parse_str_setting('orbi_rec_android_version', '1.0.0')
+    min_ver = _parse_str_setting('orbi_min_android_version', '1.0.0')
+    return {
+        'server_url': server_url,
+        'download_url': download_url,
+        'download_qr_svg': _render_qr_svg(download_url),
+        'mobile_web_url': f'{server_url}/portals/mobile/index.html',
+        'recommended_version': rec_ver,
+        'min_version': min_ver,
+        'apk_configured': bool(_parse_str_setting('orbi_mobile_apk_url', '')),
+    }
+
+
+@mobile_bp.route('/app-info', methods=['GET'])
+@jwt_required()
+def get_mobile_app_info():
+    """Return mobile app download link, version info, and scannable download QR SVG."""
+    return jsonify({'success': True, **_get_app_info_payload()}), 200
+
+
+@mobile_bp.route('/app-info', methods=['POST'])
+@admin_required()
+def update_mobile_app_info():
+    """Admin-only update of mobile APK download URL and version gates."""
+    payload = request.get_json() or {}
+    if 'download_url' in payload:
+        dl = str(payload.get('download_url') or '').strip()
+        if dl and not re.match(r'^https?://', dl, re.I):
+            return jsonify({'success': False, 'error': 'download_url must start with http:// or https://'}), 400
+        _upsert_setting('orbi_mobile_apk_url', dl)
+    if 'recommended_version' in payload:
+        _upsert_setting('orbi_rec_android_version', str(payload.get('recommended_version') or '1.0.0').strip()[:32])
+    if 'min_version' in payload:
+        _upsert_setting('orbi_min_android_version', str(payload.get('min_version') or '1.0.0').strip()[:32])
+    db.session.commit()
+    return jsonify({'success': True, **_get_app_info_payload()}), 200
+
+
+@mobile_bp.route('/pairing/create', methods=['POST'])
+@jwt_required()
+def create_mobile_pairing_code():
+    """Generate a one-time random activation code + SVG QR code for first-time mobile login."""
+    user = get_current_authenticated_user()
+    if not user or not is_user_active(user):
+        return jsonify({'success': False, 'error': 'Unauthorized or inactive account'}), 401
+
+    now = datetime.utcnow()
+    # Expire previous unused codes generated by this user so only the latest code is active
+    (
+        MobilePairingCode.query
+        .filter_by(user_id=user.id, is_used=False)
+        .filter(MobilePairingCode.expires_at > now)
+        .update({'expires_at': now}, synchronize_session=False)
+    )
+
+    code = _generate_pairing_code()
+    norm_code = _normalize_pairing_code(code)
+    code_hash = _hash_secret(norm_code)
+    # Guard against rare collision
+    while MobilePairingCode.query.filter_by(code_hash=code_hash).first():
+        code = _generate_pairing_code()
+        norm_code = _normalize_pairing_code(code)
+        code_hash = _hash_secret(norm_code)
+
+    server_url = _resolve_server_url()
+    expires_at = now + timedelta(minutes=_PAIR_TTL_MINUTES)
+
+    pairing = MobilePairingCode(
+        user_id=user.id,
+        tenant_id=getattr(user, 'tenant_id', None),
+        code_hash=code_hash,
+        code_hint=norm_code[-4:],
+        server_url=server_url,
+        created_by_ip=request.remote_addr or '',
+        expires_at=expires_at,
+        is_used=False,
+        created_at=now,
+    )
+    db.session.add(pairing)
+    db.session.commit()
+
+    qr_payload = f'orbinms://pair?server={quote(server_url, safe="")}&code={quote(code, safe="")}'
+    app_info = _get_app_info_payload()
+
+    return jsonify({
+        'success': True,
+        'pairing_id': pairing.id,
+        'code': code,
+        'qr_payload': qr_payload,
+        'qr_svg': _render_qr_svg(qr_payload),
+        'server_url': server_url,
+        'expires_at': format_iso_ist(expires_at),
+        'ttl_seconds': _PAIR_TTL_MINUTES * 60,
+        'download_url': app_info['download_url'],
+        'download_qr_svg': app_info['download_qr_svg'],
+        'mobile_web_url': app_info['mobile_web_url'],
+        'recommended_version': app_info['recommended_version'],
+    }), 201
+
+
+@mobile_bp.route('/pairing/status/<int:pairing_id>', methods=['GET'])
+@jwt_required()
+def get_mobile_pairing_status(pairing_id: int):
+    """Poll whether a generated pairing code was scanned/activated by a mobile device."""
+    user = get_current_authenticated_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
+    pairing = db.session.get(MobilePairingCode, pairing_id)
+    if not pairing or (pairing.user_id != user.id and str(getattr(user, 'role', '')).lower() != 'admin'):
+        return jsonify({'success': False, 'error': 'Pairing request not found'}), 404
+
+    if pairing.is_used:
+        dev = db.session.get(MobilePairedDevice, pairing.paired_device_id) if pairing.paired_device_id else None
+        return jsonify({
+            'success': True,
+            'status': 'paired',
+            'used_at': format_iso_ist(pairing.used_at) if pairing.used_at else None,
+            'device': dev.to_dict() if dev else None,
+        }), 200
+
+    if pairing.expires_at and pairing.expires_at < datetime.utcnow():
+        return jsonify({'success': True, 'status': 'expired'}), 200
+
+    remaining = max(0, int((pairing.expires_at - datetime.utcnow()).total_seconds())) if pairing.expires_at else 0
+    return jsonify({'success': True, 'status': 'pending', 'remaining_seconds': remaining}), 200
+
+
+@mobile_bp.route('/pairing/exchange', methods=['POST'])
+@limiter.limit('10 per minute')
+def exchange_mobile_pairing_code():
+    """Exchange a one-time QR/text pairing code for a persistent mobile session."""
+    payload = request.get_json() or {}
+    raw_code = str(payload.get('code') or '').strip()
+    norm_code = _normalize_pairing_code(raw_code)
+    if len(norm_code) < 8:
+        return jsonify({'success': False, 'error': 'Valid activation code is required.'}), 400
+
+    code_hash = _hash_secret(norm_code)
+    pairing = MobilePairingCode.query.filter_by(code_hash=code_hash).first()
+    now = datetime.utcnow()
+
+    if not pairing:
+        return jsonify({'success': False, 'error': 'Invalid activation code.'}), 401
+    if pairing.is_used:
+        return jsonify({'success': False, 'error': 'This activation code has already been used. Generate a new code on the web app.'}), 401
+    if pairing.expires_at and pairing.expires_at < now:
+        return jsonify({'success': False, 'error': 'This activation code has expired. Generate a new code on the web app.'}), 401
+
+    user = db.session.get(User, pairing.user_id)
+    if not user or not is_user_active(user):
+        return jsonify({'success': False, 'error': 'The user account for this code is inactive or removed.'}), 403
+
+    platform = str(payload.get('platform') or 'android').strip().lower()
+    if platform not in _ALLOWED_PLATFORMS:
+        platform = 'android'
+    device_name = str(payload.get('device_name') or 'Mobile Device').strip()[:120] or 'Mobile Device'
+    device_model = str(payload.get('device_model') or '').strip()[:120]
+    app_version = str(payload.get('app_version') or '1.0.0').strip()[:32]
+
+    # Persistent, never-expiring revocable device refresh token
+    raw_device_token = f'orbi_md_{secrets.token_urlsafe(48)}'
+    device_token_hash = _hash_secret(raw_device_token)
+
+    device = MobilePairedDevice(
+        user_id=user.id,
+        tenant_id=getattr(user, 'tenant_id', None),
+        device_name=device_name,
+        device_model=device_model,
+        platform=platform,
+        app_version=app_version,
+        device_token_hash=device_token_hash,
+        is_active=True,
+        paired_at=now,
+        last_active_at=now,
+        last_ip=request.remote_addr or '',
+    )
+    db.session.add(device)
+    db.session.flush()
+
+    pairing.is_used = True
+    pairing.used_at = now
+    pairing.paired_device_id = device.id
+
+    _log_mobile_audit(
+        'MOBILE_DEVICE_PAIRED',
+        user,
+        record_id=device.id,
+        details=f'Paired {device_name} ({platform}) via code ****{pairing.code_hint or ""}',
+    )
+    db.session.commit()
+
+    access_token = create_access_token(
+        identity=str(user.id),
+        additional_claims={'role': user.role, 'mobile_device_id': device.id},
+    )
+
+    return jsonify({
+        'success': True,
+        'access_token': access_token,
+        'device_refresh_token': raw_device_token,
+        'device': device.to_dict(),
+        'user': {
+            'id': user.id,
+            'name': getattr(user, 'name', '') or getattr(user, 'email', ''),
+            'email': getattr(user, 'email', ''),
+            'role': getattr(user, 'role', 'viewer'),
+            'tenant_id': getattr(user, 'tenant_id', None),
+            'permissions': sorted(get_user_effective_permissions(user)),
+        },
+        'server_url': pairing.server_url or _resolve_server_url(),
+    }), 200
+
+
+@mobile_bp.route('/auth/refresh', methods=['POST'])
+@limiter.limit('30 per minute')
+def refresh_mobile_device_session():
+    """Mint a fresh short-lived JWT from a persistent never-expiring paired device token."""
+    payload = request.get_json(silent=True) or {}
+    raw_token = (
+        payload.get('device_refresh_token')
+        or request.headers.get('X-Orbi-Device-Token')
+        or ''
+    ).strip()
+    if not raw_token:
+        return jsonify({'success': False, 'error': 'device_refresh_token is required', 'reauth_required': True}), 401
+
+    device = MobilePairedDevice.query.filter_by(device_token_hash=_hash_secret(raw_token)).first()
+    if not device or not device.is_active:
+        return jsonify({
+            'success': False,
+            'error': 'Mobile session was logged out or revoked. Scan QR or enter code from the web app.',
+            'reauth_required': True,
+        }), 401
+
+    user = db.session.get(User, device.user_id)
+    if not user or not is_user_active(user):
+        return jsonify({
+            'success': False,
+            'error': 'Account deactivated or removed.',
+            'reauth_required': True,
+        }), 403
+
+    device.last_active_at = datetime.utcnow()
+    device.last_ip = request.remote_addr or device.last_ip
+    if payload.get('app_version'):
+        device.app_version = str(payload.get('app_version')).strip()[:32]
+    db.session.commit()
+
+    access_token = create_access_token(
+        identity=str(user.id),
+        additional_claims={'role': user.role, 'mobile_device_id': device.id},
+    )
+
+    return jsonify({
+        'success': True,
+        'access_token': access_token,
+        'device': device.to_dict(),
+        'user': {
+            'id': user.id,
+            'name': getattr(user, 'name', '') or getattr(user, 'email', ''),
+            'email': getattr(user, 'email', ''),
+            'role': getattr(user, 'role', 'viewer'),
+            'tenant_id': getattr(user, 'tenant_id', None),
+            'permissions': sorted(get_user_effective_permissions(user)),
+        },
+    }), 200
+
+
+@mobile_bp.route('/auth/logout', methods=['POST'])
+def logout_mobile_device():
+    """Explicit mobile logout: permanently revokes the persistent device token."""
+    payload = request.get_json(silent=True) or {}
+    raw_token = (
+        payload.get('device_refresh_token')
+        or request.headers.get('X-Orbi-Device-Token')
+        or ''
+    ).strip()
+    push_token = str(payload.get('push_token') or '').strip()
+
+    if raw_token:
+        device = MobilePairedDevice.query.filter_by(device_token_hash=_hash_secret(raw_token)).first()
+        if device and device.is_active:
+            device.is_active = False
+            device.revoked_at = datetime.utcnow()
+            device.revoked_by = device.user_id
+            user = db.session.get(User, device.user_id)
+            _log_mobile_audit('MOBILE_DEVICE_LOGOUT', user, record_id=device.id, details=f'Logged out {device.device_name}')
+            if push_token:
+                pt = MobilePushToken.query.filter_by(user_id=device.user_id, device_token=push_token).first()
+                if pt:
+                    pt.is_active = False
+            db.session.commit()
+    elif push_token:
+        pt = MobilePushToken.query.filter_by(device_token=push_token).first()
+        if pt:
+            pt.is_active = False
+            db.session.commit()
+
+    return jsonify({'success': True, 'message': 'Logged out. Scan QR or enter code to activate again.'}), 200
+
+
+@mobile_bp.route('/devices/paired', methods=['GET'])
+@jwt_required()
+def list_paired_mobile_devices():
+    """List activated mobile devices (own devices, or all for admins with ?scope=all)."""
+    user = get_current_authenticated_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
+    is_admin = str(getattr(user, 'role', '')).lower() in ('admin', 'superadmin', 'superuser')
+    scope = str(request.args.get('scope') or '').lower()
+    include_revoked = str(request.args.get('include_revoked') or 'false').lower() == 'true'
+
+    q = MobilePairedDevice.query
+    if not (is_admin and scope == 'all'):
+        q = q.filter_by(user_id=user.id)
+    if not include_revoked:
+        q = q.filter_by(is_active=True)
+
+    rows = q.order_by(MobilePairedDevice.is_active.desc(), MobilePairedDevice.last_active_at.desc()).all()
+    return jsonify({'success': True, 'devices': [r.to_dict() for r in rows]}), 200
+
+
+@mobile_bp.route('/devices/paired/<int:device_id>/revoke', methods=['POST'])
+@jwt_required()
+def revoke_paired_mobile_device(device_id: int):
+    """Revoke an activated mobile device so it is forced back to the QR/code activation screen."""
+    user = get_current_authenticated_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
+    device = db.session.get(MobilePairedDevice, device_id)
+    if not device:
+        return jsonify({'success': False, 'error': 'Device not found'}), 404
+
+    is_admin = str(getattr(user, 'role', '')).lower() in ('admin', 'superadmin', 'superuser')
+    if device.user_id != user.id and not is_admin:
+        return jsonify({'success': False, 'error': 'Forbidden'}), 403
+
+    device.is_active = False
+    device.revoked_at = datetime.utcnow()
+    device.revoked_by = user.id
+    _log_mobile_audit('MOBILE_DEVICE_REVOKED', user, record_id=device.id, details=f'Revoked {device.device_name}')
+    db.session.commit()
+    return jsonify({'success': True, 'device': device.to_dict()}), 200
+
+
+@mobile_bp.route('/alerts/<int:alarm_id>/ack', methods=['POST'])
+@auth_or_apikey_required('network:read')
+def mobile_ack_alert(alarm_id: int):
+    """Compact 1-tap alarm acknowledgement for mobile alert cards."""
+    user = get_current_authenticated_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
+    scoped_ids_sq = (
+        apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+        .with_entities(NetworkDevice.id)
+        .subquery()
+    )
+    alarm = (
+        OLTAlarm.query
+        .filter(OLTAlarm.id == alarm_id)
+        .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+        .first()
+    )
+    if not alarm:
+        return jsonify({'success': False, 'error': 'Alert not found'}), 404
+
+    alarm.is_acknowledged = True
+    if hasattr(alarm, 'acknowledged_by'):
+        alarm.acknowledged_by = getattr(user, 'name', None) or getattr(user, 'email', None)
+    if hasattr(alarm, 'acknowledged_at'):
+        alarm.acknowledged_at = datetime.utcnow()
+    db.session.commit()
+    return jsonify({'success': True, 'id': alarm.id, 'is_acknowledged': True}), 200

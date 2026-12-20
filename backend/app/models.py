@@ -541,6 +541,68 @@ class MobilePushToken(BaseModel):
         }
 
 
+class MobilePairingCode(BaseModel):
+    """One-time random pairing code / QR payload generated on web app to activate a mobile app."""
+    __tablename__ = 'mobile_pairing_codes'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    code_hash = db.Column(db.String(128), nullable=False, unique=True, index=True)
+    code_hint = db.Column(db.String(8), nullable=True)
+    server_url = db.Column(db.String(255), nullable=True)
+    created_by_ip = db.Column(db.String(64), nullable=True)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+    is_used = db.Column(db.Boolean, nullable=False, default=False)
+    used_at = db.Column(db.DateTime, nullable=True)
+    paired_device_id = db.Column(db.Integer, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', foreign_keys=[user_id], lazy=True)
+
+
+class MobilePairedDevice(BaseModel):
+    """Activated mobile app session bound to a never-expiring revocable device refresh token."""
+    __tablename__ = 'mobile_paired_devices'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    device_name = db.Column(db.String(120), nullable=False, default='Mobile Device')
+    device_model = db.Column(db.String(120), nullable=True)
+    platform = db.Column(db.String(20), nullable=False, default='android')
+    app_version = db.Column(db.String(32), nullable=True)
+    device_token_hash = db.Column(db.String(128), nullable=False, unique=True, index=True)
+    is_active = db.Column(db.Boolean, nullable=False, default=True, index=True)
+    paired_at = db.Column(db.DateTime, default=datetime.utcnow)
+    last_active_at = db.Column(db.DateTime, default=datetime.utcnow)
+    last_ip = db.Column(db.String(64), nullable=True)
+    revoked_at = db.Column(db.DateTime, nullable=True)
+    revoked_by = db.Column(db.Integer, nullable=True)
+
+    user = db.relationship('User', foreign_keys=[user_id], lazy=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'user_name': getattr(self.user, 'name', None) or getattr(self.user, 'email', None) if self.user else None,
+            'user_email': getattr(self.user, 'email', None) if self.user else None,
+            'tenant_id': self.tenant_id,
+            'device_name': self.device_name or 'Mobile Device',
+            'device_model': self.device_model or '',
+            'platform': self.platform or 'android',
+            'app_version': self.app_version or '',
+            'is_active': bool(self.is_active),
+            'paired_at': format_iso_ist(self.paired_at) if self.paired_at else None,
+            'last_active_at': format_iso_ist(self.last_active_at) if self.last_active_at else None,
+            'last_ip': self.last_ip or '',
+            'revoked_at': format_iso_ist(self.revoked_at) if self.revoked_at else None,
+        }
+
+
 class AuditLog(BaseModel):
     """System-wide immutable audit log."""
     __tablename__ = 'audit_logs'
