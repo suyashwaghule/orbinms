@@ -103,9 +103,10 @@ function runOrExit(command, cmdArgs, cwd, env) {
 const { javaHome, major } = resolveJavaHome();
 const androidHome = resolveAndroidSdk();
 const env = { ...process.env };
+const pathKey = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
 if (javaHome) {
   env.JAVA_HOME = javaHome;
-  env.PATH = `${path.join(javaHome, 'bin')}${path.delimiter}${env.PATH || ''}`;
+  env[pathKey] = `${path.join(javaHome, 'bin')}${path.delimiter}${env[pathKey] || ''}`;
 }
 if (androidHome) {
   env.ANDROID_HOME = androidHome;
@@ -117,7 +118,14 @@ console.log(`[build-android] JAVA_HOME: ${env.JAVA_HOME || '(unset)'}${major ? `
 console.log(`[build-android] ANDROID_HOME: ${env.ANDROID_HOME || '(unset)'}`);
 
 if (!skipSync) {
-  runOrExit('node', ['scripts/sync-www.mjs'], mobileRoot, env);
+  const syncRes = spawnSync(process.execPath, ['scripts/sync-www.mjs'], {
+    cwd: mobileRoot,
+    env,
+    stdio: 'inherit',
+  });
+  if (syncRes.status !== 0) {
+    process.exit(syncRes.status || 1);
+  }
   runOrExit('npx', ['cap', 'sync', 'android'], mobileRoot, env);
 }
 
