@@ -1,7 +1,7 @@
 /* ==========================================================================
    OrbiNMS Universal Table Tools
-   - Per-column inline filter row inside <thead> (uses <td> so mobile-cards.js
-     header parsing is unaffected)
+   - Per-column inline filter row inside <thead> (uses <td> so header parsing
+     stays clean)
    - Smart filter controls: <select> for categorical columns, <input> with
      substring / MAC-normalized / numeric (<, >, <=, >=, =, a..b) operators
    - Column visibility toggle popover persisted in localStorage

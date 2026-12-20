@@ -3,7 +3,7 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v23';
+const CACHE_NAME = 'orbinms-v24';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
@@ -17,34 +17,16 @@ const STATIC_ASSETS = [
   '/assets/css/style.css',
   '/assets/css/dashboard.css',
   '/assets/css/table-tools.css',
-  '/assets/css/mobile/tokens.css',
-  '/assets/css/mobile/base.css',
-  '/assets/css/mobile/components.css',
   '/assets/js/common.js',
   '/assets/js/auth.js',
   '/assets/js/portal-selection.js',
   '/assets/js/components/api-client.js',
   '/assets/js/components/table-tools.js',
-  '/assets/js/mobile/core/store.js',
-  '/assets/js/mobile/core/api.js',
-  '/assets/js/mobile/core/ui.js',
-  '/assets/js/mobile/core/charts.js',
-  '/assets/js/mobile/core/router.js',
-  '/assets/js/mobile/core/auth.js',
-  '/assets/js/mobile/screens/home.js',
-  '/assets/js/mobile/screens/devices.js',
-  '/assets/js/mobile/screens/olt.js',
-  '/assets/js/mobile/screens/infra.js',
-  '/assets/js/mobile/screens/network-tools.js',
-  '/assets/js/mobile/screens/ops.js',
-  '/assets/js/mobile/app.js',
   '/assets/js/modules/routers.js',
   '/assets/js/modules/category-devices.js',
   '/assets/js/modules/workbench.js',
   '/assets/js/modules/isometric-topology.js',
   '/assets/js/modules/device-guide.js',
-  '/assets/js/mobile/mobile-cards.js',
-  '/assets/js/mobile/pull-to-refresh.js',
   '/assets/css/orbi-assistant.css',
   '/assets/js/modules/orbi-mascot-3d.js',
   '/assets/js/modules/orbi-assistant.js'

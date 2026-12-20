@@ -104,6 +104,30 @@ def _get_fcm_access_token(sa_info: dict):
     return access_tok, project_id
 
 
+def _is_in_quiet_hours(token_row, now_utc=None) -> bool:
+    """Check whether token quiet hours suppress non-critical alerts (IST clock, handles overnight windows)."""
+    if not getattr(token_row, 'quiet_hours_enabled', False):
+        return False
+    start_s = str(getattr(token_row, 'quiet_hours_start', '') or '').strip()
+    end_s = str(getattr(token_row, 'quiet_hours_end', '') or '').strip()
+    if not start_s or not end_s:
+        return False
+    try:
+        sh, sm = [int(x) for x in start_s.split(':', 1)]
+        eh, em = [int(x) for x in end_s.split(':', 1)]
+        start_m = sh * 60 + sm
+        end_m = eh * 60 + em
+        if start_m == end_m:
+            return False
+        ist_now = (now_utc or datetime.utcnow()) + timedelta(hours=5, minutes=30)
+        cur_m = ist_now.hour * 60 + ist_now.minute
+        if start_m < end_m:
+            return start_m <= cur_m < end_m
+        return cur_m >= start_m or cur_m < end_m
+    except Exception:
+        return False
+
+
 def _token_matches_severity(min_sev: str, event_sev: str) -> bool:
     min_norm = (min_sev or 'CRITICAL').upper()
     if min_norm == 'ALL':
@@ -134,7 +158,13 @@ def dispatch_mobile_push(
         q = q.filter(db.or_(MobilePushToken.tenant_id == tenant_id, MobilePushToken.tenant_id.is_(None)))
 
     tokens = q.all()
-    eligible = [t for t in tokens if _token_matches_severity(t.min_severity, severity)]
+    is_crit = str(severity or 'CRITICAL').upper() == 'CRITICAL'
+    now_check = datetime.utcnow()
+    eligible = [
+        t for t in tokens
+        if _token_matches_severity(t.min_severity, severity)
+        and (is_crit or not _is_in_quiet_hours(t, now_check))
+    ]
     if not eligible:
         return {'sent': 0, 'failed': 0, 'configured': True, 'eligible': 0}
 

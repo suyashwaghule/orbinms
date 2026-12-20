@@ -34,7 +34,7 @@ What [deploy/deploy_production.sh](deploy/deploy_production.sh) executes automat
 6. Preserves an existing `/etc/nginx/sites-available/orbinms` (to protect active Certbot SSL lines; pass `OVERWRITE_NGINX=true bash deploy/deploy_production.sh` only for fresh server installs)
 7. Runs `sudo nginx -t && sudo systemctl reload nginx` and verifies `http://127.0.0.1:5004/api/healthz`
 
-> **Frontend Cache & Migration Note (2026-12-20):** Service worker cache bumped to `orbinms-v23` (precaches `table-tools.{css,js}`, all Mobile UI v3 Phase 15 bento SPA modules under `assets/css/mobile/*` and `assets/js/mobile/*`, and vendored Leaflet; updated assets at `?v=3.2.0`). Run `AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade` on production to apply migration `d5e7f9a1b3c4` (`mobile_pairing_codes`, `mobile_paired_devices`). Release APK (`downloads/orbinms-latest.apk`, `28.56 MB` with `@capacitor-mlkit/barcode-scanning` for QR login/pairing) is served via `GET /api/mobile/download`.
+> **Frontend Cache & Migration Note (2026-12-20):** Service worker cache bumped to `orbinms-v24` (removed deleted legacy mobile SPA entries; desktop portal assets only). Run `AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade` on production to ensure migrations through `e6f8a0b2c4d6` (`mobile_push_tokens` quiet hours, `device_write_audit_logs.reason`) are applied. Existing `/api/mobile/*` backend routes and DB schema remain intact for the upcoming Flutter (`mobile_flutter/`) client.
 
 ---
 
@@ -66,18 +66,20 @@ sudo ss -tulpn | grep -E '5000|5001|5003|5004|5432'
 
 ---
 
-## 5. Android Mobile Build & Release (`mobile/`)
+## 5. Mobile Client (`mobile_flutter/` — Production Ready v4.0.0+1)
 
-The Capacitor 7 Android workspace (`online.shyamsundarwaghule.orbinms`) lives in `mobile/` and bundles the offline frontend with R8 minification (`minifyEnabled true`, `shrinkResources true`, `mobile/android/app/proguard-rules.pro`).
+The legacy Capacitor 7 + Vanilla JS mobile codebase (`mobile/`, `portals/mobile/`, `assets/css/mobile/`, `assets/js/mobile/`) was removed in Flutter Migration Phase 1. All 16 phases (0-15) of the clean-slate Flutter (Dart) mobile client in `mobile_flutter/` are complete per [FLUTTER_MIGRATION_PLAN.md](FLUTTER_MIGRATION_PLAN.md) and connect to the existing `/api/mobile/*` REST API and PostgreSQL database without backend rewrites.
 
-1. **Optional Firebase Push Credentials (FCM HTTP v1):**
-   - Place the Firebase Android `google-services.json` (gitignored) into `mobile/android/app/google-services.json` before building if FCM push delivery is required, and set `FCM_SERVICE_ACCOUNT_JSON` (either inline JSON string or path to your Firebase service-account JSON file) plus optional `FCM_PROJECT_ID` in production `backend/.env`.
-2. **Release Signing Keystore (Never Commit):**
-   - Copy `mobile/android/keystore.properties.example` to `mobile/android/keystore.properties` (gitignored) and fill `storeFile`, `storePassword`, `keyAlias`, `keyPassword`, OR export `ORBINMS_KEYSTORE_FILE`, `ORBINMS_KEYSTORE_PASSWORD`, `ORBINMS_KEY_ALIAS`, and `ORBINMS_KEY_PASSWORD`.
-3. **Build Commands (from `mobile/`):**
-   ```powershell
-   npm run build:debug    # Syncs www/, syncs Capacitor plugins, outputs app-debug.apk
-   npm run build:release  # Syncs assets and builds R8-shrunk release APK
-   npm run bundle:release # Syncs assets and builds Play Store release AAB (app-release.aab)
-   ```
-   `mobile/scripts/build-android.mjs` automatically selects a compatible JDK 17-23 toolchain and local Android SDK path.
+- **Release Signing (Gitignored):** `mobile_flutter/android/app/build.gradle.kts` loads `mobile_flutter/android/key.properties` and `mobile_flutter/android/app/orbinms-release.keystore` (backed up externally at `D:\src\orbinms-signing-backup\`). Never commit keystores or `key.properties`.
+- **Build Signed Split-ABI Release APKs:**
+  ```powershell
+  $env:PUB_CACHE = "D:\src\pub_cache"; $env:ANDROID_HOME = "D:\src\AndroidSdk"
+  $env:Path = "D:\src\flutter\bin;D:\src\AndroidSdk\platform-tools;$env:Path"
+  Set-Location "d:\live dev\orbinms\mobile_flutter"
+  flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+  ```
+- **Latest Signed Artifacts (v4.0.0+1, FCM enabled, cert SHA-256 `2b1135c6...a0f74`):**
+  - `mobile_flutter/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (`28.54 MB`, SHA-256 `71F6FAB1B4935E60E626A22069E8C19BA8791688A5E5D6E05D862677BCAE2F60`) — upload to server `ORBINMS_APK_PATH` or `downloads/orbinms-latest.apk` served by `GET /api/mobile/download`.
+  - `mobile_flutter/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` (`24.94 MB`, SHA-256 `192890348D9A0AC9FB026496C575E7CA296BCB5A6D552E991F7474C2CBB1007F`) — for legacy 32-bit Android phones.
+- **FCM Push Credentials:** `com.google.gms.google-services` (`4.6.0`) is applied conditionally when `mobile_flutter/android/app/google-services.json` (gitignored, backed up at `D:\src\orbinms-signing-backup\google-services.json`) is present. Set `FCM_SERVICE_ACCOUNT_JSON=/etc/orbinms/fcm-service-account.json` (plus optional `FCM_PROJECT_ID=orbinms`) in production `backend/.env` with `joitex:www-data` `640` permissions for live FCM HTTP v1 delivery.
+- **CI Quality Gates:** `.github/workflows/ci.yml` enforces `ZERO_EMOJIS_OK`, `flutter analyze`, and `flutter test` alongside backend migrations and `pytest`.

@@ -2975,6 +2975,7 @@ class DeviceWriteAuditLog(BaseModel):
     old_value = db.Column(db.Text, nullable=True)
     new_value = db.Column(db.Text, nullable=True)
     status = db.Column(db.String(30), default='success') # success, failed, dry_run, blocked
+    reason = db.Column(db.Text, nullable=True)
     error_message = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
@@ -2994,6 +2995,7 @@ class DeviceWriteAuditLog(BaseModel):
             'old_value': self.old_value,
             'new_value': self.new_value,
             'status': self.status,
+            'reason': self.reason or '',
             'error_message': self.error_message or '',
             'created_at': safe_isoformat(self.created_at),
         }

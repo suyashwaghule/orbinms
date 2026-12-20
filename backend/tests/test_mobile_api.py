@@ -376,3 +376,126 @@ def test_mobile_home_analytics_and_onu_summary(app, client, admin_headers):
     assert odata['serial_number'] == 'HWTC0003CRT'
     assert odata['rx_power_dbm'] == -28.8
     assert odata['olt_name'] == 'OLT-ANALYTICS-1'
+    assert odata['parent_olt_name'] == 'OLT-ANALYTICS-1'
+    assert odata['pon_avg_rx_dbm'] is not None
+    assert odata['delta_vs_pon_db'] is not None
+    assert osumm.get_json()['rx_thresholds']['crit_low'] == -27.0
+
+
+def test_mobile_phase2_grouped_alerts_bulk_ack_push_prefs_and_optical_summary(app, client, admin_headers):
+    from app.models_network import OLTOnu, OLTPonPort
+    from app.services_notification import _is_in_quiet_hours
+
+    with app.app_context():
+        olt = NetworkDevice(
+            name='OLT-P2-1',
+            ip_address='10.72.1.1',
+            device_type='gpon',
+            device_category='olt',
+            vendor='Syrotech',
+            status='ONLINE',
+            total_onus=4,
+            online_onus=4,
+        )
+        db.session.add(olt)
+        db.session.flush()
+        pon = OLTPonPort(olt_id=olt.id, slot_id=0, port_id=4, name='GPON 0/4', oper_status='UP', registered_onus=4, online_onus=4)
+        db.session.add(pon)
+        db.session.flush()
+        db.session.add_all([
+            OLTOnu(olt_id=olt.id, pon_port_id=pon.id, onu_index=1, serial_number='SYROP2001OPT', status='ONLINE', rx_power_dbm=-19.0),
+            OLTOnu(olt_id=olt.id, pon_port_id=pon.id, onu_index=2, serial_number='SYROP2002MRG', status='ONLINE', rx_power_dbm=-25.2),
+            OLTOnu(olt_id=olt.id, pon_port_id=pon.id, onu_index=3, serial_number='SYROP2003CRT', status='ONLINE', rx_power_dbm=-28.5),
+            OLTOnu(olt_id=olt.id, pon_port_id=pon.id, onu_index=4, serial_number='SYROP2004NDM', status='ONLINE', rx_power_dbm=None),
+        ])
+        a1 = OLTAlarm(olt_id=olt.id, alarm_type='ONU_LOS', severity='critical', source='PON 0/4 ONU 1', message='LOS 1')
+        a2 = OLTAlarm(olt_id=olt.id, alarm_type='ONU_LOS', severity='critical', source='PON 0/4 ONU 2', message='LOS 2')
+        a3 = OLTAlarm(olt_id=olt.id, alarm_type='ONU_LOS', severity='critical', source='PON 0/4 ONU 3', message='LOS 3')
+        a4 = OLTAlarm(olt_id=olt.id, alarm_type='OPTICAL_DRIFT', severity='warning', source='PON 0/4', message='Drift')
+        db.session.add_all([a1, a2, a3, a4])
+        db.session.commit()
+        olt_id = olt.id
+        ids = [a1.id, a2.id, a3.id]
+
+    # 1. Server-side optical summary on OLT overview
+    ov = client.get(f'/api/mobile/olts/{olt_id}/overview', headers=admin_headers)
+    assert ov.status_code == 200
+    os_data = ov.get_json()['optical_summary']
+    assert os_data == {'optimal': 1, 'marginal': 1, 'critical': 1, 'noddm': 1, 'total': 4}
+
+    # 2. Exact severity-split 24h buckets on analytics/home
+    ha = client.get('/api/mobile/analytics/home', headers=admin_headers)
+    assert ha.status_code == 200
+    sp = ha.get_json()['alert_spikes_24h']
+    assert len(sp['critical']) == 24
+    assert len(sp['warning']) == 24
+    assert len(sp['info']) == 24
+    assert sum(sp['critical']) >= 3
+    assert sum(sp['warning']) >= 1
+
+    # 3. Exact server-side summary on paginated /alerts (independent of per_page=1!)
+    al = client.get('/api/mobile/alerts?page=1&per_page=1', headers=admin_headers)
+    assert al.status_code == 200
+    al_json = al.get_json()
+    assert len(al_json['alerts']) == 1
+    assert al_json['summary']['critical'] >= 3
+    assert al_json['summary']['warning'] >= 1
+    assert al_json['summary']['unacked'] >= 4
+
+    # 4. Mass LOS grouping collapses 3 ONU LOS alarms into 1 parent incident
+    grp = client.get('/api/mobile/alerts/grouped', headers=admin_headers)
+    assert grp.status_code == 200
+    groups = grp.get_json()['groups']
+    los_grp = next((g for g in groups if g['olt_id'] == olt_id and g['alarm_type'] == 'ONU_LOS'), None)
+    assert los_grp is not None
+    assert los_grp['count'] == 3
+    assert los_grp['is_mass_outage'] is True
+
+    # 5. Bulk ack with partial invalid id reporting
+    bk = client.post('/api/mobile/alerts/bulk-ack', json={'alarm_ids': ids + [999999, 'bad']}, headers=admin_headers)
+    assert bk.status_code == 200
+    bk_json = bk.get_json()
+    assert bk_json['acked_count'] == 3
+    assert set(bk_json['acked_ids']) == set(ids)
+    assert len(bk_json['failed']) == 2
+
+    # 6. Push register & preferences persist quiet hours over Bearer JWT
+    tok = 'fcm_phase2_token_1234567890abcdef'
+    reg = client.post('/api/mobile/push/register', json={
+        'device_token': tok,
+        'platform': 'android',
+        'min_severity': 'WARNING',
+        'quiet_hours_enabled': True,
+        'quiet_hours_start': '22:00',
+        'quiet_hours_end': '07:00',
+    }, headers=admin_headers)
+    assert reg.status_code == 200
+    dev_json = reg.get_json()['device']
+    assert dev_json['quiet_hours_enabled'] is True
+    assert dev_json['quiet_hours_start'] == '22:00'
+    assert dev_json['quiet_hours_end'] == '07:00'
+
+    pref = client.patch('/api/mobile/push/preferences', json={
+        'min_severity': 'CRITICAL',
+        'quiet_hours_enabled': False,
+    }, headers=admin_headers)
+    assert pref.status_code == 200
+    assert pref.get_json()['updated_count'] >= 1
+    assert pref.get_json()['preferences']['min_severity'] == 'CRITICAL'
+
+    # Validate overnight quiet-hours math (IST = UTC + 5:30)
+    class _StubTok:
+        quiet_hours_enabled = True
+        quiet_hours_start = '22:00'
+        quiet_hours_end = '07:00'
+    from datetime import datetime as _dt
+    assert _is_in_quiet_hours(_StubTok(), _dt(2026, 12, 20, 18, 0)) is True   # 23:30 IST
+    assert _is_in_quiet_hours(_StubTok(), _dt(2026, 12, 20, 6, 0)) is False   # 11:30 IST
+
+    # Bad HH:MM rejected cleanly
+    bad_pref = client.put('/api/mobile/push/preferences', json={
+        'quiet_hours_enabled': True,
+        'quiet_hours_start': '25:99',
+        'quiet_hours_end': '07:00',
+    }, headers=admin_headers)
+    assert bad_pref.status_code == 400

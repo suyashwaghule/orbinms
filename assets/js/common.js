@@ -3157,7 +3157,7 @@ if (document.readyState === 'loading') {
     }
 })();
 
-// Auto-inject Phase M1 Mobile Responsive Tokens, Card Transformer & Pull-to-Refresh Helpers
+// Auto-inject tokens, Universal Per-Column Filter, Column Visibility & Minimal UI Tools
 (function loadOrbiMobileEnhancements() {
     if (typeof document === 'undefined') return;
     const p = ((window.location && window.location.pathname) || '').toLowerCase();
@@ -3170,18 +3170,6 @@ if (document.readyState === 'loading') {
         l.href = '/assets/css/tokens.css?v=2.6.2';
         head.appendChild(l);
     }
-    [
-        ['orbiMobileCardsScript', '/assets/js/mobile/mobile-cards.js?v=1.0.1'],
-        ['orbiMobilePtrScript', '/assets/js/mobile/pull-to-refresh.js?v=1.0.0'],
-    ].forEach(function (pair) {
-        if (!document.getElementById(pair[0])) {
-            const s = document.createElement('script');
-            s.id = pair[0];
-            s.src = pair[1];
-            s.async = true;
-            head.appendChild(s);
-        }
-    });
 
     // Auto-inject Universal Per-Column Filter, Column Visibility & Minimal UI Tools
     if (!document.getElementById('orbiTableToolsCss')) {

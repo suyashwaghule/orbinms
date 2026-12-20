@@ -43,3 +43,29 @@ jobs:
       - name: Run pytest unit & UDP SNMP integration tests
         run: |
           python -m pytest backend/tests -v
+
+  flutter-mobile-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verify zero emojis in mobile_flutter Dart sources
+        run: |
+          python -c "import pathlib, re, sys; pat = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]'); bad = [(str(p), i+1, m.group()) for d in ('lib','test') for p in (pathlib.Path('mobile_flutter')/d).rglob('*.dart') for i, l in enumerate(p.read_text(encoding='utf-8').splitlines()) for m in pat.finditer(l)]; sys.exit(print('EMOJIS_FOUND:', bad) or 1) if bad else print('ZERO_EMOJIS_OK')"
+
+      - name: Install Flutter dependencies
+        working-directory: mobile_flutter
+        run: flutter pub get
+
+      - name: Run flutter analyze
+        working-directory: mobile_flutter
+        run: flutter analyze
+
+      - name: Run flutter test
+        working-directory: mobile_flutter
+        run: flutter test

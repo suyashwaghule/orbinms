@@ -39,6 +39,37 @@ mobile_bp = Blueprint('mobile', __name__)
 
 _ALLOWED_PLATFORMS = {'android', 'ios', 'web'}
 _ALLOWED_MIN_SEVERITY = {'ALL', 'WARNING', 'CRITICAL'}
+_HHMM_RE = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
+
+
+def _normalize_hhmm(raw):
+    val = str(raw or '').strip()
+    return val if _HHMM_RE.match(val) else None
+
+
+def _compute_optical_summary(olt_id: int) -> dict:
+    """Server-side optical health bucket counts without transferring full ONU payloads."""
+    base = OLTOnu.query.filter(OLTOnu.olt_id == olt_id, OLTOnu.is_deleted.is_(False))
+    optimal = base.filter(OLTOnu.rx_power_dbm.isnot(None), OLTOnu.rx_power_dbm >= -24.0, OLTOnu.rx_power_dbm <= -8.0).count()
+    marginal = base.filter(
+        OLTOnu.rx_power_dbm.isnot(None),
+        db.or_(
+            db.and_(OLTOnu.rx_power_dbm < -24.0, OLTOnu.rx_power_dbm >= -27.0),
+            db.and_(OLTOnu.rx_power_dbm > -8.0, OLTOnu.rx_power_dbm <= -5.0),
+        ),
+    ).count()
+    critical = base.filter(
+        OLTOnu.rx_power_dbm.isnot(None),
+        db.or_(OLTOnu.rx_power_dbm < -27.0, OLTOnu.rx_power_dbm > -5.0),
+    ).count()
+    noddm = base.filter(OLTOnu.rx_power_dbm.is_(None)).count()
+    return {
+        'optimal': optimal,
+        'marginal': marginal,
+        'critical': critical,
+        'noddm': noddm,
+        'total': optimal + marginal + critical + noddm,
+    }
 
 
 def _parse_bool_setting(key: str, default: bool = False) -> bool:
@@ -188,6 +219,12 @@ def register_push_token():
     if min_sev not in _ALLOWED_MIN_SEVERITY:
         min_sev = 'CRITICAL'
 
+    qh_enabled = bool(payload.get('quiet_hours_enabled', False))
+    qh_start = _normalize_hhmm(payload.get('quiet_hours_start')) if qh_enabled else _normalize_hhmm(payload.get('quiet_hours_start'))
+    qh_end = _normalize_hhmm(payload.get('quiet_hours_end')) if qh_enabled else _normalize_hhmm(payload.get('quiet_hours_end'))
+    if qh_enabled and (not qh_start or not qh_end):
+        return jsonify({'success': False, 'error': 'quiet_hours_start and quiet_hours_end must use HH:MM format'}), 400
+
     device_name = str(payload.get('device_name') or 'Android Field Device').strip()[:120]
     app_version = str(payload.get('app_version') or '').strip()[:32]
     now = datetime.utcnow()
@@ -200,6 +237,9 @@ def register_push_token():
         existing.device_name = device_name
         existing.app_version = app_version
         existing.min_severity = min_sev
+        existing.quiet_hours_enabled = qh_enabled
+        existing.quiet_hours_start = qh_start
+        existing.quiet_hours_end = qh_end
         existing.is_active = True
         existing.last_seen_at = now
         existing.last_error = None
@@ -213,6 +253,9 @@ def register_push_token():
             device_name=device_name,
             app_version=app_version,
             min_severity=min_sev,
+            quiet_hours_enabled=qh_enabled,
+            quiet_hours_start=qh_start,
+            quiet_hours_end=qh_end,
             is_active=True,
             last_seen_at=now,
         )
@@ -220,6 +263,48 @@ def register_push_token():
 
     db.session.commit()
     return jsonify({'success': True, 'device': row.to_dict(), 'fcm_configured': is_fcm_configured()}), 200
+
+
+@mobile_bp.route('/push/preferences', methods=['PUT', 'PATCH'])
+@jwt_required()
+def update_push_preferences():
+    """Update min_severity & quiet hours across the current user's active push tokens."""
+    user = get_current_authenticated_user()
+    if not user or not is_user_active(user):
+        return jsonify({'success': False, 'error': 'Unauthorized or inactive account'}), 401
+
+    payload = request.get_json() or {}
+    min_sev = str(payload.get('min_severity') or '').strip().upper()
+    if min_sev and min_sev not in _ALLOWED_MIN_SEVERITY:
+        return jsonify({'success': False, 'error': 'min_severity must be ALL, WARNING, or CRITICAL'}), 400
+
+    qh_enabled = payload.get('quiet_hours_enabled')
+    qh_start = _normalize_hhmm(payload.get('quiet_hours_start'))
+    qh_end = _normalize_hhmm(payload.get('quiet_hours_end'))
+    if qh_enabled is True and (not qh_start or not qh_end):
+        return jsonify({'success': False, 'error': 'quiet_hours_start and quiet_hours_end must use HH:MM format'}), 400
+
+    rows = MobilePushToken.query.filter_by(user_id=user.id, is_active=True).all()
+    for r in rows:
+        if min_sev:
+            r.min_severity = min_sev
+        if qh_enabled is not None:
+            r.quiet_hours_enabled = bool(qh_enabled)
+        if qh_start is not None:
+            r.quiet_hours_start = qh_start
+        if qh_end is not None:
+            r.quiet_hours_end = qh_end
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'updated_count': len(rows),
+        'preferences': {
+            'min_severity': min_sev or (rows[0].min_severity if rows else 'CRITICAL'),
+            'quiet_hours_enabled': bool(qh_enabled) if qh_enabled is not None else (bool(rows[0].quiet_hours_enabled) if rows else False),
+            'quiet_hours_start': qh_start or (rows[0].quiet_hours_start if rows else '') or '',
+            'quiet_hours_end': qh_end or (rows[0].quiet_hours_end if rows else '') or '',
+        },
+    }), 200
 
 
 @mobile_bp.route('/push/unregister', methods=['POST'])
@@ -304,9 +389,24 @@ def mobile_list_alerts():
         .with_entities(NetworkDevice.id)
         .subquery()
     )
-    q = OLTAlarm.query.filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+    summary_base = OLTAlarm.query.filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
     if not include_resolved:
-        q = q.filter(OLTAlarm.is_resolved.is_(False))
+        summary_base = summary_base.filter(OLTAlarm.is_resolved.is_(False))
+    sev_rows = summary_base.with_entities(func.lower(OLTAlarm.severity), func.count(OLTAlarm.id)).group_by(func.lower(OLTAlarm.severity)).all()
+    sum_crit = 0
+    sum_warn = 0
+    sum_info = 0
+    for s_val, s_cnt in sev_rows:
+        sn = str(s_val or 'info').lower()
+        if sn == 'critical':
+            sum_crit += int(s_cnt)
+        elif sn in ('warning', 'major', 'minor'):
+            sum_warn += int(s_cnt)
+        else:
+            sum_info += int(s_cnt)
+    sum_unacked = summary_base.filter(OLTAlarm.is_acknowledged.is_(False), OLTAlarm.is_resolved.is_(False)).count()
+
+    q = summary_base
     if severity:
         q = q.filter(func.lower(OLTAlarm.severity) == severity)
 
@@ -325,18 +425,163 @@ def mobile_list_alerts():
             'message': d.get('message'),
             'is_acknowledged': bool(d.get('is_acknowledged')),
             'is_resolved': bool(d.get('is_resolved')),
+            'acknowledged_by': d.get('acknowledged_by'),
+            'acknowledged_at': d.get('acknowledged_at'),
             'created_at': d.get('created_at'),
         })
 
     return jsonify({
         'success': True,
         'alerts': compact,
+        'summary': {
+            'critical': sum_crit,
+            'warning': sum_warn,
+            'info': sum_info,
+            'unacked': sum_unacked,
+            'total': sum_crit + sum_warn + sum_info,
+        },
         'pagination': {
             'page': page,
             'per_page': per_page,
             'total': total,
             'has_more': (page * per_page) < total,
         },
+    }), 200
+
+
+@mobile_bp.route('/alerts/grouped', methods=['GET'])
+@auth_or_apikey_required('network:read')
+def mobile_list_grouped_alerts():
+    """Collapse active Mass LOS / repeated alarms by (olt_id, source, alarm_type) for calm mobile triage."""
+    user = get_current_authenticated_user()
+    severity = (request.args.get('severity') or '').strip().lower()
+    unacked_only = str(request.args.get('unacked_only', 'false')).lower() == 'true'
+
+    scoped_ids_sq = (
+        apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+        .with_entities(NetworkDevice.id)
+        .subquery()
+    )
+    q = (
+        OLTAlarm.query
+        .filter(OLTAlarm.is_resolved.is_(False))
+        .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+    )
+    if severity:
+        q = q.filter(func.lower(OLTAlarm.severity) == severity)
+    if unacked_only:
+        q = q.filter(OLTAlarm.is_acknowledged.is_(False))
+
+    rows = q.order_by(OLTAlarm.created_at.desc()).limit(500).all()
+    sev_rank = {'critical': 4, 'major': 3, 'warning': 2, 'minor': 1, 'info': 0}
+    groups_map = {}
+    for a in rows:
+        d = a.to_dict()
+        olt_id = d.get('olt_id')
+        src = str(d.get('source') or '').strip()
+        atype = str(d.get('alarm_type') or 'ALERT').strip().upper()
+        # Normalize ONU-level source strings like "PON 0/4 ONU 12" -> "PON 0/4" for Mass LOS collapsing
+        group_src = re.sub(r'\s*ONU\s*[:#]?\s*\d+.*$', '', src, flags=re.IGNORECASE).strip() or src or 'Device'
+        gkey = f'{olt_id}|{group_src.lower()}|{atype}'
+        created_iso = d.get('created_at')
+        sev_low = str(d.get('severity') or 'info').lower()
+
+        if gkey not in groups_map:
+            groups_map[gkey] = {
+                'group_key': gkey,
+                'olt_id': olt_id,
+                'olt_name': d.get('olt_name') or '',
+                'source': group_src,
+                'alarm_type': atype,
+                'severity': sev_low,
+                'count': 0,
+                'unacked_count': 0,
+                'alarm_ids': [],
+                'message': d.get('message') or atype,
+                'started_at': created_iso,
+                'latest_at': created_iso,
+                'is_mass_outage': False,
+            }
+        g = groups_map[gkey]
+        g['count'] += 1
+        if not d.get('is_acknowledged'):
+            g['unacked_count'] += 1
+        g['alarm_ids'].append(d.get('id'))
+        if sev_rank.get(sev_low, 0) > sev_rank.get(g['severity'], 0):
+            g['severity'] = sev_low
+        if created_iso:
+            g['started_at'] = created_iso  # rows ordered desc, last seen is earliest
+
+    groups = list(groups_map.values())
+    for g in groups:
+        g['is_mass_outage'] = bool(g['count'] >= 3 and ('LOS' in g['alarm_type'] or 'OFFLINE' in g['alarm_type'] or 'DOWN' in g['alarm_type']))
+    groups.sort(key=lambda x: (sev_rank.get(x['severity'], 0), x['count'], x['latest_at'] or ''), reverse=True)
+
+    return jsonify({
+        'success': True,
+        'groups': groups,
+        'total_groups': len(groups),
+        'total_alarms': len(rows),
+    }), 200
+
+
+@mobile_bp.route('/alerts/bulk-ack', methods=['POST'])
+@auth_or_apikey_required('network:read')
+def mobile_bulk_ack_alerts():
+    """Tenant-scoped server-side bulk alert acknowledgement returning exact acked and failed lists."""
+    user = get_current_authenticated_user()
+    if not user:
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
+    payload = request.get_json() or {}
+    raw_ids = payload.get('alarm_ids')
+    if not isinstance(raw_ids, list) or not raw_ids:
+        return jsonify({'success': False, 'error': 'alarm_ids must be a non-empty list'}), 400
+    if len(raw_ids) > 500:
+        return jsonify({'success': False, 'error': 'Cannot acknowledge more than 500 alerts per request'}), 400
+
+    clean_ids = []
+    failed = []
+    for rid in raw_ids:
+        try:
+            clean_ids.append(int(rid))
+        except (TypeError, ValueError):
+            failed.append({'id': rid, 'error': 'Invalid alarm id'})
+
+    scoped_ids_sq = (
+        apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+        .with_entities(NetworkDevice.id)
+        .subquery()
+    )
+    found_rows = (
+        OLTAlarm.query
+        .filter(OLTAlarm.id.in_(clean_ids))
+        .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+        .all()
+    ) if clean_ids else []
+    found_map = {r.id: r for r in found_rows}
+
+    actor = getattr(user, 'name', None) or getattr(user, 'email', None)
+    now_dt = datetime.utcnow()
+    acked_ids = []
+    for aid in clean_ids:
+        row = found_map.get(aid)
+        if not row:
+            failed.append({'id': aid, 'error': 'Alert not found or out of scope'})
+            continue
+        row.is_acknowledged = True
+        if hasattr(row, 'acknowledged_by'):
+            row.acknowledged_by = actor
+        if hasattr(row, 'acknowledged_at'):
+            row.acknowledged_at = now_dt
+        acked_ids.append(aid)
+
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'acked_ids': acked_ids,
+        'acked_count': len(acked_ids),
+        'failed': failed,
     }), 200
 
 
@@ -534,7 +779,7 @@ def _render_qr_svg(data: str) -> str:
 def _get_app_info_payload():
     server_url = _resolve_server_url()
     apk_path = _find_server_apk_path()
-    default_dl = f'{server_url}/api/mobile/download' if apk_path else f'{server_url}/portals/mobile/index.html'
+    default_dl = f'{server_url}/api/mobile/download'
     configured_dl = _parse_str_setting('orbi_mobile_apk_url', '')
     download_url = configured_dl or default_dl
     rec_ver = _parse_str_setting('orbi_rec_android_version', '1.0.0')
@@ -549,7 +794,7 @@ def _get_app_info_payload():
         'server_url': server_url,
         'download_url': download_url,
         'download_qr_svg': download_qr_svg,
-        'mobile_web_url': f'{server_url}/portals/mobile/index.html',
+        'mobile_web_url': None,
         'recommended_version': rec_ver,
         'min_version': min_ver,
         'apk_configured': bool(configured_dl or apk_path),
@@ -1153,6 +1398,7 @@ def mobile_olt_overview(device_id: int):
             }
             for a in alarms
         ],
+        'optical_summary': _compute_optical_summary(dev.id),
     }), 200
 
 
@@ -1255,6 +1501,9 @@ def mobile_home_analytics():
     bucket_keys = []
     bucket_labels = []
     bucket_counts = {}
+    bucket_crit = {}
+    bucket_warn = {}
+    bucket_info = {}
     base_hour_utc = now_utc.replace(minute=0, second=0, microsecond=0) - timedelta(hours=23)
     for idx in range(24):
         b_dt = base_hour_utc + timedelta(hours=idx)
@@ -1263,19 +1512,29 @@ def mobile_home_analytics():
         bucket_keys.append(key)
         bucket_labels.append(ist_dt.strftime('%H:00'))
         bucket_counts[key] = 0
+        bucket_crit[key] = 0
+        bucket_warn[key] = 0
+        bucket_info[key] = 0
 
     alarm_rows = (
         OLTAlarm.query
-        .with_entities(OLTAlarm.created_at)
+        .with_entities(OLTAlarm.created_at, func.lower(OLTAlarm.severity))
         .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
         .filter(OLTAlarm.created_at >= cutoff_utc)
         .all()
     )
-    for (created_at,) in alarm_rows:
+    for created_at, sev_low in alarm_rows:
         if created_at:
             k = created_at.strftime('%Y-%m-%d %H')
             if k in bucket_counts:
                 bucket_counts[k] += 1
+                s = str(sev_low or 'info').lower()
+                if s == 'critical':
+                    bucket_crit[k] += 1
+                elif s in ('warning', 'major', 'minor'):
+                    bucket_warn[k] += 1
+                else:
+                    bucket_info[k] += 1
 
     # Severity breakdown across active alerts
     sev_rows = (
@@ -1332,6 +1591,9 @@ def mobile_home_analytics():
         'alert_spikes_24h': {
             'labels': bucket_labels,
             'counts': [bucket_counts[k] for k in bucket_keys],
+            'critical': [bucket_crit[k] for k in bucket_keys],
+            'warning': [bucket_warn[k] for k in bucket_keys],
+            'info': [bucket_info[k] for k in bucket_keys],
             'total': sum(bucket_counts.values()),
         },
         'severity_counts': severity_counts,
@@ -1380,15 +1642,39 @@ def mobile_onu_summary(onu_id: int):
     def _rf(val, nd=2):
         return round(float(val), nd) if val is not None else None
 
+    pon_avg_rx = None
+    if onu.pon_port_id:
+        avg_val = (
+            db.session.query(func.avg(OLTOnu.rx_power_dbm))
+            .filter(OLTOnu.pon_port_id == onu.pon_port_id, OLTOnu.is_deleted.is_(False), OLTOnu.rx_power_dbm.isnot(None))
+            .scalar()
+        )
+        if avg_val is not None:
+            pon_avg_rx = round(float(avg_val), 2)
+        elif pon and pon.avg_rx_power_dbm is not None:
+            pon_avg_rx = round(float(pon.avg_rx_power_dbm), 2)
+
+    rx_val = _rf(onu.rx_power_dbm, 2)
+    delta_vs_pon = round(rx_val - pon_avg_rx, 2) if (rx_val is not None and pon_avg_rx is not None) else None
+
     return jsonify({
         'success': True,
+        'rx_thresholds': {
+            'warn_low': -24.0,
+            'crit_low': -27.0,
+            'warn_high': -8.0,
+            'crit_high': -5.0,
+        },
         'onu': {
             'id': onu.id,
             'olt_id': onu.olt_id,
             'olt_name': olt.name,
+            'parent_olt_name': olt.name,
             'olt_vendor': olt.vendor or '',
             'pon_port_id': onu.pon_port_id,
             'pon_name': (pon.name if pon else '') or '',
+            'pon_avg_rx_dbm': pon_avg_rx,
+            'delta_vs_pon_db': delta_vs_pon,
             'slot_id': pon.slot_id if pon else None,
             'port_id': pon.port_id if pon else None,
             'onu_index': onu.onu_index,

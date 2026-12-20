@@ -126,6 +126,8 @@ def _execute_guarded_rw_set(
     user = get_current_authenticated_user()
     user_id = getattr(user, "id", None)
     user_name = getattr(user, "name", None) or getattr(user, "email", "Operator")
+    req_json = request.get_json(silent=True) or {}
+    op_reason = str(req_json.get("reason") or req_json.get("note") or "").strip()[:500] or None
 
     def _audit(status_str: str, old_val: Any = None, err_msg: str = ""):
         row = DeviceWriteAuditLog(
@@ -142,6 +144,7 @@ def _execute_guarded_rw_set(
             old_value=None if old_val is None else str(old_val),
             new_value=str(new_value),
             status=status_str,
+            reason=op_reason,
             error_message=err_msg or None,
         )
         db.session.add(row)

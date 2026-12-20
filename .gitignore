@@ -19,17 +19,14 @@ mibs/vendors/
 Robot Planet Orbit Logo.png
 backend/ml_models/
 desktop.ini
-mobile/node_modules/
-mobile/www/
-mobile/android/.gradle/
-mobile/android/build/
-mobile/android/app/build/
-mobile/android/local.properties
 *.keystore
 *.jks
 google-services.json
-
-mobile/android/keystore.properties
-mobile/android/app/*.keystore
-mobile/android/app/*.jks
-mobile/android/.idea/
+mobile_flutter/build/
+mobile_flutter/.dart_tool/
+mobile_flutter/android/.gradle/
+mobile_flutter/android/local.properties
+mobile_flutter/android/key.properties
+mobile_flutter/android/app/*.keystore
+mobile_flutter/android/app/*.jks
+mobile_flutter/ios/Pods/

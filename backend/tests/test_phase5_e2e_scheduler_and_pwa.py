@@ -108,9 +108,9 @@ def test_pwa_service_worker_and_portal_files_present():
     import re
     sw_text = (root / "service-worker.js").read_text(encoding="utf-8")
     m = re.search(r"CACHE_NAME\s*=\s*'orbinms-v(\d+)'", sw_text)
-    assert m and int(m.group(1)) >= 7, "Expected versioned orbinms-vN service worker cache"
-    assert "/assets/js/mobile/core/charts.js" in sw_text
-    assert "/assets/css/mobile/components.css" in sw_text
+    assert m and int(m.group(1)) >= 24, "Expected versioned orbinms-vN service worker cache"
+    assert "/assets/css/table-tools.css" in sw_text
+    assert "/assets/js/components/table-tools.js" in sw_text
     assert "#8304f3" in (root / "assets" / "css" / "style.css").read_text(encoding="utf-8").lower()
     for icon_rel in (
         "favicon.ico",

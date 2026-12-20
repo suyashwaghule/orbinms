@@ -512,6 +512,9 @@ class MobilePushToken(db.Model):
     device_name = db.Column(db.String(120), nullable=True)
     app_version = db.Column(db.String(32), nullable=True)
     min_severity = db.Column(db.String(20), nullable=False, default='CRITICAL')
+    quiet_hours_enabled = db.Column(db.Boolean, nullable=False, default=False)
+    quiet_hours_start = db.Column(db.String(5), nullable=True)
+    quiet_hours_end = db.Column(db.String(5), nullable=True)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     last_seen_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_pushed_at = db.Column(db.DateTime, nullable=True)
@@ -533,6 +536,9 @@ class MobilePushToken(db.Model):
             'device_name': self.device_name or 'Mobile Device',
             'app_version': self.app_version or '',
             'min_severity': (self.min_severity or 'CRITICAL').upper(),
+            'quiet_hours_enabled': bool(self.quiet_hours_enabled),
+            'quiet_hours_start': self.quiet_hours_start or '',
+            'quiet_hours_end': self.quiet_hours_end or '',
             'is_active': bool(self.is_active),
             'last_seen_at': format_iso_ist(self.last_seen_at) if self.last_seen_at else None,
             'last_pushed_at': format_iso_ist(self.last_pushed_at) if self.last_pushed_at else None,
