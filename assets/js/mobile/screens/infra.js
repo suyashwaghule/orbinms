@@ -71,32 +71,33 @@
 
         const cpuPct = Math.min(100, Math.round(Number(d.cpu_usage || 0)));
         const memPct = Math.min(100, Math.round(Number(d.memory_usage || 0)));
+        const tempVal = d.temperature != null ? Number(d.temperature) : null;
+        const cpuCol = cpuPct >= 85 ? 'var(--err)' : (cpuPct >= 65 ? 'var(--warn)' : 'var(--accent)');
+        const memCol = memPct >= 85 ? 'var(--err)' : (memPct >= 70 ? 'var(--warn)' : 'var(--info)');
+        const tempCol = tempVal != null && tempVal >= 65 ? 'var(--err)' : (tempVal != null && tempVal >= 52 ? 'var(--warn)' : 'var(--ok)');
 
         container.innerHTML = `
             <div class="m-screen">
-                <div class="m-card" style="margin-bottom:12px;">
-                    <div class="m-row" style="margin-bottom:10px;">
-                        <div style="min-width:0;">
-                            <div style="font-size:15.5px;font-weight:700;" class="m-truncate">${esc(d.vendor || d.device_category || 'Device')} ${esc(d.model || '')}</div>
-                            <div class="m-card-sub m-mono">${esc(d.ip_address)}${d.site ? ' · ' + esc(d.site) : ''}</div>
+                <div class="m-bento-hero" style="margin-bottom:12px;">
+                    <div class="m-row" style="margin-bottom:12px;">
+                        <div class="m-row-start" style="min-width:0;flex:1;">
+                            ${M.ui.deviceAvatarHtml(d.device_category || d.device_type || kind)}
+                            <div style="min-width:0;">
+                                <div style="font-size:15.5px;font-weight:800;" class="m-truncate">${esc(d.vendor || d.device_category || 'Device')} ${esc(d.model || '')}</div>
+                                <div class="m-card-sub m-mono">${esc(d.ip_address)}${d.site ? ' · ' + esc(d.site) : ''}</div>
+                            </div>
                         </div>
                         <span class="m-pill m-pill-${sc}">${esc(d.status)}</span>
                     </div>
-                    <div class="m-kv-grid" style="margin-bottom:10px;">
-                        <div class="m-kv"><div class="m-kv-k">Latency</div><div class="m-kv-v">${d.latency_ms} ms</div></div>
-                        <div class="m-kv"><div class="m-kv-k">Loss</div><div class="m-kv-v">${d.packet_loss}%</div></div>
-                        <div class="m-kv"><div class="m-kv-k">Uptime</div><div class="m-kv-v">${fmtUptime(d.uptime_seconds)}</div></div>
-                        <div class="m-kv"><div class="m-kv-k">Temp</div><div class="m-kv-v">${d.temperature != null ? d.temperature + ' C' : '-'}</div></div>
+                    <div class="m-bento-3" style="margin-bottom:10px;align-items:center;">
+                        ${M.charts.miniGaugeSvg(cpuPct, 'CPU', cpuCol)}
+                        ${M.charts.miniGaugeSvg(memPct, 'Memory', memCol)}
+                        ${tempVal != null ? M.charts.miniGaugeSvg(Math.min(100, tempVal), 'Temp', tempCol, `${tempVal}C`) : M.charts.miniGaugeSvg(Math.min(100, Number(d.packet_loss || 0)), 'Loss', d.packet_loss > 0 ? 'var(--err)' : 'var(--ok)', `${d.packet_loss}%`)}
                     </div>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <div>
-                            <div class="m-row" style="font-size:12px;margin-bottom:3px;"><span class="m-muted">CPU</span><strong class="m-num">${cpuPct}%</strong></div>
-                            <div class="m-bar"><span class="${pctCls(cpuPct)}" style="width:${cpuPct}%;"></span></div>
-                        </div>
-                        <div>
-                            <div class="m-row" style="font-size:12px;margin-bottom:3px;"><span class="m-muted">Memory</span><strong class="m-num">${memPct}%</strong></div>
-                            <div class="m-bar"><span class="${pctCls(memPct)}" style="width:${memPct}%;"></span></div>
-                        </div>
+                    <div class="m-stat-strip">
+                        <div class="m-stat-cell"><div class="m-stat-k">Latency</div><div class="m-stat-v">${d.latency_ms} ms</div></div>
+                        <div class="m-stat-cell"><div class="m-stat-k">Loss</div><div class="m-stat-v">${d.packet_loss}%</div></div>
+                        <div class="m-stat-cell"><div class="m-stat-k">Uptime</div><div class="m-stat-v">${fmtUptime(d.uptime_seconds)}</div></div>
                     </div>
                 </div>
                 <div class="m-tabs" id="mDevTabs">
@@ -111,8 +112,32 @@
         async function drawTab(t) {
             container.querySelectorAll('#mDevTabs .m-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.t === t));
             if (t === 'overview') {
+                let mType = 'cpu';
+                let mHours = '24';
                 bodyEl.innerHTML = `
-                    <div class="m-card">
+                    <div class="m-chart-card">
+                        <div class="m-chart-head">
+                            <div>
+                                <div class="m-chart-title">Metric History</div>
+                                <div class="m-chart-sub">Bucketed telemetry rollup</div>
+                            </div>
+                        </div>
+                        <div class="m-row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+                            <div class="m-chips" id="mRollupType" style="padding-bottom:0;">
+                                <button type="button" class="m-chip is-active" data-mt="cpu">CPU</button>
+                                <button type="button" class="m-chip" data-mt="memory">Memory</button>
+                                <button type="button" class="m-chip" data-mt="latency">Latency</button>
+                            </div>
+                            <div class="m-tf-pills" id="mRollupHours">
+                                <button type="button" class="m-tf-pill" data-hrs="1">1H</button>
+                                <button type="button" class="m-tf-pill" data-hrs="6">6H</button>
+                                <button type="button" class="m-tf-pill is-active" data-hrs="24">24H</button>
+                                <button type="button" class="m-tf-pill" data-hrs="168">7D</button>
+                            </div>
+                        </div>
+                        <div id="mRollupWrap" class="m-chart-box"><canvas id="mRollupChart"></canvas></div>
+                    </div>
+                    <div class="m-bento-card">
                         <div class="m-sec-title" style="margin-bottom:8px;">Specifications</div>
                         <div class="m-kv-grid">
                             <div class="m-kv"><div class="m-kv-k">Category</div><div class="m-kv-v">${esc(d.device_category || d.device_type || '-')}</div></div>
@@ -128,6 +153,45 @@
                         </div>
                     </div>
                 `;
+                async function loadRollup() {
+                    const wrap = bodyEl.querySelector('#mRollupWrap');
+                    if (!wrap) return;
+                    const bucket = mHours === '168' ? 60 : (mHours === '24' ? 15 : 5);
+                    try {
+                        const res = await M.api.get(`/api/network/devices/${devId}/metrics/rollup?metric_type=${mType}&hours=${mHours}&bucket_minutes=${bucket}`);
+                        const pts = res.points || res.buckets || res.data || [];
+                        if (!pts.length) {
+                            wrap.innerHTML = `<div class="m-empty" style="padding:28px 10px;"><i class="bi bi-graph-up"></i>No ${mType} history samples yet</div>`;
+                            return;
+                        }
+                        wrap.innerHTML = `<canvas id="mRollupChart"></canvas>`;
+                        const pal = M.charts.palette();
+                        const col = mType === 'cpu' ? pal.accent : (mType === 'memory' ? pal.info : pal.ok);
+                        const lbl = mType === 'cpu' ? 'CPU %' : (mType === 'memory' ? 'Memory %' : 'Latency (ms)');
+                        const labels = pts.map((x) => M.charts.fmtTsLabel(x.bucket || x.ts || x.created_at, mHours === '168' ? '7d' : '24h'));
+                        M.charts.areaChart(wrap.querySelector('#mRollupChart'), labels, [
+                            { label: lbl, data: pts.map((x) => x.avg ?? x.avg_value ?? x.value ?? 0), color: col },
+                            ...(pts[0] && (pts[0].max != null || pts[0].max_value != null)
+                                ? [{ label: 'Max', data: pts.map((x) => x.max ?? x.max_value ?? null), color: pal.warn, fill: false, dash: [4, 4], width: 1.4 }]
+                                : [])
+                        ]);
+                    } catch (_) {
+                        wrap.innerHTML = `<div class="m-empty" style="padding:24px 10px;"><i class="bi bi-info-circle"></i>Metric rollup unavailable</div>`;
+                    }
+                }
+                bodyEl.querySelectorAll('#mRollupType .m-chip').forEach((b) => b.addEventListener('click', () => {
+                    bodyEl.querySelectorAll('#mRollupType .m-chip').forEach((x) => x.classList.remove('is-active'));
+                    b.classList.add('is-active');
+                    mType = b.dataset.mt;
+                    loadRollup();
+                }));
+                bodyEl.querySelectorAll('#mRollupHours .m-tf-pill').forEach((b) => b.addEventListener('click', () => {
+                    bodyEl.querySelectorAll('#mRollupHours .m-tf-pill').forEach((x) => x.classList.remove('is-active'));
+                    b.classList.add('is-active');
+                    mHours = b.dataset.hrs;
+                    loadRollup();
+                }));
+                loadRollup();
             } else if (t === 'ports') {
                 if (!ifaces.length) { bodyEl.innerHTML = M.ui.empty('bi-ethernet', 'No interfaces discovered'); return; }
                 let pf = 'all';
@@ -300,6 +364,7 @@
 
         container.querySelectorAll('#mDevTabs .m-tab').forEach((b) => b.addEventListener('click', () => drawTab(b.dataset.t)));
         drawTab('overview');
+        return () => M.charts.destroyAll();
     }
 
     async function renderLeasedLines({ container }) {

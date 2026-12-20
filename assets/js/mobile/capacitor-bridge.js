@@ -556,6 +556,51 @@
         }
     }
 
+    // ----------------------------------------------------------------------
+    // QR Code Scanner (Activation / Login ONLY via @capacitor-mlkit/barcode-scanning)
+    // ----------------------------------------------------------------------
+    var OrbiQrScanner = {
+        isSupported: function () {
+            if (!isNativeCapacitor()) return false;
+            var Scanner = getPlugin('BarcodeScanner');
+            return Boolean(Scanner && typeof Scanner.scan === 'function');
+        },
+        scan: async function () {
+            var Scanner = getPlugin('BarcodeScanner');
+            if (!isNativeCapacitor() || !Scanner || typeof Scanner.scan !== 'function') {
+                throw new Error('QR scanning is available in the OrbiNMS Android app. Use the manual activation code below.');
+            }
+            try {
+                if (typeof Scanner.checkPermissions === 'function' && typeof Scanner.requestPermissions === 'function') {
+                    var perm = await Scanner.checkPermissions();
+                    if (!perm || perm.camera !== 'granted') {
+                        perm = await Scanner.requestPermissions();
+                    }
+                    if (!perm || perm.camera !== 'granted') {
+                        throw new Error('Camera permission denied. Allow camera access or enter the activation code manually.');
+                    }
+                }
+                if (typeof Scanner.isGoogleBarcodeScannerModuleAvailable === 'function') {
+                    try {
+                        var mod = await Scanner.isGoogleBarcodeScannerModuleAvailable();
+                        if (mod && mod.available === false && typeof Scanner.installGoogleBarcodeScannerModule === 'function') {
+                            await Scanner.installGoogleBarcodeScannerModule();
+                        }
+                    } catch (_) { }
+                }
+                var res = await Scanner.scan();
+                var barcodes = (res && res.barcodes) || [];
+                var raw = (barcodes[0] && (barcodes[0].rawValue || barcodes[0].displayValue)) || '';
+                return String(raw).trim() || null;
+            } catch (err) {
+                var msg = (err && err.message) ? String(err.message) : '';
+                if (/cancel/i.test(msg)) return null;
+                throw err;
+            }
+        }
+    };
+
+    global.OrbiQrScanner = OrbiQrScanner;
     global.OrbiBiometric = OrbiBiometric;
     global.OrbiFieldGps = OrbiFieldGps;
     global.OrbiCapacitorBridge = {

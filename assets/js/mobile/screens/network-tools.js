@@ -10,12 +10,38 @@
         M.ui.setTopbar({ title: 'IPAM & Subnets', back: true, actions: [{ icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }] });
         container.innerHTML = `
             <div class="m-screen">
+                <div id="mIpamSummary" class="m-chart-card m-hidden" style="margin-bottom:10px;">
+                    <div class="m-row" style="gap:16px;align-items:center;">
+                        <div style="width:90px;height:90px;position:relative;flex-shrink:0;">
+                            <canvas id="mIpamDonut"></canvas>
+                            <div class="m-ring-label" id="mIpamPctLbl" style="font-size:15px;">0%</div>
+                        </div>
+                        <div style="flex:1;">
+                            <div class="m-chart-title" style="margin-bottom:4px;">Global IP Capacity</div>
+                            <div class="m-muted m-num" id="mIpamMeta" style="font-size:12px;">-</div>
+                        </div>
+                    </div>
+                </div>
                 <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mPoolQ" type="search" placeholder="Search pool name, CIDR, type..."></div></div>
                 <div id="mPoolList">${M.ui.skelList(4)}</div>
             </div>
         `;
         const listEl = container.querySelector('#mPoolList');
         let pools = [];
+        function paintSummary() {
+            const box = container.querySelector('#mIpamSummary');
+            const totCap = pools.reduce((a, p) => a + Number(p.total_ips || p.capacity || 0), 0);
+            const totUsed = pools.reduce((a, p) => a + Number(p.used_ips || p.used || 0), 0);
+            if (!box || totCap <= 0) return;
+            box.classList.remove('m-hidden');
+            const pct = Math.min(100, Math.round((totUsed / totCap) * 100));
+            const pctEl = container.querySelector('#mIpamPctLbl');
+            const metaEl = container.querySelector('#mIpamMeta');
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (metaEl) metaEl.textContent = `${totUsed} used · ${Math.max(0, totCap - totUsed)} free · ${pools.length} pools`;
+            const pal = M.charts.palette();
+            M.charts.donut(container.querySelector('#mIpamDonut'), ['Used', 'Free'], [totUsed, Math.max(0, totCap - totUsed)], [pct >= 85 ? pal.err : pal.accent, pal.grid]);
+        }
         function paint(q = '') {
             const { esc } = M.ui;
             const list = pools.filter((p) => !q || `${p.name || ''} ${p.cidr || p.network || ''} ${p.pool_type || p.type || ''}`.toLowerCase().includes(q));
@@ -25,13 +51,13 @@
                 const used = Number(p.used_ips || p.used || 0);
                 const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : Math.round(Number(p.usage_pct || 0));
                 const cls = pct >= 90 ? 'err' : (pct >= 75 ? 'warn' : 'ok');
-                return `<div class="m-status-card st-${cls}" data-pool-id="${p.id}">
+                return `<div class="m-bento-card" data-pool-id="${p.id}" style="border-left:3px solid var(--${cls});">
                     <div class="m-row">
                         <div class="m-card-title">${esc(p.name || 'Pool')}</div>
                         <span class="m-pill m-pill-${cls} m-num">${pct}%</span>
                     </div>
                     <div class="m-card-sub m-mono">${esc(p.cidr || p.network || '')}${p.gateway ? ' · GW ' + esc(p.gateway) : ''}</div>
-                    <div class="m-bar" style="margin-top:9px;"><span class="${cls}" style="width:${pct}%;"></span></div>
+                    <div class="m-bar" style="height:6px;margin-top:9px;"><span style="width:${pct}%;background:var(--${cls});"></span></div>
                     <div class="m-meta-strip">
                         <span>Used <strong>${used}</strong></span>
                         <span>Free <strong>${Math.max(0, cap - used)}</strong></span>
@@ -44,9 +70,11 @@
         try {
             const res = await M.api.get('/api/network/ipam/pools');
             pools = res.pools || res.items || [];
+            paintSummary();
             paint('');
         } catch (e) { listEl.innerHTML = M.ui.errorState(e.message); }
         container.querySelector('#mPoolQ').addEventListener('input', (e) => paint(e.target.value.trim().toLowerCase()));
+        return () => M.charts.destroyAll();
     }
 
     async function renderIpamPool({ container, params }) {
@@ -84,7 +112,10 @@
                     const res = await M.api.get(`/api/network/ipam/pools/${params.id}/ips`);
                     const ips = res.ips || res.allocations || [];
                     body.innerHTML = `
-                        <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mIpQ" type="search" placeholder="Search IP, customer, device..."></div></div>
+                        <div class="m-search-row">
+                            <div class="m-search-wrap"><i class="bi bi-search"></i><input id="mIpQ" type="search" placeholder="Search IP, customer, device..."></div>
+                            <button type="button" class="m-filter-btn" id="mIpViewToggle" title="Toggle Grid/List"><i class="bi bi-grid-3x3-gap"></i></button>
+                        </div>
                         <div class="m-chips" id="mIpSt">
                             <button type="button" class="m-chip is-active" data-st="">All</button>
                             <button type="button" class="m-chip" data-st="FREE">Free</button>
@@ -94,8 +125,24 @@
                         <div id="mIpList"></div>
                     `;
                     const ipListEl = body.querySelector('#mIpList');
+                    const toggleBtn = body.querySelector('#mIpViewToggle');
                     let stFilt = '';
                     let q = '';
+                    let gridMode = true;
+                    function openIpSheet(ip) {
+                        M.ui.openSheet(`
+                            <div class="m-row" style="margin-bottom:10px;">
+                                <div style="font-size:17px;font-weight:700;" class="m-mono">${esc(ip.ip_address)}</div>
+                                <span class="m-pill">${esc(String(ip.status || 'FREE').toUpperCase())}</span>
+                            </div>
+                            <div class="m-kv-grid" style="margin-bottom:14px;">
+                                <div class="m-kv"><div class="m-kv-k">Assigned To</div><div class="m-kv-v">${esc(ip.customer_name || ip.assigned_to || ip.device_name || '-')}</div></div>
+                                <div class="m-kv"><div class="m-kv-k">Type</div><div class="m-kv-v">${esc(ip.type || ip.allocation_type || '-')}</div></div>
+                            </div>
+                            ${ip.notes ? `<div class="m-muted" style="font-size:13px;margin-bottom:14px;">${esc(ip.notes)}</div>` : ''}
+                            <button type="button" class="m-btn m-btn-primary m-btn-block" id="mIpCopyBtn"><i class="bi bi-copy"></i>Copy IP</button>
+                        `, (sb) => sb.querySelector('#mIpCopyBtn').addEventListener('click', () => M.ui.copy(ip.ip_address, 'IP copied')));
+                    }
                     function paintIps() {
                         const list = ips.filter((ip) => {
                             const st = String(ip.status || 'FREE').toUpperCase();
@@ -106,34 +153,36 @@
                             return true;
                         });
                         if (!list.length) { ipListEl.innerHTML = M.ui.empty('bi-hdd', 'No matching IP records'); return; }
-                        ipListEl.innerHTML = `<div class="m-card-list">${list.slice(0, 80).map((ip, idx) => {
-                            const st = String(ip.status || 'FREE').toUpperCase();
-                            const sc = st === 'USED' || st === 'ALLOCATED' ? 'accent' : (st === 'RESERVED' ? 'warn' : 'ok');
-                            return `<div class="m-status-card st-${sc}" data-ip-idx="${idx}">
-                                <div class="m-row">
-                                    <div class="m-card-title m-mono">${esc(ip.ip_address)}</div>
-                                    <span class="m-pill m-pill-${sc}">${esc(st)}</span>
-                                </div>
-                                <div class="m-card-sub">${esc(ip.customer_name || ip.assigned_to || ip.device_name || ip.notes || '-')}</div>
-                            </div>`;
-                        }).join('')}</div>`;
+                        if (gridMode) {
+                            ipListEl.innerHTML = `<div class="m-ip-grid">${list.slice(0, 128).map((ip, idx) => {
+                                const st = String(ip.status || 'FREE').toUpperCase();
+                                const tCls = (st === 'USED' || st === 'ALLOCATED') ? 'used' : (st === 'RESERVED' ? 'reserved' : 'free');
+                                const lastOctet = String(ip.ip_address || '').split('.').pop();
+                                return `<button type="button" class="m-ip-tile ${tCls}" data-ip-idx="${idx}" title="${esc(ip.ip_address)}">.${esc(lastOctet)}</button>`;
+                            }).join('')}</div>`;
+                        } else {
+                            ipListEl.innerHTML = `<div class="m-card-list">${list.slice(0, 80).map((ip, idx) => {
+                                const st = String(ip.status || 'FREE').toUpperCase();
+                                const sc = st === 'USED' || st === 'ALLOCATED' ? 'accent' : (st === 'RESERVED' ? 'warn' : 'ok');
+                                return `<div class="m-bento-card" data-ip-idx="${idx}" style="border-left:3px solid var(--${sc});">
+                                    <div class="m-row">
+                                        <div class="m-card-title m-mono">${esc(ip.ip_address)}</div>
+                                        <span class="m-pill m-pill-${sc}">${esc(st)}</span>
+                                    </div>
+                                    <div class="m-card-sub">${esc(ip.customer_name || ip.assigned_to || ip.device_name || ip.notes || '-')}</div>
+                                </div>`;
+                            }).join('')}</div>`;
+                        }
                         ipListEl.querySelectorAll('[data-ip-idx]').forEach((el) => el.addEventListener('click', () => {
                             const ip = list[Number(el.dataset.ipIdx)];
-                            if (!ip) return;
-                            M.ui.openSheet(`
-                                <div class="m-row" style="margin-bottom:10px;">
-                                    <div style="font-size:17px;font-weight:700;" class="m-mono">${esc(ip.ip_address)}</div>
-                                    <span class="m-pill">${esc(String(ip.status || 'FREE').toUpperCase())}</span>
-                                </div>
-                                <div class="m-kv-grid" style="margin-bottom:14px;">
-                                    <div class="m-kv"><div class="m-kv-k">Assigned To</div><div class="m-kv-v">${esc(ip.customer_name || ip.assigned_to || ip.device_name || '-')}</div></div>
-                                    <div class="m-kv"><div class="m-kv-k">Type</div><div class="m-kv-v">${esc(ip.type || ip.allocation_type || '-')}</div></div>
-                                </div>
-                                ${ip.notes ? `<div class="m-muted" style="font-size:13px;margin-bottom:14px;">${esc(ip.notes)}</div>` : ''}
-                                <button type="button" class="m-btn m-btn-primary m-btn-block" id="mIpCopyBtn"><i class="bi bi-copy"></i>Copy IP</button>
-                            `, (sb) => sb.querySelector('#mIpCopyBtn').addEventListener('click', () => M.ui.copy(ip.ip_address, 'IP copied')));
+                            if (ip) openIpSheet(ip);
                         }));
                     }
+                    toggleBtn.addEventListener('click', () => {
+                        gridMode = !gridMode;
+                        toggleBtn.innerHTML = `<i class="bi ${gridMode ? 'bi-grid-3x3-gap' : 'bi-list-ul'}"></i>`;
+                        paintIps();
+                    });
                     body.querySelector('#mIpQ').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); paintIps(); });
                     body.querySelectorAll('#mIpSt .m-chip').forEach((c) => c.addEventListener('click', () => {
                         body.querySelectorAll('#mIpSt .m-chip').forEach((x) => x.classList.remove('is-active'));

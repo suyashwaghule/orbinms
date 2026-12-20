@@ -12,6 +12,7 @@
     "bundle:release": "node scripts/build-android.mjs bundleRelease"
   },
   "dependencies": {
+    "@capacitor-mlkit/barcode-scanning": "^7.5.0",
     "@capacitor/android": "^7.4.3",
     "@capacitor/app": "^7.1.0",
     "@capacitor/core": "^7.4.3",

@@ -4,20 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f1115">
+    <meta name="theme-color" content="#0b0d12">
     <title>OrbiNMS Mobile</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
-    <link rel="stylesheet" href="/assets/css/mobile/tokens.css?v=2.0.0">
-    <link rel="stylesheet" href="/assets/css/mobile/base.css?v=2.0.0">
-    <link rel="stylesheet" href="/assets/css/mobile/components.css?v=2.0.1">
+    <link rel="stylesheet" href="/assets/css/mobile/tokens.css?v=3.0.0">
+    <link rel="stylesheet" href="/assets/css/mobile/base.css?v=3.0.0">
+    <link rel="stylesheet" href="/assets/css/mobile/components.css?v=3.0.0">
 </head>
 
 <body>
-    <!-- 1. CODE-ONLY FIRST-TIME ACTIVATION SCREEN (ZERO QR / ZERO CAMERA) -->
+    <!-- 1. FIRST-TIME ACTIVATION SCREEN (NATIVE ML KIT QR + MANUAL CODE) -->
     <section id="mAuthScreen" class="m-auth-screen m-hidden">
         <div class="m-auth-brand">
             <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS">
@@ -27,10 +27,20 @@
             </div>
         </div>
 
-        <div class="m-card" style="padding:20px;">
-            <div style="font-size:17px;font-weight:700;margin-bottom:4px;">Activate Device</div>
-            <div class="m-muted" style="font-size:13px;margin-bottom:18px;line-height:1.5;">
-                Enter the activation code from <strong>Mobile App</strong> on the web portal. You stay signed in until you log out.
+        <div class="m-bento-hero" style="padding:20px;">
+            <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;">Activate Device</div>
+            <div class="m-muted" style="font-size:13px;margin-bottom:16px;line-height:1.5;">
+                Scan the QR code or enter the pairing code from <strong>Mobile App</strong> on the web portal. You stay signed in until you log out.
+            </div>
+
+            <button type="button" id="mActScanQr" class="m-btn m-btn-primary m-btn-block" style="min-height:48px;margin-bottom:14px;">
+                <i class="bi bi-qr-code-scan"></i><span>Scan QR Code</span>
+            </button>
+
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                <div style="flex:1;height:1px;background:var(--border);"></div>
+                <span class="m-muted" style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">or enter code</span>
+                <div style="flex:1;height:1px;background:var(--border);"></div>
             </div>
 
             <div class="m-field">
@@ -51,8 +61,8 @@
                 <input id="mActServer" class="m-input m-mono" type="url" placeholder="https://orbi.shyamsundarwaghule.online" style="font-size:12.5px;">
             </div>
 
-            <button type="button" id="mActSubmit" class="m-btn m-btn-primary m-btn-block" style="margin-top:6px;">
-                <i class="bi bi-shield-check"></i><span>Activate App</span>
+            <button type="button" id="mActSubmit" class="m-btn m-btn-block" style="margin-top:6px;">
+                <i class="bi bi-shield-check"></i><span>Activate with Code</span>
             </button>
 
             <div id="mActError" class="m-auth-error m-hidden"></div>
@@ -102,23 +112,23 @@
     <script src="/assets/vendor/leaflet/leaflet.js"></script>
 
     <!-- Core SPA Modules -->
-    <script src="/assets/js/mobile/core/store.js?v=2.0.0"></script>
-    <script src="/assets/js/mobile/core/api.js?v=2.0.0"></script>
-    <script src="/assets/js/mobile/core/ui.js?v=2.0.0"></script>
-    <script src="/assets/js/mobile/core/charts.js?v=2.0.0"></script>
-    <script src="/assets/js/mobile/core/router.js?v=2.0.0"></script>
-    <script src="/assets/js/mobile/core/auth.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/core/store.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/core/api.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/core/ui.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/core/charts.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/core/router.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/core/auth.js?v=3.0.0"></script>
 
     <!-- Screen Modules -->
-    <script src="/assets/js/mobile/screens/home.js?v=2.0.1"></script>
-    <script src="/assets/js/mobile/screens/devices.js?v=2.0.3"></script>
-    <script src="/assets/js/mobile/screens/olt.js?v=2.0.2"></script>
-    <script src="/assets/js/mobile/screens/infra.js?v=2.0.1"></script>
-    <script src="/assets/js/mobile/screens/network-tools.js?v=2.0.1"></script>
-    <script src="/assets/js/mobile/screens/ops.js?v=2.0.2"></script>
+    <script src="/assets/js/mobile/screens/home.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/screens/devices.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/screens/olt.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/screens/infra.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/screens/network-tools.js?v=3.0.0"></script>
+    <script src="/assets/js/mobile/screens/ops.js?v=3.0.0"></script>
 
     <!-- Bootstrap -->
-    <script src="/assets/js/mobile/app.js?v=2.0.1"></script>
+    <script src="/assets/js/mobile/app.js?v=3.0.0"></script>
 </body>
 
 </html>

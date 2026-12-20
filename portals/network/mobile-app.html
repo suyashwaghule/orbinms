@@ -75,6 +75,33 @@
             animation: orbiPairPulse 1.4s ease-in-out infinite;
         }
 
+        .pair-qr-frame {
+            width: 168px;
+            height: 168px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .pair-qr-frame svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .pair-qr-frame-sm {
+            width: 120px;
+            height: 120px;
+            padding: 8px;
+            margin: 0 auto;
+        }
+
         @keyframes orbiPairPulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.35; transform: scale(0.75); }
@@ -130,51 +157,61 @@
             </div>
 
             <div class="row g-3 mb-3">
-                <!-- Activate Phone via One-Time Random Code -->
+                <!-- Activate Phone via QR Code or One-Time Random Code -->
                 <div class="col-12 col-xl-7">
                     <div class="card h-100">
                         <div class="card-header">
-                            <h6><i class="bi bi-key me-2 text-primary"></i>Activate Phone (1-Time Code)</h6>
+                            <h6><i class="bi bi-qr-code-scan me-2 text-primary"></i>Activate Phone (QR or 1-Time Code)</h6>
                             <span class="pair-status-pill is-pending" id="pairStatusPill">
                                 <span class="pair-pulse-dot"></span>
                                 <span id="pairStatusText">Generating...</span>
                             </span>
                         </div>
                         <div class="card-body p-3">
-                            <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.68rem; letter-spacing: 0.06em;">Activation Code</div>
-                            <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-                                <div class="pairing-code-box" id="pairCodeDisplay">ORBI-----</div>
-                                <div class="d-flex flex-column gap-1">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyText(currentPairingCode, 'Code copied')">
-                                        <i class="bi bi-copy me-1"></i>Copy Code
-                                    </button>
-                                    <span class="small text-muted font-monospace px-1">Expires in <strong id="pairCountdown">--:--</strong></span>
-                                </div>
-                            </div>
-
-                            <div class="row g-2 mb-3">
-                                <div class="col-12 col-md-7">
-                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Server URL</div>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="font-monospace small" id="pairServerUrl">--</span>
-                                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="copyText(currentServerUrl, 'Server URL copied')"><i class="bi bi-copy"></i></button>
+                            <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-3 mb-3">
+                                <div class="text-center">
+                                    <div class="pair-qr-frame" id="pairQrBox">
+                                        <span class="small text-muted">Loading QR...</span>
                                     </div>
+                                    <div class="small text-muted mt-1" style="font-size: 0.72rem;">Scan in OrbiNMS App</div>
                                 </div>
-                                <div class="col-12 col-md-5">
-                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Session Policy</div>
-                                    <div class="small text-muted">Stays signed in until Log Out</div>
+                                <div class="flex-grow-1 w-100">
+                                    <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.68rem; letter-spacing: 0.06em;">Activation Code</div>
+                                    <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                                        <div class="pairing-code-box" id="pairCodeDisplay">ORBI-----</div>
+                                        <div class="d-flex flex-column gap-1">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyText(currentPairingCode, 'Code copied')">
+                                                <i class="bi bi-copy me-1"></i>Copy Code
+                                            </button>
+                                            <span class="small text-muted font-monospace px-1">Expires in <strong id="pairCountdown">--:--</strong></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-12 col-md-7">
+                                            <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Server URL</div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="font-monospace small text-break" id="pairServerUrl">--</span>
+                                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="copyText(currentServerUrl, 'Server URL copied')"><i class="bi bi-copy"></i></button>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-5">
+                                            <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Session Policy</div>
+                                            <div class="small text-muted">Stays signed in until Log Out</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <ol class="small text-muted ps-3 mb-3" style="line-height: 1.7;">
                                 <li>Install &amp; open OrbiNMS Mobile on your phone</li>
-                                <li>Enter the activation code shown above</li>
-                                <li>Single-use code; valid for 10 minutes</li>
+                                <li>Tap <strong>Scan QR Code</strong> or enter the code above</li>
+                                <li>Single-use pairing; valid for 10 minutes</li>
                             </ol>
 
                             <div class="d-flex gap-2 flex-wrap">
                                 <button type="button" class="btn btn-sm btn-primary" onclick="generatePairingCode()">
-                                    <i class="bi bi-arrow-clockwise me-1"></i>Regenerate Code
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Regenerate QR &amp; Code
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sharePairingCode()">
                                     <i class="bi bi-share me-1"></i>Share Code
@@ -200,9 +237,18 @@
                                         <i class="bi bi-copy"></i>
                                     </button>
                                 </div>
-                                <a id="btnDownloadApp" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-primary w-100">
-                                    <i class="bi bi-download me-1"></i>Download APK
-                                </a>
+                                <div class="d-flex gap-2">
+                                    <a id="btnDownloadApp" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-primary flex-grow-1">
+                                        <i class="bi bi-download me-1"></i>Download APK
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleDownloadQr()" title="Show APK Download QR">
+                                        <i class="bi bi-qr-code"></i>
+                                    </button>
+                                </div>
+                                <div id="downloadQrWrap" class="text-center mt-2 d-none">
+                                    <div class="pair-qr-frame pair-qr-frame-sm" id="downloadQrBox"></div>
+                                    <div class="small text-muted mt-1">Scan to download APK</div>
+                                </div>
                             </div>
 
                             <div class="d-flex flex-wrap gap-2">
@@ -405,6 +451,14 @@
                 document.getElementById('pairCodeDisplay').textContent = currentPairingCode;
                 document.getElementById('pairServerUrl').textContent = currentServerUrl;
                 document.getElementById('downloadUrlInput').value = currentDownloadUrl;
+                const qrBox = document.getElementById('pairQrBox');
+                if (qrBox) {
+                    qrBox.innerHTML = data.qr_svg || '<span class="small text-muted">QR unavailable</span>';
+                }
+                const dlQrBox = document.getElementById('downloadQrBox');
+                if (dlQrBox && data.download_qr_svg) {
+                    dlQrBox.innerHTML = data.download_qr_svg;
+                }
                 const dlBtn = document.getElementById('btnDownloadApp');
                 dlBtn.href = currentDownloadUrl;
                 dlBtn.innerHTML = data.apk_size_mb
@@ -481,6 +535,10 @@
             } catch (_) {
                 notify('Network error revoking device', 'error');
             }
+        }
+
+        function toggleDownloadQr() {
+            document.getElementById('downloadQrWrap')?.classList.toggle('d-none');
         }
 
         function sharePairingCode() {

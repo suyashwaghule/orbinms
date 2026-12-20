@@ -46,6 +46,7 @@
         M.ui.setTopbar({ title: 'External Services', back: true, actions: [{ icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }] });
         container.innerHTML = `
             <div class="m-screen">
+                <div id="mSvcSummary" class="m-bento-3" style="margin-bottom:10px;"></div>
                 <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mSvcQ" type="search" placeholder="Search probe name or target..."></div></div>
                 <div class="m-chips" id="mSvcSt">
                     <button type="button" class="m-chip is-active" data-st="">All</button>
@@ -69,13 +70,23 @@
                 if (q && !`${p.name || ''} ${p.target || p.host || ''} ${p.probe_type || p.type || ''}`.toLowerCase().includes(q)) return false;
                 return true;
             });
+            const upCnt = rows.filter((p) => ['UP', 'OK', 'ONLINE'].includes(String(p.status || '').toUpperCase())).length;
+            const downCnt = Math.max(0, rows.length - upCnt);
+            const sumBox = container.querySelector('#mSvcSummary');
+            if (sumBox) {
+                sumBox.innerHTML = `
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;">Probes</div><div class="m-num" style="font-size:18px;font-weight:800;">${rows.length}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;color:var(--ok);">Up</div><div class="m-num" style="font-size:18px;font-weight:800;color:var(--ok);">${upCnt}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;color:var(--err);">Down</div><div class="m-num" style="font-size:18px;font-weight:800;color:${downCnt > 0 ? 'var(--err)' : 'var(--text-primary)'};">${downCnt}</div></div>`;
+            }
             if (!list.length) { listEl.innerHTML = M.ui.empty('bi-cpu', 'No matching external probes'); return; }
             listEl.innerHTML = `<div class="m-card-list">${list.map((p, idx) => {
                 const sc = statusClass(p.status);
-                return `<div class="m-status-card st-${sc}" data-si="${idx}">
+                const tlsCol = p.tls_days_left != null && p.tls_days_left < 14 ? 'var(--err)' : (p.tls_days_left != null && p.tls_days_left < 30 ? 'var(--warn)' : 'var(--ok)');
+                return `<div class="m-bento-card" data-si="${idx}" style="border-left:3px solid var(--${sc});">
                     <div class="m-row"><div class="m-card-title">${esc(p.name || p.target || 'Probe')}</div><span class="m-pill m-pill-${sc}">${esc(String(p.status || 'UNK').toUpperCase())}</span></div>
                     <div class="m-card-sub m-mono">${esc(p.target || p.host || '-')}</div>
-                    <div class="m-meta-strip"><span>Type <strong>${esc(p.probe_type || p.type || '-')}</strong></span><span>Latency <strong>${p.latency_ms ?? '-'} ms</strong></span>${p.tls_days_left != null ? `<span>TLS <strong>${p.tls_days_left}d</strong></span>` : ''}</div>
+                    <div class="m-meta-strip"><span>Type <strong>${esc(p.probe_type || p.type || '-')}</strong></span><span>Latency <strong>${p.latency_ms ?? '-'} ms</strong></span>${p.tls_days_left != null ? `<span style="color:${tlsCol};">TLS <strong>${p.tls_days_left}d</strong></span>` : ''}</div>
                 </div>`;
             }).join('')}</div>`;
             listEl.querySelectorAll('[data-si]').forEach((el) => el.addEventListener('click', () => {
@@ -174,7 +185,10 @@
                 } else {
                     const res = await M.api.get('/api/notifications/logs?limit=40');
                     const rows = res.logs || [];
+                    const sentCnt = rows.filter((l) => String(l.status || '').toUpperCase().includes('SENT')).length;
+                    const rate = rows.length ? Math.round((sentCnt / rows.length) * 100) : 100;
                     body.innerHTML = `
+                        ${rows.length ? `<div class="m-bento-card" style="margin-bottom:10px;"><div class="m-row" style="font-size:12.5px;margin-bottom:6px;"><span style="font-weight:700;">Delivery Success Rate</span><strong class="m-num" style="color:var(--${rate >= 90 ? 'ok' : (rate >= 70 ? 'warn' : 'err')});">${rate}% (${sentCnt}/${rows.length})</strong></div><div class="m-bar" style="height:6px;"><span style="width:${rate}%;background:var(--${rate >= 90 ? 'ok' : (rate >= 70 ? 'warn' : 'err')});"></span></div></div>` : ''}
                         <div class="m-chips" id="mNlFilt">
                             <button type="button" class="m-chip is-active" data-f="">All</button>
                             <button type="button" class="m-chip" data-f="SENT">Sent</button>
@@ -266,7 +280,16 @@
                 } else if (t === 'syslog') {
                     const res = await M.api.get('/api/network/syslog/recent');
                     const rows = res.messages || res.logs || [];
-                    body.innerHTML = `<div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mSyQ" type="search" placeholder="Search syslog..."></div></div><div class="m-chips" id="mSyLvl"><button type="button" class="m-chip is-active" data-l="">All</button><button type="button" class="m-chip" data-l="ERR">Error</button><button type="button" class="m-chip" data-l="WARN">Warn</button><button type="button" class="m-chip" data-l="INFO">Info</button></div><div id="mSyList"></div>`;
+                    body.innerHTML = `${rows.length ? '<div class="m-chart-card" style="margin-bottom:10px;"><div class="m-chart-title" style="margin-bottom:6px;">Log Severity Breakdown</div><div class="m-chart-box m-chart-box-sm"><canvas id="mSyslogBar"></canvas></div></div>' : ''}<div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mSyQ" type="search" placeholder="Search syslog..."></div></div><div class="m-chips" id="mSyLvl"><button type="button" class="m-chip is-active" data-l="">All</button><button type="button" class="m-chip" data-l="ERR">Error</button><button type="button" class="m-chip" data-l="WARN">Warn</button><button type="button" class="m-chip" data-l="INFO">Info</button></div><div id="mSyList"></div>`;
+                    if (rows.length) {
+                        const errC = rows.filter((x) => /ERR|CRIT|EMERG|ALERT/i.test(String(x.level || x.severity || ''))).length;
+                        const wrnC = rows.filter((x) => /WARN/i.test(String(x.level || x.severity || ''))).length;
+                        const infC = Math.max(0, rows.length - errC - wrnC);
+                        const pal = M.charts.palette();
+                        M.charts.barChart(body.querySelector('#mSyslogBar'), ['Error/Crit', 'Warning', 'Info'], [{
+                            label: 'Events', data: [errC, wrnC, infC], color: [pal.err, pal.warn, pal.info]
+                        }], { legend: false });
+                    }
                     const out = body.querySelector('#mSyList');
                     let lvl = '';
                     let q = '';
@@ -381,7 +404,10 @@
                 const res = await M.api.post('/api/network/orbi/ask', { query: q, question: q, page: 'mobile' });
                 const reply = res.answer || res.reply || res.message || res.summary || 'No response available.';
                 pending.classList.remove('m-muted');
-                pending.innerHTML = `<div style="white-space:pre-wrap;">${M.ui.esc(reply)}</div><button type="button" class="m-text-btn" style="font-size:11px;margin-top:6px;" data-copy-reply>Copy</button>`;
+                const formatted = M.ui.esc(reply)
+                    .replace(/```([\s\S]*?)```/g, (_, code) => `<pre style="margin:8px 0 4px;padding:10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border);overflow-x:auto;font-family:var(--font-mono);font-size:11.5px;white-space:pre;">${code.trim()}</pre>`)
+                    .replace(/`([^`]+)`/g, (_, c) => `<code style="padding:1px 5px;border-radius:6px;background:var(--bg-subtle);font-family:var(--font-mono);font-size:12px;">${c}</code>`);
+                pending.innerHTML = `<div style="white-space:pre-wrap;line-height:1.5;">${formatted}</div><div class="m-row" style="margin-top:8px;justify-content:flex-end;gap:10px;"><button type="button" class="m-text-btn" style="font-size:11.5px;" data-copy-reply><i class="bi bi-copy"></i> Copy</button></div>`;
                 pending.querySelector('[data-copy-reply]')?.addEventListener('click', () => M.ui.copy(reply, 'Reply copied'));
             } catch (err) {
                 pending.classList.remove('m-muted');
@@ -407,27 +433,37 @@
 
         container.innerHTML = `
             <div class="m-screen">
-                <div class="m-card" style="margin-bottom:14px;">
-                    <div class="m-row">
-                        <div>
-                            <div style="font-size:16px;font-weight:700;">${M.ui.esc(u.name || u.email || 'Operator')}</div>
-                            <div class="m-card-sub">${M.ui.esc(u.email || '-')} · ${M.ui.esc(String(u.role || 'viewer').toUpperCase())}</div>
+                <div class="m-bento-hero" style="margin-bottom:14px;">
+                    <div class="m-row" style="gap:12px;">
+                        <div class="m-row-start" style="min-width:0;flex:1;">
+                            <div class="m-avatar" style="width:46px;height:46px;border-radius:14px;background:var(--accent-bg);color:var(--accent);font-size:17px;font-weight:800;">${M.ui.esc(String(u.name || u.email || 'OP').slice(0, 2).toUpperCase())}</div>
+                            <div style="min-width:0;">
+                                <div style="font-size:16.5px;font-weight:800;" class="m-truncate">${M.ui.esc(u.name || u.email || 'Operator')}</div>
+                                <div class="m-card-sub">${M.ui.esc(u.email || '-')} · ${M.ui.esc(String(u.role || 'viewer').toUpperCase())}</div>
+                            </div>
                         </div>
-                        <span class="m-pill m-pill-ok">Signed In</span>
+                        <span class="m-pill m-pill-ok">Active</span>
                     </div>
-                    <div class="m-meta-strip">
-                        <span>Device <strong>${M.ui.esc(d.device_name || 'Mobile')}</strong></span>
-                        <span class="m-mono">${M.ui.esc(st.serverUrl)}</span>
+                    <div class="m-stat-strip" style="margin-top:12px;padding-top:10px;">
+                        <div class="m-stat-cell" style="text-align:left;"><div class="m-stat-k">Paired Device</div><div class="m-stat-v">${M.ui.esc(d.device_name || 'Mobile')}</div></div>
+                        <div class="m-stat-cell" style="text-align:right;"><div class="m-stat-k">Server</div><div class="m-stat-v m-mono" style="font-size:11px;">${M.ui.esc(String(st.serverUrl || '').replace(/^https?:\/\//i, ''))}</div></div>
                     </div>
                 </div>
 
                 <div class="m-sec-title" style="margin:0 2px 8px;">Appearance</div>
-                <div class="m-card m-card-tight" style="margin-bottom:14px;">
-                    <div class="m-tabs" id="mThemeSeg" style="margin-bottom:0;">
-                        <button type="button" class="m-tab ${savedTheme === 'light' ? 'is-active' : ''}" data-th="light" style="flex:1;">Light</button>
-                        <button type="button" class="m-tab ${savedTheme === 'dark' ? 'is-active' : ''}" data-th="dark" style="flex:1;">Dark</button>
-                        <button type="button" class="m-tab ${savedTheme === 'system' ? 'is-active' : ''}" data-th="system" style="flex:1;">System</button>
-                    </div>
+                <div class="m-theme-grid" id="mThemeSeg" style="margin-bottom:14px;">
+                    <button type="button" class="m-theme-card ${savedTheme === 'light' ? 'is-active' : ''}" data-th="light">
+                        <div class="m-theme-swatch" style="background:linear-gradient(135deg,#f3f4f7 50%,#ffffff 50%);"></div>
+                        <span>Light</span>
+                    </button>
+                    <button type="button" class="m-theme-card ${savedTheme === 'dark' ? 'is-active' : ''}" data-th="dark">
+                        <div class="m-theme-swatch" style="background:linear-gradient(135deg,#0b0d12 50%,#141821 50%);"></div>
+                        <span>Dark</span>
+                    </button>
+                    <button type="button" class="m-theme-card ${savedTheme === 'system' ? 'is-active' : ''}" data-th="system">
+                        <div class="m-theme-swatch" style="background:linear-gradient(135deg,#f3f4f7 50%,#0b0d12 50%);"></div>
+                        <span>System</span>
+                    </button>
                 </div>
 
                 <div class="m-sec-title" style="margin:0 2px 8px;">Notifications &amp; Security</div>
@@ -478,7 +514,7 @@
                 <div class="m-sec-title" style="margin:0 2px 8px;">App Info</div>
                 <div class="m-group">
                     <button type="button" class="m-group-row" id="mSetCheckUpdate">
-                        <div><div class="m-group-label">OrbiNMS Mobile v2.0.0</div><div class="m-group-desc">Tap to check for update</div></div>
+                        <div><div class="m-group-label">OrbiNMS Mobile v3.0.0</div><div class="m-group-desc">Tap to check for update</div></div>
                         <i class="bi bi-arrow-repeat m-muted"></i>
                     </button>
                 </div>
@@ -492,12 +528,12 @@
             </div>
         `;
 
-        container.querySelectorAll('#mThemeSeg .m-tab').forEach((b) => {
+        container.querySelectorAll('#mThemeSeg .m-theme-card').forEach((b) => {
             b.addEventListener('click', () => {
                 const th = b.dataset.th;
                 try { localStorage.setItem(M.auth.KEYS.THEME, th); } catch (_) { }
                 M.ui.applyTheme(th);
-                container.querySelectorAll('#mThemeSeg .m-tab').forEach((x) => x.classList.toggle('is-active', x === b));
+                container.querySelectorAll('#mThemeSeg .m-theme-card').forEach((x) => x.classList.toggle('is-active', x === b));
             });
         });
         container.querySelector('#mSetPushSev').addEventListener('change', (e) => {
@@ -528,7 +564,7 @@
                 M.ui.openSheet(`
                     <div style="font-size:16px;font-weight:700;margin-bottom:8px;">App Version</div>
                     <div class="m-kv-grid" style="margin-bottom:14px;">
-                        <div class="m-kv"><div class="m-kv-k">Installed</div><div class="m-kv-v">2.0.0</div></div>
+                        <div class="m-kv"><div class="m-kv-k">Installed</div><div class="m-kv-v">3.0.0</div></div>
                         <div class="m-kv"><div class="m-kv-k">Recommended</div><div class="m-kv-v">${M.ui.esc(info.recommended_version || '1.0.0')}</div></div>
                     </div>
                     <a class="m-btn m-btn-primary m-btn-block" href="${M.ui.esc(info.download_url)}" target="_blank" rel="noopener"><i class="bi bi-download"></i>Download Latest APK${info.apk_size_mb ? ` (${info.apk_size_mb} MB)` : ''}</a>

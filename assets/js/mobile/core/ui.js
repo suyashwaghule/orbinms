@@ -271,10 +271,10 @@
             : (theme === 'light' ? 'light' : 'dark');
         document.documentElement.setAttribute('data-theme', resolved);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0f1115' : '#f5f6f8');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0b0d12' : '#f3f4f7');
         try {
             if (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.StatusBar) {
-                global.Capacitor.Plugins.StatusBar.setBackgroundColor({ color: resolved === 'dark' ? '#0f1115' : '#f5f6f8' });
+                global.Capacitor.Plugins.StatusBar.setBackgroundColor({ color: resolved === 'dark' ? '#0b0d12' : '#f3f4f7' });
                 global.Capacitor.Plugins.StatusBar.setStyle({ style: resolved === 'dark' ? 'DARK' : 'LIGHT' });
             }
         } catch (_) { }
@@ -295,10 +295,25 @@
         return `#/devices/${id}`;
     }
 
+    function deviceAvatarHtml(category) {
+        const c = String(category || '').toLowerCase();
+        let cls = 'm-avatar-rtr';
+        let icon = 'bi-hdd-network';
+        if (c.includes('olt') || c.includes('gpon') || c.includes('epon')) { cls = 'm-avatar-olt'; icon = 'bi-router'; }
+        else if (c.includes('switch')) { cls = 'm-avatar-sw'; icon = 'bi-hdd-stack'; }
+        else if (c.includes('firewall')) { cls = 'm-avatar-fw'; icon = 'bi-shield-check'; }
+        else if (c.includes('wireless') || c.includes('ap') || c.includes('ptp')) { cls = 'm-avatar-wl'; icon = 'bi-wifi'; }
+        else if (c.includes('power') || c.includes('ups')) { cls = 'm-avatar-pwr'; icon = 'bi-battery-charging'; }
+        else if (c.includes('server')) { cls = 'm-avatar-srv'; icon = 'bi-server'; }
+        else if (c.includes('mikrotik') || c.includes('router') || c.includes('ccr')) { cls = 'm-avatar-rtr'; icon = 'bi-signpost-split'; }
+        return `<div class="m-avatar ${cls}"><i class="bi ${icon}"></i></div>`;
+    }
+
     M.ui = {
         esc, haptic, toast, copy, share, setOffline,
         isSheetOpen, openSheet, closeSheet, confirmSheet, openFilterSheet,
         statusClass, rxClass, timeAgo, fmtUptime, skelList, empty, errorState,
-        setTopbar, setBottomNavActive, updateAlertBadge, applyTheme, deviceDetailRoute
+        setTopbar, setBottomNavActive, updateAlertBadge, applyTheme, deviceDetailRoute,
+        deviceAvatarHtml
     };
 })(window);

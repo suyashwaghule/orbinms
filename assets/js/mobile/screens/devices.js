@@ -6,20 +6,48 @@
     const M = global.OrbiMobile = global.OrbiMobile || {};
 
     function deviceCardHtml(d) {
-        const { esc, statusClass } = M.ui;
+        const { esc, statusClass, deviceAvatarHtml } = M.ui;
         const sc = statusClass(d.status);
         const stLabel = String(d.status || 'UNKNOWN').replace(/_/g, ' ');
-        const stats = [`<span>Latency <strong>${d.latency_ms} ms</strong></span>`, `<span>CPU <strong>${d.cpu_usage}%</strong></span>`];
-        if (d.total_onus > 0) stats.push(`<span>ONUs <strong>${d.online_onus}/${d.total_onus}</strong></span>`);
-        if (d.active_alarms_count > 0) stats.push(`<span style="color:var(--err);">Alerts <strong>${d.active_alarms_count}</strong></span>`);
+        const lat = Number(d.latency_ms || 0);
+        const latCls = lat <= 15 ? 'ok' : (lat <= 60 ? 'warn' : 'err');
+        const cpu = Math.max(0, Math.min(100, Number(d.cpu_usage || 0)));
+        const mem = Math.max(0, Math.min(100, Number(d.memory_usage || 0)));
+        const cpuCol = cpu >= 85 ? 'var(--err)' : (cpu >= 65 ? 'var(--warn)' : 'var(--accent)');
+        const memCol = mem >= 85 ? 'var(--err)' : (mem >= 70 ? 'var(--warn)' : 'var(--info)');
+        const onuPct = d.total_onus > 0 ? Math.round((Number(d.online_onus || 0) / Number(d.total_onus)) * 100) : 0;
+
         return `
-            <div class="m-status-card st-${sc}" data-dev-id="${d.id}">
-                <div class="m-row">
-                    <div class="m-card-title">${esc(d.name)}</div>
+            <div class="m-bento-card" data-dev-id="${d.id}">
+                <div class="m-row" style="align-items:flex-start;">
+                    <div class="m-row-start" style="min-width:0;flex:1;">
+                        ${deviceAvatarHtml(d.device_category || d.device_type)}
+                        <div style="min-width:0;flex:1;">
+                            <div class="m-card-title">${esc(d.name)}</div>
+                            <div class="m-card-sub m-mono">${esc(d.ip_address)}${d.site ? ' · ' + esc(d.site) : ''}</div>
+                        </div>
+                    </div>
                     <span class="m-pill m-pill-${sc}">${esc(stLabel)}</span>
                 </div>
-                <div class="m-card-sub m-mono">${esc(d.ip_address)}${d.site ? ' · ' + esc(d.site) : ''}${d.vendor ? ' · ' + esc(d.vendor) : ''}</div>
-                <div class="m-meta-strip">${stats.join('')}</div>
+                <div class="m-stat-strip" style="margin-top:10px;padding-top:8px;">
+                    <div class="m-stat-cell">
+                        <div class="m-stat-k">Latency</div>
+                        <div class="m-stat-v" style="color:var(--${latCls});">${lat} ms</div>
+                    </div>
+                    <div class="m-stat-cell">
+                        <div class="m-stat-k">CPU ${cpu}%</div>
+                        <div class="m-bar" style="height:4px;margin-top:5px;"><span style="width:${cpu}%;background:${cpuCol};"></span></div>
+                    </div>
+                    <div class="m-stat-cell">
+                        <div class="m-stat-k">RAM ${mem}%</div>
+                        <div class="m-bar" style="height:4px;margin-top:5px;"><span style="width:${mem}%;background:${memCol};"></span></div>
+                    </div>
+                </div>
+                ${(d.total_onus > 0 || d.active_alarms_count > 0 || d.vendor) ? `
+                <div class="m-row" style="margin-top:8px;gap:8px;">
+                    ${d.total_onus > 0 ? `<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;"><span class="m-muted m-num" style="font-size:11px;white-space:nowrap;">ONUs ${d.online_onus}/${d.total_onus}</span><div class="m-bar" style="height:4px;flex:1;"><span style="width:${onuPct}%;background:var(--ok);"></span></div></div>` : `<span class="m-muted" style="font-size:11px;">${esc(d.vendor || d.device_type || '')}</span>`}
+                    ${d.active_alarms_count > 0 ? `<span class="m-pill m-pill-err">${d.active_alarms_count} alert${d.active_alarms_count === 1 ? '' : 's'}</span>` : ''}
+                </div>` : ''}
             </div>`;
     }
 
@@ -127,6 +155,7 @@
 
         container.innerHTML = `
             <div class="m-screen">
+                <div id="mDevFleetStrip" class="m-bento-3" style="margin-bottom:10px;"></div>
                 <div class="m-search-row">
                     <div class="m-search-wrap">
                         <i class="bi bi-search"></i>
@@ -153,6 +182,30 @@
         const filterCnt = container.querySelector('#mDevFilterCount');
         const activeBar = container.querySelector('#mDevActiveBar');
         const summaryEl = container.querySelector('#mDevSummary');
+        const fleetStrip = container.querySelector('#mDevFleetStrip');
+
+        const cachedBoot = M.store.cacheGet('bootstrap');
+        if (fleetStrip && cachedBoot && cachedBoot.fleet) {
+            const bf = cachedBoot.fleet;
+            fleetStrip.innerHTML = `
+                <div class="m-bento-card" data-fs-st="" style="padding:10px;text-align:center;">
+                    <div class="m-kpi-label" style="justify-content:center;">Total</div>
+                    <div class="m-num" style="font-size:18px;font-weight:800;">${bf.total_devices || 0}</div>
+                </div>
+                <div class="m-bento-card" data-fs-st="ONLINE" style="padding:10px;text-align:center;">
+                    <div class="m-kpi-label" style="justify-content:center;color:var(--ok);">Online</div>
+                    <div class="m-num" style="font-size:18px;font-weight:800;color:var(--ok);">${bf.online_devices || 0}</div>
+                </div>
+                <div class="m-bento-card" data-fs-st="OFFLINE" style="padding:10px;text-align:center;">
+                    <div class="m-kpi-label" style="justify-content:center;color:var(--err);">Offline</div>
+                    <div class="m-num" style="font-size:18px;font-weight:800;color:${(bf.offline_devices || 0) > 0 ? 'var(--err)' : 'var(--text-primary)'};">${bf.offline_devices || 0}</div>
+                </div>`;
+            fleetStrip.querySelectorAll('[data-fs-st]').forEach((t) => t.addEventListener('click', () => {
+                filter.status = t.dataset.fsSt;
+                syncChrome();
+                load(true);
+            }));
+        }
 
         function syncChrome() {
             container.querySelectorAll('#mDevCatChips .m-chip').forEach((c) => {
@@ -367,6 +420,23 @@
                         <div class="m-kpi-val" id="mAlUnackCnt" style="font-size:18px;">0</div>
                     </div>
                 </div>
+                <div class="m-chart-card" id="mAlertChartCard" style="margin-bottom:10px;">
+                    <div class="m-chart-head">
+                        <div>
+                            <div class="m-chart-title">Alert Analytics</div>
+                            <div class="m-chart-sub">Severity mix &amp; 24h event activity</div>
+                        </div>
+                        <button type="button" class="m-text-btn" id="mAlertChartToggle">Hide</button>
+                    </div>
+                    <div id="mAlertChartBody" class="m-row" style="gap:10px;align-items:center;">
+                        <div style="width:94px;height:94px;flex-shrink:0;position:relative;">
+                            <canvas id="mAlertSevDonut"></canvas>
+                        </div>
+                        <div style="flex:1;min-width:0;height:94px;position:relative;">
+                            <canvas id="mAlertSpikeBars"></canvas>
+                        </div>
+                    </div>
+                </div>
                 <div class="m-search-row">
                     <div class="m-search-wrap"><i class="bi bi-search"></i><input id="mAlertSearch" type="search" placeholder="Filter alerts by device or message..."></div>
                 </div>
@@ -393,6 +463,34 @@
         const moreBtn = container.querySelector('#mAlertMore');
         const bulkBar = container.querySelector('#mBulkAckBar');
         const bulkGoBtn = container.querySelector('#mBulkAckGo');
+
+        container.querySelector('#mAlertChartToggle')?.addEventListener('click', (e) => {
+            const b = container.querySelector('#mAlertChartBody');
+            const hidden = b.classList.toggle('m-hidden');
+            e.target.textContent = hidden ? 'Show' : 'Hide';
+        });
+
+        async function loadAlertAnalytics() {
+            try {
+                const an = await M.api.get('/api/mobile/analytics/home');
+                const sev = an.severity_counts || {};
+                const dCv = container.querySelector('#mAlertSevDonut');
+                const bCv = container.querySelector('#mAlertSpikeBars');
+                const p = M.charts.palette();
+                if (dCv) {
+                    const c = Number(sev.critical || 0);
+                    const w = Number(sev.warning || 0) + Number(sev.major || 0) + Number(sev.minor || 0);
+                    const i = Number(sev.info || 0);
+                    M.charts.donut(dCv, ['Critical', 'Warning', 'Info'], [c, w, i], [p.err, p.warn, p.info]);
+                }
+                if (bCv && an.alert_spikes_24h) {
+                    M.charts.barChart(bCv, an.alert_spikes_24h.labels || [], [{
+                        label: 'Alerts', data: an.alert_spikes_24h.counts || [], color: p.accent
+                    }], { legend: false, xTicks: 4 });
+                }
+            } catch (_) { }
+        }
+        loadAlertAnalytics();
 
         function syncCounts() {
             const crit = filter.items.filter((a) => String(a.severity).toLowerCase() === 'critical').length;
@@ -550,6 +648,7 @@
         M.ui.setTopbar({ title: 'Downtime Logs', back: true, actions: [{ icon: 'bi-arrow-clockwise', label: 'Refresh', onClick: () => M.router.refresh() }] });
         container.innerHTML = `
             <div class="m-screen">
+                <div id="mDtSummary" class="m-bento-3" style="margin-bottom:10px;"></div>
                 <div class="m-search-row"><div class="m-search-wrap"><i class="bi bi-search"></i><input id="mDtQ" type="search" placeholder="Search device or cause..."></div></div>
                 <div class="m-chips" id="mDtFilt">
                     <button type="button" class="m-chip is-active" data-st="">All</button>
@@ -575,6 +674,18 @@
             });
             if (!filtered.length) { listEl.innerHTML = M.ui.empty('bi-clock-history', 'No downtime events found'); return; }
 
+            const openCnt = filtered.filter((r) => ['OPEN', 'DOWN', 'ONGOING'].includes(String(r.status || '').toUpperCase())).length;
+            const durs = filtered.map((r) => Number(r.duration_seconds || 0)).filter((n) => n > 0);
+            const avgDur = durs.length ? Math.round(durs.reduce((a, b) => a + b, 0) / durs.length) : 0;
+            const maxDur = durs.length ? Math.max(...durs) : 1;
+            const sumEl = container.querySelector('#mDtSummary');
+            if (sumEl) {
+                sumEl.innerHTML = `
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;">Events</div><div class="m-num" style="font-size:18px;font-weight:800;">${filtered.length}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;color:var(--err);">Open</div><div class="m-num" style="font-size:18px;font-weight:800;color:${openCnt > 0 ? 'var(--err)' : 'var(--ok)'};">${openCnt}</div></div>
+                    <div class="m-bento-card" style="padding:10px;text-align:center;"><div class="m-kpi-label" style="justify-content:center;">Avg MTTR</div><div class="m-num" style="font-size:16px;font-weight:800;">${avgDur ? fmtUptime(avgDur) : '-'}</div></div>`;
+            }
+
             const groups = new Map();
             filtered.forEach((r) => {
                 const grp = dateGroupLabel(r.started_at || r.created_at);
@@ -587,16 +698,19 @@
                 html += `<div class="m-sec-head"><span class="m-sec-title">${esc(label)}</span></div><div class="m-card-list">`;
                 html += items.map((r) => {
                     const st = String(r.status || (r.is_resolved ? 'RESOLVED' : 'OPEN')).toUpperCase();
-                    const sc = statusClass(st === 'OPEN' || st === 'DOWN' ? 'CRITICAL' : 'OK');
-                    return `<div class="m-status-card st-${sc}">
+                    const sc = statusClass(st === 'OPEN' || st === 'DOWN' || st === 'ONGOING' ? 'CRITICAL' : 'OK');
+                    const dSec = Number(r.duration_seconds || 0);
+                    const pct = dSec > 0 ? Math.max(6, Math.round((dSec / maxDur) * 100)) : 0;
+                    return `<div class="m-bento-card" style="border-left:3px solid var(--${sc === 'err' ? 'err' : 'ok'});">
                         <div class="m-row">
                             <div class="m-card-title">${esc(r.device_name || r.olt_name || r.source || 'Incident')}</div>
                             <span class="m-pill m-pill-${sc}">${esc(st)}</span>
                         </div>
                         <div class="m-card-body-text">${esc(r.cause || r.description || r.message || '-')}</div>
+                        ${dSec > 0 ? `<div class="m-bar" style="height:5px;margin-top:8px;"><span style="width:${pct}%;background:var(--${sc === 'err' ? 'err' : 'accent'});"></span></div>` : ''}
                         <div class="m-meta-strip">
                             <span class="m-mono">${esc(timeAgo(r.started_at || r.created_at))}</span>
-                            ${r.duration_seconds ? `<span>Duration <strong>${fmtUptime(r.duration_seconds)}</strong></span>` : ''}
+                            ${dSec > 0 ? `<span>Duration <strong>${fmtUptime(dSec)}</strong></span>` : ''}
                         </div>
                     </div>`;
                 }).join('') + '</div>';

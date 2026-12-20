@@ -1,6 +1,6 @@
 /* ==========================================================================
-   OrbiNMS Mobile - Code-Only Persistent Authentication
-   Zero QR, Zero Camera. Stays signed in until explicit Log Out or revoke.
+   OrbiNMS Mobile - Persistent Authentication (Native ML Kit QR + Code)
+   Stays signed in until explicit Log Out or web revocation.
    ========================================================================== */
 (function (global) {
     'use strict';
@@ -146,7 +146,7 @@
                     platform: /android/i.test(navigator.userAgent) ? 'android' : (/iphone|ipad/i.test(navigator.userAgent) ? 'ios' : 'web'),
                     device_name: (devEl && devEl.value || '').trim() || guessDeviceName(),
                     device_model: guessDeviceName(),
-                    app_version: '2.0.0'
+                    app_version: '3.0.0'
                 })
             });
             const data = await res.json().catch(() => ({}));
@@ -174,7 +174,69 @@
             errEl.classList.remove('m-hidden');
         } finally {
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-shield-check"></i><span>Activate App</span>';
+            btn.innerHTML = '<i class="bi bi-shield-check"></i><span>Activate with Code</span>';
+        }
+    }
+
+    function parseQrPayload(raw) {
+        const txt = String(raw || '').trim();
+        if (!txt) return null;
+        if (/^orbinms:\/\/pair/i.test(txt)) {
+            try {
+                const u = new URL(txt.replace(/^orbinms:\/\//i, 'https://'));
+                const server = u.searchParams.get('server') || '';
+                const code = u.searchParams.get('code') || '';
+                if (code) return { server, code };
+            } catch (_) { }
+        }
+        if (txt.startsWith('{') && txt.endsWith('}')) {
+            try {
+                const obj = JSON.parse(txt);
+                const code = obj.code || obj.pairing_code || '';
+                const server = obj.server || obj.server_url || '';
+                if (code) return { server, code };
+            } catch (_) { }
+        }
+        return { server: '', code: txt };
+    }
+
+    async function scanQrAndActivate() {
+        const errEl = document.getElementById('mActError');
+        const scanBtn = document.getElementById('mActScanQr');
+        if (errEl) errEl.classList.add('m-hidden');
+
+        if (!global.OrbiQrScanner || typeof global.OrbiQrScanner.scan !== 'function') {
+            const msg = 'QR scanner requires the OrbiNMS Android app. Enter the code manually below.';
+            if (errEl) { errEl.textContent = msg; errEl.classList.remove('m-hidden'); }
+            return;
+        }
+        if (scanBtn) {
+            scanBtn.disabled = true;
+            scanBtn.innerHTML = '<i class="bi bi-camera"></i><span>Opening Scanner...</span>';
+        }
+        try {
+            const raw = await global.OrbiQrScanner.scan();
+            if (!raw) return;
+            const parsed = parseQrPayload(raw);
+            if (!parsed || !parsed.code) {
+                if (errEl) { errEl.textContent = 'Scanned QR does not contain a valid OrbiNMS pairing code.'; errEl.classList.remove('m-hidden'); }
+                return;
+            }
+            const codeEl = document.getElementById('mActCode');
+            const srvEl = document.getElementById('mActServer');
+            if (codeEl) codeEl.value = formatCodeInput(parsed.code);
+            if (srvEl && parsed.server && /^https?:\/\//i.test(parsed.server)) {
+                srvEl.value = M.api.normalizeUrl(parsed.server);
+            }
+            await activate();
+        } catch (err) {
+            const msg = (err && err.message) ? err.message : 'Unable to scan QR code. Enter the code manually below.';
+            if (errEl) { errEl.textContent = msg; errEl.classList.remove('m-hidden'); }
+        } finally {
+            if (scanBtn) {
+                scanBtn.disabled = false;
+                scanBtn.innerHTML = '<i class="bi bi-qr-code-scan"></i><span>Scan QR Code</span>';
+            }
         }
     }
 
@@ -216,6 +278,7 @@
                 M.ui.toast('Paste directly into the code field');
             }
         });
+        document.getElementById('mActScanQr')?.addEventListener('click', scanQrAndActivate);
         document.getElementById('mActSubmit')?.addEventListener('click', activate);
     }
 

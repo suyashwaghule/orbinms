@@ -12,6 +12,10 @@ import os
 import re
 import secrets
 from datetime import datetime, timedelta
+from urllib.parse import quote
+
+import qrcode
+import qrcode.image.svg
 
 from flask import Blueprint, jsonify, request, send_file
 from flask_jwt_extended import create_access_token, jwt_required
@@ -19,7 +23,7 @@ from sqlalchemy import func
 
 from app import db, limiter
 from app.models import AuditLog, MobilePairedDevice, MobilePairingCode, MobilePushToken, SystemSetting, User
-from app.models_network import NetworkDevice, OLTAlarm, OLTDowntimeLog, OLTInterface, OLTOnu, OLTPonPort
+from app.models_network import NetworkDevice, OLTAlarm, OLTDowntimeLog, OLTInterface, OLTOnu, OLTPonPort, ONUDowntimeLog
 from app.routes.auth_utils import (
     admin_required,
     auth_or_apikey_required,
@@ -511,6 +515,22 @@ def _find_server_apk_path():
     return None
 
 
+def _render_qr_svg(data: str) -> str:
+    """Render a crisp, pure-SVG QR code (zero Pillow, zero external CDN)."""
+    img = qrcode.make(
+        data,
+        image_factory=qrcode.image.svg.SvgPathImage,
+        border=2,
+        box_size=8,
+    )
+    svg = img.to_string(encoding='unicode')
+    # Ensure responsive scaling inside white-frame QR containers
+    if 'viewBox' in svg and 'width=' in svg:
+        svg = re.sub(r'\swidth="[^"]+"', '', svg, count=1)
+        svg = re.sub(r'\sheight="[^"]+"', '', svg, count=1)
+    return svg
+
+
 def _get_app_info_payload():
     server_url = _resolve_server_url()
     apk_path = _find_server_apk_path()
@@ -520,9 +540,15 @@ def _get_app_info_payload():
     rec_ver = _parse_str_setting('orbi_rec_android_version', '1.0.0')
     min_ver = _parse_str_setting('orbi_min_android_version', '1.0.0')
     apk_size_mb = round(os.path.getsize(apk_path) / (1024 * 1024), 2) if apk_path else None
+    download_qr_svg = ''
+    try:
+        download_qr_svg = _render_qr_svg(download_url)
+    except Exception:
+        download_qr_svg = ''
     return {
         'server_url': server_url,
         'download_url': download_url,
+        'download_qr_svg': download_qr_svg,
         'mobile_web_url': f'{server_url}/portals/mobile/index.html',
         'recommended_version': rec_ver,
         'min_version': min_ver,
@@ -617,12 +643,21 @@ def create_mobile_pairing_code():
     db.session.commit()
 
     app_info = _get_app_info_payload()
+    qr_payload = f'orbinms://pair?server={quote(server_url, safe="")}&code={quote(code, safe="")}'
+    qr_svg = ''
+    try:
+        qr_svg = _render_qr_svg(qr_payload)
+    except Exception:
+        qr_svg = ''
 
     return jsonify({
         'success': True,
         'pairing_id': pairing.id,
         'code': code,
         'server_url': server_url,
+        'qr_payload': qr_payload,
+        'qr_svg': qr_svg,
+        'download_qr_svg': app_info.get('download_qr_svg', ''),
         'expires_at': format_iso_ist(expires_at),
         'ttl_seconds': _PAIR_TTL_MINUTES * 60,
         'download_url': app_info['download_url'],
@@ -1201,4 +1236,215 @@ def mobile_global_search():
             }
             for a in alerts
         ],
+    }), 200
+
+
+@mobile_bp.route('/analytics/home', methods=['GET'])
+@auth_or_apikey_required('network:read')
+def mobile_home_analytics():
+    """Tenant-scoped 24h alert spike buckets, optical fleet health counts & top offline devices."""
+    user = get_current_authenticated_user()
+    dev_q = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+    scoped_ids_sq = dev_q.with_entities(NetworkDevice.id).subquery()
+
+    now_utc = datetime.utcnow()
+    ist_offset = timedelta(hours=5, minutes=30)
+    cutoff_utc = now_utc - timedelta(hours=24)
+
+    # 24 hourly buckets ending at the current hour (IST labels)
+    bucket_keys = []
+    bucket_labels = []
+    bucket_counts = {}
+    base_hour_utc = now_utc.replace(minute=0, second=0, microsecond=0) - timedelta(hours=23)
+    for idx in range(24):
+        b_dt = base_hour_utc + timedelta(hours=idx)
+        key = b_dt.strftime('%Y-%m-%d %H')
+        ist_dt = b_dt + ist_offset
+        bucket_keys.append(key)
+        bucket_labels.append(ist_dt.strftime('%H:00'))
+        bucket_counts[key] = 0
+
+    alarm_rows = (
+        OLTAlarm.query
+        .with_entities(OLTAlarm.created_at)
+        .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+        .filter(OLTAlarm.created_at >= cutoff_utc)
+        .all()
+    )
+    for (created_at,) in alarm_rows:
+        if created_at:
+            k = created_at.strftime('%Y-%m-%d %H')
+            if k in bucket_counts:
+                bucket_counts[k] += 1
+
+    # Severity breakdown across active alerts
+    sev_rows = (
+        OLTAlarm.query
+        .with_entities(func.lower(OLTAlarm.severity), func.count(OLTAlarm.id))
+        .filter(OLTAlarm.is_resolved.is_(False))
+        .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+        .group_by(func.lower(OLTAlarm.severity))
+        .all()
+    )
+    severity_counts = {'critical': 0, 'major': 0, 'warning': 0, 'minor': 0, 'info': 0}
+    for sev, cnt in sev_rows:
+        s = str(sev or 'info').lower()
+        if s in severity_counts:
+            severity_counts[s] += int(cnt)
+        else:
+            severity_counts['info'] += int(cnt)
+
+    # Optical fleet health counts from OLTOnu.rx_power_dbm
+    onu_base = (
+        OLTOnu.query
+        .filter(OLTOnu.is_deleted.is_(False))
+        .filter(OLTOnu.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+    )
+    optical_optimal = onu_base.filter(OLTOnu.rx_power_dbm.isnot(None), OLTOnu.rx_power_dbm >= -24.0).count()
+    optical_marginal = onu_base.filter(OLTOnu.rx_power_dbm.isnot(None), OLTOnu.rx_power_dbm < -24.0, OLTOnu.rx_power_dbm >= -27.0).count()
+    optical_critical = onu_base.filter(OLTOnu.rx_power_dbm.isnot(None), OLTOnu.rx_power_dbm < -27.0).count()
+    optical_noddm = onu_base.filter(OLTOnu.rx_power_dbm.is_(None)).count()
+
+    # Top offline devices (up to 5)
+    top_offline_rows = (
+        dev_q
+        .filter(func.upper(NetworkDevice.status).in_(['OFFLINE', 'PING_UNAVAILABLE', 'DEGRADED', 'SNMP_UNAVAILABLE']))
+        .order_by(NetworkDevice.last_offline_at.desc().nullslast(), NetworkDevice.active_alarms_count.desc())
+        .limit(5)
+        .all()
+    )
+    top_offline = [
+        {
+            'id': d.id,
+            'name': d.name,
+            'ip_address': d.ip_address,
+            'device_category': d.device_category or d.device_type or '',
+            'status': (d.status or 'UNKNOWN').upper(),
+            'site': d.site or d.location or '',
+            'last_offline_at': format_iso_ist(d.last_offline_at) if d.last_offline_at else None,
+            'active_alarms_count': int(d.active_alarms_count or 0),
+        }
+        for d in top_offline_rows
+    ]
+
+    return jsonify({
+        'success': True,
+        'alert_spikes_24h': {
+            'labels': bucket_labels,
+            'counts': [bucket_counts[k] for k in bucket_keys],
+            'total': sum(bucket_counts.values()),
+        },
+        'severity_counts': severity_counts,
+        'optical_fleet': {
+            'optimal': optical_optimal,
+            'marginal': optical_marginal,
+            'critical': optical_critical,
+            'noddm': optical_noddm,
+            'total': optical_optimal + optical_marginal + optical_critical + optical_noddm,
+        },
+        'top_offline': top_offline,
+        'synced_at': format_iso_ist(now_utc),
+    }), 200
+
+
+@mobile_bp.route('/onus/<int:onu_id>/summary', methods=['GET'])
+@auth_or_apikey_required('network:read')
+def mobile_onu_summary(onu_id: int):
+    """Single-call tenant-scoped ONU summary with optical trend, traffic KPIs & active outage status."""
+    user = get_current_authenticated_user()
+    onu = OLTOnu.query.filter_by(id=onu_id, is_deleted=False).first()
+    if not onu:
+        return jsonify({'success': False, 'error': 'ONU not found'}), 404
+
+    olt = (
+        apply_device_tenant_scope(NetworkDevice.query.filter_by(id=onu.olt_id, is_deleted=False), NetworkDevice, user=user)
+        .first()
+    )
+    if not olt:
+        return jsonify({'success': False, 'error': 'ONU not found'}), 404
+
+    pon = db.session.get(OLTPonPort, onu.pon_port_id) if onu.pon_port_id else None
+    active_outage = (
+        ONUDowntimeLog.query
+        .filter_by(onu_id=onu.id, status='ongoing')
+        .order_by(ONUDowntimeLog.started_at.desc())
+        .first()
+    )
+    last_outage = active_outage or (
+        ONUDowntimeLog.query
+        .filter_by(onu_id=onu.id)
+        .order_by(ONUDowntimeLog.started_at.desc())
+        .first()
+    )
+
+    def _rf(val, nd=2):
+        return round(float(val), nd) if val is not None else None
+
+    return jsonify({
+        'success': True,
+        'onu': {
+            'id': onu.id,
+            'olt_id': onu.olt_id,
+            'olt_name': olt.name,
+            'olt_vendor': olt.vendor or '',
+            'pon_port_id': onu.pon_port_id,
+            'pon_name': (pon.name if pon else '') or '',
+            'slot_id': pon.slot_id if pon else None,
+            'port_id': pon.port_id if pon else None,
+            'onu_index': onu.onu_index,
+            'serial_number': onu.serial_number or '',
+            'name': onu.name or '',
+            'customer_name': onu.customer_name or onu.name or f'ONU {onu.onu_index}',
+            'customer_id': onu.customer_id or '',
+            'plan_name': onu.plan_name or '',
+            'service_id': onu.service_id or '',
+            'address': onu.address or '',
+            'status': (onu.status or 'UNKNOWN').upper(),
+            'offline_reason': onu.offline_reason or onu.last_down_reason or '',
+            'rx_power_dbm': _rf(onu.rx_power_dbm, 2),
+            'tx_power_dbm': _rf(onu.tx_power_dbm, 2),
+            'olt_rx_power_dbm': _rf(onu.olt_rx_power_dbm, 2),
+            'rx_power_baseline_dbm': _rf(onu.rx_power_baseline_dbm, 2),
+            'rx_power_delta_db': _rf(onu.rx_power_delta_db, 2),
+            'rx_power_trend': onu.rx_power_trend or 'NO_DATA',
+            'temperature': _rf(onu.temperature, 1),
+            'voltage': _rf(onu.voltage, 2),
+            'bias_current': _rf(onu.bias_current, 1),
+            'distance_m': int(onu.distance_m) if onu.distance_m is not None else None,
+            'firmware_version': onu.firmware_version or '',
+            'hardware_version': onu.hardware_version or '',
+            'model': onu.model or '',
+            'mac_address': onu.mac_address or '',
+            'vlan_id': onu.vlan_id,
+            'service_profile_id': onu.service_profile_id or '',
+            'router_status': onu.router_status or '',
+            'router_ip': onu.router_ip or '',
+            'router_mac': onu.router_mac or '',
+            'ont_lan_status': onu.ont_lan_status or '',
+            'service_status': onu.service_status or '',
+            'rx_rate_mbps': _rf(onu.rx_rate_mbps, 2) or 0.0,
+            'tx_rate_mbps': _rf(onu.tx_rate_mbps, 2) or 0.0,
+            'rx_peak_mbps': _rf(onu.rx_peak_mbps, 2) or 0.0,
+            'tx_peak_mbps': _rf(onu.tx_peak_mbps, 2) or 0.0,
+            'rx_pps': int(onu.rx_pps or 0),
+            'tx_pps': int(onu.tx_pps or 0),
+            'uptime_seconds': int(onu.uptime_seconds or 0),
+            'downtime_seconds': int(onu.downtime_seconds or 0),
+            'outages_count': int(onu.outages_count or 0),
+            'reboot_count': int(onu.reboot_count or 0),
+            'registration_failure_count': int(onu.registration_failure_count or 0),
+            'availability_pct': _rf(onu.availability_pct, 2),
+            'mttr_minutes': _rf(onu.mttr_minutes, 1),
+            'last_online_at': format_iso_ist(onu.last_online_at) if onu.last_online_at else None,
+            'last_offline_at': format_iso_ist(onu.last_offline_at) if onu.last_offline_at else None,
+            'last_optical_sample_at': format_iso_ist(onu.last_optical_sample_at) if onu.last_optical_sample_at else None,
+        },
+        'active_outage': {
+            'is_ongoing': bool(active_outage),
+            'cause': (last_outage.cause if last_outage else '') or '',
+            'status': (last_outage.status if last_outage else '') or '',
+            'started_at': format_iso_ist(last_outage.started_at) if (last_outage and last_outage.started_at) else None,
+            'resolved_at': format_iso_ist(last_outage.resolved_at) if (last_outage and last_outage.resolved_at) else None,
+            'duration_seconds': int(last_outage.duration_seconds or 0) if last_outage else 0,
+        } if last_outage else None,
     }), 200
