@@ -357,6 +357,11 @@ class ApiClient {
     if (raw is Map<Object?, Object?>) {
       return raw.map((k, v) => MapEntry(k.toString(), v));
     }
+    // Preserve top-level JSON arrays (e.g. /api/network/ipam/pools, /api/network/services)
+    // instead of silently flattening them to empty objects.
+    if (raw is List<Object?>) {
+      return <String, Object?>{'items': raw};
+    }
     return <String, Object?>{};
   }
 }
