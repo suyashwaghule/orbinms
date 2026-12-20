@@ -153,4 +153,51 @@ void main() {
     expect(rwOk, isTrue);
     expect(auth.promptCount, promptsBefore + 1);
   });
+
+  test('BiometricGuardController ignores immediate resume right after unlock or enable (no prompt loop)', () async {
+    final kv = _MemKv();
+    final store = SecureStore(kv);
+    await store.saveBiometricGraceSeconds(0); // Immediate mode — previously caused infinite loop!
+
+    final auth = _FakeAuth()..nextResult = true;
+    var nowMs = 500000;
+
+    final container = ProviderContainer(
+      overrides: [
+        secureStoreProvider.overrideWithValue(store),
+        biometricAuthenticatorProvider.overrideWithValue(auth),
+        clockEpochMsProvider.overrideWithValue(() => nowMs),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    container.read(biometricGuardProvider);
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    // Enable with grace=0 -> immediate Activity resume after OS prompt must NOT lock.
+    await container.read(biometricGuardProvider.notifier).setEnabled(true);
+    expect(container.read(biometricGuardProvider).isEnabled, isTrue);
+    expect(container.read(biometricGuardProvider).isLocked, isFalse);
+
+    nowMs += 400; // Dialog closes and Activity fires resumed
+    await container.read(biometricGuardProvider.notifier).onAppResumed();
+    expect(container.read(biometricGuardProvider).isLocked, isFalse);
+
+    // Genuine backgrounding AFTER cooldown -> must lock (fail-closed).
+    nowMs += 5000;
+    await container.read(biometricGuardProvider.notifier).onAppPaused();
+    nowMs += 1000;
+    await container.read(biometricGuardProvider.notifier).onAppResumed();
+    expect(container.read(biometricGuardProvider).isLocked, isTrue);
+
+    // Unlock -> immediate resumed callback from BiometricPrompt dismissal must NOT re-lock!
+    final unlocked = await container.read(biometricGuardProvider.notifier).unlock();
+    expect(unlocked, isTrue);
+    expect(container.read(biometricGuardProvider).isLocked, isFalse);
+
+    nowMs += 250;
+    await container.read(biometricGuardProvider.notifier).onAppResumed();
+    expect(container.read(biometricGuardProvider).isLocked, isFalse);
+  });
 }

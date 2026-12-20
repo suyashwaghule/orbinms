@@ -126,6 +126,13 @@ class BiometricGuardController extends Notifier<BiometricGuardState> {
   SecureStore get _store => ref.read(secureStoreProvider);
   int Function() get _nowEpochMs => ref.read(clockEpochMsProvider);
 
+  /// Suppresses Activity pause/resume events triggered by the OS BiometricPrompt
+  /// dialog itself (Android often dispatches `resumed` *after* `authenticate()` resolves).
+  static const int _postAuthCooldownMs = 3000;
+  int _ignoreLifecycleUntilEpochMs = 0;
+
+  bool get _inPostAuthCooldown => _nowEpochMs() < _ignoreLifecycleUntilEpochMs;
+
   @override
   BiometricGuardState build() {
     unawaited(_hydrateColdStart());
@@ -153,22 +160,27 @@ class BiometricGuardController extends Notifier<BiometricGuardState> {
 
   Future<void> setEnabled(bool enabled) async {
     if (enabled) {
+      state = state.copyWith(isAuthenticating: true, clearError: true);
       final ok = await _auth.authenticate(
         localizedReason: 'Confirm your identity to enable OrbiNMS App Lock.',
       );
+      _ignoreLifecycleUntilEpochMs = _nowEpochMs() + _postAuthCooldownMs;
       if (!ok) {
         if (!ref.mounted) return;
         state = state.copyWith(
+          isAuthenticating: false,
           errorMessage: 'Verification canceled. App Lock was not enabled.',
         );
         return;
       }
+      await _store.saveLastBackgroundEpochMs(_nowEpochMs());
     }
     await _store.saveBiometricEnabled(enabled);
     if (!ref.mounted) return;
     state = state.copyWith(
       isEnabled: enabled,
       isLocked: false,
+      isAuthenticating: false,
       clearError: true,
     );
   }
@@ -180,12 +192,12 @@ class BiometricGuardController extends Notifier<BiometricGuardState> {
   }
 
   Future<void> onAppPaused() async {
-    if (!state.isEnabled) return;
+    if (!state.isEnabled || state.isAuthenticating || _inPostAuthCooldown) return;
     await _store.saveLastBackgroundEpochMs(_nowEpochMs());
   }
 
   Future<void> onAppResumed() async {
-    if (!state.isEnabled || state.isAuthenticating) return;
+    if (!state.isEnabled || state.isAuthenticating || _inPostAuthCooldown) return;
     final lastBg = await _store.readLastBackgroundEpochMs();
     final now = _nowEpochMs();
     if (!ref.mounted) return;
@@ -225,6 +237,7 @@ class BiometricGuardController extends Notifier<BiometricGuardState> {
     final ok = await _auth.authenticate(
       localizedReason: 'Unlock OrbiNMS to access network operations.',
     );
+    _ignoreLifecycleUntilEpochMs = _nowEpochMs() + _postAuthCooldownMs;
     if (!ref.mounted) return ok;
 
     if (ok) {
@@ -254,9 +267,18 @@ class BiometricGuardController extends Notifier<BiometricGuardState> {
       // caller still requires an explicit typed/sheet confirmation + audit reason.
       return !state.isEnabled;
     }
-    return _auth.authenticate(
-      localizedReason: 'Authorize device change: $actionDescription',
-    );
+    final wasAuth = state.isAuthenticating;
+    state = state.copyWith(isAuthenticating: true);
+    try {
+      return await _auth.authenticate(
+        localizedReason: 'Authorize device change: $actionDescription',
+      );
+    } finally {
+      _ignoreLifecycleUntilEpochMs = _nowEpochMs() + _postAuthCooldownMs;
+      if (ref.mounted) {
+        state = state.copyWith(isAuthenticating: wasAuth);
+      }
+    }
   }
 }
 
@@ -301,9 +323,11 @@ class _BiometricLockHostState extends ConsumerState<BiometricLockHost>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final guardState = ref.read(biometricGuardProvider);
     final guard = ref.read(biometricGuardProvider.notifier);
+    if (guardState.isAuthenticating) return;
+
     if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
-      _autoPromptedForCurrentLock = false;
       unawaited(guard.onAppPaused());
     } else if (state == AppLifecycleState.resumed) {
       unawaited(guard.onAppResumed());
@@ -314,7 +338,12 @@ class _BiometricLockHostState extends ConsumerState<BiometricLockHost>
   Widget build(BuildContext context) {
     final lockState = ref.watch(biometricGuardProvider);
 
-    if (lockState.isLocked && !_autoPromptedForCurrentLock) {
+    // Only auto-prompt once per lock session; failed/cancelled attempts leave the
+    // manual Unlock button visible instead of looping the system dialog endlessly.
+    if (lockState.isLocked &&
+        !_autoPromptedForCurrentLock &&
+        lockState.errorMessage == null &&
+        !lockState.isAuthenticating) {
       _autoPromptedForCurrentLock = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {

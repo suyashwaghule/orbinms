@@ -4,6 +4,22 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ---
 
+## [Unreleased] - 2026-12-21
+### Changed
+- **Flutter Mobile — Biometric Prompt Loop Fix & Pulse Dashboard Upgrade (`mobile_flutter/lib/core/native/biometric_guard.dart`, `mobile_flutter/lib/features/pulse/pulse_page.dart`, `mobile_flutter/test/core/native/biometric_guard_test.dart`, `mobile_flutter/test/features/pulse/pulse_test.dart`):**
+  - Fixed infinite `BiometricPrompt` re-lock loop on Android (especially with `Immediate` grace timing): added a 3s post-auth lifecycle cooldown suppressing OS prompt-dismissal `paused`/`resumed` callbacks across `setEnabled()`, `unlock()`, and `confirmSensitiveWrite()`, skipped lifecycle tracking while `isAuthenticating`, and prevented `BiometricLockHost` from auto-re-prompting after a failed/cancelled attempt (leaving the manual `Unlock` button usable).
+  - Upgraded **Pulse** (`Network Overview`) dashboard UI: branded `Orbi NMS` icon/wordmark top bar, calm `Welcome back, <name>` header (zero emojis), soft-tinted 2x2 KPI card grid (`Total Devices`, `Online`, `Offline`, `Critical` with percentage/degraded badges), and a real `CustomPainter` `Network Availability` circular ring gauge backed strictly by live `onlineDevices / totalDevices` (zero fake sparklines or simulated traffic curves).
+  - Verified `flutter analyze` (`0` issues), `biometric_guard_test.dart` (`3/3`), `pulse_test.dart` (`5/5`), `widget_test.dart` (`2/2`), and `ZERO_EMOJIS_OK`.
+  - Rebuilt signed FCM-enabled `app-arm64-v8a-release.apk` (`28.54 MB`, `29921651` bytes, SHA-256 `7CB5117647C4248676E253889B2096E8C35554AB869782C9CEC730CBE98C3290`).
+- **Minimal NOC Dashboard Cleanup (`portals/network/dashboard.html`):**
+  - Removed header clutter (`/ Operations Command`, verbose `#liveIstClock` pill, duplicate `Fleet` link); added footer `Updated HH:MM` freshness text.
+  - Resolved KPI contradictions: `Fleet Online` now displays dynamic non-zero device breakdowns (instead of hardcoded `0 Switch · 0 Router`), and KPI #4 now aligns directly with `Active Incidents` (showing `open alarms` as secondary context instead of conflicting counts).
+  - Deduplicated incident titles/IPs (removing redundant prefixes, repeated `(ip)` suffixes, and duplicate right-side hostnames) with proper clock icon spacing and auto-hidden single-category filter pills.
+  - Replaced loud solid-violet filter buttons with neutral segmented controls, switched dynamic templates to theme-safe CSS tokens (eliminating hardcoded `text-dark`), and adopted semantic emerald/amber/red progress bars.
+  - Collapsed `Unreachable Nodes` and unconfigured `IPAM Subnets` to compact single-row states, capped `Event Feed` preview to 8 rows with footer link to `alerts.html`, and tightened bottom-right floating widget footprints with extra `<main>` bottom padding so nothing obscures the Event Feed.
+
+---
+
 ## [Unreleased] - 2026-12-20
 ### Added & Changed
 - **Flutter Migration Phase 15 — Settings, Diagnostics, CI & Signed Release Pipeline (`mobile_flutter/lib/features/settings/`, `mobile_flutter/lib/core/router/app_router.dart`, `mobile_flutter/android/app/build.gradle.kts`, `.github/workflows/ci.yml`, `mobile_flutter/test/features/settings/settings_test.dart`):**

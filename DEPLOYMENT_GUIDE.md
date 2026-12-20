@@ -79,7 +79,7 @@ The legacy Capacitor 7 + Vanilla JS mobile codebase (`mobile/`, `portals/mobile/
   flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
   ```
 - **Latest Signed Artifacts (v4.0.0+1, FCM enabled, cert SHA-256 `2b1135c6...a0f74`):**
-  - `mobile_flutter/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (`28.54 MB`, SHA-256 `71F6FAB1B4935E60E626A22069E8C19BA8791688A5E5D6E05D862677BCAE2F60`) — upload to server `ORBINMS_APK_PATH` or `downloads/orbinms-latest.apk` served by `GET /api/mobile/download`.
-  - `mobile_flutter/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` (`24.94 MB`, SHA-256 `192890348D9A0AC9FB026496C575E7CA296BCB5A6D552E991F7474C2CBB1007F`) — for legacy 32-bit Android phones.
+  - `mobile_flutter/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (`28.54 MB`, `29921651` bytes, SHA-256 `7CB5117647C4248676E253889B2096E8C35554AB869782C9CEC730CBE98C3290`) — upload to server `ORBINMS_APK_PATH` (`/etc/orbinms/orbinms-latest.apk`) or `downloads/orbinms-latest.apk` served by `GET /api/mobile/download`.
+  - `mobile_flutter/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk` (`24.94 MB`, previous build before biometric/Pulse fix, SHA-256 `192890348D9A0AC9FB026496C575E7CA296BCB5A6D552E991F7474C2CBB1007F`) — rebuild if legacy 32-bit Android phones need these fixes.
 - **FCM Push Credentials:** `com.google.gms.google-services` (`4.6.0`) is applied conditionally when `mobile_flutter/android/app/google-services.json` (gitignored, backed up at `D:\src\orbinms-signing-backup\google-services.json`) is present. Set `FCM_SERVICE_ACCOUNT_JSON=/etc/orbinms/fcm-service-account.json` (plus optional `FCM_PROJECT_ID=orbinms`) in production `backend/.env` with `joitex:www-data` `640` permissions for live FCM HTTP v1 delivery.
 - **CI Quality Gates:** `.github/workflows/ci.yml` enforces `ZERO_EMOJIS_OK`, `flutter analyze`, and `flutter test` alongside backend migrations and `pytest`.
