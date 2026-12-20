@@ -4,7 +4,7 @@
    - Implements window.OrbiNativeSecureStore over SecureStorage/Preferences
    - Manages Android StatusBar, SplashScreen, Hardware Back Button, Network Banner
    - Phase M3: FCM Push Registration & Deep-Links, Biometric Unlock & Lock Guard,
-     Camera QR/Barcode ONT/MAC Scanner, and GIS Field Technician GPS Locator
+     and GIS Field Technician GPS Locator
    - Zero emojis, zero external CDNs
    ========================================================================== */
 (function (global) {
@@ -315,72 +315,6 @@
     };
 
     // ----------------------------------------------------------------------
-    // Camera ML Kit Barcode / QR Scanner for ONT Serial & MAC Lookups
-    // ----------------------------------------------------------------------
-    var OrbiBarcodeScanner = {
-        isSupported: function () {
-            if (isNativeCapacitor() && getPlugin('BarcodeScanner')) return true;
-            try { return global.location.search.indexOf('scan_demo=1') !== -1; } catch (_) { return false; }
-        },
-        scanToInput: async function (inputEl, onResult) {
-            var Scanner = getPlugin('BarcodeScanner');
-            if (!Scanner || typeof Scanner.scan !== 'function') {
-                if (global.Toast && typeof global.Toast.info === 'function') {
-                    global.Toast.info('Barcode camera scanner is active inside the OrbiNMS Android app.');
-                }
-                return null;
-            }
-            try {
-                if (typeof Scanner.requestPermissions === 'function') {
-                    var p = await Scanner.requestPermissions();
-                    if (p && p.camera && p.camera !== 'granted' && p.camera !== 'limited') {
-                        if (global.Toast && typeof global.Toast.warning === 'function') {
-                            global.Toast.warning('Camera permission required to scan ONT barcodes.');
-                        }
-                        return null;
-                    }
-                }
-                var res = await Scanner.scan();
-                var raw = res && res.barcodes && res.barcodes[0] ? (res.barcodes[0].rawValue || res.barcodes[0].displayValue || '') : '';
-                if (!raw) return null;
-                if (inputEl) {
-                    inputEl.value = raw.trim();
-                    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
-                    inputEl.focus();
-                }
-                if (typeof onResult === 'function') onResult(raw.trim());
-                return raw.trim();
-            } catch (err) {
-                console.warn('[BarcodeScanner] Cancelled or error:', err);
-                return null;
-            }
-        },
-        attachButtons: function () {
-            if (!this.isSupported() || typeof document === 'undefined') return;
-            var targets = ['dashboardMacSearchInput', 'topoSearch', 'devSearch', 'onuSearch', 'searchInput', 'searchMacInput'];
-            var self = this;
-            targets.forEach(function (id) {
-                var inp = document.getElementById(id);
-                if (!inp || inp.dataset.orbiScanAttached) return;
-                inp.dataset.orbiScanAttached = '1';
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn btn-outline-primary btn-sm orbi-scan-trigger-btn';
-                btn.title = 'Scan ONT Serial / MAC Barcode';
-                btn.style.cssText = 'min-height:36px;display:inline-flex;align-items:center;gap:4px;flex-shrink:0;';
-                btn.innerHTML = '<i class="bi bi-qr-code-scan"></i>';
-                btn.addEventListener('click', function () { self.scanToInput(inp); });
-                if (inp.parentElement && inp.parentElement.classList.contains('input-group')) {
-                    inp.parentElement.appendChild(btn);
-                } else if (inp.parentElement) {
-                    inp.parentElement.insertBefore(btn, inp.nextSibling);
-                }
-            });
-        }
-    };
-
-    // ----------------------------------------------------------------------
     // Field Technician GPS Locator (@capacitor/geolocation + Leaflet GIS Hook)
     // ----------------------------------------------------------------------
     var _techPinMarker = null;
@@ -623,7 +557,6 @@
     }
 
     global.OrbiBiometric = OrbiBiometric;
-    global.OrbiBarcodeScanner = OrbiBarcodeScanner;
     global.OrbiFieldGps = OrbiFieldGps;
     global.OrbiCapacitorBridge = {
         isNative: isNativeCapacitor,
@@ -675,7 +608,6 @@
         installOfflineBanner();
         installAppLifecycleListeners();
         installMobileServerSwitcherOnLogin();
-        OrbiBarcodeScanner.attachButtons();
         attachBiometricQuickAction();
         initPushNotifications();
         if (isNativeCapacitor() && OrbiBiometric.isEnabled() && global.auth && global.auth.isAuthenticated && global.auth.isAuthenticated()) {

@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <meta name="theme-color" content="#8304f3">
+    <meta name="theme-color" content="#6d28d9">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mobile App - OrbiNMS</title>
@@ -13,54 +13,29 @@
 
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
-    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.2">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.2">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.2">
     <style>
-        .qr-frame {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 216px;
-            height: 216px;
-            padding: 12px;
-            border-radius: 14px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-        }
-
-        .qr-frame.qr-frame-sm {
-            width: 152px;
-            height: 152px;
-            padding: 10px;
-            border-radius: 12px;
-        }
-
-        .qr-frame svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
         .pairing-code-box {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 10px;
-            border: 1px dashed rgba(168, 85, 247, 0.55);
-            background: rgba(131, 4, 243, 0.08);
+            justify-content: center;
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 1px dashed rgba(139, 92, 246, 0.55);
+            background: rgba(109, 40, 217, 0.08);
             font-family: var(--font-mono, monospace);
-            font-size: 1.32rem;
+            font-size: 1.55rem;
             font-weight: 800;
-            letter-spacing: 0.10em;
-            color: #8304f3;
+            letter-spacing: 0.14em;
+            color: #6d28d9;
+            user-select: all;
         }
 
         [data-theme="dark"] .pairing-code-box {
-            background: rgba(131, 4, 243, 0.16);
-            color: #e9d5ff;
+            background: rgba(139, 92, 246, 0.14);
+            color: #ede9fe;
         }
 
         .pair-status-pill {
@@ -75,21 +50,21 @@
         }
 
         .pair-status-pill.is-pending {
-            background: rgba(131, 4, 243, 0.14);
-            color: #a855f7;
-            border: 1px solid rgba(168, 85, 247, 0.35);
+            background: rgba(139, 92, 246, 0.12);
+            color: #8b5cf6;
+            border: 1px solid rgba(139, 92, 246, 0.30);
         }
 
         .pair-status-pill.is-paired {
-            background: rgba(16, 185, 129, 0.14);
+            background: rgba(16, 185, 129, 0.12);
             color: #10b981;
-            border: 1px solid rgba(16, 185, 129, 0.35);
+            border: 1px solid rgba(16, 185, 129, 0.30);
         }
 
         .pair-status-pill.is-expired {
-            background: rgba(239, 68, 68, 0.14);
+            background: rgba(239, 68, 68, 0.12);
             color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.35);
+            border: 1px solid rgba(239, 68, 68, 0.30);
         }
 
         .pair-pulse-dot {
@@ -103,12 +78,6 @@
         @keyframes orbiPairPulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.35; transform: scale(0.75); }
-        }
-
-        .share-btn-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
@@ -155,91 +124,88 @@
                         <i class="bi bi-box-arrow-up-right me-1"></i>Preview Mobile UI
                     </a>
                     <button type="button" class="btn btn-sm btn-primary" onclick="generatePairingCode()">
-                        <i class="bi bi-qr-code me-1"></i>New Code
+                        <i class="bi bi-key me-1"></i>New Code
                     </button>
                 </div>
             </div>
 
             <div class="row g-3 mb-3">
-                <!-- Pair / Activate Phone Card -->
+                <!-- Activate Phone via One-Time Random Code -->
                 <div class="col-12 col-xl-7">
                     <div class="card h-100">
                         <div class="card-header">
-                            <h6><i class="bi bi-qr-code-scan me-2 text-primary"></i>Activate Phone (1-Time Login)</h6>
+                            <h6><i class="bi bi-key me-2 text-primary"></i>Activate Phone (1-Time Code)</h6>
                             <span class="pair-status-pill is-pending" id="pairStatusPill">
                                 <span class="pair-pulse-dot"></span>
                                 <span id="pairStatusText">Generating...</span>
                             </span>
                         </div>
                         <div class="card-body p-3">
-                            <div class="row g-3 align-items-center">
-                                <div class="col-12 col-md-auto text-center">
-                                    <div class="qr-frame" id="pairQrContainer">
-                                        <div class="spinner-border text-primary" role="status"></div>
-                                    </div>
-                                    <div class="small text-muted font-monospace mt-2">
-                                        Expires in <strong id="pairCountdown">--:--</strong>
+                            <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.68rem; letter-spacing: 0.06em;">Activation Code</div>
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                                <div class="pairing-code-box" id="pairCodeDisplay">ORBI-----</div>
+                                <div class="d-flex flex-column gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyText(currentPairingCode, 'Code copied')">
+                                        <i class="bi bi-copy me-1"></i>Copy Code
+                                    </button>
+                                    <span class="small text-muted font-monospace px-1">Expires in <strong id="pairCountdown">--:--</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-12 col-md-7">
+                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Server URL</div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="font-monospace small" id="pairServerUrl">--</span>
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="copyText(currentServerUrl, 'Server URL copied')"><i class="bi bi-copy"></i></button>
                                     </div>
                                 </div>
-                                <div class="col-12 col-md">
-                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.06em;">Activation Code</div>
-                                    <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-                                        <div class="pairing-code-box" id="pairCodeDisplay">ORBI-----</div>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyText(currentPairingCode, 'Code copied')">
-                                            <i class="bi bi-copy me-1"></i>Copy
-                                        </button>
-                                    </div>
-
-                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.06em;">Server</div>
-                                    <div class="font-monospace small mb-3" id="pairServerUrl">--</div>
-
-                                    <ol class="small text-muted ps-3 mb-3" style="line-height: 1.65;">
-                                        <li>Open OrbiNMS Mobile App</li>
-                                        <li>Scan QR or enter code above</li>
-                                        <li>Stays signed in until you press <strong>Log Out</strong></li>
-                                    </ol>
-
-                                    <div class="d-flex gap-2 flex-wrap">
-                                        <button type="button" class="btn btn-sm btn-primary" onclick="generatePairingCode()">
-                                            <i class="bi bi-arrow-clockwise me-1"></i>Regenerate
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sharePairingCode()">
-                                            <i class="bi bi-share me-1"></i>Share Code
-                                        </button>
-                                    </div>
+                                <div class="col-12 col-md-5">
+                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.66rem; letter-spacing: 0.06em;">Session Policy</div>
+                                    <div class="small text-muted">Stays signed in until Log Out</div>
                                 </div>
+                            </div>
+
+                            <ol class="small text-muted ps-3 mb-3" style="line-height: 1.7;">
+                                <li>Install &amp; open OrbiNMS Mobile on your phone</li>
+                                <li>Enter the activation code shown above</li>
+                                <li>Single-use code; valid for 10 minutes</li>
+                            </ol>
+
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="generatePairingCode()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Regenerate Code
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sharePairingCode()">
+                                    <i class="bi bi-share me-1"></i>Share Code
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Download & Share App Card -->
+                <!-- Download & Share APK Card -->
                 <div class="col-12 col-xl-5">
                     <div class="card h-100">
                         <div class="card-header">
-                            <h6><i class="bi bi-download me-2 text-primary"></i>Download &amp; Share App</h6>
+                            <h6><i class="bi bi-download me-2 text-primary"></i>Download &amp; Share APK</h6>
                             <span class="badge bg-primary-subtle text-primary font-monospace" id="appVersionBadge">v1.0.0</span>
                         </div>
                         <div class="card-body p-3 d-flex flex-column justify-content-between gap-3">
-                            <div class="d-flex align-items-center gap-3 flex-wrap">
-                                <div class="qr-frame qr-frame-sm" id="downloadQrContainer">
-                                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                            <div>
+                                <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.06em;">APK Download Link</div>
+                                <div class="input-group input-group-sm mb-2">
+                                    <input type="text" id="downloadUrlInput" class="form-control font-monospace" readonly>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="copyText(currentDownloadUrl, 'Download link copied')" title="Copy link">
+                                        <i class="bi bi-copy"></i>
+                                    </button>
                                 </div>
-                                <div class="flex-grow-1 min-w-0">
-                                    <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.06em;">Download Link</div>
-                                    <div class="input-group input-group-sm mb-2">
-                                        <input type="text" id="downloadUrlInput" class="form-control font-monospace" readonly>
-                                        <button type="button" class="btn btn-outline-secondary" onclick="copyText(currentDownloadUrl, 'Download link copied')" title="Copy link">
-                                            <i class="bi bi-copy"></i>
-                                        </button>
-                                    </div>
-                                    <a id="btnDownloadApp" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-primary w-100">
-                                        <i class="bi bi-download me-1"></i>Open / Download App
-                                    </a>
-                                </div>
+                                <a id="btnDownloadApp" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-primary w-100">
+                                    <i class="bi bi-download me-1"></i>Download APK
+                                </a>
                             </div>
 
-                            <div class="share-btn-row">
+                            <div class="d-flex flex-wrap gap-2">
                                 <button type="button" class="btn btn-sm btn-outline-secondary" onclick="shareVia('native')">
                                     <i class="bi bi-share me-1"></i>Share
                                 </button>
@@ -256,12 +222,12 @@
 
                             <div id="adminApkConfigWrap" class="pt-2 border-top d-none">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="text-uppercase text-muted fw-bold" style="font-size: 0.66rem;">Admin APK URL</span>
+                                    <span class="text-uppercase text-muted fw-bold" style="font-size: 0.66rem;">Admin APK URL Override</span>
                                     <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" onclick="saveApkConfig()">Save</button>
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-8">
-                                        <input type="url" id="adminApkUrlInput" class="form-control form-control-sm font-monospace" placeholder="https://.../orbinms.apk">
+                                        <input type="url" id="adminApkUrlInput" class="form-control form-control-sm font-monospace" placeholder="Leave blank for server APK">
                                     </div>
                                     <div class="col-4">
                                         <input type="text" id="adminApkVerInput" class="form-control form-control-sm font-monospace" placeholder="1.0.0">
@@ -278,7 +244,7 @@
                 <div class="card-header">
                     <h6><i class="bi bi-shield-check me-2 text-primary"></i>Activated Devices</h6>
                     <div class="d-flex align-items-center gap-2">
-                        <label class="form-check-label small text-muted d-none d-md-inline-flex align-items-center gap-1" id="adminScopeWrap" style="display: none !important;">
+                        <label class="form-check-label small text-muted align-items-center gap-1" id="adminScopeWrap" style="display: none;">
                             <input type="checkbox" class="form-check-input m-0" id="chkAllUsers" onchange="loadPairedDevices()">
                             <span>All Users</span>
                         </label>
@@ -434,30 +400,26 @@
                 currentPairingId = data.pairing_id;
                 currentPairingCode = data.code || '';
                 currentServerUrl = data.server_url || window.location.origin;
-                currentDownloadUrl = data.download_url || `${currentServerUrl}/portals/mobile/index.html`;
+                currentDownloadUrl = data.download_url || `${currentServerUrl}/api/mobile/download`;
 
                 document.getElementById('pairCodeDisplay').textContent = currentPairingCode;
                 document.getElementById('pairServerUrl').textContent = currentServerUrl;
-                document.getElementById('pairQrContainer').innerHTML = data.qr_svg || '';
-                document.getElementById('downloadQrContainer').innerHTML = data.download_qr_svg || '';
                 document.getElementById('downloadUrlInput').value = currentDownloadUrl;
                 const dlBtn = document.getElementById('btnDownloadApp');
                 dlBtn.href = currentDownloadUrl;
                 dlBtn.innerHTML = data.apk_size_mb
                     ? `<i class="bi bi-download me-1"></i>Download APK (${data.apk_size_mb} MB)`
-                    : '<i class="bi bi-download me-1"></i>Open / Download App';
+                    : '<i class="bi bi-download me-1"></i>Download APK';
                 document.getElementById('appVersionBadge').textContent = `v${data.recommended_version || '1.0.0'}`;
 
-                const adminUrl = document.getElementById('adminApkUrlInput');
                 const adminVer = document.getElementById('adminApkVerInput');
-                if (adminUrl && !adminUrl.value) adminUrl.value = currentDownloadUrl;
                 if (adminVer && !adminVer.value) adminVer.value = data.recommended_version || '1.0.0';
 
                 pairExpiresAtMs = Date.now() + ((data.ttl_seconds || 600) * 1000);
-                setPairStatus('pending', 'Waiting for scan');
+                setPairStatus('pending', 'Waiting for activation');
                 startCountdown();
                 startStatusPolling();
-            } catch (e) {
+            } catch (_) {
                 setPairStatus('expired', 'Error');
                 notify('Network error generating code', 'error');
             }
@@ -502,7 +464,7 @@
         }
 
         async function revokeDevice(id, name) {
-            if (!confirm(`Revoke "${name}"? It will require a new QR/code scan to sign in again.`)) return;
+            if (!confirm(`Revoke "${name}"? It will need a new activation code to sign in again.`)) return;
             try {
                 const res = await fetch(`/api/mobile/devices/paired/${id}/revoke`, {
                     method: 'POST',
@@ -532,7 +494,7 @@
 
         function shareVia(channel) {
             const url = currentDownloadUrl || window.location.href;
-            const text = `Download OrbiNMS Mobile App: ${url}`;
+            const text = `Download OrbiNMS Mobile APK: ${url}`;
             if (channel === 'native') {
                 if (navigator.share) {
                     navigator.share({ title: 'OrbiNMS Mobile App', text: 'Install OrbiNMS Mobile App', url }).catch(() => copyText(url, 'Download link copied'));
@@ -563,7 +525,6 @@
                     currentDownloadUrl = data.download_url;
                     document.getElementById('downloadUrlInput').value = currentDownloadUrl;
                     document.getElementById('btnDownloadApp').href = currentDownloadUrl;
-                    document.getElementById('downloadQrContainer').innerHTML = data.download_qr_svg || '';
                     document.getElementById('appVersionBadge').textContent = `v${data.recommended_version}`;
                     notify('App download settings updated', 'success');
                 } else {
@@ -582,7 +543,7 @@
                     if (role === 'admin' || role === 'superadmin' || role === 'superuser') {
                         document.getElementById('adminApkConfigWrap')?.classList.remove('d-none');
                         const sw = document.getElementById('adminScopeWrap');
-                        if (sw) sw.style.removeProperty('display');
+                        if (sw) sw.style.display = 'inline-flex';
                     }
                 }
             } catch (_) { }

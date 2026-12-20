@@ -176,14 +176,14 @@ def test_mobile_push_token_lifecycle_and_fcm_dispatch(app, client, admin_headers
 
 
 def test_mobile_qr_pairing_persistent_session_and_logout(app, client, admin_headers):
-    # 1. Admin generates pairing code & SVG QR from web app
+    # 1. Admin generates code-only activation code from web app (zero QR fields)
     create = client.post('/api/mobile/pairing/create', headers=admin_headers)
     assert create.status_code == 201
     cdata = create.get_json()
     assert cdata['code'].startswith('ORBI-')
-    assert '<svg' in cdata['qr_svg']
-    assert '<svg' in cdata['download_qr_svg']
-    assert 'orbinms://pair?' in cdata['qr_payload']
+    assert 'qr_svg' not in cdata
+    assert 'download_qr_svg' not in cdata
+    assert 'qr_payload' not in cdata
     pairing_id = cdata['pairing_id']
     pair_code = cdata['code']
 
@@ -282,3 +282,40 @@ def test_mobile_alert_ack(app, client, admin_headers):
     ack = client.post(f'/api/mobile/alerts/{alarm_id}/ack', headers=admin_headers)
     assert ack.status_code == 200
     assert ack.get_json()['is_acknowledged'] is True
+
+
+def test_mobile_compact_detail_olt_overview_and_search(app, client, admin_headers):
+    from app.models_network import OLTOnu, OLTPonPort
+
+    with app.app_context():
+        olt = NetworkDevice(
+            name='SYRO-OLT-MOBILE',
+            ip_address='10.70.1.1',
+            device_type='gpon',
+            device_category='olt',
+            vendor='Syrotech',
+            status='ONLINE',
+            total_onus=1,
+            online_onus=1,
+        )
+        db.session.add(olt)
+        db.session.flush()
+        pon = OLTPonPort(olt_id=olt.id, slot_id=0, port_id=1, name='GPON 1', oper_status='UP', registered_onus=1, online_onus=1)
+        db.session.add(pon)
+        db.session.flush()
+        onu = OLTOnu(olt_id=olt.id, pon_port_id=pon.id, onu_index=1, serial_number='SYRO1234ABCD', customer_name='Alice Fiber', status='ONLINE', rx_power_dbm=-19.5)
+        db.session.add(onu)
+        db.session.commit()
+        olt_id = olt.id
+
+    detail = client.get(f'/api/mobile/devices/{olt_id}', headers=admin_headers)
+    assert detail.status_code == 200
+    assert detail.get_json()['device']['name'] == 'SYRO-OLT-MOBILE'
+
+    ov = client.get(f'/api/mobile/olts/{olt_id}/overview', headers=admin_headers)
+    assert ov.status_code == 200
+    assert len(ov.get_json()['pons']) == 1
+
+    srch = client.get('/api/mobile/search?q=SYRO1234', headers=admin_headers)
+    assert srch.status_code == 200
+    assert len(srch.get_json()['onus']) == 1

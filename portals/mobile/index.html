@@ -4,290 +4,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#05070e">
+    <meta name="theme-color" content="#0f1115">
     <title>OrbiNMS Mobile</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/assets/css/mobile-app.css?v=1.0.0">
+    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="/assets/css/mobile/tokens.css?v=2.0.0">
+    <link rel="stylesheet" href="/assets/css/mobile/base.css?v=2.0.0">
+    <link rel="stylesheet" href="/assets/css/mobile/components.css?v=2.0.0">
 </head>
 
 <body>
-    <!-- ============================================================
-         1. FIRST-TIME ACTIVATION / PAIRING SCREEN (QR or Code)
-         ============================================================ -->
-    <section id="mAuthScreen" class="m-auth-wrap m-hidden">
-        <div class="m-brand-mark">
+    <!-- 1. CODE-ONLY FIRST-TIME ACTIVATION SCREEN (ZERO QR / ZERO CAMERA) -->
+    <section id="mAuthScreen" class="m-auth-screen m-hidden">
+        <div class="m-auth-brand">
             <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS">
             <div>
-                <div class="m-brand-title">OrbiNMS</div>
-                <div class="m-brand-sub">Field NOC Mobile</div>
+                <h1>OrbiNMS</h1>
+                <div class="m-muted" style="font-size:13px;">Network Operations Mobile</div>
             </div>
         </div>
 
-        <div class="m-auth-card">
-            <h1 style="margin:0 0 4px;font-size:1.12rem;font-weight:800;">Activate Device</h1>
-            <p style="margin:0 0 16px;font-size:0.82rem;color:var(--m-muted);">
-                Scan the QR code or enter the code from <strong>Mobile App</strong> on the web portal. You stay signed in until you log out.
-            </p>
+        <div class="m-card" style="padding:20px;">
+            <div style="font-size:17px;font-weight:700;margin-bottom:4px;">Activate Device</div>
+            <div class="m-muted" style="font-size:13px;margin-bottom:18px;line-height:1.5;">
+                Enter the activation code from <strong>Mobile App</strong> on the web portal. You stay signed in until you log out.
+            </div>
 
-            <button type="button" id="mBtnScanPair" class="m-btn m-btn-primary m-btn-block">
-                <i class="bi bi-qr-code-scan"></i>
-                <span>Scan QR Code</span>
+            <div class="m-field">
+                <label class="m-label" for="mActCode">Activation Code</label>
+                <div style="display:flex;gap:8px;">
+                    <input id="mActCode" class="m-input m-code-input" type="text" placeholder="ORBI-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+                    <button type="button" id="mActPaste" class="m-btn m-btn-sm" style="height:44px;flex-shrink:0;" title="Paste"><i class="bi bi-clipboard"></i></button>
+                </div>
+            </div>
+
+            <div class="m-field">
+                <label class="m-label" for="mActDeviceName">Device Name</label>
+                <input id="mActDeviceName" class="m-input" type="text" placeholder="Field Phone">
+            </div>
+
+            <div class="m-field">
+                <label class="m-label" for="mActServer">Server URL</label>
+                <input id="mActServer" class="m-input m-mono" type="url" placeholder="https://orbi.shyamsundarwaghule.online" style="font-size:12.5px;">
+            </div>
+
+            <button type="button" id="mActSubmit" class="m-btn m-btn-primary m-btn-block" style="margin-top:6px;">
+                <i class="bi bi-shield-check"></i><span>Activate App</span>
             </button>
 
-            <div class="m-divider">Or Enter Code</div>
-
-            <div class="m-field">
-                <label class="m-label" for="mCodeInput">Activation Code</label>
-                <input id="mCodeInput" class="m-input m-input-code" type="text" placeholder="ORBI-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
-            </div>
-
-            <div class="m-field">
-                <label class="m-label" for="mDeviceNameInput">Device Name</label>
-                <input id="mDeviceNameInput" class="m-input" type="text" placeholder="e.g. Field Phone">
-            </div>
-
-            <div class="m-field">
-                <label class="m-label" for="mServerInput">Server URL</label>
-                <input id="mServerInput" class="m-input m-mono" type="url" placeholder="https://orbi.shyamsundarwaghule.online" style="font-size:0.82rem;">
-            </div>
-
-            <button type="button" id="mBtnActivate" class="m-btn m-btn-block">
-                <i class="bi bi-shield-check"></i>
-                <span>Activate App</span>
-            </button>
-
-            <div id="mAuthError" class="m-error-box m-hidden"></div>
+            <div id="mActError" class="m-auth-error m-hidden"></div>
         </div>
     </section>
 
-    <!-- ============================================================
-         2. AUTHENTICATED MOBILE APP SHELL (Zero Desktop Tables)
-         ============================================================ -->
+    <!-- 2. FULL SPA MOBILE APP SHELL (ZERO WEB-VIEW LINKS, ZERO TABLES) -->
     <div id="mAppShell" class="m-app m-hidden">
         <header class="m-topbar">
             <div class="m-topbar-left">
-                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS">
-                <span class="m-topbar-title">OrbiNMS</span>
+                <button type="button" id="mTopBack" class="m-icon-btn m-hidden" aria-label="Back"><i class="bi bi-arrow-left"></i></button>
+                <img id="mTopLogo" src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="m-topbar-logo">
+                <div class="m-topbar-titles">
+                    <div id="mTopTitle" class="m-topbar-title">OrbiNMS</div>
+                    <div id="mTopSub" class="m-topbar-sub m-hidden"></div>
+                </div>
             </div>
-            <button type="button" id="mRefreshBtn" class="m-icon-btn" aria-label="Refresh">
-                <i class="bi bi-arrow-clockwise"></i>
-            </button>
+            <div id="mTopActions" class="m-topbar-actions"></div>
         </header>
 
         <div id="mOfflineBar" class="m-offline-bar m-hidden">
             <span id="mOfflineText">Offline mode</span>
-            <button type="button" id="mRetryBtn" class="m-link" style="color:var(--m-warn);">Retry</button>
+            <button type="button" id="mOfflineRetry" class="m-text-btn" style="color:var(--warn);">Retry</button>
         </div>
 
-        <!-- TAB 1: HOME -->
-        <main id="mView-home" class="m-view">
-            <div class="m-hero-card">
-                <div class="m-ring-wrap">
-                    <svg viewBox="0 0 78 78">
-                        <circle cx="39" cy="39" r="32" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="7"></circle>
-                        <circle id="mRingArc" cx="39" cy="39" r="32" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"></circle>
-                    </svg>
-                    <div class="m-ring-val" id="mRingPct">0%</div>
-                </div>
-                <div class="m-hero-meta">
-                    <div class="m-hero-kicker">Fleet Health</div>
-                    <div class="m-hero-big" id="mHeroCounts">-- / --</div>
-                    <div class="m-hero-sub" id="mHeroSub">Syncing...</div>
-                </div>
-            </div>
+        <main id="mViewRoot"></main>
 
-            <div class="m-kpi-grid">
-                <div class="m-kpi-card" id="mKpiCardOnline">
-                    <div class="m-kpi-top"><span>Online</span><span class="m-dot m-dot-ok"></span></div>
-                    <div class="m-kpi-num" id="mKpiOnline">0</div>
-                </div>
-                <div class="m-kpi-card" id="mKpiCardOffline">
-                    <div class="m-kpi-top"><span>Offline</span><span class="m-dot m-dot-err"></span></div>
-                    <div class="m-kpi-num" id="mKpiOffline">0</div>
-                </div>
-                <div class="m-kpi-card" id="mKpiCardDegraded">
-                    <div class="m-kpi-top"><span>Degraded</span><span class="m-dot m-dot-warn"></span></div>
-                    <div class="m-kpi-num" id="mKpiDegraded">0</div>
-                </div>
-                <div class="m-kpi-card" id="mKpiCardCritical">
-                    <div class="m-kpi-top"><span>Critical</span><span class="m-dot m-dot-err"></span></div>
-                    <div class="m-kpi-num" id="mKpiCritical">0</div>
-                </div>
-            </div>
-
-            <div class="m-quick-grid">
-                <button type="button" class="m-quick-btn" id="mQuickScan">
-                    <i class="bi bi-qr-code-scan"></i><span>Scan</span>
-                </button>
-                <button type="button" class="m-quick-btn" id="mQuickAlerts">
-                    <i class="bi bi-bell"></i><span>Alerts</span>
-                </button>
-                <button type="button" class="m-quick-btn" id="mQuickPush">
-                    <i class="bi bi-send"></i><span>Test Push</span>
-                </button>
-                <a class="m-quick-btn" href="../network/gis-map.html">
-                    <i class="bi bi-geo-alt"></i><span>Map</span>
-                </a>
-            </div>
-
-            <div class="m-sec-head">
-                <span class="m-sec-title">Recent Alerts</span>
-                <button type="button" class="m-link" id="mSeeAllAlerts">See all</button>
-            </div>
-            <div id="mHomeAlertsList" class="m-card-list">
-                <div class="m-empty">Loading...</div>
-            </div>
-        </main>
-
-        <!-- TAB 2: DEVICES (Cards) -->
-        <main id="mView-devices" class="m-view m-hidden">
-            <div class="m-search-box">
-                <i class="bi bi-search"></i>
-                <input id="mDevSearch" type="search" placeholder="Search name or IP...">
-            </div>
-
-            <div class="m-chips" id="mDevCatChips">
-                <button type="button" class="m-chip is-active" data-val="">All</button>
-                <button type="button" class="m-chip" data-val="olt">OLT</button>
-                <button type="button" class="m-chip" data-val="switch">Switch</button>
-                <button type="button" class="m-chip" data-val="router">Router</button>
-                <button type="button" class="m-chip" data-val="firewall">Firewall</button>
-                <button type="button" class="m-chip" data-val="server">Server</button>
-                <button type="button" class="m-chip" data-val="wireless">Wireless</button>
-            </div>
-
-            <div class="m-chips" id="mDevStatusChips">
-                <button type="button" class="m-chip is-active" data-val="">All States</button>
-                <button type="button" class="m-chip" data-val="ONLINE">Online</button>
-                <button type="button" class="m-chip" data-val="OFFLINE">Offline</button>
-                <button type="button" class="m-chip" data-val="DEGRADED">Degraded</button>
-            </div>
-
-            <div id="mDevicesList" class="m-card-list"></div>
-            <button type="button" id="mDevicesMoreBtn" class="m-btn m-btn-sm m-btn-block m-hidden" style="margin-top:12px;">Load More</button>
-        </main>
-
-        <!-- TAB 3: ALERTS (Cards) -->
-        <main id="mView-alerts" class="m-view m-hidden">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                <div class="m-chips" id="mAlertSevChips" style="margin-bottom:0;padding-bottom:0;">
-                    <button type="button" class="m-chip is-active" data-val="">All</button>
-                    <button type="button" class="m-chip" data-val="critical">Critical</button>
-                    <button type="button" class="m-chip" data-val="warning">Warning</button>
-                </div>
-                <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.74rem;color:var(--m-muted);flex-shrink:0;">
-                    <input type="checkbox" id="mAlertResolvedToggle">Resolved
-                </label>
-            </div>
-            <div id="mAlertsList" class="m-card-list" style="margin-top:10px;"></div>
-            <button type="button" id="mAlertsMoreBtn" class="m-btn m-btn-sm m-btn-block m-hidden" style="margin-top:12px;">Load More</button>
-        </main>
-
-        <!-- TAB 4: SCAN -->
-        <main id="mView-scan" class="m-view m-hidden">
-            <div class="m-setting-card" style="padding:18px;text-align:center;">
-                <i class="bi bi-qr-code-scan" style="font-size:2.4rem;color:var(--m-accent-2);"></i>
-                <div style="font-size:1rem;font-weight:800;margin:8px 0 4px;">Quick Device / ONU Lookup</div>
-                <div style="font-size:0.80rem;color:var(--m-muted);margin-bottom:14px;">Scan barcode/QR or search serial, IP, or name.</div>
-                <button type="button" id="mBtnOpenScanner" class="m-btn m-btn-primary m-btn-block" style="margin-bottom:12px;">
-                    <i class="bi bi-camera"></i><span>Open Camera Scanner</span>
-                </button>
-                <div style="display:flex;gap:8px;">
-                    <input id="mScanInput" class="m-input m-mono" type="search" placeholder="Name, IP, Serial...">
-                    <button type="button" id="mBtnScanSearch" class="m-btn" style="flex-shrink:0;">Go</button>
-                </div>
-            </div>
-            <div id="mScanResults" class="m-card-list"></div>
-        </main>
-
-        <!-- TAB 5: SETTINGS / ACCOUNT -->
-        <main id="mView-settings" class="m-view m-hidden">
-            <div class="m-setting-card">
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title" id="mProfileName">Operator</div>
-                        <div class="m-setting-sub" id="mProfileEmail">-</div>
-                    </div>
-                    <span class="m-pill m-pill-ok">Stay Signed In</span>
-                </div>
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title">Device</div>
-                        <div class="m-setting-sub" id="mProfileDevice">-</div>
-                    </div>
-                </div>
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title">Server</div>
-                        <div class="m-setting-sub m-mono" id="mProfileServer">-</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="m-setting-card">
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title">Push Alert Level</div>
-                        <div class="m-setting-sub">Minimum severity for notifications</div>
-                    </div>
-                    <select id="mPushSevSelect" class="m-select" style="width:auto;height:36px;font-size:0.80rem;">
-                        <option value="CRITICAL">Critical</option>
-                        <option value="WARNING">Warning+</option>
-                        <option value="ALL">All</option>
-                    </select>
-                </div>
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title">Biometric Lock</div>
-                        <div class="m-setting-sub">Require fingerprint/face on unlock</div>
-                    </div>
-                    <label class="m-switch"><input type="checkbox" id="mBioToggle"><span class="m-slider"></span></label>
-                </div>
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title">Dark Theme</div>
-                        <div class="m-setting-sub">Obsidian protocol palette</div>
-                    </div>
-                    <label class="m-switch"><input type="checkbox" id="mThemeToggle" checked><span class="m-slider"></span></label>
-                </div>
-                <div class="m-setting-row">
-                    <div>
-                        <div class="m-setting-title">Test Push Notification</div>
-                        <div class="m-setting-sub">Verify FCM delivery</div>
-                    </div>
-                    <button type="button" id="mBtnTestPush" class="m-btn m-btn-sm">Send</button>
-                </div>
-            </div>
-
-            <button type="button" id="mBtnLogout" class="m-btn m-btn-danger m-btn-block">
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Log Out</span>
-            </button>
-        </main>
-
-        <!-- Bottom Navigation -->
-        <nav class="m-bottom-nav" aria-label="Primary">
-            <button type="button" class="m-nav-btn is-active" data-tab="home"><i class="bi bi-house-door"></i><span>Home</span></button>
-            <button type="button" class="m-nav-btn" data-tab="devices"><i class="bi bi-hdd-network"></i><span>Devices</span></button>
-            <button type="button" class="m-nav-btn" data-tab="alerts"><i class="bi bi-bell"></i><span>Alerts</span><span id="mAlertsNavBadge" class="m-nav-badge m-hidden">0</span></button>
-            <button type="button" class="m-nav-btn" data-tab="scan"><i class="bi bi-qr-code-scan"></i><span>Scan</span></button>
-            <button type="button" class="m-nav-btn" data-tab="settings"><i class="bi bi-person-circle"></i><span>Account</span></button>
+        <nav id="mBottomNav" class="m-bottomnav" aria-label="Primary">
+            <button type="button" class="m-nav-item is-active" data-nav="home"><i class="bi bi-house-door"></i><span>Home</span></button>
+            <button type="button" class="m-nav-item" data-nav="devices"><i class="bi bi-hdd-network"></i><span>Devices</span></button>
+            <button type="button" class="m-nav-item" data-nav="alerts"><i class="bi bi-bell"></i><span>Alerts</span><span id="mNavAlertBadge" class="m-nav-badge m-hidden">0</span></button>
+            <button type="button" class="m-nav-item" data-nav="map"><i class="bi bi-geo-alt"></i><span>Map</span></button>
+            <button type="button" class="m-nav-item" data-nav="more"><i class="bi bi-grid"></i><span>More</span></button>
         </nav>
     </div>
 
-    <!-- Bottom Detail Sheet -->
+    <!-- Reusable Bottom Sheet & Toast -->
     <div id="mSheetBackdrop" class="m-sheet-backdrop m-hidden"></div>
     <div id="mSheet" class="m-sheet m-hidden" role="dialog" aria-modal="true">
         <div class="m-sheet-handle"></div>
         <div id="mSheetBody"></div>
     </div>
-
     <div id="mToast" class="m-toast m-hidden"></div>
 
-    <script src="/assets/js/mobile/mobile-app.js?v=1.0.0"></script>
+    <!-- Local Vendored Libraries (Zero CDNs) -->
+    <script src="/assets/vendor/chartjs/chart.min.js"></script>
+    <script src="/assets/vendor/leaflet/leaflet.js"></script>
+
+    <!-- Core SPA Modules -->
+    <script src="/assets/js/mobile/core/store.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/core/api.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/core/ui.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/core/charts.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/core/router.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/core/auth.js?v=2.0.0"></script>
+
+    <!-- Screen Modules -->
+    <script src="/assets/js/mobile/screens/home.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/screens/devices.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/screens/olt.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/screens/infra.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/screens/network-tools.js?v=2.0.0"></script>
+    <script src="/assets/js/mobile/screens/ops.js?v=2.0.0"></script>
+
+    <!-- Bootstrap -->
+    <script src="/assets/js/mobile/app.js?v=2.0.0"></script>
 </body>
 
 </html>

@@ -12,17 +12,14 @@ import os
 import re
 import secrets
 from datetime import datetime, timedelta
-from urllib.parse import quote
 
-import qrcode
-import qrcode.image.svg
 from flask import Blueprint, jsonify, request, send_file
 from flask_jwt_extended import create_access_token, jwt_required
 from sqlalchemy import func
 
 from app import db, limiter
 from app.models import AuditLog, MobilePairedDevice, MobilePairingCode, MobilePushToken, SystemSetting, User
-from app.models_network import NetworkDevice, OLTAlarm
+from app.models_network import NetworkDevice, OLTAlarm, OLTDowntimeLog, OLTInterface, OLTOnu, OLTPonPort
 from app.routes.auth_utils import (
     admin_required,
     auth_or_apikey_required,
@@ -396,23 +393,6 @@ def _generate_pairing_code() -> str:
     return f'ORBI-{part1}-{part2}'
 
 
-def _render_qr_svg(data: str) -> str:
-    qr = qrcode.QRCode(
-        version=None,
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=8,
-        border=2,
-    )
-    qr.add_data(data)
-    qr.make(fit=True)
-    img = qr.make_image(image_factory=qrcode.image.svg.SvgPathImage)
-    svg = img.to_string().decode('utf-8')
-    # Ensure responsive clean styling in web UI
-    if 'width="' in svg and 'class="' not in svg:
-        svg = svg.replace('<svg ', '<svg class="orbi-qr-svg" ', 1)
-    return svg
-
-
 def _resolve_server_url() -> str:
     configured = _parse_str_setting('orbi_public_server_url', '')
     if configured:
@@ -476,7 +456,6 @@ def _get_app_info_payload():
     return {
         'server_url': server_url,
         'download_url': download_url,
-        'download_qr_svg': _render_qr_svg(download_url),
         'mobile_web_url': f'{server_url}/portals/mobile/index.html',
         'recommended_version': rec_ver,
         'min_version': min_ver,
@@ -570,20 +549,16 @@ def create_mobile_pairing_code():
     db.session.add(pairing)
     db.session.commit()
 
-    qr_payload = f'orbinms://pair?server={quote(server_url, safe="")}&code={quote(code, safe="")}'
     app_info = _get_app_info_payload()
 
     return jsonify({
         'success': True,
         'pairing_id': pairing.id,
         'code': code,
-        'qr_payload': qr_payload,
-        'qr_svg': _render_qr_svg(qr_payload),
         'server_url': server_url,
         'expires_at': format_iso_ist(expires_at),
         'ttl_seconds': _PAIR_TTL_MINUTES * 60,
         'download_url': app_info['download_url'],
-        'download_qr_svg': app_info['download_qr_svg'],
         'mobile_web_url': app_info['mobile_web_url'],
         'recommended_version': app_info['recommended_version'],
         'apk_configured': app_info['apk_configured'],
@@ -868,3 +843,295 @@ def mobile_ack_alert(alarm_id: int):
         alarm.acknowledged_at = datetime.utcnow()
     db.session.commit()
     return jsonify({'success': True, 'id': alarm.id, 'is_acknowledged': True}), 200
+
+
+@mobile_bp.route('/devices/<int:device_id>', methods=['GET'])
+@auth_or_apikey_required('network:read')
+def mobile_device_detail(device_id: int):
+    """Single consolidated mobile detail payload for any monitored device."""
+    user = get_current_authenticated_user()
+    dev = (
+        apply_device_tenant_scope(NetworkDevice.query.filter_by(id=device_id, is_deleted=False), NetworkDevice, user=user)
+        .first()
+    )
+    if not dev:
+        return jsonify({'success': False, 'error': 'Device not found'}), 404
+
+    ifaces = (
+        OLTInterface.query
+        .filter_by(olt_id=dev.id)
+        .order_by(OLTInterface.if_index.asc())
+        .limit(80)
+        .all()
+    )
+    alarms = (
+        OLTAlarm.query
+        .filter_by(olt_id=dev.id, is_resolved=False)
+        .order_by(OLTAlarm.created_at.desc())
+        .limit(25)
+        .all()
+    )
+    downtime = (
+        OLTDowntimeLog.query
+        .filter_by(olt_id=dev.id)
+        .order_by(OLTDowntimeLog.started_at.desc())
+        .limit(15)
+        .all()
+    )
+
+    return jsonify({
+        'success': True,
+        'device': {
+            'id': dev.id,
+            'name': dev.name,
+            'ip_address': dev.ip_address,
+            'device_type': dev.device_type or '',
+            'device_category': dev.device_category or '',
+            'vendor': dev.vendor or '',
+            'model': dev.model or '',
+            'serial_number': dev.serial_number or '',
+            'os_platform': dev.os_platform or '',
+            'role': dev.role or '',
+            'site': dev.site or dev.location or '',
+            'description': dev.description or '',
+            'status': (dev.status or 'UNKNOWN').upper(),
+            'monitoring_state': dev.monitoring_state or '',
+            'uptime_seconds': int(dev.uptime_seconds or 0),
+            'latency_ms': round(float(dev.last_response_time_ms or 0.0), 1),
+            'packet_loss': round(float(dev.last_packet_loss or 0.0), 1),
+            'cpu_usage': round(float(dev.cpu_usage or 0.0), 1),
+            'memory_usage': round(float(dev.memory_usage or 0.0), 1),
+            'temperature': round(float(dev.temperature or 0.0), 1) if dev.temperature is not None else None,
+            'total_ports': int(dev.total_ports or 0),
+            'total_pon_ports': int(dev.total_pon_ports or 0),
+            'total_onus': int(dev.total_onus or 0),
+            'online_onus': int(dev.online_onus or 0),
+            'offline_onus': int(dev.offline_onus or 0),
+            'los_onus': int(dev.los_onus or 0),
+            'active_alarms_count': int(dev.active_alarms_count or len(alarms)),
+            'cpu_specs': dev.cpu_specs or '',
+            'ram_specs': dev.ram_specs or '',
+            'disk_specs': dev.disk_specs or '',
+            'snmp_version': dev.snmp_version or '',
+            'write_privilege_enabled': bool(dev.write_privilege_enabled),
+            'maintenance_mode': bool(dev.maintenance_mode),
+            'latitude': dev.latitude,
+            'longitude': dev.longitude,
+            'last_polled_at': format_iso_ist(dev.last_polled_at) if dev.last_polled_at else None,
+            'last_online_at': format_iso_ist(dev.last_online_at) if dev.last_online_at else None,
+            'last_offline_at': format_iso_ist(dev.last_offline_at) if dev.last_offline_at else None,
+        },
+        'interfaces': [
+            {
+                'id': i.id,
+                'if_index': i.if_index,
+                'name': i.name or f'if{i.if_index}',
+                'if_type': i.if_type or '',
+                'speed_mbps': int(i.speed_mbps or 0),
+                'admin_status': (i.admin_status or '').upper(),
+                'oper_status': (i.oper_status or '').upper(),
+                'rx_bytes_sec': float(i.rx_bytes_sec or 0.0),
+                'tx_bytes_sec': float(i.tx_bytes_sec or 0.0),
+                'rx_errors': int(i.rx_errors or 0),
+                'tx_errors': int(i.tx_errors or 0),
+                'rx_power_dbm': round(float(i.rx_power_dbm), 2) if i.rx_power_dbm is not None else None,
+                'tx_power_dbm': round(float(i.tx_power_dbm), 2) if i.tx_power_dbm is not None else None,
+            }
+            for i in ifaces
+        ],
+        'alarms': [
+            {
+                'id': a.id,
+                'severity': a.severity or 'info',
+                'source': a.source or '',
+                'message': a.message or '',
+                'alarm_type': a.alarm_type or '',
+                'is_acknowledged': bool(a.is_acknowledged),
+                'created_at': format_iso_ist(a.created_at) if a.created_at else None,
+            }
+            for a in alarms
+        ],
+        'downtime': [
+            {
+                'id': dt.id,
+                'status': dt.status or '',
+                'cause': dt.cause or '',
+                'duration_seconds': int(dt.duration_seconds or 0),
+                'started_at': format_iso_ist(dt.started_at) if dt.started_at else None,
+                'resolved_at': format_iso_ist(dt.resolved_at) if dt.resolved_at else None,
+            }
+            for dt in downtime
+        ],
+    }), 200
+
+
+@mobile_bp.route('/olts/<int:device_id>/overview', methods=['GET'])
+@auth_or_apikey_required('network:read')
+def mobile_olt_overview(device_id: int):
+    """Single-call compact OLT overview: KPIs, PON port summary, optics & top alarms."""
+    user = get_current_authenticated_user()
+    dev = (
+        apply_device_tenant_scope(NetworkDevice.query.filter_by(id=device_id, is_deleted=False), NetworkDevice, user=user)
+        .first()
+    )
+    if not dev:
+        return jsonify({'success': False, 'error': 'OLT not found'}), 404
+
+    pons = (
+        OLTPonPort.query
+        .filter_by(olt_id=dev.id, is_deleted=False)
+        .order_by(OLTPonPort.slot_id.asc(), OLTPonPort.port_id.asc())
+        .all()
+    )
+    alarms = (
+        OLTAlarm.query
+        .filter_by(olt_id=dev.id, is_resolved=False)
+        .order_by(OLTAlarm.created_at.desc())
+        .limit(15)
+        .all()
+    )
+
+    return jsonify({
+        'success': True,
+        'olt': {
+            'id': dev.id,
+            'name': dev.name,
+            'ip_address': dev.ip_address,
+            'vendor': dev.vendor or '',
+            'model': dev.model or '',
+            'serial_number': dev.serial_number or '',
+            'os_platform': dev.os_platform or '',
+            'device_type': dev.device_type or 'gpon',
+            'status': (dev.status or 'UNKNOWN').upper(),
+            'site': dev.site or dev.location or '',
+            'latency_ms': round(float(dev.last_response_time_ms or 0.0), 1),
+            'cpu_usage': round(float(dev.cpu_usage or 0.0), 1),
+            'memory_usage': round(float(dev.memory_usage or 0.0), 1),
+            'temperature': round(float(dev.temperature or 0.0), 1) if dev.temperature is not None else None,
+            'uptime_seconds': int(dev.uptime_seconds or 0),
+            'total_onus': int(dev.total_onus or 0),
+            'online_onus': int(dev.online_onus or 0),
+            'offline_onus': int(dev.offline_onus or 0),
+            'los_onus': int(dev.los_onus or 0),
+            'last_polled_at': format_iso_ist(dev.last_polled_at) if dev.last_polled_at else None,
+        },
+        'pons': [
+            {
+                'id': p.id,
+                'slot_id': p.slot_id,
+                'port_id': p.port_id,
+                'name': p.name or f'PON {p.port_id}',
+                'oper_status': (p.oper_status or 'UNKNOWN').upper(),
+                'registered_onus': int(p.registered_onus or 0),
+                'online_onus': int(p.online_onus or 0),
+                'offline_onus': int(p.offline_onus or 0),
+                'los_count': int(p.los_count or 0),
+                'tx_power_dbm': round(float(p.tx_power_dbm), 2) if p.tx_power_dbm is not None else None,
+                'rx_power_dbm': round(float(p.rx_power_dbm), 2) if p.rx_power_dbm is not None else None,
+                'avg_rx_power_dbm': round(float(p.avg_rx_power_dbm), 2) if p.avg_rx_power_dbm is not None else None,
+                'lowest_rx_power_dbm': round(float(p.lowest_rx_power_dbm), 2) if p.lowest_rx_power_dbm is not None else None,
+                'temperature_c': round(float(p.temperature_c), 1) if p.temperature_c is not None else None,
+                'voltage_v': round(float(p.voltage_v), 2) if p.voltage_v is not None else None,
+                'bias_current_ma': round(float(p.bias_current_ma), 1) if p.bias_current_ma is not None else None,
+                'sfp_vendor': p.sfp_vendor or '',
+                'sfp_serial': p.sfp_serial or '',
+                'sfp_part_number': p.sfp_part_number or '',
+                'wavelength': p.wavelength or '',
+            }
+            for p in pons
+        ],
+        'alarms': [
+            {
+                'id': a.id,
+                'severity': a.severity or 'info',
+                'source': a.source or '',
+                'message': a.message or '',
+                'is_acknowledged': bool(a.is_acknowledged),
+                'created_at': format_iso_ist(a.created_at) if a.created_at else None,
+            }
+            for a in alarms
+        ],
+    }), 200
+
+
+@mobile_bp.route('/search', methods=['GET'])
+@auth_or_apikey_required('network:read')
+def mobile_global_search():
+    """Bounded cross-fleet mobile search across devices, ONUs, and active alerts."""
+    user = get_current_authenticated_user()
+    q_raw = (request.args.get('q') or '').strip()
+    if len(q_raw) < 2:
+        return jsonify({'success': True, 'devices': [], 'onus': [], 'alerts': []}), 200
+
+    like = f'%{q_raw}%'
+    dev_q = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user)
+    scoped_ids_sq = dev_q.with_entities(NetworkDevice.id).subquery()
+
+    devs = (
+        dev_q.filter(db.or_(
+            NetworkDevice.name.ilike(like),
+            NetworkDevice.ip_address.ilike(like),
+            NetworkDevice.serial_number.ilike(like),
+            NetworkDevice.site.ilike(like),
+        ))
+        .limit(12)
+        .all()
+    )
+    onus = (
+        OLTOnu.query
+        .filter(OLTOnu.is_deleted.is_(False))
+        .filter(OLTOnu.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+        .filter(db.or_(
+            OLTOnu.name.ilike(like),
+            OLTOnu.customer_name.ilike(like),
+            OLTOnu.serial_number.ilike(like),
+            OLTOnu.mac_address.ilike(like),
+        ))
+        .limit(12)
+        .all()
+    )
+    alerts = (
+        OLTAlarm.query
+        .filter(OLTAlarm.is_resolved.is_(False))
+        .filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+        .filter(db.or_(OLTAlarm.message.ilike(like), OLTAlarm.source.ilike(like)))
+        .order_by(OLTAlarm.created_at.desc())
+        .limit(10)
+        .all()
+    )
+
+    return jsonify({
+        'success': True,
+        'devices': [
+            {
+                'id': d.id,
+                'name': d.name,
+                'ip_address': d.ip_address,
+                'device_category': d.device_category or d.device_type or '',
+                'status': (d.status or 'UNKNOWN').upper(),
+                'site': d.site or d.location or '',
+            }
+            for d in devs
+        ],
+        'onus': [
+            {
+                'id': o.id,
+                'olt_id': o.olt_id,
+                'name': o.customer_name or o.name or f'ONU {o.onu_index}',
+                'serial_number': o.serial_number or '',
+                'status': (o.status or 'UNKNOWN').upper(),
+                'rx_power_dbm': round(float(o.rx_power_dbm), 2) if o.rx_power_dbm is not None else None,
+            }
+            for o in onus
+        ],
+        'alerts': [
+            {
+                'id': a.id,
+                'olt_id': a.olt_id,
+                'severity': a.severity or 'info',
+                'source': a.source or '',
+                'message': a.message or '',
+            }
+            for a in alerts
+        ],
+    }), 200

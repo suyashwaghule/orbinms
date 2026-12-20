@@ -1,0 +1,106 @@
+/* ==========================================================================
+   OrbiNMS Mobile Design System - Semantic Tokens (Light & Dark)
+   Calm, low-glare precision NOC palette. Zero external CDNs.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+    /* Surfaces */
+    --bg-canvas: #f5f6f8;
+    --bg-surface: #ffffff;
+    --bg-subtle: #eef0f4;
+    --bg-elevated: #ffffff;
+    --bg-glass: rgba(255, 255, 255, 0.90);
+
+    /* Borders */
+    --border-hairline: #e4e7ed;
+    --border-strong: #cfd6e1;
+
+    /* Text */
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+
+    /* Restrained Accent (Orbital Violet) */
+    --accent: #6d28d9;
+    --accent-hover: #5b21b6;
+    --accent-soft: rgba(109, 40, 217, 0.08);
+    --accent-border: rgba(109, 40, 217, 0.24);
+    --accent-contrast: #ffffff;
+
+    /* Semantic Health */
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.10);
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.10);
+    --err: #dc2626;
+    --err-soft: rgba(220, 38, 38, 0.09);
+    --info: #0284c7;
+    --info-soft: rgba(2, 132, 199, 0.10);
+
+    /* Elevation */
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+    --shadow-sheet: 0 -8px 28px rgba(16, 24, 40, 0.12);
+    --backdrop: rgba(15, 23, 42, 0.38);
+
+    /* Layout Metrics */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-sheet: 20px;
+    --radius-pill: 999px;
+    --topbar-h: 54px;
+    --bottomnav-h: 62px;
+    --max-app-w: 600px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 140ms;
+    --dur-med: 200ms;
+}
+
+[data-theme="dark"] {
+    /* Surfaces (subtle neutral obsidian - zero harsh neon) */
+    --bg-canvas: #0f1115;
+    --bg-surface: #161920;
+    --bg-subtle: #1d212b;
+    --bg-elevated: #212632;
+    --bg-glass: rgba(15, 17, 21, 0.90);
+
+    /* Borders */
+    --border-hairline: #252a36;
+    --border-strong: #363d4d;
+
+    /* Text */
+    --text-primary: #eceff4;
+    --text-secondary: #a3aab8;
+    --text-muted: #767f90;
+
+    /* Restrained Accent */
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-soft: rgba(139, 92, 246, 0.14);
+    --accent-border: rgba(139, 92, 246, 0.34);
+    --accent-contrast: #ffffff;
+
+    /* Semantic Health (muted for comfortable dark viewing) */
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.12);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.12);
+    --err: #f87171;
+    --err-soft: rgba(248, 113, 113, 0.13);
+    --info: #38bdf8;
+    --info-soft: rgba(56, 189, 248, 0.12);
+
+    /* Elevation */
+    --shadow-card: none;
+    --shadow-sheet: 0 -12px 32px rgba(0, 0, 0, 0.55);
+    --backdrop: rgba(4, 6, 10, 0.64);
+}
