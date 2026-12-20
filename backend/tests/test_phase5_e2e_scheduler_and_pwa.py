@@ -105,8 +105,12 @@ def test_phase5_e2e_multi_category_rw_and_fleet(client, admin_headers, app):
 def test_pwa_service_worker_and_portal_files_present():
     """Ensure PWA service worker caches Phase 2-4 modules, brand icons/favicons exist, and CSS theme is Orbital Violet."""
     root = Path(__file__).resolve().parents[2]
+    import re
     sw_text = (root / "service-worker.js").read_text(encoding="utf-8")
-    assert "orbinms-v7" in sw_text
+    m = re.search(r"CACHE_NAME\s*=\s*'orbinms-v(\d+)'", sw_text)
+    assert m and int(m.group(1)) >= 7, "Expected versioned orbinms-vN service worker cache"
+    assert "/assets/js/mobile/core/charts.js" in sw_text
+    assert "/assets/css/mobile/components.css" in sw_text
     assert "#8304f3" in (root / "assets" / "css" / "style.css").read_text(encoding="utf-8").lower()
     for icon_rel in (
         "favicon.ico",
