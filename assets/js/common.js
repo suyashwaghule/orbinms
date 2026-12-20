@@ -813,6 +813,7 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
             { key: 'gis-map.html', label: 'GIS Map', name: 'GIS Fiber Map', icon: 'bi-geo-alt', color: '#16a34a', url: '/portals/network/gis-map.html' },
             { key: 'alerts.html', label: 'Alerts', name: 'Active Alerts', icon: 'bi-bell-fill', color: '#ef4444', url: '/portals/network/alerts.html' },
             { key: 'workbench.html', label: 'Workbench', name: 'Ops Workbench', icon: 'bi-tools', color: '#6904ca', url: '/portals/network/workbench.html' },
+            { key: 'mobile-app.html', label: 'Mobile App', name: 'Mobile App', icon: 'bi-phone', color: '#8304f3', url: '/portals/network/mobile-app.html' },
             { key: 'settings.html', label: 'Settings', name: 'System Settings', icon: 'bi-shield-lock', color: '#64748b', url: '/portals/network/settings.html' }
         ];
 

@@ -16,7 +16,7 @@ from urllib.parse import quote
 
 import qrcode
 import qrcode.image.svg
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, send_file
 from flask_jwt_extended import create_access_token, jwt_required
 from sqlalchemy import func
 
@@ -450,12 +450,29 @@ def _log_mobile_audit(action: str, user, record_id=None, details: str = ''):
         pass
 
 
+def _find_server_apk_path():
+    # Repo root is 3 levels above backend/app/routes/mobile.py
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+    candidates = [
+        os.environ.get('ORBINMS_APK_PATH', '').strip(),
+        os.path.join(repo_root, 'downloads', 'orbinms-latest.apk'),
+        os.path.join(repo_root, 'mobile', 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'),
+    ]
+    for p in candidates:
+        if p and os.path.isfile(p):
+            return p
+    return None
+
+
 def _get_app_info_payload():
     server_url = _resolve_server_url()
-    default_dl = f'{server_url}/portals/mobile/index.html'
-    download_url = _parse_str_setting('orbi_mobile_apk_url', default_dl)
+    apk_path = _find_server_apk_path()
+    default_dl = f'{server_url}/api/mobile/download' if apk_path else f'{server_url}/portals/mobile/index.html'
+    configured_dl = _parse_str_setting('orbi_mobile_apk_url', '')
+    download_url = configured_dl or default_dl
     rec_ver = _parse_str_setting('orbi_rec_android_version', '1.0.0')
     min_ver = _parse_str_setting('orbi_min_android_version', '1.0.0')
+    apk_size_mb = round(os.path.getsize(apk_path) / (1024 * 1024), 2) if apk_path else None
     return {
         'server_url': server_url,
         'download_url': download_url,
@@ -463,8 +480,26 @@ def _get_app_info_payload():
         'mobile_web_url': f'{server_url}/portals/mobile/index.html',
         'recommended_version': rec_ver,
         'min_version': min_ver,
-        'apk_configured': bool(_parse_str_setting('orbi_mobile_apk_url', '')),
+        'apk_configured': bool(configured_dl or apk_path),
+        'apk_size_mb': apk_size_mb,
     }
+
+
+@mobile_bp.route('/download', methods=['GET'])
+def download_mobile_apk():
+    """Serve the built OrbiNMS Android APK directly from the server."""
+    apk_path = _find_server_apk_path()
+    if not apk_path:
+        return jsonify({
+            'success': False,
+            'error': 'Android APK is not uploaded on this server yet.'
+        }), 404
+    return send_file(
+        apk_path,
+        mimetype='application/vnd.android.package-archive',
+        as_attachment=True,
+        download_name='OrbiNMS-Mobile.apk',
+    )
 
 
 @mobile_bp.route('/app-info', methods=['GET'])
@@ -551,6 +586,8 @@ def create_mobile_pairing_code():
         'download_qr_svg': app_info['download_qr_svg'],
         'mobile_web_url': app_info['mobile_web_url'],
         'recommended_version': app_info['recommended_version'],
+        'apk_configured': app_info['apk_configured'],
+        'apk_size_mb': app_info['apk_size_mb'],
     }), 201
 
 

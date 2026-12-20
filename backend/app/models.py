@@ -499,7 +499,7 @@ class UserNotificationSchedule(BaseModel):
         }
 
 
-class MobilePushToken(BaseModel):
+class MobilePushToken(db.Model):
     """Registered mobile FCM/WebPush device tokens for background outage wakeup alerts."""
     __tablename__ = 'mobile_push_tokens'
     __table_args__ = {'extend_existing': True}
@@ -541,7 +541,7 @@ class MobilePushToken(BaseModel):
         }
 
 
-class MobilePairingCode(BaseModel):
+class MobilePairingCode(db.Model):
     """One-time random pairing code / QR payload generated on web app to activate a mobile app."""
     __tablename__ = 'mobile_pairing_codes'
     __table_args__ = {'extend_existing': True}
@@ -562,7 +562,7 @@ class MobilePairingCode(BaseModel):
     user = db.relationship('User', foreign_keys=[user_id], lazy=True)
 
 
-class MobilePairedDevice(BaseModel):
+class MobilePairedDevice(db.Model):
     """Activated mobile app session bound to a never-expiring revocable device refresh token."""
     __tablename__ = 'mobile_paired_devices'
     __table_args__ = {'extend_existing': True}

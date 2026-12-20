@@ -314,8 +314,8 @@
     </div>
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/auth.js?v=2.6.1"></script>
-    <script src="../../assets/js/common.js?v=2.6.1"></script>
+    <script src="../../assets/js/auth.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.2"></script>
     <script>
         let currentPairingId = null;
         let currentPairingCode = '';
@@ -441,7 +441,11 @@
                 document.getElementById('pairQrContainer').innerHTML = data.qr_svg || '';
                 document.getElementById('downloadQrContainer').innerHTML = data.download_qr_svg || '';
                 document.getElementById('downloadUrlInput').value = currentDownloadUrl;
-                document.getElementById('btnDownloadApp').href = currentDownloadUrl;
+                const dlBtn = document.getElementById('btnDownloadApp');
+                dlBtn.href = currentDownloadUrl;
+                dlBtn.innerHTML = data.apk_size_mb
+                    ? `<i class="bi bi-download me-1"></i>Download APK (${data.apk_size_mb} MB)`
+                    : '<i class="bi bi-download me-1"></i>Open / Download App';
                 document.getElementById('appVersionBadge').textContent = `v${data.recommended_version || '1.0.0'}`;
 
                 const adminUrl = document.getElementById('adminApkUrlInput');
