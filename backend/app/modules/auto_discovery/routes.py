@@ -12,7 +12,11 @@ from app.routes.auth_utils import (
     get_current_authenticated_user,
     is_global_tenant_user,
 )
-from .device_synchronizer import import_discovered_device, import_discovered_devices_bulk
+from .device_synchronizer import (
+    import_discovered_device,
+    import_discovered_devices_bulk,
+    unmonitor_discovered_device,
+)
 from .discovery_controller import discovery_controller, rescan_discovered_device
 from .discovery_scheduler import discovery_scheduler
 from .discovery_tasks import launch_discovery_job
@@ -359,6 +363,19 @@ def ignore_discovered_device(device_id):
 @auth_or_apikey_required('network:write')
 def import_discovered_device_api(device_id):
     data = request.get_json(silent=True) or {}
+    cfg = dict(data.get('device_config') or {})
+    for key in (
+        'name', 'device_type', 'device_category', 'vendor', 'model', 'role',
+        'os_platform', 'site', 'location', 'description', 'total_ports',
+        'management_port', 'discovery_protocol', 'auth_mode', 'credential_id',
+        'snmp_version', 'snmp_port', 'snmp_community', 'snmp_rw_community',
+        'write_privilege_enabled', 'v3_username', 'v3_sec_level', 'v3_auth_proto',
+        'v3_auth_password', 'v3_priv_proto', 'v3_priv_password',
+        'ssh_port', 'telnet_port', 'ssh_username', 'ssh_password',
+        'ssh_enable_password', 'cpu_specs', 'ram_specs', 'disk_specs',
+    ):
+        if key in data and key not in cfg:
+            cfg[key] = data[key]
     try:
         res = import_discovered_device(
             device_id,
@@ -368,8 +385,32 @@ def import_discovered_device_api(device_id):
             overwrite_existing=bool(data.get('overwrite_existing', False)),
             actor=_actor_name(),
             commit=True,
+            device_config=cfg or None,
         )
         return jsonify({'success': True, **res}), 200
+    except ValueError as ve:
+        status = 404 if 'not found' in str(ve).lower() else 400
+        return jsonify({'success': False, 'error': str(ve)}), status
+
+
+@auto_discovery_bp.route('/devices/<int:device_id>/unmonitor', methods=['POST'])
+@auto_discovery_bp.route('/devices/<int:device_id>/monitor', methods=['DELETE'])
+@auth_or_apikey_required('network:write')
+def unmonitor_discovered_device_api(device_id):
+    data = request.get_json(silent=True) or {}
+    remove_device = bool(data.get('remove_device', True))
+    force = bool(data.get('force', False))
+    try:
+        res = unmonitor_discovered_device(
+            device_id,
+            remove_device=remove_device,
+            force=force,
+            actor=_actor_name(),
+            commit=True,
+        )
+        return jsonify({'success': True, **res}), 200
+    except PermissionError as pe:
+        return jsonify({'success': False, 'error': str(pe)}), 409
     except ValueError as ve:
         return jsonify({'success': False, 'error': str(ve)}), 404
 

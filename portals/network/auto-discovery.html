@@ -707,6 +707,251 @@
         </div>
     </div>
 
+    <!-- Configure & Start Monitoring Modal -->
+    <div class="modal fade" id="monitorDeviceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0"><i class="bi bi-activity me-2 text-primary"></i>Add Discovered Device to Monitoring</h5>
+                        <small class="text-muted disc-mono" id="monModalSubtitle"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="monitorDeviceForm" onsubmit="submitMonitorDevice(event)">
+                    <input type="hidden" id="monDiscId">
+                    <div class="modal-body">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold" for="monDevType">Device Type <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm fw-semibold" id="monDevType" onchange="onMonitorTypeChange()" required>
+                                    <option value="OLT">OLT (GPON / EPON)</option>
+                                    <option value="Switch">Switch (L2 / L3 Managed)</option>
+                                    <option value="Router">Router (Multi-Vendor BGP / OSPF)</option>
+                                    <option value="MikroTik CCR">MikroTik CCR (RouterOS)</option>
+                                    <option value="Firewall">Firewall / VPN Appliance</option>
+                                    <option value="Wireless Access Point">Wireless AP / PtP Radio</option>
+                                    <option value="Power/UPS">Power / UPS / Rack PDU</option>
+                                    <option value="Server">Infrastructure Server</option>
+                                    <option value="ONU/ONT">ONU / ONT</option>
+                                    <option value="Network Appliance">Network Appliance (Other)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="monDevName">Device Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" id="monDevName" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold" for="monDevIp">IP Address</label>
+                                <input type="text" class="form-control form-control-sm disc-mono" id="monDevIp" readonly>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold" for="monDevVendor">Vendor</label>
+                                <input type="text" class="form-control form-control-sm" id="monDevVendor" list="monVendorHints" placeholder="Auto / Generic">
+                                <datalist id="monVendorHints"></datalist>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold" for="monDevModel">Model</label>
+                                <input type="text" class="form-control form-control-sm" id="monDevModel" placeholder="Optional">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold" for="monDevSite">Site / POP</label>
+                                <input type="text" class="form-control form-control-sm" id="monDevSite" placeholder="e.g. HQ-POP">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold" for="monInterval">Poll Interval</label>
+                                <select class="form-select form-select-sm" id="monInterval">
+                                    <option value="15">Every 15s</option>
+                                    <option value="30">Every 30s</option>
+                                    <option value="60" selected>Every 60s</option>
+                                    <option value="120">Every 2m</option>
+                                    <option value="300">Every 5m</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info py-2 px-3 small mb-3 d-flex align-items-center gap-2" id="monTypeCredHint">
+                            <i class="bi bi-info-circle flex-shrink-0"></i>
+                            <span id="monTypeCredHintText">Select a device type to configure matching monitoring credentials.</span>
+                        </div>
+
+                        <!-- Dynamic Type-Specific Metadata Fields -->
+                        <div class="border rounded p-3 mb-3" id="monMetaSection">
+                            <div class="small fw-bold text-uppercase text-muted mb-2" style="letter-spacing:0.05em;">Hardware &amp; Management Ports</div>
+                            <div class="row g-2">
+                                <div class="col-md-4" id="monRoleWrap">
+                                    <label class="form-label small fw-semibold" for="monDevRole">Role</label>
+                                    <input type="text" class="form-control form-control-sm" id="monDevRole" list="monRoleHints" placeholder="Core / Access">
+                                    <datalist id="monRoleHints"></datalist>
+                                </div>
+                                <div class="col-md-4" id="monOsWrap">
+                                    <label class="form-label small fw-semibold" for="monDevOs">OS Platform</label>
+                                    <input type="text" class="form-control form-control-sm" id="monDevOs" placeholder="e.g. RouterOS v7">
+                                </div>
+                                <div class="col-md-2" id="monPortsWrap">
+                                    <label class="form-label small fw-semibold" for="monTotalPorts">Total Ports</label>
+                                    <input type="number" min="1" max="512" class="form-control form-control-sm" id="monTotalPorts" value="24">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold" for="monMgmtPort">Mgmt Port</label>
+                                    <input type="number" min="1" max="65535" class="form-control form-control-sm disc-mono" id="monMgmtPort" value="22">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold" for="monDevLocation">Rack / Location</label>
+                                    <input type="text" class="form-control form-control-sm" id="monDevLocation" placeholder="Rack / Address">
+                                </div>
+                            </div>
+                            <div class="row g-2 mt-1 d-none" id="monServerSpecsWrap">
+                                <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="monCpuSpecs" placeholder="CPU (e.g. 8 vCPU)"></div>
+                                <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="monRamSpecs" placeholder="RAM (e.g. 32GB ECC)"></div>
+                                <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="monDiskSpecs" placeholder="Disk (e.g. 1TB NVMe)"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Monitoring Credentials Section -->
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                <div class="small fw-bold text-uppercase text-muted" style="letter-spacing:0.05em;">Telemetry &amp; Credentials</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <label class="small text-muted mb-0" for="monAuthMode">Method:</label>
+                                    <select class="form-select form-select-sm" id="monAuthMode" style="width:auto;" onchange="onMonitorAuthModeChange()">
+                                        <option value="profile">Saved SNMP Profile</option>
+                                        <option value="v2c">Custom SNMPv2c</option>
+                                        <option value="v1">Custom SNMPv1</option>
+                                        <option value="v3">Custom SNMPv3</option>
+                                        <option value="icmp_only">ICMP Ping Only (No SNMP)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row g-2" id="monCredProfileWrap">
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-semibold" for="monCredProfileId">Saved Discovery SNMP Profile</label>
+                                    <select class="form-select form-select-sm" id="monCredProfileId"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="monSnmpPortProfile">SNMP Port</label>
+                                    <input type="number" min="1" max="65535" class="form-control form-control-sm disc-mono" id="monSnmpPortProfile" value="161">
+                                </div>
+                            </div>
+
+                            <div class="row g-2 d-none" id="monSnmpV2Wrap">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold" for="monRoCommunity">SNMP RO Community</label>
+                                    <input type="text" class="form-control form-control-sm disc-mono" id="monRoCommunity" value="public">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold" for="monSnmpPort">SNMP Port</label>
+                                    <input type="number" min="1" max="65535" class="form-control form-control-sm disc-mono" id="monSnmpPort" value="161">
+                                </div>
+                                <div class="col-md-5" id="monRwCommWrap">
+                                    <label class="form-label small fw-semibold" for="monRwCommunity">SNMP RW Community (optional)</label>
+                                    <input type="password" class="form-control form-control-sm disc-mono" id="monRwCommunity" placeholder="For SNMP SET control">
+                                </div>
+                            </div>
+
+                            <div class="row g-2 d-none" id="monSnmpV3Wrap">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="monV3User">USM Username <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="monV3User" placeholder="orbi_v3">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold" for="monV3Sec">Security Level</label>
+                                    <select class="form-select form-select-sm" id="monV3Sec">
+                                        <option value="authPriv">authPriv</option>
+                                        <option value="authNoPriv">authNoPriv</option>
+                                        <option value="noAuthNoPriv">noAuthNoPriv</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold" for="monV3AuthProto">Auth Protocol</label>
+                                    <select class="form-select form-select-sm" id="monV3AuthProto">
+                                        <option value="SHA256">SHA256</option><option value="SHA">SHA</option><option value="MD5">MD5</option><option value="SHA512">SHA512</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold" for="monV3Port">Port</label>
+                                    <input type="number" min="1" max="65535" class="form-control form-control-sm disc-mono" id="monV3Port" value="161">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="monV3AuthPw">Auth Password</label>
+                                    <input type="password" class="form-control form-control-sm" id="monV3AuthPw" placeholder="8+ chars">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="monV3PrivProto">Priv Protocol</label>
+                                    <select class="form-select form-select-sm" id="monV3PrivProto">
+                                        <option value="AES128">AES128</option><option value="AES256">AES256</option><option value="DES">DES</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="monV3PrivPw">Privacy Password</label>
+                                    <input type="password" class="form-control form-control-sm" id="monV3PrivPw" placeholder="8+ chars">
+                                </div>
+                            </div>
+
+                            <div class="small text-muted d-none" id="monIcmpOnlyNote">
+                                Device availability and latency will be monitored using ICMP echo probes only (no SNMP credentials required).
+                            </div>
+
+                            <div class="form-check form-switch mt-2" id="monRwToggleWrap">
+                                <input class="form-check-input" type="checkbox" id="monWriteEnabled">
+                                <label class="form-check-label small" for="monWriteEnabled">Enable SNMP Read-Write (RW) control for this device</label>
+                            </div>
+                        </div>
+
+                        <!-- CLI / SSH / Provisioning Credentials (Adapts to Device Type) -->
+                        <div class="border rounded p-3" id="monCliCredsWrap">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="small fw-bold text-uppercase text-muted" id="monCliHeading" style="letter-spacing:0.05em;">CLI / SSH Credentials (Optional)</span>
+                                <span class="badge bg-light text-dark border" id="monCliBadge">Optional</span>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-3" id="monProtoWrap">
+                                    <label class="form-label small fw-semibold" for="monProtocol">Access Protocol</label>
+                                    <select class="form-select form-select-sm" id="monProtocol">
+                                        <option value="SNMP">SNMP</option>
+                                        <option value="SSH">SSH</option>
+                                        <option value="TELNET">Telnet</option>
+                                        <option value="CLI">CLI</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold" for="monSshPort">SSH Port</label>
+                                    <input type="number" min="1" max="65535" class="form-control form-control-sm disc-mono" id="monSshPort" value="22">
+                                </div>
+                                <div class="col-md-2 d-none" id="monTelnetPortWrap">
+                                    <label class="form-label small fw-semibold" for="monTelnetPort">Telnet</label>
+                                    <input type="number" min="1" max="65535" class="form-control form-control-sm disc-mono" id="monTelnetPort" value="23">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold" for="monSshUser">CLI / SSH Username</label>
+                                    <input type="text" class="form-control form-control-sm" id="monSshUser" placeholder="admin">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="monSshPass">CLI / SSH Password</label>
+                                    <input type="password" class="form-control form-control-sm" id="monSshPass" placeholder="Stored encrypted">
+                                </div>
+                                <div class="col-md-4 d-none" id="monEnablePassWrap">
+                                    <label class="form-label small fw-semibold" for="monEnablePass">Enable Password (OLT CLI)</label>
+                                    <input type="password" class="form-control form-control-sm" id="monEnablePass" placeholder="Optional">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm fw-semibold" id="monSubmitBtn">
+                            <i class="bi bi-check2-circle me-1"></i>Start Monitoring
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
@@ -720,6 +965,9 @@
         let currentSortDir = 'desc';
         let activeJobId = null;
         let lastTopologyPayload = null;
+        let discoveredDevicesMap = {};
+        let discoveryCredentialsList = [];
+        let monitorModalInst = null;
 
         function apiHeaders(extra = {}) {
             const h = { 'Content-Type': 'application/json', ...extra };
@@ -793,9 +1041,16 @@
             const r = await fetch('/api/auto-discovery/credentials', { headers: apiHeaders(), credentials: 'include' });
             const j = await r.json();
             if (!j.success) return;
+            discoveryCredentialsList = j.credentials || [];
             const sel = document.getElementById('scanCredSelect');
             sel.innerHTML = '<option value="">Default / Inline Community</option>' +
-                j.credentials.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' · Default' : ''})</option>`).join('');
+                discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' · Default' : ''})</option>`).join('');
+            const monSel = document.getElementById('monCredProfileId');
+            if (monSel) {
+                monSel.innerHTML = discoveryCredentialsList.length
+                    ? discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)} · port ${c.snmp_port}${c.is_default ? ' · Default' : ''})</option>`).join('')
+                    : '<option value="">No saved profiles — choose Custom SNMP or ICMP</option>';
+            }
             const tb = document.getElementById('credListTbody');
             if (tb) {
                 tb.innerHTML = j.credentials.length ? j.credentials.map(c => `
@@ -1011,13 +1266,16 @@
             const j = await r.json();
             if (!j.success) return;
 
+            (j.devices || []).forEach(d => { discoveredDevicesMap[d.id] = d; });
+
             tb.innerHTML = j.devices.length ? j.devices.map(d => {
                 const availBadge = d.availability === 'ONLINE' ? 'disc-badge-online' : (d.availability === 'PING_UNAVAILABLE' ? 'disc-badge-warn' : 'disc-badge-offline');
                 const snmpBadge = d.snmp_status === 'RESPONSIVE' ? 'disc-badge-online' : 'disc-badge-neutral';
                 const ignoredBadge = d.ignored ? '<span class="badge bg-secondary ms-1">Ignored</span>' : '';
                 const impBtn = d.monitoring_device_id
-                    ? `<span class="badge disc-badge-info me-1" title="Linked Monitoring #${d.monitoring_device_id}">Monitored</span>`
-                    : `<button class="btn btn-outline-success btn-sm" onclick="importDevice(${d.id})" title="Add to Monitoring"><i class="bi bi-plus-circle"></i></button>`;
+                    ? `<a href="${portalLinkForType(d.device_type)}" class="badge disc-badge-info text-decoration-none me-1" title="Linked Monitoring #${d.monitoring_device_id} - Open Portal">Monitored</a>` +
+                      `<button class="btn btn-outline-danger btn-sm me-1" onclick="unmonitorDevice(${d.id})" title="Remove from Monitoring" aria-label="Remove ${esc(d.ip_address)} from Monitoring"><i class="bi bi-x-circle"></i></button>`
+                    : `<button class="btn btn-outline-success btn-sm" onclick="openMonitorModal(${d.id})" title="Configure &amp; Add to Monitoring" aria-label="Add ${esc(d.ip_address)} to Monitoring"><i class="bi bi-plus-circle"></i></button>`;
                 const ignoreOrRestoreBtn = d.ignored
                     ? `<button class="btn btn-outline-warning btn-sm" onclick="restoreDevice(${d.id})" title="Restore to Scanned Devices"><i class="bi bi-arrow-counterclockwise"></i></button>`
                     : `<button class="btn btn-outline-danger btn-sm" onclick="ignoreDevice(${d.id})" title="Ignore Device"><i class="bi bi-eye-slash"></i></button>`;
@@ -1054,6 +1312,405 @@
 
         function toggleSelectAllDevices(master) {
             document.querySelectorAll('.dev-row-chk').forEach(c => { c.checked = master.checked; });
+        }
+
+        const MONITOR_TYPE_META = {
+            'OLT': {
+                vendors: ['SyROtech', 'Huawei', 'ZTE', 'VSOL', 'FiberHome', 'Nokia', 'BDCOM', 'C-Data'],
+                roles: ['GPON OLT', 'EPON OLT', 'Combo PON OLT'],
+                mgmtPort: 80,
+                totalPorts: 16,
+                hint: 'OLT monitoring uses SNMPv2c/v3 for PON, optical Rx/Tx, and ONU telemetry plus optional SSH/Telnet CLI credentials for provisioning.',
+                cliHeading: 'OLT CLI / Provisioning Credentials',
+                cliBadge: 'Recommended for Provisioning',
+                showCli: true,
+                showTelnet: true,
+                showEnable: true,
+                showPorts: false,
+                showOs: false,
+                showSpecs: false,
+                showRw: true,
+            },
+            'Switch': {
+                vendors: ['Cisco', 'MikroTik', 'Aruba', 'Juniper', 'Huawei', 'TP-Link', 'Ubiquiti', 'D-Link'],
+                roles: ['Access Switch', 'Distribution Switch', 'Core Switch', 'L2 Aggregation'],
+                mgmtPort: 22,
+                totalPorts: 24,
+                hint: 'Switch monitoring uses SNMP for interface counters, VLANs, MAC FDB, and PoE budgets (plus optional RW community for port shutdown).',
+                cliHeading: 'CLI / SSH Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: true,
+                showOs: true,
+                showSpecs: false,
+                showRw: true,
+            },
+            'Router': {
+                vendors: ['Cisco', 'Juniper', 'Huawei', 'MikroTik', 'Ubiquiti', 'Arista', 'VyOS'],
+                roles: ['Core / Edge Router', 'BGP Border Router', 'PE Router', 'PPPoE BRAS'],
+                mgmtPort: 22,
+                totalPorts: 12,
+                hint: 'Router monitoring collects BGP/OSPF/VRRP state, interface throughput, CPU/memory, and SFP DOM optics via SNMPv2c/v3.',
+                cliHeading: 'CLI / SSH Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: true,
+                showSpecs: false,
+                showRw: true,
+            },
+            'MikroTik CCR': {
+                vendors: ['MikroTik'],
+                roles: ['Core BGP Router', 'PPPoE BRAS', 'Edge Gateway', 'Distribution Router'],
+                mgmtPort: 8291,
+                totalPorts: 16,
+                hint: 'MikroTik CCR collects MIKROTIK-MIB hardware health, SFP DOM optics, active PPPoE/hotspot sessions, and Winbox/SSH management.',
+                cliHeading: 'RouterOS SSH / API Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: true,
+                showOs: true,
+                showSpecs: true,
+                showRw: true,
+            },
+            'Firewall': {
+                vendors: ['Fortinet', 'Palo Alto', 'Sophos', 'pfSense', 'OPNsense', 'Cisco', 'SonicWall'],
+                roles: ['Perimeter Firewall', 'HA Active Firewall', 'VPN Concentrator', 'UTM Gateway'],
+                mgmtPort: 443,
+                totalPorts: 8,
+                hint: 'Firewall monitoring tracks active sessions, HA state, VPN tunnels, CPU/memory, and interface status via SNMP.',
+                cliHeading: 'SSH / Management Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: true,
+                showSpecs: false,
+                showRw: true,
+            },
+            'Wireless Access Point': {
+                vendors: ['Ubiquiti', 'MikroTik', 'Cambium', 'TP-Link', 'Aruba', 'Cisco', 'Mimosa'],
+                roles: ['Access Point', 'PtP Backhaul Radio', 'Sector Base Station', 'Wireless Controller'],
+                mgmtPort: 22,
+                totalPorts: 2,
+                hint: 'Wireless monitoring tracks client associations, radio signal/CCQ, frequency, and Ethernet backhaul throughput via SNMP or ICMP.',
+                cliHeading: 'Radio SSH Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: true,
+                showSpecs: false,
+                showRw: true,
+            },
+            'Power/UPS': {
+                vendors: ['APC', 'Eaton', 'Vertiv', 'CyberPower', 'Delta', 'Microtek'],
+                roles: ['Online UPS', 'Rack PDU', 'DC Rectifier / Battery'],
+                mgmtPort: 443,
+                totalPorts: 8,
+                hint: 'Power/UPS monitoring reads battery charge, runtime remaining, input/output voltage, load %, and PDU outlets via RFC1628 / vendor MIBs.',
+                cliHeading: 'Management Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: false,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: false,
+                showSpecs: false,
+                showRw: true,
+            },
+            'Server': {
+                vendors: ['Dell', 'HPE', 'Supermicro', 'Lenovo', 'VMware', 'Linux', 'Windows'],
+                roles: ['RADIUS Server', 'DNS / DHCP Server', 'Database / NMS', 'Proxmox / Hypervisor'],
+                mgmtPort: 22,
+                totalPorts: 4,
+                hint: 'Server monitoring tracks CPU, RAM, disk/storage, uptime, and reachability via SNMP Host-Resources MIB or ICMP ping.',
+                cliHeading: 'Server SSH Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: true,
+                showSpecs: true,
+                showRw: false,
+            },
+            'ONU/ONT': {
+                vendors: ['SyROtech', 'Huawei', 'ZTE', 'VSOL', 'TP-Link'],
+                roles: ['Bridge ONU', 'Router ONT'],
+                mgmtPort: 80,
+                totalPorts: 4,
+                hint: 'ONU/ONT endpoint monitoring checks IP reachability and optical/bridge telemetry.',
+                cliHeading: 'Device Web / CLI Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: false,
+                showSpecs: false,
+                showRw: false,
+            },
+            'Network Appliance': {
+                vendors: ['Generic', 'Custom'],
+                roles: ['Network Appliance', 'Probe / Endpoint'],
+                mgmtPort: 443,
+                totalPorts: 4,
+                hint: 'Generic appliance monitoring checks ICMP availability and standard MIB-II SNMP telemetry if available.',
+                cliHeading: 'CLI / SSH Credentials (Optional)',
+                cliBadge: 'Optional',
+                showCli: true,
+                showTelnet: false,
+                showEnable: false,
+                showPorts: false,
+                showOs: true,
+                showSpecs: false,
+                showRw: false,
+            },
+        };
+
+        function onMonitorTypeChange(keepExistingValues = false) {
+            const dtype = document.getElementById('monDevType')?.value || 'Switch';
+            const meta = MONITOR_TYPE_META[dtype] || MONITOR_TYPE_META['Network Appliance'];
+
+            document.getElementById('monTypeCredHintText').textContent = meta.hint;
+            document.getElementById('monVendorHints').innerHTML = meta.vendors.map(v => `<option value="${esc(v)}"></option>`).join('');
+            document.getElementById('monRoleHints').innerHTML = meta.roles.map(r => `<option value="${esc(r)}"></option>`).join('');
+
+            if (!keepExistingValues) {
+                document.getElementById('monMgmtPort').value = String(meta.mgmtPort || 22);
+                document.getElementById('monTotalPorts').value = String(meta.totalPorts || 24);
+                if (dtype === 'MikroTik CCR') {
+                    if (!document.getElementById('monDevVendor').value) document.getElementById('monDevVendor').value = 'MikroTik';
+                    if (!document.getElementById('monDevOs').value) document.getElementById('monDevOs').value = 'RouterOS';
+                }
+                if (!document.getElementById('monDevRole').value && meta.roles.length) {
+                    document.getElementById('monDevRole').value = meta.roles[0];
+                }
+            }
+
+            document.getElementById('monPortsWrap').classList.toggle('d-none', !meta.showPorts);
+            document.getElementById('monOsWrap').classList.toggle('d-none', !meta.showOs);
+            document.getElementById('monServerSpecsWrap').classList.toggle('d-none', !meta.showSpecs);
+            document.getElementById('monCliCredsWrap').classList.toggle('d-none', !meta.showCli);
+            document.getElementById('monTelnetPortWrap').classList.toggle('d-none', !meta.showTelnet);
+            document.getElementById('monEnablePassWrap').classList.toggle('d-none', !meta.showEnable);
+            document.getElementById('monRwToggleWrap').classList.toggle('d-none', !meta.showRw);
+            document.getElementById('monRwCommWrap').classList.toggle('d-none', !meta.showRw);
+
+            document.getElementById('monCliHeading').textContent = meta.cliHeading;
+            document.getElementById('monCliBadge').textContent = meta.cliBadge;
+            onMonitorAuthModeChange();
+        }
+
+        function onMonitorAuthModeChange() {
+            const mode = document.getElementById('monAuthMode')?.value || 'v2c';
+            document.getElementById('monCredProfileWrap').classList.toggle('d-none', mode !== 'profile');
+            document.getElementById('monSnmpV2Wrap').classList.toggle('d-none', mode !== 'v2c' && mode !== 'v1');
+            document.getElementById('monSnmpV3Wrap').classList.toggle('d-none', mode !== 'v3');
+            document.getElementById('monIcmpOnlyNote').classList.toggle('d-none', mode !== 'icmp_only');
+            const dtype = document.getElementById('monDevType')?.value || 'Switch';
+            const meta = MONITOR_TYPE_META[dtype] || MONITOR_TYPE_META['Network Appliance'];
+            document.getElementById('monRwToggleWrap').classList.toggle('d-none', !meta.showRw || mode === 'icmp_only');
+            if (mode === 'icmp_only') {
+                document.getElementById('monProtocol').value = 'SNMP';
+            }
+        }
+
+        function inferInitialMonitorType(d) {
+            const rawType = String(d?.device_type || '').trim();
+            const vendor = String(d?.vendor || '').toLowerCase();
+            const model = String(d?.model || '').toLowerCase();
+            if (rawType === 'Router' && (vendor.includes('mikrotik') || model.includes('ccr'))) return 'MikroTik CCR';
+            if (MONITOR_TYPE_META[rawType]) return rawType;
+            if (rawType === 'Unknown Device' || !rawType) {
+                return (d?.snmp_status === 'RESPONSIVE') ? 'Network Appliance' : 'Server';
+            }
+            return 'Network Appliance';
+        }
+
+        function openMonitorModal(id) {
+            const d = discoveredDevicesMap[id];
+            if (!d) {
+                importDevice(id);
+                return;
+            }
+            document.getElementById('monitorDeviceForm').reset();
+            document.getElementById('monDiscId').value = String(d.id);
+            document.getElementById('monModalSubtitle').textContent = `${d.ip_address} (${d.snmp_status === 'RESPONSIVE' ? 'SNMP Responsive' : (d.availability || 'ICMP Only')})`;
+            document.getElementById('monDevName').value = (d.sys_name && d.sys_name !== '-') ? d.sys_name : ((d.hostname && d.hostname !== 'Unknown') ? d.hostname : d.ip_address);
+            document.getElementById('monDevIp').value = d.ip_address || '';
+            document.getElementById('monDevVendor').value = (d.vendor && d.vendor !== 'Unknown') ? d.vendor : '';
+            document.getElementById('monDevModel').value = (d.model && d.model !== 'Unknown') ? d.model : '';
+            document.getElementById('monDevSite').value = d.site || '';
+            document.getElementById('monDevLocation').value = d.sys_location || '';
+            document.getElementById('monInterval').value = '60';
+            document.getElementById('monDevRole').value = '';
+            document.getElementById('monDevOs').value = '';
+            document.getElementById('monRoCommunity').value = 'public';
+
+            const inferredType = inferInitialMonitorType(d);
+            document.getElementById('monDevType').value = inferredType;
+
+            // Default credential method cleanly from discovery result
+            const monSel = document.getElementById('monCredProfileId');
+            if (d.credential_id && discoveryCredentialsList.some(c => c.id === d.credential_id)) {
+                document.getElementById('monAuthMode').value = 'profile';
+                monSel.value = String(d.credential_id);
+            } else if (d.snmp_status !== 'RESPONSIVE' && (d.discovery_method || '').toUpperCase() === 'ICMP') {
+                document.getElementById('monAuthMode').value = 'icmp_only';
+            } else if (d.snmp_version_used === 'v3') {
+                document.getElementById('monAuthMode').value = 'v3';
+            } else if (discoveryCredentialsList.length > 0 && d.snmp_status === 'RESPONSIVE') {
+                document.getElementById('monAuthMode').value = 'profile';
+            } else {
+                document.getElementById('monAuthMode').value = 'v2c';
+            }
+
+            onMonitorTypeChange(false);
+
+            const el = document.getElementById('monitorDeviceModal');
+            monitorModalInst = monitorModalInst || new bootstrap.Modal(el);
+            monitorModalInst.show();
+        }
+
+        async function submitMonitorDevice(ev) {
+            ev.preventDefault();
+            const id = parseInt(document.getElementById('monDiscId').value, 10);
+            if (!id) return;
+
+            const btn = document.getElementById('monSubmitBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Starting Monitoring...';
+
+            const dtype = document.getElementById('monDevType').value;
+            const authMode = document.getElementById('monAuthMode').value;
+            const payload = {
+                is_monitored: true,
+                overwrite_existing: true,
+                monitoring_interval: parseInt(document.getElementById('monInterval').value, 10) || 60,
+                device_config: {
+                    name: document.getElementById('monDevName').value.trim(),
+                    device_type: dtype,
+                    vendor: document.getElementById('monDevVendor').value.trim(),
+                    model: document.getElementById('monDevModel').value.trim(),
+                    site: document.getElementById('monDevSite').value.trim(),
+                    location: document.getElementById('monDevLocation').value.trim(),
+                    role: document.getElementById('monDevRole').value.trim(),
+                    os_platform: document.getElementById('monDevOs').value.trim(),
+                    total_ports: parseInt(document.getElementById('monTotalPorts').value, 10) || 24,
+                    management_port: parseInt(document.getElementById('monMgmtPort').value, 10) || 22,
+                    cpu_specs: document.getElementById('monCpuSpecs').value.trim(),
+                    ram_specs: document.getElementById('monRamSpecs').value.trim(),
+                    disk_specs: document.getElementById('monDiskSpecs').value.trim(),
+                    auth_mode: authMode,
+                    discovery_protocol: authMode === 'icmp_only' ? 'ICMP' : document.getElementById('monProtocol').value,
+                    write_privilege_enabled: authMode !== 'icmp_only' && document.getElementById('monWriteEnabled').checked,
+                    ssh_port: parseInt(document.getElementById('monSshPort').value, 10) || 22,
+                    telnet_port: parseInt(document.getElementById('monTelnetPort').value, 10) || 23,
+                    ssh_username: document.getElementById('monSshUser').value.trim(),
+                    ssh_password: document.getElementById('monSshPass').value,
+                    ssh_enable_password: document.getElementById('monEnablePass').value,
+                }
+            };
+
+            if (authMode === 'profile') {
+                const cid = parseInt(document.getElementById('monCredProfileId').value, 10);
+                if (!cid) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                    alert('Please select a saved SNMP profile or switch Method to Custom SNMP / ICMP Ping Only.');
+                    return;
+                }
+                payload.device_config.credential_id = cid;
+                payload.device_config.snmp_port = parseInt(document.getElementById('monSnmpPortProfile').value, 10) || 161;
+            } else if (authMode === 'v2c' || authMode === 'v1') {
+                payload.device_config.snmp_version = authMode;
+                payload.device_config.snmp_community = document.getElementById('monRoCommunity').value.trim() || 'public';
+                payload.device_config.snmp_port = parseInt(document.getElementById('monSnmpPort').value, 10) || 161;
+                const rw = document.getElementById('monRwCommunity').value.trim();
+                if (rw) payload.device_config.snmp_rw_community = rw;
+            } else if (authMode === 'v3') {
+                const u = document.getElementById('monV3User').value.trim();
+                if (!u) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                    alert('SNMPv3 USM Username is required.');
+                    return;
+                }
+                payload.device_config.snmp_version = 'v3';
+                payload.device_config.snmp_port = parseInt(document.getElementById('monV3Port').value, 10) || 161;
+                payload.device_config.v3_username = u;
+                payload.device_config.v3_sec_level = document.getElementById('monV3Sec').value;
+                payload.device_config.v3_auth_proto = document.getElementById('monV3AuthProto').value;
+                payload.device_config.v3_auth_password = document.getElementById('monV3AuthPw').value;
+                payload.device_config.v3_priv_proto = document.getElementById('monV3PrivProto').value;
+                payload.device_config.v3_priv_password = document.getElementById('monV3PrivPw').value;
+            }
+
+            try {
+                const r = await fetch(`/api/auto-discovery/devices/${id}/import`, {
+                    method: 'POST',
+                    headers: apiHeaders(),
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                const j = await r.json();
+                if (!r.ok || !j.success) {
+                    alert(j.error || 'Failed to add device to monitoring');
+                    return;
+                }
+                monitorModalInst?.hide();
+                if (typeof Toast !== 'undefined' && Toast.success) {
+                    Toast.success(`Added ${j.device_name} (${j.ip_address}) to monitoring.`);
+                }
+                loadDevices();
+                loadOverview();
+                loadTopology();
+            } catch (err) {
+                alert('Network error adding device to monitoring: ' + (err.message || err));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        async function unmonitorDevice(id) {
+            const d = discoveredDevicesMap[id];
+            const label = d ? `${d.hostname && d.hostname !== 'Unknown' ? d.hostname + ' ' : ''}(${d.ip_address})` : `device #${id}`;
+            if (!confirm(`Remove ${label} from active monitoring? This stops polling and removes the mistakenly imported monitoring entry.`)) {
+                return;
+            }
+            try {
+                const r = await fetch(`/api/auto-discovery/devices/${id}/unmonitor`, {
+                    method: 'POST',
+                    headers: apiHeaders(),
+                    credentials: 'include',
+                    body: JSON.stringify({ remove_device: true })
+                });
+                const j = await r.json();
+                if (!r.ok || !j.success) {
+                    alert(j.error || 'Failed to remove device from monitoring');
+                    return;
+                }
+                if (typeof Toast !== 'undefined' && Toast.info) {
+                    Toast.info(`Removed ${j.ip_address} from monitoring.`);
+                }
+                loadDevices();
+                loadOverview();
+                loadTopology();
+            } catch (err) {
+                alert('Network error removing device from monitoring: ' + (err.message || err));
+            }
         }
 
         async function importDevice(id) {
@@ -1105,6 +1762,7 @@
             const j = await r.json();
             if (!j.success) return;
             const d = j.device;
+            discoveredDevicesMap[d.id] = d;
             document.getElementById('devModalTitle').textContent = `${d.hostname || d.ip_address} (${d.ip_address})`;
             const evHtml = (d.evidence || []).map(e => `<span class="badge bg-light text-dark border me-1 mb-1">${esc(e.signal)}: ${esc(e.value)}</span>`).join('') || '<span class="text-muted">None</span>';
             const ifRows = (d.interfaces || []).map(i => `
@@ -1141,8 +1799,8 @@
                 ? `<button class="btn btn-warning btn-sm" onclick="restoreDevice(${d.id})" data-bs-dismiss="modal">Restore Device</button>`
                 : '';
             document.getElementById('devModalFooter').innerHTML = d.monitoring_device_id
-                ? `<span class="badge disc-badge-info me-auto">Linked to Monitoring Device #${d.monitoring_device_id}</span>${restoreModalBtn}<button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`
-                : `${restoreModalBtn}<button class="btn btn-success btn-sm" onclick="importDevice(${d.id})" data-bs-dismiss="modal">Add to Monitoring</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`;
+                ? `<span class="badge disc-badge-info me-auto">Linked to Monitoring Device #${d.monitoring_device_id}</span><button class="btn btn-outline-danger btn-sm" onclick="unmonitorDevice(${d.id})" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i>Remove from Monitoring</button>${restoreModalBtn}<button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`
+                : `${restoreModalBtn}<button class="btn btn-success btn-sm" onclick="openMonitorModal(${d.id})" data-bs-dismiss="modal"><i class="bi bi-plus-circle me-1"></i>Add to Monitoring</button><button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>`;
             new bootstrap.Modal(document.getElementById('deviceDetailsModal')).show();
         }
 
@@ -1151,9 +1809,11 @@
                 'OLT': 'olt-details.html',
                 'Switch': 'switches.html',
                 'Router': 'routers.html',
+                'MikroTik CCR': 'mikrotik-ccr.html',
                 'Firewall': 'firewalls.html',
                 'Wireless Access Point': 'wireless.html',
                 'Power / UPS': 'power-ups.html',
+                'Power/UPS': 'power-ups.html',
                 'Server': 'servers.html',
                 'ONU/ONT': 'onu-operations.html',
             };
@@ -1173,7 +1833,7 @@
                 <div class="small mb-2"><strong>Subnet:</strong> <span class="disc-mono">${esc(d.subnet_cidr || '-')}</span></div>
                 ${d.discovered_id ? `
                     <button class="btn btn-outline-primary btn-sm w-100 mb-1" onclick="viewDeviceDetails(${d.discovered_id})">Inspect Interfaces &amp; Neighbors</button>
-                    ${!isMon ? `<button class="btn btn-success btn-sm w-100" onclick="importDevice(${d.discovered_id})">Import to Monitoring</button>` : `<a class="btn btn-primary btn-sm w-100" href="${portalLinkForType(d.device_type)}">Open in ${esc(d.device_type)} Portal</a>`}
+                    ${!isMon ? `<button class="btn btn-success btn-sm w-100" onclick="openMonitorModal(${d.discovered_id})">Configure &amp; Start Monitoring</button>` : `<a class="btn btn-primary btn-sm w-100 mb-1" href="${portalLinkForType(d.device_type)}">Open in ${esc(d.device_type)} Portal</a><button class="btn btn-outline-danger btn-sm w-100" onclick="unmonitorDevice(${d.discovered_id})">Remove from Monitoring</button>`}
                 ` : (isMon ? `<a class="btn btn-primary btn-sm w-100" href="${portalLinkForType(d.device_type)}">Open in ${esc(d.device_type)} Portal</a>` : '')}`;
         }
 

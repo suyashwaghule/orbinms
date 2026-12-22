@@ -531,3 +531,139 @@ def test_topology_includes_all_monitored_devices_and_uplinks(app, client, admin_
     assert 'NOC-CAM-01' in labels
     assert labels['NOC-CAM-01']['device_type'] == 'IP Camera'
     assert any(e['data']['protocol'] == 'UPLINK' for e in data['edges'])
+
+
+def test_typed_monitor_with_credentials_and_unmonitor_flow(app, client, admin_headers):
+    """Verify guided Monitor modal backend contract (device type + credentials) and Unmonitor cleanup."""
+    with app.app_context():
+        disc_unk = DiscoveredDevice(
+            ip_address='103.153.167.221',
+            hostname='103.153.167.221',
+            vendor='Unknown',
+            model='Unknown',
+            device_type='Unknown Device',
+            availability='ONLINE',
+            snmp_status='UNREACHABLE',
+            discovery_method='ICMP',
+            import_status='NEW',
+        )
+        disc_olt = DiscoveredDevice(
+            ip_address='10.50.0.10',
+            hostname='OLT-LAB-10',
+            vendor='SyROtech',
+            model='SY-GPON-16OLT',
+            device_type='OLT',
+            availability='ONLINE',
+            snmp_status='RESPONSIVE',
+            discovery_method='SNMP',
+            import_status='NEW',
+        )
+        db.session.add_all([disc_unk, disc_olt])
+        db.session.commit()
+        unk_id = disc_unk.id
+        olt_disc_id = disc_olt.id
+
+    # 1. Monitor OLT with explicit device_type + SNMPv2c + RW + CLI credentials
+    r_mon_olt = client.post(
+        f'/api/auto-discovery/devices/{olt_disc_id}/import',
+        headers=admin_headers,
+        json={
+            'is_monitored': True,
+            'monitoring_interval': 30,
+            'device_config': {
+                'name': 'Lab-Core-OLT',
+                'device_type': 'OLT',
+                'vendor': 'SyROtech',
+                'model': 'SY-GPON-16OLT',
+                'site': 'POP-A',
+                'snmp_version': 'v2c',
+                'snmp_community': 'ro_olt_secret',
+                'snmp_rw_community': 'rw_olt_secret',
+                'write_privilege_enabled': True,
+                'snmp_port': 161,
+                'management_port': 8080,
+                'discovery_protocol': 'SNMP',
+                'ssh_port': 2222,
+                'ssh_username': 'oltadmin',
+                'ssh_password': 'CliSecretPassword',
+            },
+        },
+    )
+    assert r_mon_olt.status_code == 200
+    j_olt = r_mon_olt.get_json()
+    assert j_olt['device_type'] == 'olt'
+    assert j_olt['portal_url'] == 'olt-details.html'
+    mon_olt_id = j_olt['monitoring_device_id']
+
+    with app.app_context():
+        dev = db.session.get(NetworkDevice, mon_olt_id)
+        assert dev is not None
+        assert dev.device_type == 'olt'
+        assert dev.snmp_community == 'ro_olt_secret'
+        assert dev.snmp_rw_community == 'rw_olt_secret'
+        assert dev.write_privilege_enabled is True
+        assert dev.ssh_username == 'oltadmin'
+        assert dev.ssh_password == 'CliSecretPassword'
+        assert dev.management_port == 8080
+        cred = OLTCredential.query.filter_by(olt_id=dev.id).first()
+        assert cred is not None and cred.community == 'ro_olt_secret' and cred.rw_community == 'rw_olt_secret'
+
+    # 2. Classify and monitor an ICMP-only Unknown Device as a Server without requiring SNMP
+    r_mon_srv = client.post(
+        f'/api/auto-discovery/devices/{unk_id}/import',
+        headers=admin_headers,
+        json={
+            'is_monitored': True,
+            'device_config': {
+                'name': 'Edge-Radius-221',
+                'device_type': 'Server',
+                'vendor': 'Dell',
+                'role': 'RADIUS Server',
+                'os_platform': 'Ubuntu 24.04',
+                'auth_mode': 'icmp_only',
+                'discovery_protocol': 'ICMP',
+                'ssh_port': 22,
+                'ssh_username': 'ops',
+                'ssh_password': 'ServerSshPassword',
+            },
+        },
+    )
+    assert r_mon_srv.status_code == 200
+    j_srv = r_mon_srv.get_json()
+    assert j_srv['device_type'] == 'server'
+    assert j_srv['portal_url'] == 'servers.html'
+    mon_srv_id = j_srv['monitoring_device_id']
+
+    with app.app_context():
+        srv_dev = db.session.get(NetworkDevice, mon_srv_id)
+        assert srv_dev.discovery_protocol == 'ICMP'
+        assert srv_dev.role == 'RADIUS Server'
+        disc_row = db.session.get(DiscoveredDevice, unk_id)
+        assert disc_row.device_type == 'Server'
+        assert disc_row.monitoring_device_id == mon_srv_id
+
+    # 3. Unmonitor mistakenly added device -> deletes NetworkDevice & resets DiscoveredDevice back to NEW
+    r_unmon = client.post(
+        f'/api/auto-discovery/devices/{unk_id}/unmonitor',
+        headers=admin_headers,
+        json={'remove_device': True},
+    )
+    assert r_unmon.status_code == 200
+    j_unmon = r_unmon.get_json()
+    assert j_unmon['removed_device_id'] == mon_srv_id
+    assert j_unmon['import_status'] == 'NEW'
+
+    with app.app_context():
+        assert db.session.get(NetworkDevice, mon_srv_id) is None
+        assert OLTCredential.query.filter_by(olt_id=mon_srv_id).first() is None
+        disc_row = db.session.get(DiscoveredDevice, unk_id)
+        assert disc_row.monitoring_device_id is None
+        assert disc_row.import_status == 'NEW'
+
+    # 4. Also verify DELETE /devices/<id>/monitor alias unmonitors OLT cleanly
+    r_del = client.delete(f'/api/auto-discovery/devices/{olt_disc_id}/monitor', headers=admin_headers)
+    assert r_del.status_code == 200
+    with app.app_context():
+        assert db.session.get(NetworkDevice, mon_olt_id) is None
+        assert db.session.get(DiscoveredDevice, olt_disc_id).monitoring_device_id is None
+
