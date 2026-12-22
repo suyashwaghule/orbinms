@@ -28,6 +28,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Network Switches - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS managed switch monitoring for port states, VLANs, PoE, and L2/L3 interface metrics.">
     <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -37,7 +38,7 @@
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <style>
         .switch-card {
@@ -397,7 +398,7 @@
             border-bottom-color: #a855f7 !important;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -407,7 +408,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -476,7 +477,7 @@
                     <i class="bi bi-moon"></i>
                 </button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">Network Admin</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
@@ -568,9 +569,11 @@
             <!-- Switches Grid View Container -->
             <div id="switchesGridWrap">
                 <div class="row g-3" id="switchesGridContainer">
-                    <div class="col-12 text-center p-5 text-muted">
-                        <span class="spinner-border spinner-border-sm me-2"></span>Loading switches...
-                    </div>
+                    <div class="col-12"><div class="orbi-skel-grid" aria-hidden="true">
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:58%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:42%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:64%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:48%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:52%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:40%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    </div></div>
                 </div>
             </div>
 
@@ -594,7 +597,7 @@
                                 </tr>
                             </thead>
                             <tbody id="switchesTableBody">
-                                <tr><td colspan="10" class="text-center p-4 text-muted">Loading switches...</td></tr>
+                                <tr aria-hidden="true"><td><span class="orbi-skel orbi-skel-line" style="width:70%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:60%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:75%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:45%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:65%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:55%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:50%;"></span></td><td><span class="orbi-skel orbi-skel-btn"></span></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1060,7 +1063,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -1169,6 +1172,12 @@
         }
 
         async function loadSwitches(silent = false) {
+            if (!silent && window.OrbiSkeleton) {
+                const gc = document.getElementById('switchesGridContainer');
+                const tb = document.getElementById('switchesTableBody');
+                if (gc) gc.innerHTML = `<div class="col-12">${OrbiSkeleton.cards(6)}</div>`;
+                if (tb) tb.innerHTML = OrbiSkeleton.tableRows(10, 5);
+            }
             try {
                 const res = await fetch('/api/network/switches', {
                     headers: getAuthHeaders()

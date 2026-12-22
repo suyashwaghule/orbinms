@@ -125,3 +125,44 @@ def test_alembic_migrations_build_clean_database():
                 os.remove(db_path)
             except OSError:
                 pass
+
+
+def test_agentic_discovery_routes_and_gzip_compression(client):
+    """Serve valid robots.txt, llms.txt, /.well-known/ard.json, 404 for unknown metadata files, and gzip HTML."""
+    import gzip as _gzip
+
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert robots.mimetype == "text/plain"
+    robots_body = robots.data.decode("utf-8")
+    assert "User-agent: *" in robots_body
+    assert "Disallow: /api/" in robots_body
+
+    llms = client.get("/llms.txt")
+    assert llms.status_code == 200
+    assert llms.mimetype == "text/markdown"
+    llms_body = llms.data.decode("utf-8")
+    assert llms_body.startswith("# OrbiNMS")
+    assert "](/api/openapi.json)" in llms_body
+
+    ard = client.get("/.well-known/ard.json")
+    assert ard.status_code == 200
+    ard_json = ard.get_json()
+    assert ard_json["specVersion"] == "1.0"
+    assert isinstance(ard_json.get("entries"), list) and len(ard_json["entries"]) >= 2
+    for entry in ard_json["entries"]:
+        assert entry["identifier"].startswith("urn:air:")
+        assert entry["displayName"]
+        assert entry["type"]
+        assert entry["url"]
+
+    missing = client.get("/.well-known/nonexistent.json")
+    assert missing.status_code == 404
+
+    dash = client.get("/portals/network/dashboard.html", headers={"Accept-Encoding": "gzip"})
+    assert dash.status_code == 200
+    assert dash.headers.get("Content-Encoding") == "gzip"
+    html = _gzip.decompress(dash.data).decode("utf-8")
+    assert '<meta name="description"' in html
+    assert "orbinms-icon-64.png" in html
+    assert "NA - Account Menu" in html

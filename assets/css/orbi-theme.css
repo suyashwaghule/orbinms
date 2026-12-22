@@ -23,13 +23,13 @@
     --orbi-violet-dark: #6d28d9;
     --orbi-violet-soft: #f3eeff;
     --orbi-violet-border: rgba(124, 58, 237, 0.22);
-    --orbi-ok: #059669;
+    --orbi-ok: #047857;
     --orbi-ok-soft: #e6f9f0;
     --orbi-ok-border: rgba(16, 185, 129, 0.26);
-    --orbi-warn: #b45309;
+    --orbi-warn: #92400e;
     --orbi-warn-soft: #fef4e2;
     --orbi-warn-border: rgba(245, 158, 11, 0.28);
-    --orbi-crit: #dc2626;
+    --orbi-crit: #b91c1c;
     --orbi-crit-soft: #fdecef;
     --orbi-crit-border: rgba(239, 68, 68, 0.24);
     --orbi-radius: 16px;
@@ -166,6 +166,332 @@ body[data-portal] {
     background: var(--orbi-card) !important;
     border-right: 1px solid var(--orbi-border) !important;
     box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+.sidebar .sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.5rem 0 0.75rem !important;
+}
+
+.sidebar .sidebar-header {
+    flex: 0 0 auto;
+}
+
+/* Canonical grouped sidebar rules live in dashboard.css (shared with dashboard.html) */
+
+/* Seamless embedded view mode for merged Admin & Settings workspace */
+html.orbi-embedded-view .sidebar,
+html.orbi-embedded-view .header,
+html.orbi-embedded-view .sidebar-overlay,
+html.orbi-embedded-view #orbiLauncherWrap,
+html.orbi-embedded-view #quickPortalWidget,
+html.orbi-embedded-view #orbiMobileBottomNav,
+html.orbi-embedded-view .orbi-page-stage,
+html.orbi-embedded-view .orbi-popup-panel,
+html.orbi-embedded-view #adminTabs,
+html.orbi-embedded-view main.content > ul.nav.nav-tabs,
+html.orbi-embedded-view .orbi-embed-hide-title {
+    display: none !important;
+}
+
+html.orbi-embedded-view,
+html.orbi-embedded-view body {
+    background: var(--orbi-bg, #f4f2fc) !important;
+}
+
+html.orbi-embedded-view .main-content,
+html.orbi-embedded-view .sidebar.collapsed ~ .main-content {
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    min-height: 100vh !important;
+    background: transparent !important;
+}
+
+html.orbi-embedded-view main.content {
+    padding: 1rem 1.25rem 1.75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+html.orbi-embedded-view main.content .card {
+    border-radius: 12px !important;
+    border: 1px solid var(--orbi-border) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Full-Viewport Two-Pane Admin & Settings Workspace */
+body.admin-hub-body .main-content {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+main.content.admin-hub-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 !important;
+    display: flex;
+    overflow: hidden;
+    background: var(--orbi-bg);
+}
+
+.admin-hub-rail {
+    width: 262px;
+    flex: 0 0 262px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--orbi-card);
+    border-right: 1px solid var(--orbi-border);
+    overflow: hidden;
+}
+
+.admin-hub-rail-top {
+    padding: 0.85rem 0.85rem 0.65rem;
+    border-bottom: 1px solid var(--orbi-border);
+}
+
+.admin-hub-search-wrap {
+    position: relative;
+}
+
+.admin-hub-search-wrap i {
+    position: absolute;
+    left: 0.68rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+    color: var(--orbi-ink-3);
+    pointer-events: none;
+}
+
+.admin-hub-search {
+    width: 100%;
+    padding: 0.42rem 2rem 0.42rem 1.95rem;
+    font-size: 0.78rem;
+    border-radius: 9px;
+    border: 1px solid var(--orbi-border);
+    background: var(--orbi-card-alt);
+    color: var(--orbi-ink);
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.admin-hub-search:focus {
+    border-color: var(--orbi-violet);
+    background: var(--orbi-card);
+    box-shadow: 0 0 0 3px var(--orbi-violet-soft);
+}
+
+.admin-hub-kbd {
+    position: absolute;
+    right: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 0.1rem 0.34rem;
+    border-radius: 5px;
+    border: 1px solid var(--orbi-border);
+    color: var(--orbi-ink-3);
+    background: var(--orbi-card);
+    pointer-events: none;
+}
+
+.admin-hub-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.65rem 0.6rem 1.25rem;
+}
+
+.admin-hub-group {
+    margin-bottom: 0.85rem;
+}
+
+.admin-hub-group:last-child {
+    margin-bottom: 0;
+}
+
+.admin-hub-group-label {
+    font-size: 0.63rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--orbi-ink-3);
+    padding: 0.25rem 0.6rem 0.3rem;
+}
+
+.admin-hub-nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.44rem 0.65rem;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--orbi-ink-2);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.admin-hub-nav-item i {
+    font-size: 0.9rem;
+    width: 17px;
+    text-align: center;
+    color: var(--orbi-ink-3);
+    flex-shrink: 0;
+}
+
+.admin-hub-nav-item:hover {
+    background: var(--orbi-card-alt);
+    color: var(--orbi-ink);
+}
+
+.admin-hub-nav-item.active {
+    background: var(--orbi-violet-soft);
+    border-color: var(--orbi-violet-border);
+    color: var(--orbi-violet);
+    font-weight: 600;
+}
+
+.admin-hub-nav-item.active i {
+    color: var(--orbi-violet);
+}
+
+.admin-hub-empty {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--orbi-ink-3);
+}
+
+.admin-hub-canvas {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--orbi-bg);
+}
+
+.admin-hub-subhead {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1.25rem;
+    background: var(--orbi-card);
+    border-bottom: 1px solid var(--orbi-border);
+}
+
+.admin-hub-breadcrumb {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--orbi-violet);
+    line-height: 1.2;
+}
+
+.admin-hub-title {
+    margin: 0.1rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--orbi-ink);
+    line-height: 1.25;
+}
+
+.admin-hub-desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.77rem;
+    color: var(--orbi-ink-3);
+    line-height: 1.3;
+}
+
+.admin-hub-frame-host {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    background: var(--orbi-bg);
+}
+
+.admin-hub-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: transparent;
+}
+
+.admin-hub-frame.is-hidden {
+    display: none;
+}
+
+.admin-hub-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    padding: 1.25rem;
+    background: var(--orbi-bg, var(--orbi-canvas, #f4f2fc));
+    z-index: 2;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 0.16s ease;
+}
+
+.admin-hub-loading.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    display: none;
+}
+
+.admin-hub-mobile-picker {
+    display: none;
+    padding: 0.6rem 0.9rem;
+    background: var(--orbi-card);
+    border-bottom: 1px solid var(--orbi-border);
+}
+
+@media (max-width: 991.98px) {
+    main.content.admin-hub-workspace {
+        flex-direction: column;
+    }
+
+    .admin-hub-rail {
+        display: none;
+    }
+
+    .admin-hub-mobile-picker {
+        display: block;
+    }
+
+    .admin-hub-subhead {
+        padding: 0.7rem 0.9rem;
+    }
 }
 
 .sidebar.collapsed {

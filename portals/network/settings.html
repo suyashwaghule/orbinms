@@ -6,6 +6,16 @@
     <script>
         (function () {
             try {
+                var sp = new URLSearchParams(window.location.search || '');
+                var isEmbed = sp.get('embed') === '1';
+                var isStandalone = sp.get('standalone') === '1';
+                if (!isEmbed && !isStandalone && window.self === window.top) {
+                    window.location.replace('admin-hub.html?section=settings' + (window.location.hash || ''));
+                    return;
+                }
+                if (isEmbed) {
+                    document.documentElement.classList.add('orbi-embedded-view');
+                }
                 if (!localStorage.getItem('orbinms_light_default_v1')) {
                     localStorage.setItem('orbinms_light_default_v1', '1');
                     localStorage.setItem('joitex_theme', 'light');
@@ -28,6 +38,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Administration &amp; Settings - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS system administration, security, 2FA, backup, and polling configuration.">
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
@@ -37,9 +48,9 @@
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -49,7 +60,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -94,11 +105,11 @@
                 <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
                 <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" id="userAvatar" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" id="userAvatar" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">System Admin</span><span class="d-none" id="userRoleBadge">Administrator</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
-                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="AdminConsole.open2FAModal()"><i class="bi bi-shield-check me-2 text-primary"></i>Setup / Verify 2FA</a></li><li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item" onclick="AdminConsole.open2FAModal()"><i class="bi bi-shield-check me-2 text-primary"></i>Setup / Verify 2FA</button></li><li><hr class="dropdown-divider"></li>
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -561,7 +572,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="usersTableBody">
-                                        <tr><td colspan="8" class="text-center py-4 text-muted">Loading operators...</td></tr>
+                                        <tr aria-hidden="true"><td><span class="orbi-skel orbi-skel-line" style="width:68%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:74%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:62%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:54%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-btn"></span></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -589,7 +600,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="rolesTableBody">
-                                        <tr><td colspan="5" class="text-center py-4 text-muted">Loading roles...</td></tr>
+                                        <tr aria-hidden="true"><td><span class="orbi-skel orbi-skel-line" style="width:62%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:82%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:55%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-btn"></span></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -621,7 +632,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="backupsTableBody">
-                                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading snapshots...</td></tr>
+                                        <tr aria-hidden="true"><td><span class="orbi-skel orbi-skel-line" style="width:78%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:48%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:65%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-btn"></span></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -652,7 +663,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="auditTableBody">
-                                        <tr><td colspan="6" class="text-center py-4 text-muted">Loading audit logs...</td></tr>
+                                        <tr aria-hidden="true"><td><span class="orbi-skel orbi-skel-line" style="width:65%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:58%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:62%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:74%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:55%;"></span></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -738,8 +749,8 @@
     </div>
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/auth.js?v=2.6.0"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/auth.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         const AdminConsole = {
             users: [],

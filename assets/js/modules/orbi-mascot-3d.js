@@ -38,45 +38,27 @@
     }
 
     /**
-     * Creates a single-piece thick, curved arm ending in a smooth curvy tip.
+     * Creates a straight, single-piece smooth curvy arm with plump rounded caps
+     * (no bend, no S-curve).
      */
-    function createCurvyHandGeometry(sideSign) {
+    function createCurvyHandGeometry() {
         var pts = [];
-        var segs = 28;
+        var segs = 40;
+        var height = 0.78;
         for (var i = 0; i <= segs; i++) {
-            var t = i / segs; // 0 = tip, 1 = shoulder top
-            var r;
-            if (t < 0.14) {
-                // Smooth rounded tip cap
-                var u = t / 0.14;
-                r = 0.048 * Math.sin(u * Math.PI * 0.5);
-            } else if (t > 0.84) {
-                // Smooth rounded shoulder cap
-                var v = (1 - t) / 0.16;
-                r = 0.145 * Math.sin(v * Math.PI * 0.5);
-            } else {
-                // Smooth organic fullness tapering softly toward the tip
-                var m = (t - 0.14) / 0.70;
-                r = 0.048 + 0.105 * Math.pow(Math.sin(m * Math.PI * 0.52), 0.75);
-            }
-            var y = (t - 0.5) * 0.68;
-            pts.push(new THREE.Vector2(Math.max(0.001, r), y));
+            // Cosine spacing concentrates smoothness around the top shoulder and bottom tip
+            var t = 0.5 - 0.5 * Math.cos(Math.PI * (i / segs)); // 0 = bottom tip, 1 = shoulder top
+            var u = (t - 0.5) * 2; // -1 .. +1
+            // Smooth continuous super-elliptical envelope with rounded vertical-tangent caps
+            var env = Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u), 2.35)));
+            // Gentle fullness bias: slightly fuller upper arm tapering softly to a plump tip
+            var taper = 0.82 + 0.26 * (0.5 + 0.5 * u);
+            var r = Math.max(0.0005, 0.128 * env * taper);
+            var y = (t - 0.5) * height;
+            pts.push(new THREE.Vector2(r, y));
         }
 
-        var geom = new THREE.LatheGeometry(pts, 28);
-        var pos = geom.attributes.position;
-        for (var j = 0; j < pos.count; j++) {
-            var px = pos.getX(j);
-            var py = pos.getY(j);
-            var pz = pos.getZ(j);
-            // Normalized distance down from shoulder (0 at top, 1 at tip)
-            var down = Math.max(0, Math.min(1, (0.34 - py) / 0.68));
-            // Gentle outward & forward S-curve toward the curvy hand tip
-            px += sideSign * (0.095 * Math.pow(down, 1.65) - 0.02 * Math.sin(down * Math.PI));
-            pz += 0.085 * Math.pow(down, 1.5);
-            pos.setXYZ(j, px, py, pz);
-        }
-        pos.needsUpdate = true;
+        var geom = new THREE.LatheGeometry(pts, 36);
         geom.computeVertexNormals();
         return geom;
     }
@@ -493,14 +475,14 @@
         pulsePlane.rotation.x = -0.07;
         torsoGroup.add(pulsePlane);
 
-        // 2. Smooth Single-Piece Arms with Curvy Tips
+        // 2. Straight Single-Piece Smooth Arms with Rounded Caps (no bend)
         function buildCurvyArm(sideSign) {
             var armPivot = new THREE.Group();
-            armPivot.position.set(sideSign * 0.66, 0.36, 0.04);
+            armPivot.position.set(sideSign * 0.77, 0.34, 0.03);
 
-            var armMesh = new THREE.Mesh(createCurvyHandGeometry(sideSign), pearlWhiteMat);
-            armMesh.position.set(sideSign * 0.05, -0.32, 0.03);
-            armMesh.rotation.z = sideSign * 0.22;
+            var armMesh = new THREE.Mesh(createCurvyHandGeometry(), pearlWhiteMat);
+            armMesh.position.set(sideSign * 0.08, -0.31, 0.0);
+            armMesh.rotation.z = sideSign * 0.20;
             armPivot.add(armMesh);
 
             return armPivot;
@@ -618,16 +600,22 @@
         var height = options.height || container.clientHeight || 180;
         var interactiveRotate = options.interactiveRotate !== false;
         var currentState = options.state || 'idle';
+        var isMiniFab = !interactiveRotate && width <= 80;
 
         var renderer;
         try {
-            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+            renderer = new THREE.WebGLRenderer({
+                alpha: true,
+                antialias: !isMiniFab,
+                powerPreference: isMiniFab ? 'default' : 'high-performance'
+            });
         } catch (err) {
             return renderSvgFallback(container, currentState);
         }
 
         var isLowPowerMobile = (global.innerWidth <= 768) || ((navigator && navigator.maxTouchPoints) > 0);
-        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, isLowPowerMobile ? 1.35 : 2));
+        var maxPr = isMiniFab ? 1.25 : (isLowPowerMobile ? 1.35 : 1.75);
+        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, maxPr));
         renderer.setSize(width, height);
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.NoToneMapping;
@@ -672,7 +660,14 @@
         var blinkVal = 0;
         var animFrameId = null;
         var destroyed = false;
+        var isVisible = true;
         var startTs = performance.now();
+        var lastRenderTs = 0;
+        var lastSimTs = startTs;
+        var lastFaceDrawTs = 0;
+        var lastDrawnState = '';
+        var lastDrawnPrivacy = '';
+        var lastDrawnBlink = -1;
 
         function onPointerDown(e) {
             if (!interactiveRotate) return;
@@ -684,6 +679,7 @@
             }
         }
         function onPointerMove(e) {
+            if (!interactiveRotate && !dragState.active) return;
             var rect = renderer.domElement.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
                 cursor.x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
@@ -705,9 +701,11 @@
             waveTimer = 2.2;
         }
 
-        renderer.domElement.addEventListener('pointerdown', onPointerDown);
-        global.addEventListener('pointermove', onPointerMove);
-        global.addEventListener('pointerup', onPointerUp);
+        if (interactiveRotate) {
+            renderer.domElement.addEventListener('pointerdown', onPointerDown);
+            global.addEventListener('pointermove', onPointerMove, { passive: true });
+            global.addEventListener('pointerup', onPointerUp, { passive: true });
+        }
         renderer.domElement.addEventListener('dblclick', onDoubleClick);
 
         function applyStateColors(stateKey) {
@@ -718,14 +716,21 @@
 
         function animate(now) {
             if (destroyed) return;
-            if (typeof document !== 'undefined' && document.hidden) {
+            if ((typeof document !== 'undefined' && document.hidden) || !isVisible) {
                 animFrameId = null;
                 return;
             }
             animFrameId = global.requestAnimationFrame(animate);
 
+            var minFrameMs = isMiniFab ? 66 : ((dragState.active || waveTimer > 0 || shakeTimer > 0) ? 16 : 33);
+            if (lastRenderTs && (now - lastRenderTs) < minFrameMs) {
+                return;
+            }
+            lastRenderTs = now;
+
             var t = (now - startTs) * 0.001;
-            var dt = 0.016;
+            var dt = Math.min(0.1, Math.max(0.016, (now - lastSimTs) * 0.001));
+            lastSimTs = now;
 
             var targetX = lookTarget ? lookTarget.x : cursor.x;
             var targetY = lookTarget ? lookTarget.y : cursor.y;
@@ -767,7 +772,7 @@
                 rightArmPivot.rotation.x += (-1.32 - rightArmPivot.rotation.x) * 0.16;
                 rightArmPivot.rotation.z += (0.18 - rightArmPivot.rotation.z) * 0.16;
             } else {
-                leftArmPivot.rotation.z += ((0.10 + Math.sin(t * 2.0 + 0.8) * 0.06) - leftArmPivot.rotation.z) * 0.12;
+                leftArmPivot.rotation.z += ((-0.02 + Math.sin(t * 2.0 + 0.8) * 0.04) - leftArmPivot.rotation.z) * 0.12;
                 leftArmPivot.rotation.x += (Math.sin(t * 1.5) * 0.05 - leftArmPivot.rotation.x) * 0.12;
 
                 if (waveTimer > 0) {
@@ -776,7 +781,7 @@
                     rightArmPivot.rotation.z += (waveTarget - rightArmPivot.rotation.z) * 0.16;
                     rightArmPivot.rotation.x += (-0.30 - rightArmPivot.rotation.x) * 0.16;
                 } else {
-                    rightArmPivot.rotation.z += ((-0.10 + Math.sin(t * 2.0) * 0.06) - rightArmPivot.rotation.z) * 0.1;
+                    rightArmPivot.rotation.z += ((0.02 + Math.sin(t * 2.0) * 0.04) - rightArmPivot.rotation.z) * 0.1;
                     rightArmPivot.rotation.x += (Math.cos(t * 1.5) * 0.05 - rightArmPivot.rotation.x) * 0.1;
                 }
             }
@@ -791,19 +796,46 @@
                 blinkVal = Math.max(0, blinkVal - 0.24);
             }
 
-            drawVisorFace(faceCtx, faceCanvas.width, faceCanvas.height, currentState, blinkVal, smoothLook.x, smoothLook.y, t, privacyMode);
-            faceTex.needsUpdate = true;
+            var needFaceDraw = (
+                lastDrawnState !== currentState ||
+                lastDrawnPrivacy !== privacyMode ||
+                blinkVal > 0 ||
+                lastDrawnBlink > 0 ||
+                !lastFaceDrawTs ||
+                (now - lastFaceDrawTs) >= 120
+            );
+            if (needFaceDraw) {
+                drawVisorFace(faceCtx, faceCanvas.width, faceCanvas.height, currentState, blinkVal, smoothLook.x, smoothLook.y, t, privacyMode);
+                faceTex.needsUpdate = true;
+                lastFaceDrawTs = now;
+                lastDrawnState = currentState;
+                lastDrawnPrivacy = privacyMode;
+                lastDrawnBlink = blinkVal;
+            }
 
             renderer.render(scene, camera);
         }
 
         function onVisibilityChange() {
-            if (!destroyed && typeof document !== 'undefined' && !document.hidden && !animFrameId) {
+            if (!destroyed && typeof document !== 'undefined' && !document.hidden && isVisible && !animFrameId) {
+                lastSimTs = performance.now();
                 animFrameId = global.requestAnimationFrame(animate);
             }
         }
         if (typeof document !== 'undefined') {
             document.addEventListener('visibilitychange', onVisibilityChange);
+        }
+        var ioObserver = null;
+        if (typeof global.IntersectionObserver === 'function') {
+            ioObserver = new global.IntersectionObserver(function (entries) {
+                if (!entries || !entries.length) return;
+                isVisible = !!entries[0].isIntersecting;
+                if (isVisible && !destroyed && !(typeof document !== 'undefined' && document.hidden) && !animFrameId) {
+                    lastSimTs = performance.now();
+                    animFrameId = global.requestAnimationFrame(animate);
+                }
+            }, { threshold: 0.01 });
+            ioObserver.observe(container);
         }
         applyStateColors(currentState);
         animFrameId = global.requestAnimationFrame(animate);
@@ -852,9 +884,15 @@
                 if (typeof document !== 'undefined') {
                     document.removeEventListener('visibilitychange', onVisibilityChange);
                 }
-                renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-                global.removeEventListener('pointermove', onPointerMove);
-                global.removeEventListener('pointerup', onPointerUp);
+                if (ioObserver) {
+                    ioObserver.disconnect();
+                    ioObserver = null;
+                }
+                if (interactiveRotate) {
+                    renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+                    global.removeEventListener('pointermove', onPointerMove);
+                    global.removeEventListener('pointerup', onPointerUp);
+                }
                 renderer.domElement.removeEventListener('dblclick', onDoubleClick);
                 renderer.dispose();
                 container.innerHTML = '';
@@ -983,7 +1021,7 @@
         }
 
         var isLowPowerMobile = (global.innerWidth <= 768) || ((navigator && navigator.maxTouchPoints) > 0);
-        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, isLowPowerMobile ? 1.35 : 2));
+        renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, isLowPowerMobile ? 1.35 : 1.75));
         renderer.setSize(width, height);
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.NoToneMapping;
@@ -1018,6 +1056,10 @@
         var animFrameId = null;
         var destroyed = false;
         var startTs = performance.now();
+        var lastRenderTs = 0;
+        var lastSimTs = startTs;
+        var lastFaceDrawTs = 0;
+        var lastDrawnBlink = -1;
 
         function applyWorkerColors(stateKey) {
             var cfg = STATES[stateKey] || STATES.healthy;
@@ -1033,8 +1075,14 @@
             }
             animFrameId = global.requestAnimationFrame(animate);
 
+            if (lastRenderTs && (now - lastRenderTs) < 33) {
+                return;
+            }
+            lastRenderTs = now;
+
             var t = (now - startTs) * 0.001;
-            var dt = 0.016;
+            var dt = Math.min(0.1, Math.max(0.016, (now - lastSimTs) * 0.001));
+            lastSimTs = now;
 
             smoothDir.x += (dirTarget.x - smoothDir.x) * 0.05;
             smoothDir.y += (dirTarget.y - smoothDir.y) * 0.05;
@@ -1069,17 +1117,21 @@
                 blinkVal = Math.max(0, blinkVal - 0.24);
             }
 
-            drawVisorFace(
-                workerRig.faceCtx,
-                workerRig.faceCanvas.width,
-                workerRig.faceCanvas.height,
-                activeState,
-                blinkVal,
-                smoothDir.x * 0.55,
-                smoothDir.y * 0.45,
-                t
-            );
-            workerRig.faceTex.needsUpdate = true;
+            if (blinkVal > 0 || lastDrawnBlink > 0 || !lastFaceDrawTs || (now - lastFaceDrawTs) >= 120) {
+                drawVisorFace(
+                    workerRig.faceCtx,
+                    workerRig.faceCanvas.width,
+                    workerRig.faceCanvas.height,
+                    activeState,
+                    blinkVal,
+                    smoothDir.x * 0.55,
+                    smoothDir.y * 0.45,
+                    t
+                );
+                workerRig.faceTex.needsUpdate = true;
+                lastFaceDrawTs = now;
+                lastDrawnBlink = blinkVal;
+            }
 
             renderer.render(scene, camera);
         }

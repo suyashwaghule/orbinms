@@ -21,7 +21,7 @@
       color: '#8b5cf6',
       glow: 'rgba(139, 92, 246, 0.45)',
       angle: 0,
-      dashboard: 'portals/network/dashboard.html'
+      dashboard: 'portals/network/shell.html?page=dashboard.html'
     }
   ];
 

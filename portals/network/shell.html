@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+
+<head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash) -->
+    <script>
+        window.ORBI_IS_SHELL_HOST = true;
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbiNMS - Network Operations</title>
+    <meta name="description" content="OrbiNMS persistent network operations workspace for OLT/ONU, router, switch, firewall, server, and alert monitoring.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.5">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
+</head>
+
+<body data-portal="network" data-shell-host="true" class="orbi-shell-body">
+    <div class="sidebar-overlay"></div>
+
+    <!-- Single persistent sidebar: never reloads across page transitions -->
+    <aside class="sidebar"></aside>
+
+    <div class="main-content orbi-shell-main">
+        <div class="orbi-shell-progress" id="orbiShellProgress" aria-hidden="true"></div>
+        <div class="orbi-shell-skeleton" id="orbiShellSkeleton" aria-hidden="true">
+            <div class="orbi-shell-skel-head">
+                <span class="orbi-skel orbi-skel-title" style="width:180px; margin:0;"></span>
+                <span class="orbi-skel orbi-skel-line" style="width:280px; height:32px; border-radius:999px;"></span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="orbi-skel orbi-skel-circle" style="width:32px; height:32px;"></span>
+                    <span class="orbi-skel orbi-skel-circle" style="width:32px; height:32px;"></span>
+                    <span class="orbi-skel orbi-skel-circle" style="width:32px; height:32px;"></span>
+                </div>
+            </div>
+            <div class="orbi-shell-skel-kpis">
+                <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-line mb-2" style="width:45%;"></span><span class="orbi-skel orbi-skel-title" style="width:38%; height:24px;"></span></div>
+                <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-line mb-2" style="width:50%;"></span><span class="orbi-skel orbi-skel-title" style="width:34%; height:24px;"></span></div>
+                <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-line mb-2" style="width:48%;"></span><span class="orbi-skel orbi-skel-title" style="width:40%; height:24px;"></span></div>
+                <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-line mb-2" style="width:42%;"></span><span class="orbi-skel orbi-skel-title" style="width:30%; height:24px;"></span></div>
+            </div>
+            <div class="orbi-shell-skel-bento">
+                <div class="orbi-skel-card d-flex flex-column gap-2"><span class="orbi-skel orbi-skel-title" style="width:45%;"></span><span class="orbi-skel orbi-skel-line" style="width:100%; height:130px; border-radius:12px;"></span><span class="orbi-skel orbi-skel-line" style="width:70%;"></span></div>
+                <div class="orbi-skel-card d-flex flex-column gap-2"><span class="orbi-skel orbi-skel-title" style="width:52%;"></span><span class="orbi-skel orbi-skel-line" style="width:100%; height:44px; border-radius:10px;"></span><span class="orbi-skel orbi-skel-line" style="width:100%; height:44px; border-radius:10px;"></span><span class="orbi-skel orbi-skel-line" style="width:82%; height:44px; border-radius:10px;"></span></div>
+                <div class="orbi-skel-card d-flex flex-column gap-2"><span class="orbi-skel orbi-skel-title" style="width:40%;"></span><span class="orbi-skel orbi-skel-line" style="width:100%; height:44px; border-radius:10px;"></span><span class="orbi-skel orbi-skel-line" style="width:94%; height:44px; border-radius:10px;"></span><span class="orbi-skel orbi-skel-line" style="width:76%; height:44px; border-radius:10px;"></span></div>
+            </div>
+        </div>
+        <iframe id="orbiShellFrame" class="orbi-shell-frame" title="OrbiNMS Workspace"></iframe>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.6.6"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var frame = document.getElementById('orbiShellFrame');
+            var progressBar = document.getElementById('orbiShellProgress');
+            var shellSkeleton = document.getElementById('orbiShellSkeleton');
+            var currentPageKey = '';
+            var skelFailSafe = null;
+
+            function showShellLoading() {
+                if (progressBar) progressBar.classList.add('is-loading');
+                if (shellSkeleton) shellSkeleton.classList.remove('is-hidden');
+                if (skelFailSafe) clearTimeout(skelFailSafe);
+                skelFailSafe = setTimeout(hideShellLoading, 4500);
+            }
+
+            function hideShellLoading() {
+                if (skelFailSafe) {
+                    clearTimeout(skelFailSafe);
+                    skelFailSafe = null;
+                }
+                if (progressBar) progressBar.classList.remove('is-loading');
+                if (shellSkeleton) {
+                    requestAnimationFrame(function () {
+                        shellSkeleton.classList.add('is-hidden');
+                    });
+                }
+            }
+
+            function normalizeTarget(raw) {
+                var value = String(raw || 'dashboard.html').trim();
+                if (!value) value = 'dashboard.html';
+                try {
+                    var parsed = new URL(value, window.location.origin + '/portals/network/');
+                    if (parsed.origin !== window.location.origin) return null;
+                    if (!parsed.pathname.toLowerCase().includes('/portals/network/')) return null;
+                    var file = parsed.pathname.split('/').pop() || 'dashboard.html';
+                    if (!file.toLowerCase().endsWith('.html') || file.toLowerCase() === 'shell.html') {
+                        file = 'dashboard.html';
+                    }
+                    // Map legacy standalone URLs directly into the unified Admin & Settings workspace
+                    var legacyMap = {
+                        'settings.html': 'admin-hub.html?section=settings',
+                        'notifications.html': 'admin-hub.html?section=notifications',
+                        'workbench.html': 'admin-hub.html?section=workbench',
+                        'mobile-app.html': 'admin-hub.html?section=mobile-app'
+                    };
+                    if (legacyMap[file.toLowerCase()]) {
+                        var mapped = new URL(legacyMap[file.toLowerCase()], window.location.origin + '/portals/network/');
+                        return {
+                            file: 'admin-hub.html',
+                            pathname: mapped.pathname,
+                            search: mapped.search,
+                            hash: parsed.hash || ''
+                        };
+                    }
+                    return {
+                        file: file,
+                        pathname: '/portals/network/' + file,
+                        search: parsed.search,
+                        hash: parsed.hash
+                    };
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function buildFrameSrc(target) {
+                var sp = new URLSearchParams(target.search || '');
+                sp.set('shell', '1');
+                return target.pathname + '?' + sp.toString() + (target.hash || '');
+            }
+
+            function buildPublicUrl(target) {
+                var sp = new URLSearchParams(target.search || '');
+                sp.delete('shell');
+                var qs = sp.toString();
+                return target.pathname + (qs ? '?' + qs : '') + (target.hash || '');
+            }
+
+            function highlightSidebar(fileName) {
+                var targetLower = String(fileName || 'dashboard.html').toLowerCase();
+                if (targetLower === 'onu-operations.html') targetLower = 'olt-details.html';
+                if (['settings.html', 'notifications.html', 'workbench.html', 'mobile-app.html'].indexOf(targetLower) !== -1) {
+                    targetLower = 'admin-hub.html';
+                }
+                document.querySelectorAll('.sidebar .sidebar-nav .nav-link').forEach(function (link) {
+                    var href = (link.getAttribute('href') || '').split('?')[0].split('/').pop().toLowerCase();
+                    var isAct = href === targetLower;
+                    link.classList.toggle('active', isAct);
+                    if (isAct) {
+                        var group = link.closest('.nav-group');
+                        if (group && group.classList.contains('is-collapsed')) {
+                            group.classList.remove('is-collapsed');
+                            group.classList.add('is-open');
+                            var btn = group.querySelector('.nav-group-toggle');
+                            if (btn) btn.setAttribute('aria-expanded', 'true');
+                        }
+                    }
+                });
+            }
+
+            function syncThemeToFrame() {
+                try {
+                    var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                    var isDark = theme === 'dark';
+                    var doc = frame.contentDocument;
+                    if (doc && doc.documentElement) {
+                        doc.documentElement.setAttribute('data-theme', theme);
+                        doc.documentElement.setAttribute('data-bs-theme', theme);
+                        doc.documentElement.classList.toggle('dark', isDark);
+                        doc.documentElement.classList.add('orbi-shell-view');
+                        doc.documentElement.style.colorScheme = theme;
+                        doc.documentElement.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+                    }
+                    if (frame.contentWindow) {
+                        frame.contentWindow.postMessage({ type: 'orbi-theme-sync', theme: theme }, window.location.origin);
+                    }
+                } catch (_) { }
+            }
+
+            function navigateTo(raw, pushHistory) {
+                var target = normalizeTarget(raw);
+                if (!target) return;
+
+                var publicUrl = buildPublicUrl(target);
+                highlightSidebar(target.file);
+
+                if (pushHistory) {
+                    try {
+                        window.history.pushState({ page: publicUrl }, '', publicUrl);
+                    } catch (_) { }
+                } else {
+                    try {
+                        window.history.replaceState({ page: publicUrl }, '', publicUrl);
+                    } catch (_) { }
+                }
+
+                if (currentPageKey === publicUrl) return;
+                currentPageKey = publicUrl;
+
+                showShellLoading();
+                frame.src = buildFrameSrc(target);
+            }
+
+            frame.addEventListener('load', function () {
+                syncThemeToFrame();
+                try {
+                    var doc = frame.contentDocument;
+                    if (doc && doc.title) {
+                        document.title = doc.title;
+                    }
+                    // Keep outer theme synced if user clicks theme toggle inside the page header
+                    var innerTheme = doc && doc.documentElement && doc.documentElement.getAttribute('data-theme');
+                    if (innerTheme === 'dark' || innerTheme === 'light') {
+                        var outerTheme = document.documentElement.getAttribute('data-theme');
+                        if (innerTheme !== outerTheme && window.ThemeManager) {
+                            window.ThemeManager.setTheme(innerTheme, { disableTransitions: true });
+                        }
+                    }
+                    if (frame.contentWindow) {
+                        frame.contentWindow.addEventListener('beforeunload', function () {
+                            showShellLoading();
+                        });
+                    }
+                } catch (_) { }
+                hideShellLoading();
+            });
+
+            window.addEventListener('message', function (ev) {
+                if (!ev || ev.origin !== window.location.origin || !ev.data) return;
+                if (ev.data.type === 'orbi-shell-navigate' && ev.data.url) {
+                    navigateTo(ev.data.url, true);
+                } else if (ev.data.type === 'orbi-shell-theme-sync' && (ev.data.theme === 'dark' || ev.data.theme === 'light')) {
+                    if (window.ThemeManager && typeof window.ThemeManager.setTheme === 'function') {
+                        window.ThemeManager.setTheme(ev.data.theme, { disableTransitions: true });
+                    }
+                } else if (ev.data.type === 'orbi-shell-toggle-sidebar') {
+                    var sidebar = document.querySelector('.sidebar');
+                    var overlay = document.querySelector('.sidebar-overlay');
+                    if (sidebar) sidebar.classList.toggle('show');
+                    if (overlay) overlay.classList.toggle('show');
+                }
+            });
+
+            window.addEventListener('popstate', function (ev) {
+                var page = (ev.state && ev.state.page) ? ev.state.page : (window.location.pathname + window.location.search + window.location.hash);
+                navigateTo(page, false);
+            });
+
+            document.addEventListener('DOMContentLoaded', function () {
+                // Keep outer sidebar clicks inside the persistent shell (capture phase prevents any double-handler)
+                document.addEventListener('click', function (ev) {
+                    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+                    var link = ev.target && ev.target.closest ? ev.target.closest('.sidebar .nav-link') : null;
+                    if (!link) return;
+                    var href = link.getAttribute('href') || '';
+                    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    if (window.innerWidth <= 1024) {
+                        document.querySelector('.sidebar')?.classList.remove('show');
+                        document.querySelector('.sidebar-overlay')?.classList.remove('show');
+                    }
+                    navigateTo(href, true);
+                }, true);
+
+                // Keep sidebar logo click inside shell
+                var logo = document.querySelector('.sidebar .sidebar-logo');
+                if (logo) {
+                    logo.addEventListener('click', function (ev) {
+                        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+                        ev.preventDefault();
+                        navigateTo('dashboard.html', true);
+                    });
+                }
+
+                // Determine initial page from ?page= query or current URL
+                var sp = new URLSearchParams(window.location.search || '');
+                var initial = sp.get('page') || 'dashboard.html';
+                navigateTo(initial, false);
+            });
+        })();
+    </script>
+</body>
+
+</html>

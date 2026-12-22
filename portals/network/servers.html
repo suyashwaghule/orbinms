@@ -28,6 +28,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Infrastructure Servers - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS infrastructure server monitoring for CPU, memory, storage, and SNMP host diagnostics.">
     <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -37,7 +38,7 @@
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <style>
         .server-card {
             border-radius: 12px;
@@ -294,7 +295,7 @@
             border-left: 4px solid #ef4444;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -304,7 +305,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -355,7 +356,7 @@
                 <button type="button" class="header-action" id="btnPingAllServers" onclick="pingAllServers()" title="Ping all servers" aria-label="Ping all servers"><i class="bi bi-arrow-repeat"></i></button>
                 <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">Network Admin</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
@@ -409,9 +410,11 @@
             <!-- Servers Grid View Container -->
             <div id="serversGridWrap">
                 <div class="row g-3" id="serversGridContainer">
-                    <div class="col-12 text-center p-5 text-muted">
-                        <span class="spinner-border spinner-border-sm me-2"></span>Loading servers...
-                    </div>
+                    <div class="col-12"><div class="orbi-skel-grid" aria-hidden="true">
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:58%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:42%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:64%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:48%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:52%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:40%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    </div></div>
                 </div>
             </div>
 
@@ -434,7 +437,7 @@
                                 </tr>
                             </thead>
                             <tbody id="serversTableBody">
-                                <tr><td colspan="9" class="text-center p-4 text-muted">Loading servers...</td></tr>
+                                <tr aria-hidden="true"><td><span class="orbi-skel orbi-skel-line" style="width:70%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:60%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:62%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:72%;"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:55%;"></span></td><td><span class="orbi-skel orbi-skel-badge"></span></td><td><span class="orbi-skel orbi-skel-line" style="width:50%;"></span></td><td><span class="orbi-skel orbi-skel-btn"></span></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -551,7 +554,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -633,6 +636,12 @@
         }
 
         async function loadServers(silent = false) {
+            if (!silent && window.OrbiSkeleton) {
+                const gc = document.getElementById('serversGridContainer');
+                const tb = document.getElementById('serversTableBody');
+                if (gc) gc.innerHTML = `<div class="col-12">${OrbiSkeleton.cards(6)}</div>`;
+                if (tb) tb.innerHTML = OrbiSkeleton.tableRows(9, 5);
+            }
             try {
                 const res = await fetch('/api/network/servers', {
                     headers: getAuthHeaders()

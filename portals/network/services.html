@@ -28,6 +28,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>External Services Monitoring • OrbiNMS NOC</title>
+    <meta name="description" content="OrbiNMS external service and HTTP/TCP/DNS endpoint availability monitoring.">
     <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -40,7 +41,7 @@
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
 
     <style>
         /* =========================================================
@@ -253,7 +254,7 @@
             transition: width 0.2s linear;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -264,7 +265,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -311,10 +312,10 @@
                 <button type="button" class="header-action" id="btnPingAllTop" onclick="pingAllServicesNow()" title="Ping all services" aria-label="Ping all services"><i class="bi bi-arrow-repeat"></i></button>
                 <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">NOC Operator</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item text-danger" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -414,10 +415,11 @@
 
             <!-- Service Cards Grid -->
             <div class="row g-3 mb-4" id="servicesGrid">
-                <!-- Injected via JavaScript -->
-                <div class="col-12 text-center py-5">
-                    <span class="spinner-border text-primary me-2"></span>Loading external services...
-                </div>
+                <div class="col-12"><div class="orbi-skel-grid" aria-hidden="true">
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:58%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:42%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:64%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:48%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:52%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:40%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                </div></div>
             </div>
 
             <!-- Downtime & Incident Notification Log Table -->
@@ -508,7 +510,7 @@
 
     <!-- Scripts -->
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script src="../../assets/js/auth.js"></script>
 
     <script>
@@ -559,7 +561,11 @@
             };
         }
 
-        async function loadServices() {
+        async function loadServices(showSkeleton = true) {
+            const grid = document.getElementById('servicesGrid');
+            if (showSkeleton && grid && window.OrbiSkeleton) {
+                grid.innerHTML = `<div class="col-12">${OrbiSkeleton.cards(6)}</div>`;
+            }
             try {
                 const res = await fetch('/api/network/services', {
                     headers: getAuthHeaders()

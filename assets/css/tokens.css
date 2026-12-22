@@ -864,13 +864,22 @@ html.orbi-theme-preload *::after {
     border-color: #e2e8f0;
 }
 .orbi-skeleton-line {
+    position: relative;
+    overflow: hidden;
     border-radius: 4px;
-    background: linear-gradient(90deg, rgba(131, 4, 243, 0.08) 25%, rgba(168, 85, 247, 0.2) 50%, rgba(131, 4, 243, 0.08) 75%);
-    background-size: 200% 100%;
+    background: rgba(131, 4, 243, 0.10);
+}
+.orbi-skeleton-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.22) 50%, transparent 100%);
+    transform: translateX(-100%);
     animation: orbiSkelPulse 1.3s ease-in-out infinite;
+    will-change: transform;
 }
 @keyframes orbiSkelPulse {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
 }
 

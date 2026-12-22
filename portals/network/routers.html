@@ -27,6 +27,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Multi-Vendor Routers | OrbiNMS</title>
+    <meta name="description" content="OrbiNMS multi-vendor router monitoring for BGP, OSPF, VRRP, interfaces, and hardware health.">
     <meta name="theme-color" content="#8304f3">
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -36,7 +37,7 @@
     <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <style>
         .noc-kpi-strip {
             display: grid;
@@ -184,7 +185,7 @@
             color: #f8fafc;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -225,9 +226,9 @@
                     <i class="bi bi-moon"></i>
                 </button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -300,7 +301,11 @@
 
             <!-- Routers Container -->
             <div id="routers-container">
-                <div class="text-center py-5 text-secondary">Loading routers...</div>
+                <div class="orbi-skel-grid" aria-hidden="true">
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:58%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:42%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:64%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:48%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:52%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:40%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                </div>
             </div>
         </main>
         </div>
@@ -571,13 +576,13 @@
 
     <div class="toast-container position-fixed bottom-0 end-0 p-3" id="routerToastContainer"></div>
 
-    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/auth.js?v=2.6.0"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
-    <script src="../../assets/js/components/api-client.js"></script>
-    <script src="../../assets/js/components/command-palette.js"></script>
-    <script src="../../assets/js/modules/routers.js?v=2.6.0"></script>
-    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js?v=2.6.5" defer></script>
+    <script src="../../assets/js/common.js?v=2.6.5" defer></script>
+    <script src="../../assets/js/components/api-client.js" defer></script>
+    <script src="../../assets/js/components/command-palette.js" defer></script>
+    <script src="../../assets/js/modules/routers.js?v=2.6.0" defer></script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 
 </html>

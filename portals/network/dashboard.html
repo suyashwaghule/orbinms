@@ -27,6 +27,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Network Operations Center | OrbiNMS</title>
+    <meta name="description" content="OrbiNMS Network Operations Center dashboard with real-time fleet health, OLT and ONU telemetry, optical diagnostics, and active alarms.">
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
@@ -35,10 +36,10 @@
     <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
-    <script src="/assets/vendor/chartjs/chart.min.js"></script>
+    <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
+    <script src="/assets/vendor/chartjs/chart.min.js" defer></script>
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.2">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.2">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
 
     <style>
         /* ==========================================================================
@@ -62,13 +63,13 @@
             --noc-violet-2: #9333ea;
             --noc-violet-soft: #f3eeff;
             --noc-violet-border: rgba(124, 58, 237, 0.22);
-            --noc-ok: #059669;
+            --noc-ok: #047857;
             --noc-ok-solid: #10b981;
             --noc-ok-soft: #e6f9f0;
-            --noc-warn: #b45309;
+            --noc-warn: #92400e;
             --noc-warn-solid: #f59e0b;
             --noc-warn-soft: #fef4e2;
-            --noc-crit: #dc2626;
+            --noc-crit: #b91c1c;
             --noc-crit-solid: #ef4444;
             --noc-crit-soft: #fdecef;
             --noc-crit-border: rgba(239, 68, 68, 0.2);
@@ -626,7 +627,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar">
@@ -659,18 +660,18 @@
                     <i class="bi bi-bell"></i>
                     <span class="noc-bell-dot" id="headerBellDot"></span>
                 </a>
-                <button type="button" class="noc-icon-act" onclick="refreshDashboard()" title="Refresh dashboard" aria-label="Refresh dashboard">
+                <button type="button" class="noc-icon-act" onclick="refreshDashboard(true)" title="Refresh dashboard" aria-label="Refresh dashboard">
                     <i class="bi bi-arrow-repeat" id="refreshSpinIcon"></i>
                 </button>
                 <button type="button" class="noc-icon-act" id="themeToggle" title="Switch to Dark Theme" aria-label="Switch to Dark Theme">
                     <i class="bi bi-moon"></i>
                 </button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="noc-avatar" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="noc-avatar" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1" style="font-size: 0.8rem;">
                         <li><span class="dropdown-item-text fw-bold" id="userName">System Admin</span></li>
                         <li><hr class="dropdown-divider my-1"></li>
-                        <li><a class="dropdown-item py-1.5 text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item py-1.5 text-danger" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -795,7 +796,10 @@
                             </a>
                         </div>
                         <div class="noc-infra-chips" id="infraChipsBar">
-                            <span style="font-size:0.68rem; color:var(--noc-ink-3);">Loading categories...</span>
+                            <span class="orbi-skel orbi-skel-badge" style="width:74px;height:22px;"></span>
+                            <span class="orbi-skel orbi-skel-badge" style="width:68px;height:22px;"></span>
+                            <span class="orbi-skel orbi-skel-badge" style="width:80px;height:22px;"></span>
+                            <span class="orbi-skel orbi-skel-badge" style="width:66px;height:22px;"></span>
                         </div>
                     </div>
                 </div>
@@ -807,7 +811,9 @@
                         <a href="olt-details.html" class="noc-view-link">View All <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="noc-olt-list" id="oltStatusList">
-                        <div class="py-3 text-center" style="font-size:0.75rem; color:var(--noc-ink-3);">Loading OLTs...</div>
+                        <div class="orbi-skel-list-row"><div class="d-flex align-items-center gap-2 flex-grow-1"><span class="orbi-skel orbi-skel-circle" style="width:24px;height:24px;"></span><span class="orbi-skel orbi-skel-line" style="width:58%;"></span></div><span class="orbi-skel orbi-skel-badge"></span></div>
+                        <div class="orbi-skel-list-row"><div class="d-flex align-items-center gap-2 flex-grow-1"><span class="orbi-skel orbi-skel-circle" style="width:24px;height:24px;"></span><span class="orbi-skel orbi-skel-line" style="width:46%;"></span></div><span class="orbi-skel orbi-skel-badge"></span></div>
+                        <div class="orbi-skel-list-row"><div class="d-flex align-items-center gap-2 flex-grow-1"><span class="orbi-skel orbi-skel-circle" style="width:24px;height:24px;"></span><span class="orbi-skel orbi-skel-line" style="width:64%;"></span></div><span class="orbi-skel orbi-skel-badge"></span></div>
                     </div>
                 </div>
             </section>
@@ -883,7 +889,8 @@
                         <a href="alerts.html" class="noc-view-link">View All <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="noc-alarms-stack" id="activeAlarmsStack">
-                        <div class="py-3 text-center" style="font-size:0.75rem; color:var(--noc-ink-3);">Loading alarms...</div>
+                        <div class="orbi-skel orbi-skel-line" style="height:48px; border-radius:12px;"></div>
+                        <div class="orbi-skel orbi-skel-line" style="height:48px; border-radius:12px;"></div>
                     </div>
                 </div>
             </section>
@@ -895,7 +902,10 @@
                     <a href="downtime.html" class="noc-view-link">View All <i class="bi bi-arrow-right"></i></a>
                 </div>
                 <div class="noc-events-strip" id="recentEventsStrip">
-                    <div style="font-size:0.74rem; color:var(--noc-ink-3);">Loading recent events...</div>
+                    <div class="noc-event-item"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:65%;"></span><span class="orbi-skel orbi-skel-line" style="width:88%;height:9px;"></span></div></div>
+                    <div class="noc-event-item"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:55%;"></span><span class="orbi-skel orbi-skel-line" style="width:80%;height:9px;"></span></div></div>
+                    <div class="noc-event-item"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:70%;"></span><span class="orbi-skel orbi-skel-line" style="width:84%;height:9px;"></span></div></div>
+                    <div class="noc-event-item"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:60%;"></span><span class="orbi-skel orbi-skel-line" style="width:76%;height:9px;"></span></div></div>
                 </div>
             </section>
         </main>
@@ -904,7 +914,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -924,7 +934,9 @@
                 const av = document.querySelector('.noc-avatar');
                 if (av && user.name) {
                     const parts = user.name.trim().split(/\s+/);
-                    av.textContent = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'NA';
+                    const init = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'NA';
+                    av.textContent = init;
+                    av.setAttribute('aria-label', `${init} - Account Menu`);
                 }
             }
 
@@ -947,8 +959,8 @@
             window.addEventListener('themechanged', () => renderAlertChart());
 
             initSockets();
-            await refreshDashboard();
-            setInterval(refreshDashboard, 30000);
+            await refreshDashboard(true);
+            setInterval(() => refreshDashboard(false), 30000);
         });
 
         function initSockets() {
@@ -988,9 +1000,31 @@
             return 'OTHER';
         }
 
-        async function refreshDashboard() {
+        function setDashboardSkeleton(active) {
+            if (window.OrbiSkeleton) {
+                OrbiSkeleton.setKpiLoading([
+                    '#kpiDevicesVal', '#kpiDevicesPct',
+                    '#kpiSubsVal', '#kpiSubsPct',
+                    '#kpiOptVal', '#kpiOptPct',
+                    '#kpiAlarmVal', '#kpiAlarmBadge',
+                    '#gaugePct', '#donutTotal', '#chartTotalVal'
+                ], active);
+            }
+            if (!active) return;
+            const chips = document.getElementById('infraChipsBar');
+            const olts = document.getElementById('oltStatusList');
+            const alarms = document.getElementById('activeAlarmsStack');
+            const events = document.getElementById('recentEventsStrip');
+            if (chips && window.OrbiSkeleton) chips.innerHTML = OrbiSkeleton.chips(4);
+            if (olts && window.OrbiSkeleton) olts.innerHTML = OrbiSkeleton.listRows(3);
+            if (alarms) alarms.innerHTML = '<div class="orbi-skel orbi-skel-line" style="height:48px;border-radius:12px;"></div><div class="orbi-skel orbi-skel-line" style="height:48px;border-radius:12px;"></div>';
+            if (events && window.OrbiSkeleton) events.innerHTML = OrbiSkeleton.events(4);
+        }
+
+        async function refreshDashboard(showSkeleton = false) {
             const spin = document.getElementById('refreshSpinIcon');
             if (spin) spin.classList.add('spin-animation');
+            if (showSkeleton) setDashboardSkeleton(true);
 
             try {
                 const headers = {};
@@ -1040,6 +1074,7 @@
             } catch (err) {
                 console.error('NOC refresh error:', err);
             } finally {
+                if (showSkeleton) setDashboardSkeleton(false);
                 if (spin) spin.classList.remove('spin-animation');
             }
         }

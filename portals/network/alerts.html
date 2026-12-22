@@ -28,6 +28,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Network Alerts - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS active network alerts and alarm management console with real-time severity filtering and acknowledgment.">
     <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -37,7 +38,7 @@
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <style>
         .alert-card {
             border-left: 4px solid #e5e7eb;
@@ -93,8 +94,8 @@
             background-color: #ffc107;
         }
     </style>
-    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -104,7 +105,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -145,15 +146,15 @@
             </div>
             
             <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
-                <button type="button" class="header-action" onclick="loadAlerts()" title="Refresh alerts" aria-label="Refresh alerts"><i class="bi bi-arrow-repeat"></i></button>
+                <button type="button" class="header-action" onclick="loadAlerts(true)" title="Refresh alerts" aria-label="Refresh alerts"><i class="bi bi-arrow-repeat"></i></button>
                 <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
                 <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">Network Admin</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -219,7 +220,11 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush" id="alertsList">
-                        <div class="text-center p-5 text-muted">Loading alerts...</div>
+                        <div class="p-3" aria-hidden="true">
+                            <div class="orbi-skel-list-row"><div class="d-flex align-items-center gap-2 flex-grow-1"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:45%;"></span><span class="orbi-skel orbi-skel-line" style="width:70%;height:9px;"></span></div></div><span class="orbi-skel orbi-skel-badge"></span></div>
+                            <div class="orbi-skel-list-row"><div class="d-flex align-items-center gap-2 flex-grow-1"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:52%;"></span><span class="orbi-skel orbi-skel-line" style="width:62%;height:9px;"></span></div></div><span class="orbi-skel orbi-skel-badge"></span></div>
+                            <div class="orbi-skel-list-row"><div class="d-flex align-items-center gap-2 flex-grow-1"><span class="orbi-skel orbi-skel-circle"></span><div class="flex-grow-1"><span class="orbi-skel orbi-skel-line mb-1" style="width:40%;"></span><span class="orbi-skel orbi-skel-line" style="width:66%;height:9px;"></span></div></div><span class="orbi-skel orbi-skel-badge"></span></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -228,7 +233,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         auth.protectPage(['network']);
 
@@ -239,7 +244,7 @@
             if (user) {
                 document.getElementById('userName').textContent = user.name;
                 const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
-                document.querySelector('.user-avatar').textContent = initials;
+                const _av = document.querySelector('.user-avatar'); if (_av) { _av.textContent = initials; _av.setAttribute('aria-label', initials + ' - Account Menu'); }
             }
 
             // Real-Time WebSocket Push Integration
@@ -274,12 +279,17 @@
                 console.warn('SocketIO warning in alerts:', sockErr);
             }
 
-            loadAlerts();
+            loadAlerts(true);
             // Polling backup every 15 seconds
-            setInterval(loadAlerts, 15000);
+            setInterval(() => loadAlerts(false), 15000);
         });
 
-        async function loadAlerts() {
+        async function loadAlerts(showSkeleton = false) {
+            const list = document.getElementById('alertsList');
+            if (showSkeleton && list && window.OrbiSkeleton) {
+                list.innerHTML = `<div class="p-3">${OrbiSkeleton.listRows(4)}</div>`;
+                OrbiSkeleton.setKpiLoading(['#criticalCount', '#majorCount', '#minorCount'], true);
+            }
             try {
                 const res = await fetch('/api/network/incidents', {
                     headers: { 'Authorization': `Bearer ${auth.token}` }
@@ -349,6 +359,12 @@
 
             } catch (e) {
                 console.error(e);
+                const list = document.getElementById('alertsList');
+                if (list) list.innerHTML = '<div class="text-center p-4 text-danger">Failed to load alerts.</div>';
+            } finally {
+                if (window.OrbiSkeleton) {
+                    OrbiSkeleton.setKpiLoading(['#criticalCount', '#majorCount', '#minorCount'], false);
+                }
             }
         }
 

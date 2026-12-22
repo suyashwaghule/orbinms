@@ -28,6 +28,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OLT & ONU Diagnostics Suite - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS OLT and ONU diagnostics suite for PON optical power levels, SFP telemetry, and subscriber provisioning.">
     <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -39,12 +40,12 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <!-- Chart.js -->
-    <script src="/assets/vendor/chartjs/chart.min.js"></script>
+    <script src="/assets/vendor/chartjs/chart.min.js" defer></script>
     <!-- Google Fonts: Geist, Geist Mono, Inter for Modern Technical NOC Look -->
     <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <style>
         /* Globally Enforced Compact Table Headers (Golden Rule 3) */
@@ -2488,8 +2489,8 @@
             }
         }
     </style>
-    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -2500,7 +2501,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i
@@ -2605,12 +2606,12 @@
                     <i class="bi bi-moon"></i>
                 </button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">Network Operator</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)"
+                        <li><button type="button" class="dropdown-item text-danger"
                                 onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"
-                                id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                                id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -2742,9 +2743,10 @@
 
                 <!-- OLT Fleet Cards Grid (Scale 390px x 165px Grid View) -->
                 <div class="mb-5" id="fleetGridContainer">
-                    <div class="text-center p-5 text-muted" style="grid-column: 1 / -1; width: 100%;">
-                        <div class="spinner-border text-primary mb-2"></div>
-                        <div>Loading OLT fleet...</div>
+                    <div class="orbi-skel-grid" style="grid-column: 1 / -1; width: 100%;" aria-hidden="true">
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:58%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:42%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:64%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:48%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                        <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:52%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:40%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
                     </div>
                 </div>
 
@@ -3214,10 +3216,9 @@
                                             <i class="bi bi-bezier2 text-primary fs-6"></i>
                                             <strong class="text-dark">PON Summary</strong>
                                         </div>
-                                        <a href="javascript:void(0)" onclick="selectOltTab('sfps')"
-                                            class="text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 small text-primary">
+                                        <button type="button" onclick="selectOltTab(\'sfps\')" class="btn btn-link p-0 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 small text-primary">
                                             <span>View All PONs</span><i class="bi bi-arrow-right"></i>
-                                        </a>
+                                        </button>
                                     </div>
                                     <div class="card-body p-0">
                                         <div class="table-responsive">
@@ -3479,10 +3480,9 @@
                                             <i class="bi bi-bell text-danger fs-6"></i>
                                             <strong class="text-dark">Recent Alarms</strong>
                                         </div>
-                                        <a href="javascript:void(0)" onclick="selectOltTab('alarms')"
-                                            class="text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 small text-primary">
+                                        <button type="button" onclick="selectOltTab(\'alarms\')" class="btn btn-link p-0 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 small text-primary">
                                             <span>View All</span><i class="bi bi-arrow-right"></i>
-                                        </a>
+                                        </button>
                                     </div>
                                     <div class="card-body p-0">
                                         <div class="table-responsive">
@@ -6248,7 +6248,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -6626,14 +6626,14 @@
 
                 dropHtml += `
                     <li>
-                        <a class="dropdown-item d-flex align-items-center justify-content-between py-1 px-2.5 ${isSelected ? 'active bg-primary text-white' : ''}" href="javascript:void(0)" onclick="selectOlt('${o.id}')">
+                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between py-1 px-2.5 ${isSelected ? 'active bg-primary text-white' : ''}" onclick="selectOlt('${o.id}')">
                             <div class="d-flex align-items-center gap-1.5 min-w-0">
                                 <span class="rounded-circle flex-shrink-0" style="width: 6px; height: 6px; background: ${isSelected ? '#ffffff' : dotColor};"></span>
                                 <strong class="text-truncate" style="font-size: 0.72rem;">${escapeHtml(o.name)}</strong>
                                 <span class="badge ${isSelected ? 'bg-white text-dark' : 'bg-light text-secondary border'} py-0 px-1 font-monospace" style="font-size: 0.56rem;">${archTag}</span>
                             </div>
                             <span class="font-monospace ${isSelected ? 'text-white-50' : 'text-muted'} ms-2 flex-shrink-0" style="font-size: 0.64rem;">${escapeHtml(ipDisp)}</span>
-                        </a>
+                        </button>
                     </li>
                 `;
             });
@@ -7172,7 +7172,13 @@
             }
         }
 
-        async function loadDevicesDropdown() {
+        async function loadDevicesDropdown(showSkeleton = false) {
+            if (showSkeleton && window.OrbiSkeleton) {
+                const gc = document.getElementById('fleetGridContainer');
+                const tb = document.getElementById('fleetTableBody');
+                if (gc) gc.innerHTML = `<div style="grid-column:1/-1;width:100%;">${OrbiSkeleton.cards(6)}</div>`;
+                if (tb) tb.innerHTML = OrbiSkeleton.tableRows(8, 4);
+            }
             try {
                 const headers = {};
                 if (auth.token && auth.token !== 'null' && auth.token !== 'undefined') {
@@ -7738,11 +7744,11 @@
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border py-1" style="font-size: 0.74rem; min-width: 140px;">
-                                    <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="selectOlt(${o.id}, true, 'interfaces')"><i class="bi bi-ethernet me-1.5 text-primary"></i>Interfaces</a></li>
-                                    <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="selectOlt(${o.id}, true, 'sfps')"><i class="bi bi-plugin me-1.5 text-info"></i>SFP Optics</a></li>
-                                    <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="openEditModalFor(${o.id})"><i class="bi bi-gear me-1.5 text-secondary"></i>Edit Settings</a></li>
+                                    <li><button type="button" class="dropdown-item py-1" onclick="selectOlt(${o.id}, true, 'interfaces')"><i class="bi bi-ethernet me-1.5 text-primary"></i>Interfaces</button></li>
+                                    <li><button type="button" class="dropdown-item py-1" onclick="selectOlt(${o.id}, true, 'sfps')"><i class="bi bi-plugin me-1.5 text-info"></i>SFP Optics</button></li>
+                                    <li><button type="button" class="dropdown-item py-1" onclick="openEditModalFor(${o.id})"><i class="bi bi-gear me-1.5 text-secondary"></i>Edit Settings</button></li>
                                     <li><hr class="dropdown-divider my-1"></li>
-                                    <li><a class="dropdown-item py-1 text-danger" href="javascript:void(0)" onclick="confirmDeleteOlt(${o.id}, '${escapeForAttr(o.name)}', event)"><i class="bi bi-trash me-1.5"></i>Delete OLT</a></li>
+                                    <li><button type="button" class="dropdown-item py-1 text-danger" onclick="confirmDeleteOlt(${o.id}, '${escapeForAttr(o.name)}', event)"><i class="bi bi-trash me-1.5"></i>Delete OLT</button></li>
                                 </ul>
                             </div>
                         </div>
@@ -7806,11 +7812,11 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border py-1" style="font-size: 0.75rem; min-width: 145px;">
 
-                                    <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="selectOlt(${o.id}, true, 'interfaces')"><i class="bi bi-ethernet me-1.5 text-primary"></i>Interfaces</a></li>
-                                    <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="selectOlt(${o.id}, true, 'sfps')"><i class="bi bi-plugin me-1.5 text-info"></i>SFP Optics</a></li>
-                                    <li><a class="dropdown-item py-1" href="javascript:void(0)" onclick="openEditModalFor(${o.id})"><i class="bi bi-gear me-1.5 text-secondary"></i>Edit Settings</a></li>
+                                    <li><button type="button" class="dropdown-item py-1" onclick="selectOlt(${o.id}, true, 'interfaces')"><i class="bi bi-ethernet me-1.5 text-primary"></i>Interfaces</button></li>
+                                    <li><button type="button" class="dropdown-item py-1" onclick="selectOlt(${o.id}, true, 'sfps')"><i class="bi bi-plugin me-1.5 text-info"></i>SFP Optics</button></li>
+                                    <li><button type="button" class="dropdown-item py-1" onclick="openEditModalFor(${o.id})"><i class="bi bi-gear me-1.5 text-secondary"></i>Edit Settings</button></li>
                                     <li><hr class="dropdown-divider my-1"></li>
-                                    <li><a class="dropdown-item py-1 text-danger" href="javascript:void(0)" onclick="confirmDeleteOlt(${o.id}, '${escapeForAttr(o.name)}', event)"><i class="bi bi-trash me-1.5"></i>Delete OLT</a></li>
+                                    <li><button type="button" class="dropdown-item py-1 text-danger" onclick="confirmDeleteOlt(${o.id}, '${escapeForAttr(o.name)}', event)"><i class="bi bi-trash me-1.5"></i>Delete OLT</button></li>
                                 </ul>
                             </div>
                         </div>
@@ -9565,7 +9571,7 @@
                             <span class="onu-mono">${escapeHtml(primaryMac)}</span>
                             <button type="button" class="onu-copy-btn" onclick="event.stopPropagation(); copyMacToClipboard('${escapeForAttr(primaryMac)}')" title="Copy MAC Address" aria-label="Copy MAC Address"><i class="bi bi-copy" style="font-size: 0.70rem;"></i></button>
                             ${extraHtml}
-                            <a href="javascript:void(0)" onclick="event.stopPropagation(); viewOnuInMacCam('${escapeForAttr(String(pNum))}', '${escapeForAttr(String(o.onu_index))}', '${escapeForAttr(primaryMac)}')" class="onu-cam-link" title="View learned forwarding table entries for this ONU">CAM</a>
+                            <button type="button" onclick="event.stopPropagation(); viewOnuInMacCam('${escapeForAttr(String(pNum))}', '${escapeForAttr(String(o.onu_index))}', '${escapeForAttr(primaryMac)}')" class="onu-cam-link border-0 bg-transparent p-0" title="View learned forwarding table entries for this ONU">CAM</button>
                         </div>`;
                 }
 

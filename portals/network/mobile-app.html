@@ -6,6 +6,16 @@
     <script>
         (function () {
             try {
+                var sp = new URLSearchParams(window.location.search || '');
+                var isEmbed = sp.get('embed') === '1';
+                var isStandalone = sp.get('standalone') === '1';
+                if (!isEmbed && !isStandalone && window.self === window.top) {
+                    window.location.replace('admin-hub.html?section=mobile-app' + (window.location.hash || ''));
+                    return;
+                }
+                if (isEmbed) {
+                    document.documentElement.classList.add('orbi-embedded-view');
+                }
                 if (!localStorage.getItem('orbinms_light_default_v1')) {
                     localStorage.setItem('orbinms_light_default_v1', '1');
                     localStorage.setItem('joitex_theme', 'light');
@@ -28,6 +38,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mobile App - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS mobile companion app pairing, device access control, and push notification management.">
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
@@ -36,7 +47,7 @@
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.2">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.2">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.2">
     <style>
         .pairing-code-box {
@@ -129,8 +140,8 @@
             50% { opacity: 0.35; transform: scale(0.75); }
         }
     </style>
-    <script src="/assets/vendor/socketio/socket.io.min.js"></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -150,11 +161,11 @@
                 <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
                 <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <span class="d-none" id="userName">Operator</span><span class="d-none" id="userRole">NOC</span>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item text-danger" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -162,7 +173,7 @@
 
         <main class="content">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <h2 class="h5 fw-bold mb-0"><i class="bi bi-phone me-2 text-primary"></i>Mobile App &amp; Activation</h2>
+                <h2 class="h5 fw-bold mb-0 orbi-embed-hide-title"><i class="bi bi-phone me-2 text-primary"></i>Mobile App &amp; Activation</h2>
                 <div class="d-flex align-items-center gap-2">
                     <a href="../mobile/index.html" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
                         <i class="bi bi-box-arrow-up-right me-1"></i>Preview Mobile UI
@@ -343,8 +354,8 @@
     </div>
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/auth.js?v=2.6.2"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/auth.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
     <script>
         let currentPairingId = null;
         let currentPairingCode = '';

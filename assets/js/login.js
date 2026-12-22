@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const forceShow = urlParams.has('preview') || urlParams.has('logout') || urlParams.has('force');
     if (!forceShow && typeof auth !== 'undefined' && auth.isAuthenticated && auth.isAuthenticated()) {
         window.location.href = (typeof getNavigationPath === 'function')
-            ? getNavigationPath('portals/network/dashboard.html')
-            : 'portals/network/dashboard.html';
+            ? getNavigationPath('portals/network/shell.html?page=dashboard.html')
+            : 'portals/network/shell.html?page=dashboard.html';
         return;
     }
 

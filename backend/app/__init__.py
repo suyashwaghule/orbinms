@@ -6,8 +6,9 @@ All routes (API + frontend pages) are registered here.
 """
 
 import os
+import gzip
 import logging
-from flask import Flask, send_from_directory, jsonify, request
+from flask import Flask, Response, send_from_directory, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_identity
@@ -176,6 +177,42 @@ def create_app(config_override=None):
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response.headers['Permissions-Policy'] = 'geolocation=(), microphone=(), camera=()'
+
+        # Gzip-compress eligible text/API responses cleanly without breaking SSE/WebSocket streams
+        try:
+            accept_enc = (request.headers.get('Accept-Encoding') or '').lower()
+            mimetype = (response.mimetype or '').lower()
+            compressible_types = (
+                'text/html',
+                'text/css',
+                'text/plain',
+                'text/markdown',
+                'application/javascript',
+                'text/javascript',
+                'application/json',
+                'application/manifest+json',
+                'image/svg+xml',
+            )
+            if (
+                'gzip' in accept_enc
+                and response.status_code == 200
+                and 'Content-Encoding' not in response.headers
+                and not request.path.startswith('/socket.io')
+                and mimetype in compressible_types
+            ):
+                response.direct_passthrough = False
+                raw_data = response.get_data()
+                if raw_data and len(raw_data) >= 512:
+                    compressed = gzip.compress(raw_data, compresslevel=6)
+                    if len(compressed) < len(raw_data):
+                        response.set_data(compressed)
+                        response.headers['Content-Encoding'] = 'gzip'
+                        response.headers['Content-Length'] = str(len(compressed))
+                        vary_vals = [v.strip().lower() for v in response.headers.get_all('Vary')]
+                        if not any('accept-encoding' in v for v in vary_vals):
+                            response.headers.add('Vary', 'Accept-Encoding')
+        except Exception:
+            pass
         return response
 
     # ── API Error Handlers (Ensure JSON responses for API calls) ─────────
@@ -270,6 +307,73 @@ def create_app(config_override=None):
     def serve_manifest():
         return send_from_directory(ROOT_DIR, 'manifest.json', mimetype='application/json')
 
+    @app.route('/robots.txt')
+    @limiter.exempt
+    def serve_robots_txt():
+        content = (
+            "User-agent: *\n"
+            "Allow: /\n"
+            "Disallow: /api/\n"
+        )
+        resp = Response(content, mimetype='text/plain; charset=utf-8')
+        resp.headers['Cache-Control'] = 'public, max-age=3600'
+        return resp
+
+    @app.route('/llms.txt')
+    @limiter.exempt
+    def serve_llms_txt():
+        content = (
+            "# OrbiNMS\n\n"
+            "> Enterprise ISP Network Monitoring & Optical Line Terminal (OLT/ONU) Management Console.\n\n"
+            "OrbiNMS provides unified SNMPv2c/v3 monitoring, optical diagnostics, IPAM, GIS topology, and alert management.\n\n"
+            "## Key Resources\n\n"
+            "- [Network Operations Center](/portals/network/dashboard.html): Real-time fleet telemetry and active alarm overview.\n"
+            "- [OpenAPI Specification](/api/openapi.json): Machine-readable OpenAPI 3.0.3 contract for OrbiNMS REST endpoints.\n"
+            "- [API Documentation](/apidocs): Interactive local Swagger UI for API inspection.\n"
+            "- [Service Health Probe](/api/healthz): Liveness and database readiness endpoint.\n"
+            "- [Agentic Resource Discovery](/.well-known/ard.json): ARD v1.0 service discovery manifest.\n"
+        )
+        resp = Response(content, mimetype='text/markdown; charset=utf-8')
+        resp.headers['Cache-Control'] = 'public, max-age=3600'
+        return resp
+
+    @app.route('/.well-known/ard.json')
+    @limiter.exempt
+    def serve_ard_manifest():
+        manifest = {
+            "specVersion": "1.0",
+            "host": {
+                "name": "OrbiNMS",
+                "description": "Enterprise ISP Network Monitoring & OLT/ONU Management Console"
+            },
+            "entries": [
+                {
+                    "identifier": "urn:air:orbinms:api:openapi",
+                    "displayName": "OrbiNMS REST API (OpenAPI 3.0.3)",
+                    "type": "application/vnd.oai.openapi+json",
+                    "url": "/api/openapi.json",
+                    "representativeQueries": [
+                        "List monitored network devices and live telemetry",
+                        "Inspect OLT PON ports and subscriber ONU optical levels",
+                        "Retrieve active network alarms and health status"
+                    ]
+                },
+                {
+                    "identifier": "urn:air:orbinms:docs:llms",
+                    "displayName": "OrbiNMS Documentation Index",
+                    "type": "text/markdown",
+                    "url": "/llms.txt",
+                    "representativeQueries": [
+                        "Overview of OrbiNMS portals and API documentation",
+                        "Discover available OrbiNMS diagnostic endpoints"
+                    ]
+                }
+            ]
+        }
+        resp = jsonify(manifest)
+        resp.headers['Cache-Control'] = 'public, max-age=3600'
+        return resp
+
     @app.route('/favicon_io/<path:filename>')
     @limiter.exempt
     def serve_favicon_io(filename):
@@ -311,6 +415,12 @@ def create_app(config_override=None):
             response = send_from_directory(PORTALS_DIR, filename)
         elif os.path.isfile(root_path):
             response = send_from_directory(ROOT_DIR, filename)
+        elif filename.startswith('.well-known/') or filename.lower().endswith(('.txt', '.json', '.xml', '.map')):
+            return jsonify({
+                "success": False,
+                "error": "Not Found",
+                "message": f"Resource /{filename} does not exist."
+            }), 404
         else:
             serve_dir = ROOT_DIR if os.path.exists(os.path.join(ROOT_DIR, 'index.html')) else PORTALS_DIR
             response = send_from_directory(serve_dir, 'index.html')

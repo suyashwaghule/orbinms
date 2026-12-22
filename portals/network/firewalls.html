@@ -27,6 +27,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Firewalls &amp; VPN Appliances | OrbiNMS</title>
+    <meta name="description" content="OrbiNMS multi-vendor firewall and VPN appliance monitoring, HA session tracking, and interface diagnostics.">
     <meta name="theme-color" content="#8304f3">
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -36,7 +37,7 @@
     <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <style>
         .noc-kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
         @media (max-width: 991px) { .noc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -70,7 +71,7 @@
         .nav-tabs .nav-link.active { background-color: rgba(236, 72, 153, 0.12); border-color: rgba(236, 72, 153, 0.38); color: #9d174d; font-weight: 600; }
         [data-theme="dark"] .nav-tabs .nav-link.active { background-color: rgba(236, 72, 153, 0.18); border-color: rgba(236, 72, 153, 0.45); color: #f8fafc; }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -101,9 +102,9 @@
                 <button type="button" class="header-action" id="btn-ping-all" title="Ping all firewalls" aria-label="Ping all firewalls"><i class="bi bi-arrow-repeat"></i></button>
                 <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                 <div class="dropdown ms-1">
-                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
-                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
                     </ul>
                 </div>
             </div>
@@ -140,7 +141,13 @@
                 </div>
             </div>
 
-            <div id="cat-devices-container"><div class="text-center py-5 text-secondary">Loading firewalls...</div></div>
+            <div id="cat-devices-container">
+                <div class="orbi-skel-grid" aria-hidden="true">
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:58%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:42%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:64%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:48%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                    <div class="orbi-skel-card"><span class="orbi-skel orbi-skel-title mb-2" style="width:52%;"></span><span class="orbi-skel orbi-skel-line mb-3" style="width:40%;height:9px;"></span><div class="orbi-skel-metric-box"><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span><span class="orbi-skel orbi-skel-line" style="height:20px;"></span></div></div>
+                </div>
+            </div>
         </main>
         </div>
         <script>document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();var el=document.getElementById('filter-search');if(el){el.focus();el.select();}}});</script>
@@ -234,13 +241,13 @@
             icon: 'bi-shield-check'
         };
     </script>
-    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/auth.js?v=2.6.0"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
-    <script src="../../assets/js/components/api-client.js"></script>
-    <script src="../../assets/js/components/command-palette.js"></script>
-    <script src="../../assets/js/modules/category-devices.js?v=2.6.0"></script>
-    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js?v=2.6.5" defer></script>
+    <script src="../../assets/js/common.js?v=2.6.5" defer></script>
+    <script src="../../assets/js/components/api-client.js" defer></script>
+    <script src="../../assets/js/components/command-palette.js" defer></script>
+    <script src="../../assets/js/modules/category-devices.js?v=2.6.0" defer></script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 
 </html>

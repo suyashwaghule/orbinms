@@ -95,12 +95,21 @@
             if (document.getElementById(ROOT_ID)) return;
 
             this.buildDom();
-            this.initMascots();
             this.restorePosition();
-            this.restorePanelSize();
             this.bindEvents();
-            this.refreshContextSummary();
-            this.startWatchdog();
+
+            var self = this;
+            var deferHeavyInit = function () {
+                self.initMascots();
+                self.restorePanelSize();
+                self.refreshContextSummary();
+                self.startWatchdog();
+            };
+            if (typeof global.requestIdleCallback === 'function') {
+                global.requestIdleCallback(deferHeavyInit, { timeout: 600 });
+            } else {
+                global.setTimeout(deferHeavyInit, 80);
+            }
         },
 
         startWatchdog: function () {
@@ -235,16 +244,16 @@
             if (global.innerWidth <= 576) {
                 panel.style.width = '';
                 panel.style.height = '';
-                this.syncStagePosition();
+                this.syncStagePosition(DEFAULT_PANEL_W, DEFAULT_PANEL_H);
                 return;
             }
             var clamped = this.clampPanelSize(w, h);
             panel.style.width = clamped.width + 'px';
             panel.style.height = clamped.height + 'px';
-            this.syncStagePosition();
+            this.syncStagePosition(clamped.width, clamped.height);
         },
 
-        syncStagePosition: function () {
+        syncStagePosition: function (knownW, knownH) {
             var panel = document.getElementById('orbiPopupPanel');
             var stage = document.getElementById('orbiPageStage');
             if (!panel || !stage) return;
@@ -253,8 +262,8 @@
                 stage.style.bottom = '';
                 return;
             }
-            var pw = panel.offsetWidth || parseInt(panel.style.width, 10) || DEFAULT_PANEL_W;
-            var ph = panel.offsetHeight || parseInt(panel.style.height, 10) || DEFAULT_PANEL_H;
+            var pw = knownW || parseInt(panel.style.width, 10) || DEFAULT_PANEL_W;
+            var ph = knownH || parseInt(panel.style.height, 10) || DEFAULT_PANEL_H;
             stage.style.right = (22 + pw + 6) + 'px';
             stage.style.bottom = Math.max(84, 84 + ph - 219) + 'px';
         },
@@ -264,7 +273,7 @@
             try {
                 var raw = global.localStorage.getItem(SIZE_KEY);
                 if (!raw) {
-                    this.syncStagePosition();
+                    this.syncStagePosition(DEFAULT_PANEL_W, DEFAULT_PANEL_H);
                     return;
                 }
                 var sz = JSON.parse(raw);
@@ -272,7 +281,7 @@
                     this.applyPanelSize(sz.width, sz.height);
                 }
             } catch (_) {
-                this.syncStagePosition();
+                this.syncStagePosition(DEFAULT_PANEL_W, DEFAULT_PANEL_H);
             }
         },
 

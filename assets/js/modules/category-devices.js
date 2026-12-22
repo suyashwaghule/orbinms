@@ -186,7 +186,28 @@
         `).join('')}</div>`;
     }
 
-    async function loadList() {
+    function showLoadingSkeleton() {
+        const container = document.getElementById('cat-devices-container');
+        if (window.OrbiSkeleton) {
+            OrbiSkeleton.setKpiLoading(['#kpi-total', '#kpi-online', '#kpi-offline', '#kpi-rw'], true);
+            if (container) {
+                if (state.viewMode === 'table') {
+                    container.innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-hover table-dark-noc align-middle">
+                                <thead><tr><th>Name</th><th>IP Address</th><th>Vendor / Model</th><th>Role</th><th>CPU / Mem / Temp</th><th>Status</th><th>RW</th><th class="text-end">Actions</th></tr></thead>
+                                <tbody>${OrbiSkeleton.tableRows(8, 5)}</tbody>
+                            </table>
+                        </div>`;
+                } else {
+                    container.innerHTML = OrbiSkeleton.cards(6, 'cat-grid');
+                }
+            }
+        }
+    }
+
+    async function loadList(showSkeleton = true) {
+        if (showSkeleton) showLoadingSkeleton();
         try {
             const list = await OrbiApi.get(`/api/network/${state.cfg.slug}`);
             state.items = Array.isArray(list) ? list : [];
@@ -194,6 +215,10 @@
             renderList();
         } catch (err) {
             showToast(`Failed to load ${state.cfg.pluralLabel}: ${err.message}`, 'danger');
+        } finally {
+            if (window.OrbiSkeleton) {
+                OrbiSkeleton.setKpiLoading(['#kpi-total', '#kpi-online', '#kpi-offline', '#kpi-rw'], false);
+            }
         }
     }
 
@@ -294,12 +319,18 @@
     }
 
     async function pingAll() {
+        showLoadingSkeleton();
         try {
             const res = await OrbiApi.post(`/api/network/${state.cfg.slug}/ping-all`, {});
             showToast(`Pinged ${res.total} (${res.online} online, ${res.offline} offline)`, 'info');
-            await loadList();
+            await loadList(false);
         } catch (err) {
             showToast(`Ping-all failed: ${err.message}`, 'danger');
+            renderList();
+        } finally {
+            if (window.OrbiSkeleton) {
+                OrbiSkeleton.setKpiLoading(['#kpi-total', '#kpi-online', '#kpi-offline', '#kpi-rw'], false);
+            }
         }
     }
 

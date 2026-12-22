@@ -208,6 +208,253 @@
     height: auto !important;
 }
 
+/* ==========================================================================
+   Canonical Grouped Collapsible Sidebar (Network Portal - All Pages)
+   ========================================================================== */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar .sidebar-header {
+    flex: 0 0 auto;
+}
+
+.sidebar .sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.55rem 0 0.85rem;
+}
+
+.sidebar .nav-group {
+    margin-bottom: 0.4rem;
+}
+
+.sidebar .nav-group-toggle,
+[data-theme="dark"] .sidebar .nav-group-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    width: calc(100% - 1rem);
+    margin: 0.2rem 0.5rem 0.22rem;
+    padding: 0.42rem 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 8px;
+    color: var(--orbi-ink-3, var(--noc-ink-3, var(--text-secondary, #6b7280)));
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.2;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sidebar .nav-group-toggle:hover,
+[data-theme="dark"] .sidebar .nav-group-toggle:hover {
+    background: var(--orbi-card-alt, var(--noc-card-alt, rgba(124, 58, 237, 0.08))) !important;
+    color: var(--orbi-ink, var(--noc-ink, var(--text-primary, #111827)));
+}
+
+.sidebar .nav-group-label-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.sidebar .nav-group-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar .nav-group-icon {
+    font-size: 0.84rem;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
+.sidebar .nav-group-chevron {
+    font-size: 0.68rem;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.sidebar .nav-group.is-collapsed .nav-group-chevron {
+    transform: rotate(-90deg);
+}
+
+.sidebar .nav-group.is-collapsed .nav-group-items {
+    display: none;
+}
+
+.sidebar.collapsed .nav-group-toggle {
+    display: none !important;
+}
+
+.sidebar.collapsed .nav-group.is-collapsed .nav-group-items {
+    display: block !important;
+}
+
+.sidebar.collapsed .nav-group {
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--orbi-border, var(--noc-border, var(--border-color, #e5e7eb)));
+}
+
+/* ==========================================================================
+   Persistent Zero-Reload App Shell (?shell=1)
+   ========================================================================== */
+html.orbi-shell-view .sidebar,
+html.orbi-shell-view .sidebar-overlay,
+html.orbi-shell-view #orbiLauncherWrap,
+html.orbi-shell-view #quickPortalWidget,
+html.orbi-shell-view #orbiMobileBottomNav,
+html.orbi-shell-view .orbi-page-stage,
+html.orbi-shell-view .orbi-popup-panel {
+    display: none !important;
+}
+
+html.orbi-shell-view .main-content,
+html.orbi-shell-view .sidebar.collapsed ~ .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+}
+
+body.orbi-shell-body {
+    overflow: hidden;
+    margin: 0;
+}
+
+body.orbi-shell-body .main-content.orbi-shell-main {
+    position: relative;
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+}
+
+.orbi-shell-progress {
+    position: fixed;
+    top: 0;
+    left: var(--orbi-rail-w, 224px);
+    right: 0;
+    height: 2.5px;
+    overflow: hidden;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease;
+    will-change: opacity;
+}
+
+.orbi-shell-progress::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, #7c3aed 35%, #a855f7 65%, transparent 100%);
+    transform: translateX(-100%);
+    will-change: transform;
+}
+
+.orbi-shell-progress.is-loading {
+    opacity: 1;
+}
+
+.orbi-shell-progress.is-loading::before {
+    animation: orbiShellBar 1.1s linear infinite;
+}
+
+.sidebar.collapsed ~ .main-content .orbi-shell-progress {
+    left: 60px;
+}
+
+@keyframes orbiShellBar {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.orbi-shell-frame {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100vh;
+    border: 0;
+    display: block;
+    background: var(--orbi-bg, var(--noc-canvas, #f4f2fc));
+}
+
+.orbi-shell-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 1500;
+    padding: 0.9rem 1.25rem;
+    background: var(--orbi-canvas, var(--noc-canvas, #f4f2fc));
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    opacity: 1;
+    transition: opacity 0.18s ease;
+    pointer-events: auto;
+    overflow: hidden;
+    will-change: opacity;
+}
+
+[data-theme="dark"] .orbi-shell-skeleton {
+    background: var(--orbi-canvas, #070912);
+}
+
+.orbi-shell-skeleton.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.orbi-shell-skel-head {
+    height: 52px;
+    border-radius: 14px;
+    background: var(--orbi-card, #ffffff);
+    border: 1px solid var(--orbi-border, #eae6f7);
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.orbi-shell-skel-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.orbi-shell-skel-bento {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+    flex: 1 1 auto;
+    min-height: 220px;
+}
+
+@media (max-width: 991px) {
+    .orbi-shell-skel-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .orbi-shell-skel-bento { grid-template-columns: minmax(0, 1fr); }
+}
+
 .nav-item {
     margin-bottom: var(--spacing-xs);
 }
@@ -220,7 +467,7 @@
     color: var(--text-secondary);
     text-decoration: none;
     border-radius: var(--radius-md);
-    transition: all 0.3s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
     font-weight: 500;
     position: relative;
     margin: 0.25rem 0;
@@ -229,7 +476,7 @@
 .nav-link i {
     font-size: 1.4rem;
     min-width: 1.4rem;
-    transition: transform 0.3s ease;
+    transition: transform 0.2s ease;
 }
 
 .nav-link:hover {

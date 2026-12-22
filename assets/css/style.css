@@ -908,37 +908,42 @@ a:hover {
     border-width: 0.15em;
 }
 
-/* Skeleton Loader */
+/* Skeleton Loader (GPU-composited transform shimmer) */
 .skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s ease-in-out infinite;
-    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+    background-color: var(--orbi-border, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
 }
 
-@keyframes loading {
-    0% {
-        background-position: 200% 0;
-    }
+.skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.14) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: orbi-skel-shimmer 1.35s ease-in-out infinite;
+    will-change: transform;
+}
 
-    100% {
-        background-position: -200% 0;
-    }
+@keyframes orbi-skel-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
 }
 
 .skeleton-text {
-    height: 1rem;
-    margin-bottom: var(--spacing-sm);
+    height: 0.9rem;
+    margin-bottom: var(--spacing-sm, 0.5rem);
 }
 
 .skeleton-title {
-    height: 1.5rem;
+    height: 1.35rem;
     width: 60%;
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-md, 0.85rem);
 }
 
 .skeleton-card {
-    height: 200px;
+    height: 180px;
 }
 
 /* Empty States */
@@ -1182,14 +1187,107 @@ a:hover {
 /* ========================================
    Enterprise Skeleton Loaders & Compliance
    ======================================== */
-.skeleton {
-    animation: skeleton-pulse 1.5s ease-in-out infinite;
-    background-color: #e2e8f0;
-    border-radius: 0.375rem;
+.skeleton,
+.orbi-skel {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--orbi-border, #e5e1f5);
+    border-radius: 6px;
 }
 
-[data-theme="dark"] .skeleton {
-    background-color: #13203a;
+[data-theme="dark"] .skeleton,
+[data-theme="dark"] .orbi-skel {
+    background-color: rgba(148, 163, 184, 0.14);
+}
+
+.orbi-skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.16) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: orbi-skel-shimmer 1.35s ease-in-out infinite;
+    will-change: transform;
+}
+
+[data-theme="dark"] .orbi-skel::after {
+    background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.24) 50%, transparent 100%);
+}
+
+.orbi-skel-line { display: block; height: 11px; border-radius: 6px; }
+.orbi-skel-title { display: block; height: 15px; width: 58%; border-radius: 6px; }
+.orbi-skel-badge { display: inline-block; height: 20px; width: 56px; border-radius: 999px; }
+.orbi-skel-circle { display: inline-block; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+.orbi-skel-btn { display: inline-block; height: 26px; width: 64px; border-radius: 8px; }
+
+.orbi-skel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.orbi-skel-card {
+    background: var(--orbi-card, #ffffff);
+    border: 1px solid var(--orbi-border, #eae6f7);
+    border-radius: 14px;
+    padding: 1.1rem;
+    box-shadow: var(--orbi-shadow, 0 1px 3px rgba(15, 23, 42, 0.04));
+}
+
+[data-theme="dark"] .orbi-skel-card {
+    background: var(--orbi-card, #0e1120);
+    border-color: var(--orbi-border, #1f2540);
+}
+
+.orbi-skel-metric-box {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.65rem;
+    margin: 0.85rem 0;
+    padding: 0.65rem;
+    border-radius: 8px;
+    background: var(--orbi-card-alt, #f8f7fd);
+    border: 1px solid var(--orbi-border, #eae6f7);
+}
+
+.orbi-skel-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.25rem;
+    border-bottom: 1px solid var(--orbi-border, #eae6f7);
+}
+
+.orbi-skel-list-row:last-child {
+    border-bottom: none;
+}
+
+.is-skel-loading .orbi-skel-val,
+.is-skel-loading.orbi-skel-val {
+    color: transparent !important;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--orbi-border, #e5e1f5) !important;
+    border-radius: 6px;
+    min-width: 44px;
+    user-select: none;
+}
+
+[data-theme="dark"] .is-skel-loading .orbi-skel-val,
+[data-theme="dark"] .is-skel-loading.orbi-skel-val {
+    background-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+.is-skel-loading .orbi-skel-val::after,
+.is-skel-loading.orbi-skel-val::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.18) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: orbi-skel-shimmer 1.35s ease-in-out infinite;
+    will-change: transform;
 }
 
 .skeleton-text {
@@ -1210,12 +1308,12 @@ a:hover {
     border-radius: 50%;
 }
 
-@keyframes skeleton-pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.4;
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after,
+    .orbi-skel::after,
+    .is-skel-loading .orbi-skel-val::after,
+    .is-skel-loading.orbi-skel-val::after {
+        animation: none !important;
     }
 }
 
@@ -1867,57 +1965,23 @@ body.bg-dark .table-dark-noc {
 }
 
 /* ==========================================================================
-   Smooth Cross-Page Navigation (Native View Transitions + Frozen Sidebar)
+   Smooth Cross-Page Navigation (GPU-Composited Top Progress Bar)
    ========================================================================== */
-@view-transition {
-    navigation: auto;
-}
-
-.sidebar {
-    view-transition-name: orbi-sidebar;
-}
-
-::view-transition-old(orbi-sidebar),
-::view-transition-new(orbi-sidebar) {
-    animation: none;
-    mix-blend-mode: normal;
-}
-
-::view-transition-group(orbi-sidebar) {
-    animation: none;
-}
-
-::view-transition-old(root) {
-    animation: orbi-page-out 110ms ease-out both;
-}
-
-::view-transition-new(root) {
-    animation: orbi-page-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes orbi-page-out {
-    from { opacity: 1; }
-    to { opacity: 0.92; }
-}
-
-@keyframes orbi-page-in {
-    from { opacity: 0.72; }
-    to { opacity: 1; }
-}
-
-/* Slim top navigation progress bar */
 #orbiNavProgress {
     position: fixed;
     top: 0;
     left: 0;
+    width: 100%;
     height: 2.5px;
-    width: 0%;
     z-index: 99999;
     pointer-events: none;
     opacity: 0;
+    transform-origin: left center;
+    transform: scaleX(0);
     background: linear-gradient(90deg, #7c3aed 0%, #a855f7 60%, #c084fc 100%);
     box-shadow: 0 0 8px rgba(124, 58, 237, 0.55);
-    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    will-change: transform, opacity;
 }
 
 #orbiNavProgress.is-active {
@@ -1925,13 +1989,6 @@ body.bg-dark .table-dark-noc {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    @view-transition {
-        navigation: none;
-    }
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-        animation: none !important;
-    }
     #orbiNavProgress {
         transition: none !important;
     }

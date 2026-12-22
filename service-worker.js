@@ -3,7 +3,7 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v38';
+const CACHE_NAME = 'orbinms-v47';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
@@ -35,6 +35,8 @@ const STATIC_ASSETS = [
   '/assets/js/modules/isometric-topology.js',
   '/assets/js/modules/device-guide.js',
   '/assets/css/orbi-assistant.css',
+  '/assets/images/orbinms-icon-64.png',
+  '/assets/images/joitex-icon-64.png',
   '/assets/js/modules/orbi-mascot-3d.js',
   '/assets/js/modules/orbi-assistant.js'
 ];
@@ -89,7 +91,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ── All Pages and Static Assets: Network-First with Cache Fallback ──
+  const isStaticAsset = /\.(?:css|js|woff2?|ttf|eot|png|jpe?g|svg|ico|webp|gif)$/i.test(url.pathname);
+
+  // ── Static Assets (CSS/JS/Fonts/Images): Stale-While-Revalidate for instant 0ms loads ──
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        const networkPromise = fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              const copy = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
+            return networkResponse;
+          })
+          .catch(() => cachedResponse);
+        return cachedResponse || networkPromise;
+      })
+    );
+    return;
+  }
+
+  // ── HTML Pages: Network-First with Cache Fallback ──
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {

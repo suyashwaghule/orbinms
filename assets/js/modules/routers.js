@@ -206,7 +206,28 @@
         `).join('')}</div>`;
     }
 
-    async function loadRouters() {
+    function showLoadingSkeleton() {
+        const container = document.getElementById('routers-container');
+        if (window.OrbiSkeleton) {
+            OrbiSkeleton.setKpiLoading(['#kpi-total', '#kpi-online', '#kpi-offline', '#kpi-rw'], true);
+            if (container) {
+                if (state.viewMode === 'table') {
+                    container.innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-hover table-dark-noc align-middle">
+                                <thead><tr><th>Name</th><th>IP Address</th><th>Vendor / Model</th><th>Role</th><th>CPU / Mem / Temp</th><th>Status</th><th>RW</th><th class="text-end">Actions</th></tr></thead>
+                                <tbody>${OrbiSkeleton.tableRows(8, 5)}</tbody>
+                            </table>
+                        </div>`;
+                } else {
+                    container.innerHTML = OrbiSkeleton.cards(6, 'router-grid');
+                }
+            }
+        }
+    }
+
+    async function loadRouters(showSkeleton = true) {
+        if (showSkeleton) showLoadingSkeleton();
         try {
             const list = await OrbiApi.get('/api/network/routers');
             state.routers = Array.isArray(list) ? list : [];
@@ -214,6 +235,10 @@
             renderRouters();
         } catch (err) {
             showToast(`Failed to load routers: ${err.message}`, 'danger');
+        } finally {
+            if (window.OrbiSkeleton) {
+                OrbiSkeleton.setKpiLoading(['#kpi-total', '#kpi-online', '#kpi-offline', '#kpi-rw'], false);
+            }
         }
     }
 
@@ -315,12 +340,18 @@
     }
 
     async function pingAll() {
+        showLoadingSkeleton();
         try {
             const res = await OrbiApi.post('/api/network/routers/ping-all', {});
             showToast(`Pinged ${res.total} routers (${res.online} online, ${res.offline} offline)`, 'info');
-            await loadRouters();
+            await loadRouters(false);
         } catch (err) {
             showToast(`Ping all failed: ${err.message}`, 'danger');
+            renderRouters();
+        } finally {
+            if (window.OrbiSkeleton) {
+                OrbiSkeleton.setKpiLoading(['#kpi-total', '#kpi-online', '#kpi-offline', '#kpi-rw'], false);
+            }
         }
     }
 

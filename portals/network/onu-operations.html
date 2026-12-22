@@ -28,6 +28,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ONU Management - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS optical network unit (ONU) fleet operations, optical power monitoring, and remote actions.">
     <script>
         // Dedicated ONU operations unified directly into OLT Diagnostics
         const redirectParams = window.location.search || '';
@@ -45,7 +46,7 @@
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <style>
         /* =========================================================
            Executive Modular Window Styles for Write Operations
@@ -353,7 +354,7 @@
             border-bottom-color: #334155;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
 </head>
 
@@ -363,7 +364,7 @@
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
                 <span>OrbiNMS</span>
             </a>
             <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
@@ -2057,11 +2058,11 @@
     </div>
 
     <!-- Bootstrap JS Bundle -->
-    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <!-- Custom Application JS -->
-    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.6.5" defer></script>
 
     <script>
         // State Management
@@ -3929,7 +3930,7 @@
             }
         }
     </script>
-    <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
+    <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 
 </html>

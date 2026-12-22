@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+
+<head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin &amp; Settings - OrbiNMS</title>
+    <meta name="description" content="OrbiNMS unified administration and system settings workspace for users, RBAC roles, alerts, and monitoring configuration.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
+
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
+</head>
+
+<body data-portal="network" class="admin-hub-body">
+    <div class="sidebar-overlay"></div>
+
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Admin &amp; Settings</h1>
+            </div>
+
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 fw-semibold d-none d-sm-inline-flex align-items-center gap-1 me-1" id="hub2faBtn" style="font-size:0.74rem;">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>2FA</span>
+                </button>
+                <button type="button" class="header-action" id="hubRefreshBtn" title="Refresh Active Section" aria-label="Refresh Active Section">
+                    <i class="bi bi-arrow-repeat"></i>
+                </button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts">
+                    <i class="bi bi-bell"></i>
+                </a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme">
+                    <i class="bi bi-moon"></i>
+                </button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" id="userAvatar" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">System Admin</span>
+                    <span class="d-none" id="userRoleBadge">Administrator</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item" id="hub2faMenuLink"><i class="bi bi-shield-check me-2 text-primary"></i>Setup / Verify 2FA</button></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <button type="button" class="dropdown-item text-danger" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content admin-hub-workspace">
+            <!-- Left Settings Navigation Rail -->
+            <aside class="admin-hub-rail" aria-label="Settings Categories">
+                <div class="admin-hub-rail-top">
+                    <div class="admin-hub-search-wrap">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="hubSearchInput" class="admin-hub-search" placeholder="Filter settings..." autocomplete="off" aria-label="Filter settings" />
+                        <span class="admin-hub-kbd">/</span>
+                    </div>
+                </div>
+                <nav class="admin-hub-nav" id="adminHubNav"></nav>
+            </aside>
+
+            <!-- Mobile / Tablet Section Selector -->
+            <div class="admin-hub-mobile-picker">
+                <select id="adminHubMobileSelect" class="form-select form-select-sm" aria-label="Select settings section"></select>
+            </div>
+
+            <!-- Right Full-Height Content Canvas -->
+            <section class="admin-hub-canvas">
+                <div class="admin-hub-subhead">
+                    <div class="min-w-0">
+                        <div class="admin-hub-breadcrumb" id="hubBreadcrumb">System</div>
+                        <h2 class="admin-hub-title" id="hubTitle">Admin &amp; Settings</h2>
+                        <p class="admin-hub-desc" id="hubDesc">Configure alerts, access control, operations, and platform defaults.</p>
+                    </div>
+                </div>
+
+                <div class="admin-hub-frame-host" id="adminHubFrameHost">
+                    <div class="admin-hub-loading" id="adminHubLoading" aria-hidden="true">
+                        <div class="orbi-skel-card">
+                            <span class="orbi-skel orbi-skel-title mb-2" style="width:28%;"></span>
+                            <span class="orbi-skel orbi-skel-line mb-3" style="width:52%; height:10px;"></span>
+                            <div class="row g-3">
+                                <div class="col-md-6"><span class="orbi-skel orbi-skel-line" style="height:36px; border-radius:10px;"></span></div>
+                                <div class="col-md-6"><span class="orbi-skel orbi-skel-line" style="height:36px; border-radius:10px;"></span></div>
+                                <div class="col-md-6"><span class="orbi-skel orbi-skel-line" style="height:36px; border-radius:10px;"></span></div>
+                                <div class="col-md-6"><span class="orbi-skel orbi-skel-line" style="height:36px; border-radius:10px;"></span></div>
+                            </div>
+                        </div>
+                        <div class="orbi-skel-card flex-grow-1">
+                            <span class="orbi-skel orbi-skel-title mb-3" style="width:22%;"></span>
+                            <div class="d-flex flex-column gap-2">
+                                <span class="orbi-skel orbi-skel-line" style="height:32px; border-radius:8px;"></span>
+                                <span class="orbi-skel orbi-skel-line" style="height:32px; border-radius:8px;"></span>
+                                <span class="orbi-skel orbi-skel-line" style="height:32px; border-radius:8px;"></span>
+                                <span class="orbi-skel orbi-skel-line" style="width:86%; height:32px; border-radius:8px;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/auth.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.6.5"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var GROUPS = [
+                {
+                    id: 'alerts-notif',
+                    label: 'Notifications & Alerts',
+                    items: [
+                        { id: 'alert-channels', section: 'settings', file: 'settings.html', tab: '#tab-alerting', icon: 'bi-broadcast', label: 'Alert Channels', desc: 'Configure Telegram, WhatsApp, and outbound alert delivery channels.' },
+                        { id: 'thresholds', section: 'settings', file: 'settings.html', tab: '#tab-thresholds', icon: 'bi-speedometer', label: 'Alert Thresholds', desc: 'Tune optical Rx/Tx power, CPU, memory, and latency warning thresholds.' },
+                        { id: 'notification-policy', section: 'notifications', file: 'notifications.html', tab: null, icon: 'bi-sliders', label: 'Notification Policy', desc: 'Manage routing rules, escalation schedules, quiet hours, and delivery logs.' }
+                    ]
+                },
+                {
+                    id: 'access-security',
+                    label: 'Access & Security',
+                    items: [
+                        { id: 'operators', section: 'settings', file: 'settings.html', tab: '#tab-users', icon: 'bi-people', label: 'Operators', desc: 'Create, edit, suspend, and manage administrator and operator accounts.' },
+                        { id: 'roles-rbac', section: 'settings', file: 'settings.html', tab: '#tab-roles', icon: 'bi-shield-check', label: 'Roles & RBAC', desc: 'Control granular page visibility, read-only scopes, and RW permissions.' },
+                        { id: 'sso', section: 'settings', file: 'settings.html', tab: '#tab-sso', icon: 'bi-key', label: 'SSO Integration', desc: 'Connect external identity providers and single sign-on API settings.' },
+                        { id: 'audit-logs', section: 'settings', file: 'settings.html', tab: '#tab-audit', icon: 'bi-journal-text', label: 'Audit Logs', desc: 'Inspect immutable operator login, policy, and device write audit trails.' }
+                    ]
+                },
+                {
+                    id: 'operations',
+                    label: 'Operations & Provisioning',
+                    items: [
+                        { id: 'vendor-profiles', section: 'workbench', file: 'workbench.html', tab: '#wb-vendors', icon: 'bi-cpu', label: 'Vendor Profiles', desc: 'Manage SNMP/CLI vendor templates and model capability profiles.' },
+                        { id: 'ztp-radius', section: 'workbench', file: 'workbench.html', tab: '#wb-ztp', icon: 'bi-lightning', label: 'Zero-Touch ONU & RADIUS', desc: 'Automate ONU provisioning workflows and RADIUS/AAA bindings.' },
+                        { id: 'maintenance', section: 'workbench', file: 'workbench.html', tab: '#wb-maint', icon: 'bi-calendar-check', label: 'Maintenance & RCA', desc: 'Schedule planned maintenance windows and root-cause analysis notes.' },
+                        { id: 'config-backups', section: 'workbench', file: 'workbench.html', tab: '#wb-configs', icon: 'bi-file-earmark-code', label: 'SSH Config Backups', desc: 'Capture, compare, and audit running configuration snapshots.' },
+                        { id: 'traps-syslog', section: 'workbench', file: 'workbench.html', tab: '#wb-telemetry', icon: 'bi-terminal', label: 'Traps & Syslog', desc: 'Review incoming SNMP trap events and syslog receiver streams.' },
+                        { id: 'pollers-ha', section: 'workbench', file: 'workbench.html', tab: '#wb-pollers', icon: 'bi-diagram-2', label: 'Pollers & HA', desc: 'Monitor distributed poller nodes, device leases, and failover status.' },
+                        { id: 'sla-reports', section: 'workbench', file: 'workbench.html', tab: '#wb-sla', icon: 'bi-file-earmark-pdf', label: 'SLA & PDF Reports', desc: 'Configure SLA targets and generate 95th-percentile utilization reports.' },
+                        { id: 'mib-console', section: 'workbench', file: 'workbench.html', tab: '#wb-mib-explorer', icon: 'bi-code-square', label: 'MIB & RW Console', desc: 'Browse OID trees and run audited SNMP GET/SET console actions.' }
+                    ]
+                },
+                {
+                    id: 'platform',
+                    label: 'Integrations & Platform',
+                    items: [
+                        { id: 'general-smtp', section: 'settings', file: 'settings.html', tab: '#tab-gateways', icon: 'bi-envelope-at', label: 'General & SMTP', desc: 'Configure global mail server, SMTP relays, and system gateway defaults.' },
+                        { id: 'integrations-api', section: 'workbench', file: 'workbench.html', tab: '#wb-integrations', icon: 'bi-plug', label: 'ITSM & API Keys', desc: 'Manage webhook integrations, ticketing bridges, and scoped API keys.' },
+                        { id: 'ecosystem', section: 'workbench', file: 'workbench.html', tab: '#wb-ecosystem', icon: 'bi-boxes', label: 'Probes, Topology & Brand', desc: 'Tune external probes, topology discovery hooks, and branding presets.' },
+                        { id: 'module-colors', section: 'settings', file: 'settings.html', tab: '#tab-colors', icon: 'bi-palette', label: 'Module Colours', desc: 'Customize portal accent themes and module visual identifiers.' },
+                        { id: 'backups', section: 'settings', file: 'settings.html', tab: '#tab-backups', icon: 'bi-database-check', label: 'Backups & Restore', desc: 'Create, download, and manage system database backup snapshots.' }
+                    ]
+                },
+                {
+                    id: 'mobile',
+                    label: 'Mobile App',
+                    items: [
+                        { id: 'mobile-app', section: 'mobile-app', file: 'mobile-app.html', tab: null, icon: 'bi-phone', label: 'Mobile App & Pairing', desc: 'Pair Android devices with QR/one-time codes, share APK links, and revoke sessions.' }
+                    ]
+                }
+            ];
+
+            var frames = {};
+            var frameLoaded = {};
+            var pendingTab = {};
+            var activeItem = null;
+            var allPermittedItems = [];
+
+            function canAccessFile(file) {
+                if (typeof window.auth === 'undefined' || typeof window.auth.canAccessPage !== 'function') {
+                    return true;
+                }
+                return window.auth.canAccessPage('network', file);
+            }
+
+            function getPermittedGroups() {
+                var out = [];
+                allPermittedItems = [];
+                GROUPS.forEach(function (g) {
+                    var allowed = g.items.filter(function (it) {
+                        return canAccessFile(it.file);
+                    });
+                    if (allowed.length) {
+                        out.push({ id: g.id, label: g.label, items: allowed });
+                        allowed.forEach(function (it) {
+                            allPermittedItems.push({ groupLabel: g.label, item: it });
+                        });
+                    }
+                });
+                return out;
+            }
+
+            function syncFrameTheme(frame) {
+                if (!frame) return;
+                try {
+                    var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                    var isDark = theme === 'dark';
+                    var doc = frame.contentDocument;
+                    if (doc && doc.documentElement) {
+                        doc.documentElement.setAttribute('data-theme', theme);
+                        doc.documentElement.setAttribute('data-bs-theme', theme);
+                        doc.documentElement.classList.toggle('dark', isDark);
+                        doc.documentElement.classList.add('orbi-embedded-view');
+                        doc.documentElement.style.colorScheme = theme;
+                        doc.documentElement.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+                    }
+                    if (frame.contentWindow) {
+                        frame.contentWindow.postMessage({ type: 'orbi-theme-sync', theme: theme }, window.location.origin);
+                    }
+                } catch (_) { }
+            }
+
+            function activateInnerTab(section, tabSelector) {
+                if (!tabSelector) return;
+                var frame = frames[section];
+                if (!frame) return;
+                if (!frameLoaded[section]) {
+                    pendingTab[section] = tabSelector;
+                    return;
+                }
+                try {
+                    var doc = frame.contentDocument;
+                    var btn = doc && doc.querySelector('[data-bs-toggle="tab"][data-bs-target="' + tabSelector + '"]');
+                    if (btn) {
+                        btn.click();
+                        return;
+                    }
+                } catch (_) { }
+                try {
+                    frame.contentWindow.postMessage({ type: 'orbi-activate-tab', target: tabSelector }, window.location.origin);
+                } catch (_) { }
+            }
+
+            function renderNavigation(groups, query) {
+                var navEl = document.getElementById('adminHubNav');
+                var selectEl = document.getElementById('adminHubMobileSelect');
+                var q = (query || '').trim().toLowerCase();
+
+                if (selectEl && !q) {
+                    selectEl.innerHTML = groups.map(function (g) {
+                        return '<optgroup label="' + g.label + '">' +
+                            g.items.map(function (it) {
+                                return '<option value="' + it.id + '">' + it.label + '</option>';
+                            }).join('') +
+                            '</optgroup>';
+                    }).join('');
+                }
+
+                if (!navEl) return;
+                var html = '';
+                var totalMatches = 0;
+
+                groups.forEach(function (g) {
+                    var matched = g.items.filter(function (it) {
+                        if (!q) return true;
+                        return it.label.toLowerCase().indexOf(q) !== -1 ||
+                            it.desc.toLowerCase().indexOf(q) !== -1 ||
+                            g.label.toLowerCase().indexOf(q) !== -1;
+                    });
+                    if (!matched.length) return;
+                    totalMatches += matched.length;
+                    html += '<div class="admin-hub-group">' +
+                        '<div class="admin-hub-group-label">' + g.label + '</div>' +
+                        matched.map(function (it) {
+                            var isAct = activeItem && activeItem.id === it.id;
+                            return '<button type="button" class="admin-hub-nav-item' + (isAct ? ' active' : '') + '" data-module-id="' + it.id + '">' +
+                                '<i class="bi ' + it.icon + '"></i>' +
+                                '<span>' + it.label + '</span>' +
+                                '</button>';
+                        }).join('') +
+                        '</div>';
+                });
+
+                if (!totalMatches) {
+                    html = '<div class="admin-hub-empty">No matching settings found.</div>';
+                }
+
+                navEl.innerHTML = html;
+                navEl.querySelectorAll('.admin-hub-nav-item').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        selectModuleById(btn.getAttribute('data-module-id'), false);
+                    });
+                });
+            }
+
+            function updateUrl(entry) {
+                try {
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('section', entry.section);
+                    if (entry.tab) {
+                        url.searchParams.set('tab', entry.tab.replace(/^#/, ''));
+                    } else {
+                        url.searchParams.delete('tab');
+                    }
+                    url.searchParams.set('module', entry.id);
+                    url.searchParams.delete('embed');
+                    window.history.replaceState({}, '', url.pathname + '?' + url.searchParams.toString() + url.hash);
+                } catch (_) { }
+            }
+
+            function findInitialEntry() {
+                var params = new URLSearchParams(window.location.search || '');
+                var modId = (params.get('module') || '').toLowerCase();
+                var sec = (params.get('section') || '').toLowerCase();
+                var tab = (params.get('tab') || '').toLowerCase().replace(/^#/, '');
+
+                if (modId) {
+                    var byMod = allPermittedItems.find(function (e) { return e.item.id === modId; });
+                    if (byMod) return byMod;
+                }
+                if (sec && tab) {
+                    var bySecTab = allPermittedItems.find(function (e) {
+                        return e.item.section === sec && e.item.tab && e.item.tab.replace(/^#/, '').toLowerCase() === tab;
+                    });
+                    if (bySecTab) return bySecTab;
+                }
+                if (sec) {
+                    var bySec = allPermittedItems.find(function (e) { return e.item.section === sec; });
+                    if (bySec) return bySec;
+                }
+                return allPermittedItems[0] || null;
+            }
+
+            function selectModuleById(moduleId, forceReload) {
+                var entry = allPermittedItems.find(function (e) { return e.item.id === moduleId; }) || allPermittedItems[0];
+                if (!entry) {
+                    var loader = document.getElementById('adminHubLoading');
+                    var host = document.getElementById('adminHubFrameHost');
+                    if (loader) loader.classList.add('is-hidden');
+                    if (host) {
+                        host.innerHTML = '<div class="p-4 text-center text-muted small">You do not have permission to access Admin &amp; Settings modules.</div>';
+                    }
+                    return;
+                }
+
+                var item = entry.item;
+                activeItem = item;
+
+                document.getElementById('hubBreadcrumb').textContent = entry.groupLabel;
+                document.getElementById('hubTitle').textContent = item.label;
+                document.getElementById('hubDesc').textContent = item.desc;
+                document.title = item.label + ' - Admin & Settings - OrbiNMS';
+
+                document.querySelectorAll('.admin-hub-nav-item').forEach(function (btn) {
+                    btn.classList.toggle('active', btn.getAttribute('data-module-id') === item.id);
+                });
+
+                var mobileSel = document.getElementById('adminHubMobileSelect');
+                if (mobileSel && mobileSel.value !== item.id) {
+                    mobileSel.value = item.id;
+                }
+
+                updateUrl(item);
+
+                var hostEl = document.getElementById('adminHubFrameHost');
+                var loaderEl = document.getElementById('adminHubLoading');
+
+                Object.keys(frames).forEach(function (secKey) {
+                    frames[secKey].classList.toggle('is-hidden', secKey !== item.section);
+                });
+
+                var existing = frames[item.section];
+                var targetSrc = item.file + '?embed=1';
+
+                if (!existing || forceReload) {
+                    frameLoaded[item.section] = false;
+                    pendingTab[item.section] = item.tab;
+                    if (loaderEl) loaderEl.classList.remove('is-hidden');
+
+                    if (existing && forceReload) {
+                        existing.src = targetSrc;
+                    } else {
+                        var iframe = document.createElement('iframe');
+                        iframe.className = 'admin-hub-frame';
+                        iframe.setAttribute('data-section-frame', item.section);
+                        iframe.setAttribute('title', item.label);
+                        iframe.addEventListener('load', function () {
+                            frameLoaded[item.section] = true;
+                            syncFrameTheme(iframe);
+                            var wantedTab = pendingTab[item.section];
+                            pendingTab[item.section] = null;
+                            if (wantedTab) {
+                                setTimeout(function () {
+                                    activateInnerTab(item.section, wantedTab);
+                                }, 40);
+                            }
+                            if (activeItem && activeItem.section === item.section && loaderEl) {
+                                loaderEl.classList.add('is-hidden');
+                            }
+                        });
+                        iframe.src = targetSrc;
+                        hostEl.appendChild(iframe);
+                        frames[item.section] = iframe;
+                    }
+                } else {
+                    syncFrameTheme(existing);
+                    if (item.tab) {
+                        activateInnerTab(item.section, item.tab);
+                    }
+                    if (loaderEl) loaderEl.classList.add('is-hidden');
+                }
+            }
+
+            function trigger2FA() {
+                if (!canAccessFile('settings.html')) return;
+                if (frames.settings && frameLoaded.settings) {
+                    try {
+                        frames.settings.contentWindow.postMessage({ type: 'orbi-open-2fa' }, window.location.origin);
+                        return;
+                    } catch (_) { }
+                }
+                selectModuleById('operators', false);
+                var poll = setInterval(function () {
+                    if (frames.settings && frameLoaded.settings) {
+                        clearInterval(poll);
+                        try {
+                            frames.settings.contentWindow.postMessage({ type: 'orbi-open-2fa' }, window.location.origin);
+                        } catch (_) { }
+                    }
+                }, 150);
+                setTimeout(function () { clearInterval(poll); }, 5000);
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var permittedGroups = getPermittedGroups();
+                var initial = findInitialEntry();
+                if (initial) activeItem = initial.item;
+
+                renderNavigation(permittedGroups, '');
+                if (initial) {
+                    selectModuleById(initial.item.id, false);
+                } else {
+                    selectModuleById(null, false);
+                }
+
+                var searchInput = document.getElementById('hubSearchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        renderNavigation(permittedGroups, searchInput.value);
+                    });
+                }
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === '/' && searchInput && document.activeElement !== searchInput &&
+                        !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement && document.activeElement.tagName) || '')) {
+                        e.preventDefault();
+                        searchInput.focus();
+                    }
+                });
+
+                var mobileSel = document.getElementById('adminHubMobileSelect');
+                if (mobileSel) {
+                    mobileSel.addEventListener('change', function () {
+                        selectModuleById(mobileSel.value, false);
+                    });
+                }
+
+                var refreshBtn = document.getElementById('hubRefreshBtn');
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', function () {
+                        if (activeItem) {
+                            var loaderEl = document.getElementById('adminHubLoading');
+                            if (loaderEl) loaderEl.classList.remove('is-hidden');
+                            selectModuleById(activeItem.id, true);
+                        }
+                    });
+                }
+
+                var twoFaBtn = document.getElementById('hub2faBtn');
+                var twoFaMenu = document.getElementById('hub2faMenuLink');
+                if (twoFaBtn) twoFaBtn.addEventListener('click', trigger2FA);
+                if (twoFaMenu) twoFaMenu.addEventListener('click', trigger2FA);
+            });
+        })();
+    </script>
+</body>
+
+</html>

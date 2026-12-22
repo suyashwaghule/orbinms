@@ -165,7 +165,7 @@
             var self = this;
             var tbody = document.getElementById('rulesTableBody');
             if (tbody) {
-                tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading notification rules...</td></tr>';
+                tbody.innerHTML = window.OrbiSkeleton ? OrbiSkeleton.tableRows(6, 4) : '<tr><td colspan="6" class="text-center p-3 text-muted">Loading notification rules...</td></tr>';
             }
 
             var url = '/api/notifications/rules';
@@ -1218,7 +1218,7 @@
             var tbody = document.getElementById('logsTableBody');
             if (!tbody) return;
 
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center p-3 text-muted"><span class="spinner-border spinner-border-sm me-1"></span>Loading delivery logs...</td></tr>';
+            tbody.innerHTML = window.OrbiSkeleton ? OrbiSkeleton.tableRows(6, 4) : '<tr><td colspan="6" class="text-center p-3 text-muted">Loading delivery logs...</td></tr>';
 
             var url = '/api/notifications/logs?limit=25';
             if (this.activeCategory && this.activeCategory !== 'ALL') {

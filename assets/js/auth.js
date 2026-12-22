@@ -114,7 +114,9 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
         { id: 'notifications', file: 'notifications.html', readKey: 'network:notifications:read', writeKey: 'network:notifications:write' },
         { id: 'workbench', file: 'workbench.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'mobile_app', file: 'mobile-app.html', readKey: 'network:read', writeKey: 'network:read' },
-        { id: 'settings', file: 'settings.html', readKey: 'admin:settings:read', writeKey: 'admin:settings:write' }
+        { id: 'settings', file: 'settings.html', readKey: 'admin:settings:read', writeKey: 'admin:settings:write' },
+        { id: 'admin_hub', file: 'admin-hub.html', readKey: 'network:read', writeKey: 'network:read' },
+        { id: 'shell', file: 'shell.html', readKey: 'network:read', writeKey: 'network:read' }
     ]
 };
 var SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES;
@@ -356,6 +358,16 @@ window.Auth = class Auth {
 
             const cleanFile = String(pageFileName || '').split('/').pop().split('?')[0].toLowerCase().trim();
             if (!cleanFile || cleanFile === '403.html' || cleanFile === 'select-portal.html') return true;
+
+            // Merged Admin & Settings Hub is accessible if the user can access any of its 4 sections
+            if (cleanFile === 'admin-hub.html' && pNorm === 'network') {
+                return ['settings.html', 'notifications.html', 'workbench.html', 'mobile-app.html']
+                    .some(f => this.canAccessPage(pNorm, f));
+            }
+            if (cleanFile === 'shell.html' && pNorm === 'network') {
+                return perms.includes('network:read') || perms.includes('network:write') ||
+                    perms.some(p => p.startsWith('network:') || p.startsWith('admin:'));
+            }
 
             const pages = (window.SYSTEM_PORTAL_PAGES && (window.SYSTEM_PORTAL_PAGES[pNorm] || window.SYSTEM_PORTAL_PAGES[effectivePortal])) || [];
             const pageDef = pages.find(p => p.file.toLowerCase() === cleanFile || p.id.toLowerCase() === cleanFile.replace('.html', '').replace(/-/g, '_'));
