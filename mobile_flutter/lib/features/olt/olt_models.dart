@@ -263,25 +263,56 @@ class OltMacEntry {
     this.vlanId,
     this.ponName = '',
     this.onuName = '',
+    this.customerName = '',
+    this.serialNumber = '',
+    this.macType = 'Dynamic',
+    this.status = 'ACTIVE',
+    this.onuId,
+    this.rxPowerDbm,
   });
 
   final String macAddress;
   final int? vlanId;
   final String ponName;
   final String onuName;
+  final String customerName;
+  final String serialNumber;
+  final String macType;
+  final String status;
+  final int? onuId;
+  final double? rxPowerDbm;
+
+  String get displaySubscriber {
+    if (customerName.trim().isNotEmpty) return customerName.trim();
+    if (onuName.trim().isNotEmpty) return onuName.trim();
+    if (serialNumber.trim().isNotEmpty) return serialNumber.trim();
+    return 'Learned Device';
+  }
 
   bool matchesNormalized(String query) {
-    final normQ = Formatters.normalizeMac(query);
-    if (normQ.isEmpty) return true;
-    return Formatters.normalizeMac(macAddress).contains(normQ) ||
-        onuName.toLowerCase().contains(query.toLowerCase());
+    final q = query.trim();
+    if (q.isEmpty) return true;
+    final normQ = Formatters.normalizeMac(q);
+    final lower = q.toLowerCase();
+    return (normQ.isNotEmpty && Formatters.normalizeMac(macAddress).contains(normQ)) ||
+        onuName.toLowerCase().contains(lower) ||
+        customerName.toLowerCase().contains(lower) ||
+        serialNumber.toLowerCase().contains(lower) ||
+        ponName.toLowerCase().contains(lower) ||
+        (vlanId != null && vlanId.toString().contains(lower));
   }
 
   static OltMacEntry fromJson(Map<String, Object?> map) => OltMacEntry(
         macAddress: (map['mac_address'] ?? '').toString(),
         vlanId: _toNullInt(map['vlan_id']),
-        ponName: (map['pon_name'] ?? '').toString(),
-        onuName: (map['onu_name'] ?? map['customer_name'] ?? '').toString(),
+        ponName: (map['pon_name'] ?? (map['pon_id'] != null ? 'PON ${map['pon_id']}' : '')).toString(),
+        onuName: (map['onu_name'] ?? '').toString(),
+        customerName: (map['customer_name'] ?? '').toString(),
+        serialNumber: (map['serial_number'] ?? map['onu_serial'] ?? '').toString(),
+        macType: (map['mac_type'] ?? 'Dynamic').toString(),
+        status: (map['status'] ?? 'ACTIVE').toString().toUpperCase(),
+        onuId: _toNullInt(map['onu_id']),
+        rxPowerDbm: _toDouble(map['rx_power_dbm']),
       );
 }
 

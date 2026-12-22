@@ -1,6 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#05070e' : '#faf8ff';
+            } catch (e) { }
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OrbiNMS - 3D Assistant Mascot Preview</title>

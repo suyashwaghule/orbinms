@@ -1,260 +1,199 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 <head>
-    <meta name="theme-color" content="#8304f3">
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#7c3aed">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOC Command Center | OrbiNMS</title>
-    <!-- OrbiNMS Favicon -->
+    <title>Network Operations Center | OrbiNMS</title>
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <!-- Modern Tech Fonts: Plus Jakarta Sans, Geist, Geist Mono, Inter -->
     <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
-    <!-- Bootstrap 5 CSS -->
     <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
-    <!-- Socket.IO Client -->
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
-    <!-- Base Stylesheets -->
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
-    
+    <script src="/assets/vendor/chartjs/chart.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.2">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.2">
+
     <style>
         /* ==========================================================================
-           NOC COMMAND CENTER — MINIMALIST NON-TRADITIONAL HUD STYLES
+           ORBINMS NETWORK OPERATIONS CENTER — SOFT VIOLET VISUAL DASHBOARD
+           Clean KPI cards (no sparklines/graphs inside KPI cards).
+           Light theme default with Obsidian Dark parity. Zero emojis, zero CDNs.
            ========================================================================== */
         :root {
-            --noc-bg-base: #f8fafc;
-            --noc-card-bg: #ffffff;
-            --noc-card-border: #e2e8f0;
-            --noc-card-hover: #f1f5f9;
-            --noc-text-primary: #0f172a;
-            --noc-text-secondary: #64748b;
-            --noc-text-muted: #94a3b8;
-            --noc-brand: #8304f3;
-            --noc-brand-dark: #6904ca;
-            --noc-brand-light: #f3e8ff;
-            --noc-accent-red: #ef4444;
-            --noc-accent-emerald: #10b981;
-            --noc-accent-amber: #f59e0b;
-            --noc-accent-blue: #8304f3;
-            --noc-hud-glow: rgba(131, 4, 243, 0.12);
-            --noc-radius: 12px;
+            --noc-canvas: #f4f2fc;
+            --noc-canvas-grad: radial-gradient(circle at 8% 0%, rgba(168, 85, 247, 0.10), transparent 42%),
+                               radial-gradient(circle at 95% 10%, rgba(124, 58, 237, 0.08), transparent 36%);
+            --noc-card: #ffffff;
+            --noc-card-alt: #f8f7fd;
+            --noc-border: #eae6f7;
+            --noc-border-strong: #d7cff0;
+            --noc-shadow: 0 4px 18px rgba(76, 29, 149, 0.055), 0 1px 2px rgba(15, 23, 42, 0.03);
+            --noc-ink: #111827;
+            --noc-ink-2: #4b5563;
+            --noc-ink-3: #6b7280;
+            --noc-violet: #7c3aed;
+            --noc-violet-2: #9333ea;
+            --noc-violet-soft: #f3eeff;
+            --noc-violet-border: rgba(124, 58, 237, 0.22);
+            --noc-ok: #059669;
+            --noc-ok-solid: #10b981;
+            --noc-ok-soft: #e6f9f0;
+            --noc-warn: #b45309;
+            --noc-warn-solid: #f59e0b;
+            --noc-warn-soft: #fef4e2;
+            --noc-crit: #dc2626;
+            --noc-crit-solid: #ef4444;
+            --noc-crit-soft: #fdecef;
+            --noc-crit-border: rgba(239, 68, 68, 0.2);
+            --noc-radius: 16px;
+            --noc-rail-w: 204px;
+            --noc-head-h: 56px;
         }
 
         [data-theme="dark"] {
-            --noc-bg-base: #05070e;
-            --noc-card-bg: #0a0c16;
-            --noc-card-border: #1f1a38;
-            --noc-card-hover: #130f26;
-            --noc-text-primary: #f8fafc;
-            --noc-text-secondary: #b4b8cc;
-            --noc-text-muted: #7b8199;
-            --noc-hud-glow: rgba(131, 4, 243, 0.25);
+            --noc-canvas: #070912;
+            --noc-canvas-grad: radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.14), transparent 40%),
+                               radial-gradient(circle at 90% 8%, rgba(168, 85, 247, 0.08), transparent 36%);
+            --noc-card: #0e1120;
+            --noc-card-alt: #13172b;
+            --noc-border: #1f2540;
+            --noc-border-strong: #2d3559;
+            --noc-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+            --noc-ink: #f8fafc;
+            --noc-ink-2: #a8b3ca;
+            --noc-ink-3: #7d8ba8;
+            --noc-violet: #a855f7;
+            --noc-violet-2: #c084fc;
+            --noc-violet-soft: rgba(168, 85, 247, 0.16);
+            --noc-violet-border: rgba(168, 85, 247, 0.34);
+            --noc-ok: #34d399;
+            --noc-ok-soft: rgba(16, 185, 129, 0.15);
+            --noc-warn: #fbbf24;
+            --noc-warn-soft: rgba(245, 158, 11, 0.15);
+            --noc-crit: #f87171;
+            --noc-crit-soft: rgba(239, 68, 68, 0.14);
+            --noc-crit-border: rgba(239, 68, 68, 0.34);
         }
 
+        html[data-theme="light"] body[data-portal="network"],
+        html[data-theme="dark"] body[data-portal="network"],
         body[data-portal="network"] {
-            background-color: var(--noc-bg-base) !important;
-            font-family: 'Geist', 'Inter', -apple-system, sans-serif;
-            color: var(--noc-text-primary);
+            background-color: var(--noc-canvas) !important;
+            background-image: var(--noc-canvas-grad) !important;
+            background-attachment: fixed;
+            color: var(--noc-ink);
+            font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             overflow-x: hidden;
         }
 
-        .font-mono-tech {
-            font-family: 'Geist Mono', 'JetBrains Mono', monospace !important;
-        }
+        .mono { font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace !important; }
+        .tabnum { font-variant-numeric: tabular-nums; }
 
-        /* --------------------------------------------------------------------------
-           Modern Minimal Sidebar
-           -------------------------------------------------------------------------- */
+        /* Slim Left Navigation Rail */
         .sidebar {
-            background: #ffffff !important;
-            border-right: 1px solid #e2e8f0 !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
-            width: 220px;
+            width: var(--noc-rail-w) !important;
+            background: var(--noc-card) !important;
+            border-right: 1px solid var(--noc-border) !important;
+            box-shadow: none !important;
             z-index: 1020;
         }
-        [data-theme="dark"] .sidebar {
-            background: #080a13 !important;
-            border-right: 1px solid #1e1936 !important;
-        }
-        .sidebar .brand,
-        .sidebar .sidebar-header {
-            padding: 0.9rem 1.1rem !important;
+        .sidebar .sidebar-header,
+        .sidebar .brand {
+            height: var(--noc-head-h) !important;
+            padding: 0 0.85rem !important;
+            border-bottom: 1px solid var(--noc-border) !important;
+            background: transparent !important;
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            gap: 0.75rem !important;
-            border-bottom: 1px solid #f1f5f9 !important;
         }
         .sidebar .sidebar-logo {
             display: inline-flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.5rem;
             font-weight: 800;
-            font-size: 1rem;
-            color: #0f172a;
+            font-size: 0.94rem;
+            color: var(--noc-ink);
             text-decoration: none;
+            letter-spacing: -0.02em;
         }
-        [data-theme="dark"] .sidebar .sidebar-logo { color: #f8fafc; }
-        .sidebar .sidebar-logo-img { width: 28px; height: 28px; object-fit: contain; }
-        [data-theme="dark"] .sidebar .brand,
-        [data-theme="dark"] .sidebar .sidebar-header {
-            border-bottom-color: #1e1936 !important;
+        .sidebar .sidebar-logo-img { width: 26px; height: 26px; border-radius: 7px; }
+        .sidebar .sidebar-toggle {
+            width: 26px; height: 26px; border-radius: 7px; border: none;
+            background: transparent; color: var(--noc-ink-3);
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
         }
-        .sidebar-brand-emblem {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #8304f3, #6904ca);
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 0.95rem;
-            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.3);
-            flex-shrink: 0;
-        }
-        .sidebar-brand-title {
-            font-size: 0.95rem;
-            font-weight: 800;
-            color: #0f172a;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            line-height: 1.15;
-            letter-spacing: -0.01em;
-        }
-        [data-theme="dark"] .sidebar-brand-title {
-            color: #f8fafc;
-        }
-        .sidebar-brand-sub {
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #94a3b8;
-        }
+        .sidebar .sidebar-toggle:hover { background: var(--noc-violet-soft); color: var(--noc-violet); }
         .sidebar .nav-section-title {
-            font-size: 0.62rem !important;
-            font-weight: 700 !important;
-            text-transform: uppercase !important;
-            letter-spacing: 1px !important;
-            color: #94a3b8 !important;
-            padding: 0.75rem 1rem 0.2rem 1rem !important;
+            font-size: 0.6rem !important; font-weight: 700 !important;
+            letter-spacing: 0.08em !important; text-transform: uppercase !important;
+            color: var(--noc-ink-3) !important; padding: 0.65rem 0.95rem 0.2rem !important;
         }
         .sidebar .nav-link {
-            display: flex !important;
-            align-items: center !important;
-            gap: 0.7rem !important;
-            padding: 0.45rem 0.8rem !important;
-            margin: 2px 8px !important;
-            border-radius: 6px !important;
-            font-size: 0.82rem !important;
-            font-weight: 500 !important;
-            color: #475569 !important;
-            transition: all 0.15s ease !important;
+            display: flex !important; align-items: center !important; gap: 0.55rem !important;
+            padding: 0.36rem 0.72rem !important; margin: 1px 0.5rem !important;
+            border-radius: 9px !important; border: 1px solid transparent !important;
+            font-size: 0.79rem !important; font-weight: 500 !important;
+            color: var(--noc-ink-2) !important; box-shadow: none !important;
         }
-        [data-theme="dark"] .sidebar .nav-link {
-            color: #94a3b8 !important;
+        .sidebar .nav-link i { font-size: 0.9rem !important; width: 17px; text-align: center; color: var(--noc-ink-3) !important; }
+        .sidebar .nav-link:hover { background: var(--noc-card-alt) !important; color: var(--noc-ink) !important; }
+        .sidebar .nav-link.active,
+        .sidebar .nav-item.active > .nav-link {
+            background: var(--noc-violet-soft) !important; color: var(--noc-violet) !important;
+            border-color: var(--noc-violet-border) !important; font-weight: 600 !important;
         }
-        .sidebar .nav-link i {
-            font-size: 0.95rem !important;
-            color: #64748b !important;
-        }
-        .sidebar .nav-link:hover {
-            background: #f1f5f9 !important;
-            color: #0f172a !important;
-        }
-        [data-theme="dark"] .sidebar .nav-link:hover {
-            background: rgba(131, 4, 243, 0.12) !important;
-            color: #f8fafc !important;
-        }
-        .sidebar .nav-link.active {
-            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
-            color: #ffffff !important;
-            font-weight: 600 !important;
-            box-shadow: 0 2px 8px rgba(131, 4, 243, 0.25);
-        }
-        [data-theme="dark"] .sidebar .nav-link.active {
-            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
-            color: #ffffff !important;
-            box-shadow: 0 2px 10px rgba(131, 4, 243, 0.35);
-        }
-        .sidebar .nav-link.active i {
-            color: #ffffff !important;
-        }
+        .sidebar .nav-link.active i,
+        .sidebar .nav-item.active > .nav-link i { color: var(--noc-violet) !important; }
+        .sidebar.collapsed { width: 60px !important; }
 
-        /* --------------------------------------------------------------------------
-           Main Content & Command Header
-           -------------------------------------------------------------------------- */
+        /* Main Shell */
         .main-content {
-            margin-left: 220px;
+            margin-left: var(--noc-rail-w) !important;
+            width: calc(100% - var(--noc-rail-w));
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            background: var(--noc-bg-base);
+            background: transparent !important;
+            background-image: none !important;
         }
-        .sidebar.collapsed { width: 60px; }
-        .sidebar.collapsed ~ .main-content { margin-left: 60px; }
+        .sidebar.collapsed ~ .main-content { margin-left: 60px !important; width: calc(100% - 60px); }
         @media (max-width: 1024px) {
             .sidebar { transform: translateX(-100%); position: fixed; }
             .sidebar.show { transform: translateX(0); }
-            .main-content { margin-left: 0; }
+            .main-content { margin-left: 0 !important; width: 100% !important; }
         }
 
-        @media (max-width: 768px) {
-            .noc-topbar {
-                height: auto !important;
-                min-height: 52px;
-                padding: 8px 10px !important;
-                flex-wrap: wrap !important;
-                gap: 6px !important;
-            }
-            .noc-topbar > div:first-child {
-                flex: 1 1 auto;
-                min-width: 0;
-            }
-            .noc-topbar > div:last-child {
-                flex-shrink: 0;
-                gap: 4px !important;
-            }
-            .noc-omnibar-box {
-                order: 3;
-                flex: 1 0 100% !important;
-                max-width: 100% !important;
-                width: 100% !important;
-            }
-            .noc-hud-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 0.5rem !important;
-            }
-            .noc-hud-cell {
-                padding: 0.65rem 0.72rem;
-            }
-            .noc-hud-val {
-                font-size: 1.25rem;
-            }
-            .hardware-node-grid {
-                grid-template-columns: 1fr !important;
-                padding: 0.5rem;
-            }
-            .noc-footer {
-                height: auto;
-                min-height: 36px;
-                padding: 0.45rem 0.75rem;
-                flex-wrap: wrap;
-                gap: 4px;
-            }
-        }
-
-        .noc-topbar {
-            height: 56px;
-            background: var(--noc-card-bg);
-            border-bottom: 1px solid var(--noc-card-border);
+        /* Clean Floating Header */
+        .noc-head {
+            height: var(--noc-head-h);
             padding: 0 1.25rem;
             display: flex;
             align-items: center;
@@ -262,835 +201,472 @@
             gap: 1rem;
             position: sticky;
             top: 0;
-            z-index: 1010;
+            z-index: 1015;
+            background: color-mix(in srgb, var(--noc-canvas) 82%, transparent);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid color-mix(in srgb, var(--noc-border) 65%, transparent);
         }
-
-        /* Dynamic Status Beacon */
-        .status-beacon-pill {
+        .noc-head-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--noc-ink);
+            margin: 0;
+            white-space: nowrap;
+        }
+        .noc-live-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.72rem;
+            gap: 0.35rem;
+            padding: 0.18rem 0.58rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
-            border: 1px solid transparent;
+            background: var(--noc-ok-soft);
+            color: var(--noc-ok);
+            white-space: nowrap;
         }
-        .status-beacon-pill.active {
-            background: rgba(131, 4, 243, 0.09);
-            color: #8304f3;
-            border-color: rgba(131, 4, 243, 0.24);
-        }
-        .status-beacon-pill.danger {
-            background: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-            border-color: rgba(239, 68, 68, 0.25);
-        }
-        .status-beacon-pill.warning {
-            background: rgba(245, 158, 11, 0.1);
-            color: #f59e0b;
-            border-color: rgba(245, 158, 11, 0.25);
+        .noc-live-pill.idle { background: var(--noc-warn-soft); color: var(--noc-warn); }
+        .noc-live-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: currentColor;
         }
 
-        .status-dot-pulse {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-            display: inline-block;
-            flex-shrink: 0;
-            box-shadow: 0 0 0 rgba(131, 4, 243, 0.4);
-            animation: beacon-pulse 2s infinite;
+        .noc-search-wrap { position: relative; flex: 1; max-width: 390px; min-width: 180px; }
+        .noc-search-wrap input {
+            width: 100%; height: 36px; border-radius: 999px;
+            border: 1px solid var(--noc-border); background: var(--noc-card);
+            color: var(--noc-ink); padding: 0 2.8rem 0 2.25rem; font-size: 0.78rem;
+            box-shadow: var(--noc-shadow);
         }
-        @keyframes beacon-pulse {
-            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(131, 4, 243, 0.6); }
-            70% { transform: scale(1.2); box-shadow: 0 0 0 6px rgba(131, 4, 243, 0); }
-            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(131, 4, 243, 0); }
+        .noc-search-wrap input:focus {
+            outline: none; border-color: var(--noc-violet);
+            box-shadow: 0 0 0 3px var(--noc-violet-soft);
         }
-
-        /* Suppress duplicate global .badge::before dots on NOC panels */
-        .noc-panel .badge::before,
-        .noc-spotlight-results .badge::before {
-            display: none !important;
-            content: none !important;
+        .noc-search-wrap i.bi-search {
+            position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%);
+            font-size: 0.82rem; color: var(--noc-ink-3); pointer-events: none;
         }
-
-        /* Omnibar Spotlight Search Input */
-        .noc-omnibar-box {
-            position: relative;
-            flex: 1;
-            max-width: 520px;
+        .noc-kbd {
+            position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%);
+            font-size: 0.6rem; color: var(--noc-ink-3); border: 1px solid var(--noc-border);
+            background: var(--noc-card-alt); border-radius: 5px; padding: 1px 5px; pointer-events: none;
         }
-        .noc-omnibar-input {
-            width: 100%;
-            height: 36px;
-            background: var(--noc-bg-base);
-            border: 1px solid var(--noc-card-border);
-            border-radius: 8px;
-            padding: 0 2.2rem 0 2.2rem;
-            font-size: 0.8rem;
-            font-family: 'Geist Mono', monospace;
-            color: var(--noc-text-primary);
-            transition: all 0.18s ease;
-        }
-        .noc-omnibar-input:focus {
-            outline: none;
-            border-color: #8304f3;
-            background: var(--noc-card-bg);
-            box-shadow: 0 0 0 3px rgba(131, 4, 243, 0.14);
-        }
-        .noc-omnibar-icon {
-            position: absolute;
-            left: 0.75rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--noc-text-muted);
-            font-size: 0.82rem;
-            pointer-events: none;
-        }
-        .noc-omnibar-shortcut {
-            position: absolute;
-            right: 0.65rem;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 0.65rem;
-            color: var(--noc-text-muted);
-            border: 1px solid var(--noc-card-border);
-            padding: 1px 4px;
-            border-radius: 4px;
-            background: var(--noc-card-bg);
-            pointer-events: none;
-        }
-
-        /* Live Spotlight Results Dropdown */
         .noc-spotlight-results {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 0;
-            right: 0;
-            background: var(--noc-card-bg);
-            border: 1px solid var(--noc-card-border);
-            border-radius: 10px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
-            z-index: 1060;
-            max-height: 440px;
-            overflow-y: auto;
-            display: none;
-            padding: 0.5rem;
+            position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+            background: var(--noc-card); border: 1px solid var(--noc-border-strong);
+            border-radius: 14px; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+            z-index: 1080; max-height: 400px; overflow-y: auto; display: none; padding: 0.5rem;
         }
-
-        /* Action Buttons */
-        .noc-action-btn {
-            height: 34px;
-            padding: 0 0.75rem;
-            border-radius: 7px;
-            border: 1px solid var(--noc-card-border);
-            background: var(--noc-card-bg);
-            color: var(--noc-text-secondary);
-            font-size: 0.76rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .noc-action-btn:hover {
-            background: var(--noc-card-hover);
-            color: var(--noc-text-primary);
-            border-color: #cbd5e1;
-        }
-        [data-theme="dark"] .noc-action-btn:hover {
-            border-color: #334155;
-        }
-
-        /* --------------------------------------------------------------------------
-           Minimal Command Layout & Topbar
-           -------------------------------------------------------------------------- */
-        .noc-main {
-            flex: 1;
-            padding: 1.15rem 1.25rem 5.5rem 1.25rem;
-            max-width: 1480px;
-            width: 100%;
-            margin: 0 auto;
-        }
-        @media (max-width: 768px) {
-            .noc-main {
-                padding: 0.75rem 0.75rem 5.5rem 0.75rem;
-            }
-        }
-        .noc-text-primary { color: var(--noc-text-primary) !important; }
-        .noc-text-secondary { color: var(--noc-text-secondary) !important; }
-        .noc-text-muted { color: var(--noc-text-muted) !important; }
-
-        /* Segmented Control Pills (Calm neutral track, minimal visual noise) */
-        .noc-seg-group {
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-            padding: 2px;
-            border-radius: 8px;
-            background: var(--noc-bg-base);
-            border: 1px solid var(--noc-card-border);
-        }
-        .noc-sub-pill,
-        .device-filter-pill {
-            font-size: 0.69rem;
-            font-weight: 600;
-            padding: 0.2rem 0.58rem;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--noc-text-secondary);
-            cursor: pointer;
-            transition: all 0.14s ease;
-            white-space: nowrap;
-        }
-        .noc-sub-pill:hover,
-        .device-filter-pill:hover {
-            color: var(--noc-text-primary);
-            background: rgba(148, 163, 184, 0.12);
-        }
-        .noc-sub-pill.active,
-        .device-filter-pill.active {
-            background: var(--noc-card-bg) !important;
-            border-color: var(--noc-card-border) !important;
-            color: var(--noc-text-primary) !important;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-        }
-        [data-theme="dark"] .noc-sub-pill.active,
-        [data-theme="dark"] .device-filter-pill.active {
-            background: rgba(131, 4, 243, 0.2) !important;
-            border-color: rgba(131, 4, 243, 0.42) !important;
-            color: #f8fafc !important;
-        }
-
-        /* Subtle Quiet Link & Icon Button */
-        .noc-quiet-link {
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: var(--noc-text-secondary);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.2rem;
-            padding: 0.15rem 0.35rem;
-            border-radius: 6px;
-            transition: color 0.14s ease, background 0.14s ease;
-            white-space: nowrap;
-        }
-        .noc-quiet-link:hover {
-            color: var(--noc-brand);
-            background: rgba(131, 4, 243, 0.06);
-        }
-        .noc-icon-btn {
-            width: 26px;
-            height: 26px;
-            border-radius: 6px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--noc-text-muted);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.78rem;
-            text-decoration: none;
-            cursor: pointer;
-            transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-            flex-shrink: 0;
-        }
-        .noc-icon-btn:hover {
-            color: var(--noc-text-primary);
-            background: var(--noc-card-hover);
-            border-color: var(--noc-card-border);
-        }
-
-        /* Keep floating widgets tucked neatly in bottom-right corner on dashboard */
-        body[data-portal="network"] #orbiLauncherWrap.orbi-launcher-wrap {
-            bottom: 14px !important;
-            right: 68px !important;
-        }
-        body[data-portal="network"] .orbi-fab-btn {
-            width: 46px !important;
-            height: 46px !important;
-        }
-        body[data-portal="network"] .orbi-fab-mascot {
-            width: 42px !important;
-            height: 42px !important;
-        }
-        body[data-portal="network"] #quickPortalWidget.quick-fab-container {
-            bottom: 14px !important;
-            right: 16px !important;
-            width: 42px !important;
-            height: 42px !important;
-        }
-        body[data-portal="network"] .quick-fab-trigger {
-            width: 42px !important;
-            height: 42px !important;
-        }
-
-        /* Spotlight row theme safety */
         .noc-spotlight-row {
-            padding: 0.5rem 0.6rem;
-            border: 1px solid var(--noc-card-border);
-            border-radius: 8px;
-            background: var(--noc-bg-base);
+            padding: 0.45rem 0.6rem; border: 1px solid var(--noc-border); border-radius: 9px;
+            background: var(--noc-card-alt); display: flex; align-items: center;
+            justify-content: space-between; gap: 0.5rem; font-size: 0.74rem;
+        }
+
+        .noc-icon-act {
+            position: relative;
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid transparent; background: transparent;
+            color: var(--noc-ink-2); display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.96rem; cursor: pointer; text-decoration: none;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .noc-icon-act:hover { background: var(--noc-card); color: var(--noc-violet); border-color: var(--noc-border); }
+        .noc-bell-dot {
+            position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
+            border-radius: 50%; background: var(--noc-crit-solid); border: 1.5px solid var(--noc-canvas);
+            display: none;
+        }
+        .noc-avatar {
+            width: 34px; height: 34px; border-radius: 50%; border: none;
+            background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+            color: #ffffff; font-size: 0.72rem; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);
+        }
+
+        /* Dashboard Grid Canvas */
+        .noc-body {
+            padding: 0.9rem 1.25rem 4.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            width: 100%;
+        }
+
+        /* Card Base */
+        .noc-card {
+            background: var(--noc-card);
+            border: 1px solid var(--noc-border);
+            border-radius: var(--noc-radius);
+            box-shadow: var(--noc-shadow);
+            padding: 1rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .noc-card-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            font-size: 0.76rem;
-        }
-        .noc-spotlight-row:hover {
-            border-color: rgba(131, 4, 243, 0.35);
-        }
-
-        /* Calm Healthy Inline Banner (replaces oversized empty box) */
-        .noc-healthy-strip {
-            padding: 0.9rem 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-        .noc-healthy-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(16, 185, 129, 0.12);
-            color: #059669;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-        [data-theme="dark"] .noc-healthy-icon {
-            color: #34d399;
-        }
-
-        /* --------------------------------------------------------------------------
-           HUD METRICS STRIP (Minimalist Non-Traditional Bento Bar)
-           -------------------------------------------------------------------------- */
-        .noc-hud-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.75rem;
-            margin-bottom: 0.9rem;
-        }
-        @media (max-width: 991.98px) {
-            .noc-hud-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 575.98px) {
-            .noc-hud-grid { grid-template-columns: 1fr; }
-        }
-
-        .noc-hud-cell {
-            background: var(--noc-card-bg);
-            border: 1px solid var(--noc-card-border);
-            border-radius: var(--noc-radius);
-            padding: 0.78rem 1rem;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-        }
-        .noc-hud-cell:hover {
-            transform: translateY(-1px);
-            border-color: rgba(131, 4, 243, 0.32);
-            box-shadow: 0 6px 16px rgba(131, 4, 243, 0.08);
-        }
-        .noc-hud-cell-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 0.35rem;
-        }
-        .noc-hud-icon-box {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-            background: rgba(131, 4, 243, 0.08);
-            color: #8304f3;
-            border: 1px solid rgba(131, 4, 243, 0.18);
-        }
-        .noc-hud-icon-box.is-healthy {
-            background: rgba(16, 185, 129, 0.1);
-            color: #059669;
-            border-color: rgba(16, 185, 129, 0.22);
-        }
-        .noc-hud-icon-box.is-warn {
-            background: rgba(245, 158, 11, 0.1);
-            color: #d97706;
-            border-color: rgba(245, 158, 11, 0.22);
-        }
-        .noc-hud-icon-box.is-danger {
-            background: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-            border-color: rgba(239, 68, 68, 0.22);
-        }
-        .noc-hud-label {
-            font-size: 0.65rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--noc-text-secondary);
-        }
-        .noc-hud-val {
-            font-size: 1.48rem;
-            font-weight: 800;
-            font-family: 'Geist', 'Plus Jakarta Sans', sans-serif;
-            color: var(--noc-text-primary);
-            line-height: 1.1;
-            letter-spacing: -0.02em;
-            font-variant-numeric: tabular-nums;
-        }
-        .noc-hud-val small {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--noc-text-muted);
-            margin-left: 2px;
-        }
-        .noc-hud-meta {
-            font-size: 0.7rem;
-            color: var(--noc-text-secondary);
-            margin-top: 0.38rem;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* Micro Progress Line */
-        .noc-micro-track {
-            height: 3px;
-            border-radius: 9999px;
-            background: var(--noc-card-border);
-            overflow: hidden;
-            display: flex;
-            margin-top: 0.45rem;
-        }
-        .noc-micro-seg-violet { background: linear-gradient(90deg, #8304f3 0%, #a855f7 100%); }
-        .noc-micro-seg-green { background: #10b981; }
-        .noc-micro-seg-red { background: #ef4444; }
-        .noc-micro-seg-amber { background: #f59e0b; }
-
-        /* --------------------------------------------------------------------------
-           ASYMMETRIC COMMAND MATRIX (Bento Operations Deck)
-           -------------------------------------------------------------------------- */
-        .noc-ops-matrix {
-            display: grid;
-            grid-template-columns: 1.55fr 1fr;
-            gap: 0.75rem;
-            align-items: start;
-        }
-        @media (max-width: 1199.98px) {
-            .noc-ops-matrix { grid-template-columns: 1fr; }
-        }
-
-        .noc-panel {
-            background: var(--noc-card-bg);
-            border: 1px solid var(--noc-card-border);
-            border-radius: var(--noc-radius);
-            overflow: hidden;
             margin-bottom: 0.75rem;
         }
+        .noc-card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: var(--noc-ink);
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .noc-view-link {
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: var(--noc-violet);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            white-space: nowrap;
+        }
+        .noc-view-link:hover { opacity: 0.8; }
 
-        .noc-panel-head {
-            padding: 0.65rem 0.95rem;
-            border-bottom: 1px solid var(--noc-card-border);
+        /* ROW 1: 4 CLEAN KPI CARDS (NO graphs inside!) */
+        .noc-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+        .noc-kpi {
+            background: var(--noc-card);
+            border: 1px solid var(--noc-border);
+            border-radius: var(--noc-radius);
+            box-shadow: var(--noc-shadow);
+            padding: 0.95rem 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+        }
+        .noc-kpi:hover { transform: translateY(-1px); border-color: var(--noc-violet-border); }
+        .noc-kpi.is-alert { border-color: var(--noc-crit-border); }
+        .noc-kpi-left { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+        .noc-kpi-ico {
+            width: 44px; height: 44px; border-radius: 13px;
+            background: var(--noc-violet-soft); color: var(--noc-violet);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; flex-shrink: 0;
+        }
+        .noc-kpi-ico.is-danger { background: var(--noc-crit-soft); color: var(--noc-crit); }
+        .noc-kpi-ico.is-ok { background: var(--noc-ok-soft); color: var(--noc-ok); }
+        .noc-kpi-val {
+            font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em;
+            line-height: 1.1; color: var(--noc-ink);
+        }
+        .noc-kpi-lbl { font-size: 0.74rem; color: var(--noc-ink-3); font-weight: 500; margin-top: 2px; white-space: nowrap; }
+        .noc-kpi-badge {
+            font-size: 0.69rem; font-weight: 700; padding: 0.2rem 0.5rem;
+            border-radius: 999px; background: var(--noc-ok-soft); color: var(--noc-ok);
+            white-space: nowrap; flex-shrink: 0;
+        }
+        .noc-kpi-badge.warn { background: var(--noc-warn-soft); color: var(--noc-warn); }
+        .noc-kpi-badge.crit { background: var(--noc-crit-soft); color: var(--noc-crit); }
+
+        /* ROW 2 & ROW 3: Symmetrical 3-Column Bento */
+        .noc-mid-row {
+            display: grid;
+            grid-template-columns: minmax(250px, 0.92fr) minmax(300px, 1.38fr) minmax(270px, 1.1fr);
+            gap: 0.9rem;
+            align-items: stretch;
+        }
+
+        /* Network Health Semi-Circle Gauge */
+        .noc-gauge-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 240px;
+            margin: 0 auto;
+        }
+        .noc-gauge-svg { width: 100%; height: auto; display: block; }
+        .noc-gauge-center {
+            position: absolute;
+            left: 0; right: 0; bottom: 10px;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .noc-gauge-pct { font-size: 1.95rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--noc-ink); }
+        .noc-gauge-lbl { font-size: 0.78rem; color: var(--noc-ink-3); font-weight: 600; }
+        .noc-gauge-badge {
+            width: 24px; height: 24px; border-radius: 50%; margin-top: 4px;
+            background: var(--noc-ok-solid); color: #fff;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem;
+        }
+        .noc-gauge-badge.warn { background: var(--noc-warn-solid); }
+        .noc-gauge-badge.crit { background: var(--noc-crit-solid); }
+
+        .noc-gauge-stats {
+            margin-top: auto;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--noc-border);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+        }
+        .noc-gs-item { display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.74rem; }
+        .noc-gs-item strong { display: block; font-size: 0.88rem; line-height: 1.1; color: var(--noc-ink); }
+        .noc-gs-item span { display: block; font-size: 0.65rem; color: var(--noc-ink-3); }
+
+        /* Access Network Flow Diagram (OLT — PON — ONU) */
+        .noc-flow-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0.4rem 0;
+        }
+        .noc-flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+        .noc-flow-node {
+            position: relative;
+            width: 108px;
+            min-width: 92px;
+            padding: 0.9rem 0.6rem;
+            border-radius: 16px;
+            background: var(--noc-card-alt);
+            border: 1px solid var(--noc-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            text-decoration: none;
+            color: var(--noc-ink);
+            box-shadow: 0 3px 10px rgba(76, 29, 149, 0.04);
+            transition: transform 0.14s ease, border-color 0.14s ease;
+        }
+        .noc-flow-node:hover { transform: translateY(-2px); border-color: var(--noc-violet-border); }
+        .noc-flow-dot {
+            position: absolute; top: 9px; right: 9px; width: 8px; height: 8px;
+            border-radius: 50%; background: var(--noc-ok-solid);
+        }
+        .noc-flow-dot.warn { background: var(--noc-warn-solid); }
+        .noc-flow-dot.crit { background: var(--noc-crit-solid); }
+        .noc-flow-node i { font-size: 1.45rem; color: var(--noc-violet); }
+        .noc-flow-name { font-size: 0.72rem; font-weight: 700; color: var(--noc-ink-2); margin-top: 2px; }
+        .noc-flow-num { font-size: 1.25rem; font-weight: 800; line-height: 1.05; color: var(--noc-ink); }
+        .noc-flow-link {
+            flex: 1; max-width: 58px; min-width: 22px; height: 2px;
+            background: linear-gradient(90deg, var(--noc-violet-border), var(--noc-violet), var(--noc-violet-border));
+        }
+        .noc-infra-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.4rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid var(--noc-border);
+        }
+        .noc-infra-chip {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.22rem 0.56rem; border-radius: 999px;
+            border: 1px solid var(--noc-border); background: var(--noc-card-alt);
+            color: var(--noc-ink-2); font-size: 0.68rem; font-weight: 600; text-decoration: none;
+        }
+        .noc-infra-chip:hover { border-color: var(--noc-violet-border); color: var(--noc-violet); }
+        .noc-infra-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--noc-ok-solid); }
+        .noc-infra-dot.crit { background: var(--noc-crit-solid); }
+
+        /* OLT Status Compact List */
+        .noc-olt-list { display: flex; flex-direction: column; }
+        .noc-olt-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.6rem;
-            background: var(--noc-card-bg);
-            min-height: 44px;
-        }
-        [data-theme="dark"] .noc-panel-head {
-            background: #0a0c16;
-        }
-        .noc-panel-head.is-compact-empty {
-            border-bottom: none;
-        }
-        .noc-panel-title {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.55px;
-            color: var(--noc-text-primary);
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-        .noc-count-pill {
-            font-family: 'Geist Mono', monospace;
-            font-size: 0.64rem;
-            font-weight: 600;
-            padding: 1px 6px;
-            border-radius: 9999px;
-            background: var(--noc-bg-base);
-            color: var(--noc-text-secondary);
-            border: 1px solid var(--noc-card-border);
-        }
-        .noc-count-pill.is-danger {
-            background: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-            border-color: rgba(239, 68, 68, 0.25);
-        }
-        .noc-count-pill.is-warn {
-            background: rgba(245, 158, 11, 0.1);
-            color: #d97706;
-            border-color: rgba(245, 158, 11, 0.25);
-        }
-        .noc-count-pill.is-healthy {
-            background: rgba(16, 185, 129, 0.1);
-            color: #059669;
-            border-color: rgba(16, 185, 129, 0.25);
-        }
-
-        /* --------------------------------------------------------------------------
-           INCIDENT RADAR STREAM (Zero Duplication, High Signal)
-           -------------------------------------------------------------------------- */
-        .incident-stream-wrap {
-            max-height: 296px;
-            overflow-y: auto;
-            scrollbar-width: thin;
-        }
-        .incident-chip-row {
-            padding: 0.55rem 0.95rem;
-            border-bottom: 1px solid var(--noc-card-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
+            padding: 0.52rem 0;
+            border-bottom: 1px solid var(--noc-border);
+            text-decoration: none;
+            color: var(--noc-ink);
             font-size: 0.78rem;
-            transition: background 0.12s ease;
         }
-        .incident-chip-row:last-child {
-            border-bottom: none;
-        }
-        .incident-chip-row:hover {
-            background: var(--noc-card-hover);
-        }
-        .incident-tag-pwr {
-            background: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-            border: 1px solid rgba(239, 68, 68, 0.24);
-            font-size: 0.6rem;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 5px;
-            font-family: 'Geist Mono', monospace;
-            letter-spacing: 0.3px;
+        .noc-olt-row:last-child { border-bottom: none; }
+        .noc-olt-row:hover .noc-olt-name { color: var(--noc-violet); }
+        .noc-olt-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .noc-st-pill {
+            font-size: 0.65rem; font-weight: 700; padding: 0.14rem 0.52rem;
+            border-radius: 999px; background: var(--noc-ok-soft); color: var(--noc-ok);
             flex-shrink: 0;
         }
-        .incident-tag-outage {
-            background: rgba(245, 158, 11, 0.1);
-            color: #b45309;
-            border: 1px solid rgba(245, 158, 11, 0.25);
-            font-size: 0.6rem;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 5px;
-            font-family: 'Geist Mono', monospace;
-            letter-spacing: 0.3px;
-            flex-shrink: 0;
+        .noc-st-pill.crit { background: var(--noc-crit-soft); color: var(--noc-crit); }
+        .noc-st-pill.warn { background: var(--noc-warn-soft); color: var(--noc-warn); }
+        .noc-olt-meta {
+            display: inline-flex; align-items: center; gap: 0.65rem;
+            font-size: 0.7rem; color: var(--noc-ink-2); flex-shrink: 0;
         }
-        [data-theme="dark"] .incident-tag-outage {
-            color: #fbbf24;
-        }
-        [data-theme="dark"] .incident-tag-pwr {
-            color: #f87171;
-        }
-        .incident-title-text {
-            color: var(--noc-text-primary);
-            font-weight: 600;
-            font-family: 'Geist Mono', 'Geist', monospace;
-            font-size: 0.77rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .incident-meta {
+
+        /* Device Availability Donut */
+        .noc-donut-row {
+            flex: 1;
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            flex-shrink: 0;
-            font-family: 'Geist Mono', monospace;
-            font-size: 0.7rem;
-            color: var(--noc-text-muted);
-            font-variant-numeric: tabular-nums;
+            justify-content: center;
+            gap: 1.25rem;
         }
-        .incident-time {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            white-space: nowrap;
+        .noc-donut-wrap { position: relative; width: 138px; height: 138px; flex-shrink: 0; }
+        .noc-donut-center {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; pointer-events: none;
         }
+        .noc-donut-center strong { font-size: 1.35rem; font-weight: 800; line-height: 1.05; color: var(--noc-ink); }
+        .noc-donut-center span { font-size: 0.7rem; color: var(--noc-ink-3); }
+        .noc-legend { display: flex; flex-direction: column; gap: 0.55rem; min-width: 118px; }
+        .noc-legend-item {
+            display: grid; grid-template-columns: 10px 1fr auto auto;
+            align-items: center; gap: 0.5rem; font-size: 0.76rem; color: var(--noc-ink-2);
+        }
+        .noc-leg-dot { width: 8px; height: 8px; border-radius: 50%; }
 
-        /* --------------------------------------------------------------------------
-           ATTENTION DEVICE MATRIX (Nodes Needing Triage)
-           -------------------------------------------------------------------------- */
-        .noc-brand-btn {
-            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%) !important;
-            border-color: #8304f3 !important;
-            color: #ffffff !important;
+        /* 24h Alert Activity Chart */
+        .noc-chart-select {
+            height: 28px; padding: 0 0.6rem; border-radius: 8px;
+            border: 1px solid var(--noc-border); background: var(--noc-card-alt);
+            color: var(--noc-ink); font-size: 0.72rem; font-weight: 600;
         }
-        .noc-brand-btn:hover {
-            background: linear-gradient(135deg, #6904ca 0%, #5803ab 100%) !important;
-            color: #ffffff !important;
-        }
+        .noc-chart-box { position: relative; height: 155px; width: 100%; margin-top: 0.35rem; }
 
-        /* Hardware Matrix Grid (Non-Traditional Card Tiles) */
-        .hardware-node-grid {
+        /* Active Alarms Cards */
+        .noc-alarms-stack { display: flex; flex-direction: column; gap: 0.5rem; overflow-y: auto; max-height: 210px; }
+        .noc-alarm-tile {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem;
+            padding: 0.72rem 0.82rem; border-radius: 12px;
+            background: var(--noc-crit-soft); border: 1px solid var(--noc-crit-border);
+        }
+        .noc-alarm-tile.warn {
+            background: var(--noc-warn-soft); border-color: rgba(245, 158, 11, 0.28);
+        }
+        .noc-alarm-ack {
+            border: none; background: transparent; color: var(--noc-ink-3);
+            width: 24px; height: 24px; border-radius: 6px;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .noc-alarm-ack:hover { background: var(--noc-card); color: var(--noc-ok); }
+
+        /* ROW 4: Recent Events 4-Column Horizontal Strip */
+        .noc-events-strip {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-            gap: 0.55rem;
-            padding: 0.65rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
         }
-        .hardware-node-card {
-            background: var(--noc-card-bg);
-            border: 1px solid var(--noc-card-border);
-            border-radius: 8px;
-            padding: 0.65rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.15s ease;
-            position: relative;
+        .noc-event-item {
+            display: flex; align-items: flex-start; gap: 0.7rem;
+            padding-right: 0.85rem; border-right: 1px solid var(--noc-border);
+            min-width: 0;
         }
-        .hardware-node-card:hover {
-            border-color: #cbd5e1;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        .noc-event-item:last-child { border-right: none; padding-right: 0; }
+        .noc-event-ico {
+            width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.95rem; background: var(--noc-violet-soft); color: var(--noc-violet);
         }
-        [data-theme="dark"] .hardware-node-card:hover {
-            border-color: rgba(131, 4, 243, 0.45);
-            background: var(--noc-card-hover);
-        }
-        .hardware-node-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.4rem;
-            margin-bottom: 0.35rem;
-        }
-        .hardware-node-title {
-            font-weight: 700;
-            font-size: 0.82rem;
-            color: var(--noc-text-primary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .hardware-node-ip {
-            font-size: 0.72rem;
-            font-family: 'Geist Mono', monospace;
-            color: var(--noc-text-secondary);
-        }
-        .hardware-node-foot {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 0.5rem;
-            padding-top: 0.4rem;
-            border-top: 1px solid var(--noc-card-border);
-            font-size: 0.7rem;
-        }
+        .noc-event-ico.ok { background: var(--noc-ok-soft); color: var(--noc-ok); }
+        .noc-event-ico.crit { background: var(--noc-crit-soft); color: var(--noc-crit); }
+        .noc-event-ico.warn { background: var(--noc-warn-soft); color: var(--noc-warn); }
 
-        /* --------------------------------------------------------------------------
-           OPTICAL SENTINEL & TELEMETRY LISTS
-           -------------------------------------------------------------------------- */
-        .sentinel-row {
-            padding: 0.52rem 0.95rem;
-            border-bottom: 1px solid var(--noc-card-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.65rem;
-            font-size: 0.76rem;
-            transition: background 0.12s ease;
+        /* Dock floating widgets neatly in bottom-right corner */
+        body[data-portal="network"] #orbiLauncherWrap.orbi-launcher-wrap {
+            top: auto !important; left: auto !important; bottom: 10px !important; right: 58px !important;
         }
-        .sentinel-row:last-child {
-            border-bottom: none;
+        body[data-portal="network"] .orbi-fab-btn { width: 40px !important; height: 40px !important; }
+        body[data-portal="network"] .orbi-fab-mascot { width: 36px !important; height: 36px !important; }
+        body[data-portal="network"] #quickPortalWidget.quick-fab-container {
+            top: auto !important; left: auto !important; bottom: 10px !important; right: 12px !important;
+            width: 38px !important; height: 38px !important; transform: none !important;
         }
-        .sentinel-row:hover {
-            background: var(--noc-card-hover);
-        }
-        .opt-dbm-pill {
-            font-family: 'Geist Mono', monospace;
-            font-size: 0.68rem;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 5px;
-            flex-shrink: 0;
-            font-variant-numeric: tabular-nums;
-        }
-        .opt-dbm-pill.danger {
-            background: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-            border: 1px solid rgba(239, 68, 68, 0.24);
-        }
-        .opt-dbm-pill.warning {
-            background: rgba(245, 158, 11, 0.1);
-            color: #b45309;
-            border: 1px solid rgba(245, 158, 11, 0.24);
-        }
-        [data-theme="dark"] .opt-dbm-pill.danger { color: #f87171; }
-        [data-theme="dark"] .opt-dbm-pill.warning { color: #fbbf24; }
-        .sev-tag {
-            font-family: 'Geist Mono', monospace;
-            font-size: 0.59rem;
-            font-weight: 700;
-            padding: 1px 5px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            flex-shrink: 0;
-        }
-        .sev-tag.danger {
-            background: rgba(239, 68, 68, 0.1);
-            color: #dc2626;
-            border: 1px solid rgba(239, 68, 68, 0.22);
-        }
-        .sev-tag.warning {
-            background: rgba(245, 158, 11, 0.1);
-            color: #b45309;
-            border: 1px solid rgba(245, 158, 11, 0.22);
-        }
-        [data-theme="dark"] .sev-tag.danger { color: #f87171; }
-        [data-theme="dark"] .sev-tag.warning { color: #fbbf24; }
-        .noc-panel-foot {
-            padding: 0.45rem 0.95rem;
-            border-top: 1px solid var(--noc-card-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.7rem;
-            color: var(--noc-text-muted);
-            background: var(--noc-bg-base);
-        }
+        body[data-portal="network"] .quick-fab-trigger { width: 38px !important; height: 38px !important; }
 
-        /* --------------------------------------------------------------------------
-           IPAM CAPACITY MINI TRACKS
-           -------------------------------------------------------------------------- */
-        .ipam-track-row {
-            padding: 0.45rem 0.75rem;
-            border-bottom: 1px solid var(--noc-card-border);
-        }
-        .ipam-track-row:last-child {
-            border-bottom: none;
-        }
+        .spin-animation { animation: nocSpin 0.8s linear infinite; }
+        @keyframes nocSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-        /* --------------------------------------------------------------------------
-           COMPACT FOOTER
-           -------------------------------------------------------------------------- */
-        .noc-footer {
-            height: 38px;
-            background: var(--noc-card-bg);
-            border-top: 1px solid var(--noc-card-border);
-            padding: 0 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.68rem;
-            color: var(--noc-text-muted);
-            margin-top: auto;
+        /* Responsive */
+        @media (max-width: 1240px) {
+            .noc-mid-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .noc-mid-row > .noc-card:last-child { grid-column: 1 / -1; }
+            .noc-events-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .noc-event-item:nth-child(2) { border-right: none; }
+        }
+        @media (max-width: 900px) {
+            .noc-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .noc-mid-row { grid-template-columns: minmax(0, 1fr); }
+            .noc-events-strip { grid-template-columns: minmax(0, 1fr); }
+            .noc-event-item { border-right: none; padding-right: 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--noc-border); }
+            .noc-event-item:last-child { border-bottom: none; padding-bottom: 0; }
+        }
+        @media (max-width: 768px) {
+            .noc-head { height: auto; min-height: 52px; padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+            .noc-search-wrap { order: 3; flex: 1 0 100%; max-width: 100%; }
+            .noc-body { padding: 0.75rem 0.75rem 5rem; }
+            .noc-donut-row { flex-direction: column; gap: 0.75rem; }
         }
     </style>
 </head>
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
 
-    <!-- Minimalist Sidebar -->
+    <!-- Slim Collapsible Navigation Rail -->
     <aside class="sidebar">
         <div class="sidebar-header">
             <a href="dashboard.html" class="sidebar-logo">
                 <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
                 <span>OrbiNMS</span>
             </a>
-            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+                <i class="bi bi-chevron-left"></i>
+            </button>
         </div>
-        <nav class="sidebar-nav">
-            <div class="nav-section">
-                <div class="nav-section-title">Operations</div>
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i class="bi bi-speedometer2"></i><span>NOC Dashboard</span></a></li>
-                    <li class="nav-item"><a href="olt-details.html" class="nav-link"><i class="bi bi-hdd-network"></i><span>OLT Management</span></a></li>
-                    <li class="nav-item"><a href="switches.html" class="nav-link"><i class="bi bi-hdd-stack"></i><span>Switches</span></a></li>
-                    <li class="nav-item"><a href="mikrotik-ccr.html" class="nav-link"><i class="bi bi-router"></i><span>MikroTik CCR</span></a></li>
-                    <li class="nav-item"><a href="servers.html" class="nav-link"><i class="bi bi-server"></i><span>Servers</span></a></li>
-                    <li class="nav-item"><a href="leased-lines.html" class="nav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a></li>
-                    <li class="nav-item"><a href="ip-management.html" class="nav-link"><i class="bi bi-diagram-3"></i><span>IPAM &amp; Subnets</span></a></li>
-                    <li class="nav-item"><a href="gis-map.html" class="nav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a></li>
-                    <li class="nav-item"><a href="downtime.html" class="nav-link"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a></li>
-                    <li class="nav-item"><a href="alerts.html" class="nav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a></li>
-                </ul>
-            </div>
-            <div class="nav-section">
-                <div class="nav-section-title">System &amp; Policy</div>
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a href="services.html" class="nav-link"><i class="bi bi-cpu"></i><span>External Services</span></a></li>
-                    <li class="nav-item"><a href="notifications.html" class="nav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a></li>
-                    <li class="nav-item"><a href="workbench.html" class="nav-link"><i class="bi bi-tools"></i><span>Ops Workbench</span></a></li>
-                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="bi bi-shield-lock"></i><span>System Settings</span></a></li>
-                </ul>
-            </div>
-        </nav>
+        <nav class="sidebar-nav"></nav>
     </aside>
 
-    <!-- Main Command Deck -->
+    <!-- Main Dashboard Shell -->
     <div class="main-content">
-        <!-- Minimal Command Topbar -->
-        <header class="noc-topbar">
-            <!-- Left: Beacon Status & Mobile Menu Toggle -->
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm d-lg-none p-1 noc-text-muted" id="mobileMenuToggle" aria-label="Toggle Navigation Menu">
+        <header class="noc-head">
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="noc-icon-act d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <div class="status-beacon-pill active" id="nocEngineBeacon">
-                    <span class="status-dot-pulse"></span>
-                    <span id="nocEngineText">NOC LIVE</span>
-                </div>
+                <h1 class="noc-head-title">Network Operations Center</h1>
+                <span class="noc-live-pill" id="nocEngineBeacon"><span class="noc-live-dot"></span><span id="nocEngineText">Live</span></span>
             </div>
 
-            <!-- Center: Omnibar Spotlight Search -->
-            <div class="noc-omnibar-box">
-                <i class="bi bi-search noc-omnibar-icon"></i>
-                <input type="text" id="dashboardMacSearchInput" class="noc-omnibar-input" placeholder="Search MAC, Serial, IP, or Port..." oninput="handleDashboardMacSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerImmediateDashboardMacSearch();} else if(event.key==='Escape'){clearDashboardMacSearch();}" autocomplete="off">
-                <span class="noc-omnibar-shortcut d-none d-sm-inline">Ctrl K</span>
-                
-                <!-- Live Spotlight Results Floating Overlay -->
+            <div class="noc-search-wrap">
+                <i class="bi bi-search"></i>
+                <input type="text" id="dashboardMacSearchInput" placeholder="Search device, IP, subscriber..." oninput="handleDashboardMacSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerImmediateDashboardMacSearch();} else if(event.key==='Escape'){clearDashboardMacSearch();}" autocomplete="off" aria-label="Search network">
+                <span class="noc-kbd d-none d-sm-inline">Ctrl K</span>
                 <div id="dashboardMacSearchResults" class="noc-spotlight-results"></div>
             </div>
 
-            <!-- Right: Minimal Actions & Profile -->
-            <div class="d-flex align-items-center gap-1.5">
-                <button class="noc-action-btn" onclick="triggerParallelPing()" title="Ping all managed nodes">
-                    <i class="bi bi-broadcast" style="color: #8304f3;"></i>
-                    <span class="d-none d-md-inline">Ping All</span>
-                </button>
-
-                <button class="noc-action-btn px-2" onclick="refreshDashboard()" title="Refresh dashboard">
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <a href="alerts.html" class="noc-icon-act" title="Active Alerts" aria-label="Active Alerts">
+                    <i class="bi bi-bell"></i>
+                    <span class="noc-bell-dot" id="headerBellDot"></span>
+                </a>
+                <button type="button" class="noc-icon-act" onclick="refreshDashboard()" title="Refresh dashboard" aria-label="Refresh dashboard">
                     <i class="bi bi-arrow-repeat" id="refreshSpinIcon"></i>
                 </button>
-
-                <button class="noc-action-btn px-2" id="themeToggle" onclick="ThemeManager.toggle()" title="Toggle Theme">
+                <button type="button" class="noc-icon-act" id="themeToggle" title="Switch to Dark Theme" aria-label="Switch to Dark Theme">
                     <i class="bi bi-moon"></i>
                 </button>
-
-                <!-- Profile Dropdown -->
-                <div class="dropdown">
-                    <div class="d-flex align-items-center ps-1" data-bs-toggle="dropdown" style="cursor: pointer;">
-                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 30px; height: 30px; font-size: 0.72rem; background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%);">NA</div>
-                    </div>
+                <div class="dropdown ms-1">
+                    <button type="button" class="noc-avatar" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-1" style="font-size: 0.8rem;">
                         <li><span class="dropdown-item-text fw-bold" id="userName">System Admin</span></li>
                         <li><hr class="dropdown-divider my-1"></li>
@@ -1100,205 +676,231 @@
             </div>
         </header>
 
-        <!-- Command Dashboard Viewport -->
-        <main class="noc-main">
-            
-            <!-- ----------------------------------------------------------------
-                 1. MINIMAL TELEMETRY HUD STRIP (4 Clear, Accurate Signals)
-                 ---------------------------------------------------------------- -->
-            <div class="noc-hud-grid">
-                <!-- Fleet Nodes -->
-                <div class="noc-hud-cell">
-                    <div class="noc-hud-cell-top">
-                        <span class="noc-hud-label">Fleet Online</span>
-                        <span class="noc-hud-icon-box is-healthy" id="iconFleetBox"><i class="bi bi-hdd-rack"></i></span>
-                    </div>
-                    <div class="noc-hud-val" id="kpiFleetVal">-- <small>/ --</small></div>
-                    <div class="noc-micro-track" id="trackFleet">
-                        <div class="noc-micro-seg-green" id="trackFleetUp" style="width: 100%;"></div>
-                        <div class="noc-micro-seg-red" id="trackFleetDown" style="width: 0%;"></div>
-                    </div>
-                    <div class="noc-hud-meta" id="kpiFleetSub">Checking nodes...</div>
-                </div>
-
-                <!-- Subscribers (ONUs) -->
-                <div class="noc-hud-cell">
-                    <div class="noc-hud-cell-top">
-                        <span class="noc-hud-label">Subscriber ONUs</span>
-                        <span class="noc-hud-icon-box"><i class="bi bi-router"></i></span>
-                    </div>
-                    <div class="noc-hud-val" id="kpiOnuVal">--</div>
-                    <div class="noc-micro-track">
-                        <div class="noc-micro-seg-green" id="trackOnuUp" style="width: 0%;"></div>
-                        <div class="noc-micro-seg-red" id="trackOnuDown" style="width: 0%;"></div>
-                    </div>
-                    <div class="noc-hud-meta" id="kpiOnuSub">-- online · -- offline</div>
-                </div>
-
-                <!-- Optical Power Sentinel -->
-                <div class="noc-hud-cell">
-                    <div class="noc-hud-cell-top">
-                        <span class="noc-hud-label">Optical Health</span>
-                        <span class="noc-hud-icon-box"><i class="bi bi-activity"></i></span>
-                    </div>
-                    <div class="noc-hud-val" id="kpiOptVal">-- <small>ok</small></div>
-                    <div class="noc-micro-track">
-                        <div class="noc-micro-seg-green" id="trackOptNorm" style="width: 0%;"></div>
-                        <div class="noc-micro-seg-amber" id="trackOptWarn" style="width: 0%;"></div>
-                        <div class="noc-micro-seg-red" id="trackOptCrit" style="width: 0%;"></div>
-                    </div>
-                    <div class="noc-hud-meta" id="kpiOptSub">-- warn · -- crit</div>
-                </div>
-
-                <!-- Active Incidents / Open Alarms (Consistent with panel below) -->
-                <div class="noc-hud-cell">
-                    <div class="noc-hud-cell-top">
-                        <span class="noc-hud-label" id="kpiAlarmLabel">Active Incidents</span>
-                        <span class="noc-hud-icon-box is-healthy" id="iconAlarmBox"><i class="bi bi-shield-check" id="iconAlarmShield"></i></span>
-                    </div>
-                    <div class="noc-hud-val" id="kpiAlarmVal">0</div>
-                    <div class="noc-micro-track">
-                        <div class="noc-micro-seg-red" id="trackAlarmBar" style="width: 0%;"></div>
-                    </div>
-                    <div class="noc-hud-meta" id="kpiAlarmSub">All systems clear</div>
-                </div>
-            </div>
-
-            <!-- ----------------------------------------------------------------
-                 2. ASYMMETRIC COMMAND MATRIX (Clean Two-Column Layout)
-                 ---------------------------------------------------------------- -->
-            <div class="noc-ops-matrix">
-                
-                <!-- LEFT COLUMN (Primary Triage & Attention Deck) -->
-                <div>
-                    <!-- Active Incident Stream (Shown only when incidents exist) -->
-                    <div class="noc-panel" id="incidentStreamPanel" style="display: none;">
-                        <div class="noc-panel-head">
-                            <div class="noc-panel-title">
-                                <span class="status-dot-pulse text-danger"></span>
-                                <span>Active Incidents</span>
-                                <span class="noc-count-pill is-danger" id="incidentStreamCount">0</span>
-                            </div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <div class="noc-seg-group" id="incidentFilterGroup" style="display: none;">
-                                    <button class="noc-sub-pill active" onclick="filterIncidentStream('ALL')" id="fltIncAll">All</button>
-                                    <button class="noc-sub-pill" onclick="filterIncidentStream('POWER')" id="fltIncPwr">Power</button>
-                                    <button class="noc-sub-pill" onclick="filterIncidentStream('OUTAGE')" id="fltIncOut">Outages</button>
-                                </div>
-                                <a href="alerts.html" class="noc-quiet-link">All alerts <i class="bi bi-chevron-right" style="font-size: 0.62rem;"></i></a>
-                            </div>
+        <main class="noc-body">
+            <!-- ROW 1: 4 CLEAN KPI CARDS (NO graphs inside KPI cards) -->
+            <section class="noc-kpi-row" aria-label="Key Network Metrics">
+                <a href="auto-discovery.html" class="noc-kpi">
+                    <div class="noc-kpi-left">
+                        <span class="noc-kpi-ico"><i class="bi bi-layers"></i></span>
+                        <div>
+                            <div class="noc-kpi-val tabnum" id="kpiDevicesVal">--</div>
+                            <div class="noc-kpi-lbl">Network Devices</div>
                         </div>
-                        <div class="incident-stream-wrap" id="incidentStreamList"></div>
                     </div>
+                    <span class="noc-kpi-badge tabnum" id="kpiDevicesPct">--%</span>
+                </a>
 
-                    <!-- Attention Nodes Matrix (Collapses cleanly when 0 nodes down) -->
-                    <div class="noc-panel" id="attentionPanel">
-                        <div class="noc-panel-head" id="attentionPanelHead">
-                            <div class="noc-panel-title">
-                                <i class="bi bi-hdd-network noc-text-muted"></i>
-                                <span>Unreachable Nodes</span>
-                                <span class="noc-count-pill is-healthy" id="badgeAttentionCount">0</span>
-                            </div>
-
-                            <div class="d-flex align-items-center gap-1.5 flex-wrap" id="attentionFilterGroup" style="display: none;">
-                                <div class="noc-seg-group">
-                                    <button class="device-filter-pill active" onclick="setDeviceTypeFilter('ALL', this)">All</button>
-                                    <button class="device-filter-pill" onclick="setDeviceTypeFilter('OLT', this)">OLT</button>
-                                    <button class="device-filter-pill" onclick="setDeviceTypeFilter('SWITCH', this)">Switch</button>
-                                    <button class="device-filter-pill" onclick="setDeviceTypeFilter('ROUTER', this)">Router</button>
-                                    <button class="device-filter-pill" onclick="setDeviceTypeFilter('LEASED', this)">Leased</button>
-                                </div>
-                                <div class="noc-seg-group">
-                                    <button type="button" class="noc-sub-pill active px-1.5" id="btnViewGrid" onclick="setAttentionViewMode('GRID')" title="Grid view"><i class="bi bi-grid-fill" style="font-size: 0.65rem;"></i></button>
-                                    <button type="button" class="noc-sub-pill px-1.5" id="btnViewList" onclick="setAttentionViewMode('LIST')" title="List view"><i class="bi bi-list-ul" style="font-size: 0.65rem;"></i></button>
-                                </div>
-                            </div>
+                <a href="onu-operations.html" class="noc-kpi">
+                    <div class="noc-kpi-left">
+                        <span class="noc-kpi-ico"><i class="bi bi-people"></i></span>
+                        <div>
+                            <div class="noc-kpi-val tabnum" id="kpiSubsVal">--</div>
+                            <div class="noc-kpi-lbl">Subscribers</div>
                         </div>
+                    </div>
+                    <span class="noc-kpi-badge tabnum" id="kpiSubsPct">--%</span>
+                </a>
 
-                        <!-- Search Filter (Hidden when all nodes healthy) -->
-                        <div class="px-3 py-2 border-bottom align-items-center justify-content-between gap-2" id="attentionSearchRow" style="display: none; background: var(--noc-bg-base);">
-                            <div class="input-group input-group-sm" style="max-width: 240px;">
-                                <span class="input-group-text bg-transparent border-end-0 py-0 noc-text-muted"><i class="bi bi-search" style="font-size: 0.72rem;"></i></span>
-                                <input type="text" id="attentionSearchInput" class="form-control form-control-sm border-start-0 py-0 font-mono-tech" placeholder="Filter name or IP..." oninput="renderAttentionNodes()">
-                            </div>
-                            <span class="noc-text-muted font-mono-tech" id="attentionFilteredMeta" style="font-size: 0.68rem;"></span>
+                <a href="olt-details.html" class="noc-kpi">
+                    <div class="noc-kpi-left">
+                        <span class="noc-kpi-ico"><i class="bi bi-activity"></i></span>
+                        <div>
+                            <div class="noc-kpi-val tabnum" id="kpiOptVal">--</div>
+                            <div class="noc-kpi-lbl">Optical Healthy</div>
                         </div>
+                    </div>
+                    <span class="noc-kpi-badge tabnum" id="kpiOptPct">--%</span>
+                </a>
 
-                        <!-- Node Matrix Container -->
-                        <div id="attentionNodesContainer">
-                            <div class="p-3 text-center noc-text-muted small">
-                                <span class="spinner-border spinner-border-sm text-secondary me-1"></span>
-                                Checking reachability...
-                            </div>
+                <a href="alerts.html" class="noc-kpi" id="kpiAlarmCard">
+                    <div class="noc-kpi-left">
+                        <span class="noc-kpi-ico is-ok" id="kpiAlarmIco"><i class="bi bi-shield-check" id="kpiAlarmGlyph"></i></span>
+                        <div>
+                            <div class="noc-kpi-val tabnum" id="kpiAlarmVal">0</div>
+                            <div class="noc-kpi-lbl" id="kpiAlarmLbl">Active Alarms</div>
+                        </div>
+                    </div>
+                    <span class="noc-kpi-badge tabnum" id="kpiAlarmBadge">Clear</span>
+                </a>
+            </section>
+
+            <!-- ROW 2: Network Health Arc | Access Network Flow | OLT Status -->
+            <section class="noc-mid-row">
+                <!-- Card: Network Health Semi-Circle Gauge -->
+                <div class="noc-card">
+                    <div class="noc-card-head">
+                        <h2 class="noc-card-title">Network Health</h2>
+                        <span style="font-size:0.7rem; color:var(--noc-ink-3);" id="lastSyncTime">Syncing...</span>
+                    </div>
+                    <div class="noc-gauge-wrap">
+                        <svg class="noc-gauge-svg" viewBox="0 0 220 128" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="healthArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#7c3aed" />
+                                    <stop offset="100%" stop-color="#c084fc" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M 22 112 A 88 88 0 0 1 198 112" fill="none" stroke="var(--noc-border)" stroke-width="14" stroke-linecap="round" />
+                            <path id="healthArcPath" d="M 22 112 A 88 88 0 0 1 198 112" fill="none" stroke="url(#healthArcGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0" />
+                        </svg>
+                        <div class="noc-gauge-center">
+                            <div class="noc-gauge-pct tabnum" id="gaugePct">--%</div>
+                            <div class="noc-gauge-lbl" id="gaugeStateLbl">Checking</div>
+                            <span class="noc-gauge-badge" id="gaugeBadge"><i class="bi bi-check-lg" id="gaugeBadgeIco"></i></span>
+                        </div>
+                    </div>
+                    <div class="noc-gauge-stats">
+                        <div class="noc-gs-item">
+                            <i class="bi bi-check-circle-fill" style="color:var(--noc-ok-solid)"></i>
+                            <div><strong class="tabnum" id="gsOnline">--</strong><span>Online</span></div>
+                        </div>
+                        <div class="noc-gs-item">
+                            <i class="bi bi-layers-fill" style="color:var(--noc-ink-3)"></i>
+                            <div><strong class="tabnum" id="gsOffline">--</strong><span>Offline</span></div>
+                        </div>
+                        <div class="noc-gs-item">
+                            <i class="bi bi-wifi-off" style="color:var(--noc-crit-solid)"></i>
+                            <div><strong class="tabnum" id="gsLos">--</strong><span>LOS</span></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN (Optical Watchdog, Event Feed, Compact IPAM) -->
-                <div>
-                    <!-- Optical Watchdog -->
-                    <div class="noc-panel">
-                        <div class="noc-panel-head">
-                            <div class="noc-panel-title">
-                                <i class="bi bi-reception-4 noc-text-muted"></i>
-                                <span>Optical Watchdog</span>
-                            </div>
-                            <div class="noc-seg-group">
-                                <button class="noc-sub-pill active" id="btnOptSubTab" onclick="setOpticalTab('ONUS', this)">ONUs</button>
-                                <button class="noc-sub-pill" id="btnOptPonTab" onclick="setOpticalTab('PONS', this)">PONs</button>
-                            </div>
-                        </div>
-
-                        <div id="opticalOnuList" style="max-height: 248px; overflow-y: auto;">
-                            <div class="p-3 text-center noc-text-muted small">Loading optics...</div>
-                        </div>
-
-                        <div id="opticalPonList" style="max-height: 248px; overflow-y: auto; display: none;">
-                            <div class="p-3 text-center noc-text-muted small">Loading PONs...</div>
-                        </div>
+                <!-- Card: Access Network Flow (OLT — PON — ONU) + Infra Chips -->
+                <div class="noc-card">
+                    <div class="noc-card-head">
+                        <h2 class="noc-card-title">Access Network</h2>
+                        <a href="auto-discovery.html" class="noc-view-link">Topology <i class="bi bi-arrow-right"></i></a>
                     </div>
-
-                    <!-- Live Event / Alarm Feed -->
-                    <div class="noc-panel">
-                        <div class="noc-panel-head">
-                            <div class="noc-panel-title">
-                                <i class="bi bi-bell noc-text-muted"></i>
-                                <span>Event Feed</span>
-                                <span class="noc-count-pill" id="alarmEventCount">0</span>
-                            </div>
-                            <a href="alerts.html" class="noc-quiet-link">View all <i class="bi bi-chevron-right" style="font-size: 0.62rem;"></i></a>
+                    <div class="noc-flow-stage">
+                        <div class="noc-flow-row">
+                            <a href="olt-details.html" class="noc-flow-node">
+                                <span class="noc-flow-dot" id="dotFlowOlt"></span>
+                                <i class="bi bi-hdd-network"></i>
+                                <span class="noc-flow-name">OLT</span>
+                                <span class="noc-flow-num tabnum" id="flowOltCount">--</span>
+                            </a>
+                            <span class="noc-flow-link" aria-hidden="true"></span>
+                            <a href="olt-details.html" class="noc-flow-node">
+                                <span class="noc-flow-dot" id="dotFlowPon"></span>
+                                <i class="bi bi-diagram-3"></i>
+                                <span class="noc-flow-name">PON</span>
+                                <span class="noc-flow-num tabnum" id="flowPonCount">--</span>
+                            </a>
+                            <span class="noc-flow-link" aria-hidden="true"></span>
+                            <a href="onu-operations.html" class="noc-flow-node">
+                                <span class="noc-flow-dot" id="dotFlowOnu"></span>
+                                <i class="bi bi-wifi"></i>
+                                <span class="noc-flow-name">ONU</span>
+                                <span class="noc-flow-num tabnum" id="flowOnuCount">--</span>
+                            </a>
                         </div>
-                        <div id="alarmsFeedList" style="max-height: 260px; overflow-y: auto;">
-                            <div class="p-3 text-center noc-text-muted small">Loading events...</div>
+                        <div class="noc-infra-chips" id="infraChipsBar">
+                            <span style="font-size:0.68rem; color:var(--noc-ink-3);">Loading categories...</span>
                         </div>
-                        <div class="noc-panel-foot" id="alarmsFeedFoot" style="display: none;"></div>
-                    </div>
-
-                    <!-- IPAM Subnets (Auto-collapses to slim 1-line link when unconfigured) -->
-                    <div class="noc-panel" id="ipamPanel">
-                        <div class="noc-panel-head" id="ipamPanelHead">
-                            <div class="noc-panel-title">
-                                <i class="bi bi-diagram-3 noc-text-muted"></i>
-                                <span>IPAM Subnets</span>
-                                <span class="noc-count-pill" id="ipamPoolCount">0</span>
-                            </div>
-                            <a href="ip-management.html" class="noc-quiet-link" id="ipamManageLink">Manage <i class="bi bi-chevron-right" style="font-size: 0.62rem;"></i></a>
-                        </div>
-                        <div id="ipamPoolsList" style="max-height: 180px; overflow-y: auto;"></div>
                     </div>
                 </div>
 
-            </div>
+                <!-- Card: OLT Status -->
+                <div class="noc-card">
+                    <div class="noc-card-head">
+                        <h2 class="noc-card-title">OLT Status</h2>
+                        <a href="olt-details.html" class="noc-view-link">View All <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="noc-olt-list" id="oltStatusList">
+                        <div class="py-3 text-center" style="font-size:0.75rem; color:var(--noc-ink-3);">Loading OLTs...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 3: Device Availability Donut | 24h Alert Activity Chart | Active Alarms -->
+            <section class="noc-mid-row">
+                <!-- Card: Device Availability Donut -->
+                <div class="noc-card">
+                    <div class="noc-card-head">
+                        <h2 class="noc-card-title">Device Availability</h2>
+                    </div>
+                    <div class="noc-donut-row">
+                        <div class="noc-donut-wrap">
+                            <svg viewBox="0 0 120 120" width="138" height="138" style="transform: rotate(-90deg);" aria-hidden="true">
+                                <circle cx="60" cy="60" r="46" fill="none" stroke="var(--noc-border)" stroke-width="18"></circle>
+                                <circle id="donutOn" cx="60" cy="60" r="46" fill="none" stroke="#7c3aed" stroke-width="18" stroke-dasharray="289" stroke-dashoffset="0"></circle>
+                                <circle id="donutOff" cx="60" cy="60" r="46" fill="none" stroke="#cbd5e1" stroke-width="18" stroke-dasharray="0 289" stroke-dashoffset="0"></circle>
+                                <circle id="donutLos" cx="60" cy="60" r="46" fill="none" stroke="#ef4444" stroke-width="18" stroke-dasharray="0 289" stroke-dashoffset="0"></circle>
+                            </svg>
+                            <div class="noc-donut-center">
+                                <strong class="tabnum" id="donutTotal">--</strong>
+                                <span>ONUs</span>
+                            </div>
+                        </div>
+                        <div class="noc-legend">
+                            <div class="noc-legend-item">
+                                <span class="noc-leg-dot" style="background:#7c3aed;"></span>
+                                <span>Online</span>
+                                <strong class="tabnum" id="legOnCnt">--</strong>
+                                <span class="mono tabnum" style="color:var(--noc-ink-3);" id="legOnPct">--%</span>
+                            </div>
+                            <div class="noc-legend-item">
+                                <span class="noc-leg-dot" style="background:#cbd5e1;"></span>
+                                <span>Offline</span>
+                                <strong class="tabnum" id="legOffCnt">--</strong>
+                                <span class="mono tabnum" style="color:var(--noc-ink-3);" id="legOffPct">--%</span>
+                            </div>
+                            <div class="noc-legend-item">
+                                <span class="noc-leg-dot" style="background:#ef4444;"></span>
+                                <span>LOS</span>
+                                <strong class="tabnum" id="legLosCnt">--</strong>
+                                <span class="mono tabnum" style="color:var(--noc-ink-3);" id="legLosPct">--%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: 24h Alert Activity (Real /api/mobile/analytics/home buckets) -->
+                <div class="noc-card">
+                    <div class="noc-card-head" style="margin-bottom:0.25rem;">
+                        <div>
+                            <h2 class="noc-card-title">Alert Activity (24h)</h2>
+                            <div class="d-flex align-items-baseline gap-2 mt-1">
+                                <strong class="tabnum" style="font-size:1.35rem; letter-spacing:-0.02em;" id="chartTotalVal">--</strong>
+                                <span style="font-size:0.7rem; color:var(--noc-ink-3);" id="chartSubLbl">events recorded</span>
+                            </div>
+                        </div>
+                        <select class="noc-chart-select" id="alertSeriesSelect" onchange="renderAlertChart()" aria-label="Select alert severity series">
+                            <option value="counts">Total</option>
+                            <option value="critical">Critical</option>
+                            <option value="warning">Warning</option>
+                        </select>
+                    </div>
+                    <div class="noc-chart-box">
+                        <canvas id="alertActivityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Card: Active Alarms -->
+                <div class="noc-card">
+                    <div class="noc-card-head">
+                        <h2 class="noc-card-title">Active Alarms <span class="tabnum" style="color:var(--noc-crit);" id="alarmsHeadCount">(0)</span></h2>
+                        <a href="alerts.html" class="noc-view-link">View All <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="noc-alarms-stack" id="activeAlarmsStack">
+                        <div class="py-3 text-center" style="font-size:0.75rem; color:var(--noc-ink-3);">Loading alarms...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 4: Recent Events Horizontal 4-Column Strip -->
+            <section class="noc-card">
+                <div class="noc-card-head">
+                    <h2 class="noc-card-title"><i class="bi bi-clock-history" style="color:var(--noc-ink-3)"></i>Recent Events</h2>
+                    <a href="downtime.html" class="noc-view-link">View All <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="noc-events-strip" id="recentEventsStrip">
+                    <div style="font-size:0.74rem; color:var(--noc-ink-3);">Loading recent events...</div>
+                </div>
+            </section>
         </main>
-
-        <!-- Minimal NOC Footer -->
-        <footer class="noc-footer">
-            <div>&copy; 2026 OrbiNMS</div>
-            <div class="font-mono-tech" id="nocFooterStatus">Poll 30s · Syncing...</div>
-        </footer>
     </div>
 
-    <!-- Scripts -->
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
@@ -1306,18 +908,12 @@
     <script>
         auth.protectPage(['network', 'admin']);
 
-        let autoRefreshTimer = null;
         let loadedDevices = [];
-        let loadedLeasedLines = [];
-        let currentAttentionTab = 'ALL';
-        let currentAttentionView = 'GRID'; // 'GRID' or 'LIST'
-        let currentOpticalSubTab = 'ONUS'; // 'ONUS' or 'PONS'
-        let currentIncidentFilter = 'ALL';
-        let rawIncidentsCache = [];
-        let rawOnusCache = [];
-        let rawPonsCache = [];
-        let rawAlarmsCache = [];
-        let rawPoolsCache = [];
+        let loadedLeased = [];
+        let rawAlarms = [];
+        let rawEvents = [];
+        let alertSeriesData = { labels: [], counts: [], critical: [], warning: [] };
+        let alertChartInstance = null;
         let socket = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -1325,79 +921,73 @@
             if (user) {
                 const nameEl = document.getElementById('userName');
                 if (nameEl) nameEl.textContent = user.name || 'System Admin';
+                const av = document.querySelector('.noc-avatar');
+                if (av && user.name) {
+                    const parts = user.name.trim().split(/\s+/);
+                    av.textContent = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || 'NA';
+                }
             }
 
-            // Keyboard shortcut: Ctrl + K focuses omnibar search
             document.addEventListener('keydown', (e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                     e.preventDefault();
-                    const input = document.getElementById('dashboardMacSearchInput');
-                    if (input) { input.focus(); input.select(); }
+                    const inp = document.getElementById('dashboardMacSearchInput');
+                    if (inp) { inp.focus(); inp.select(); }
                 }
             });
 
-            // Close spotlight on outside click
             document.addEventListener('click', (e) => {
-                const results = document.getElementById('dashboardMacSearchResults');
-                const input = document.getElementById('dashboardMacSearchInput');
-                if (results && input && !results.contains(e.target) && !input.contains(e.target)) {
-                    results.style.display = 'none';
+                const res = document.getElementById('dashboardMacSearchResults');
+                const inp = document.getElementById('dashboardMacSearchInput');
+                if (res && inp && !res.contains(e.target) && !inp.contains(e.target)) {
+                    res.style.display = 'none';
                 }
             });
 
-            // Initialize WebSockets
-            initDashboardSockets();
+            window.addEventListener('themechanged', () => renderAlertChart());
 
-            // Initial Refresh
+            initSockets();
             await refreshDashboard();
-
-            // Run initial fleet ping sweep in background so all device statuses are fresh
-            setTimeout(() => { triggerParallelPing(true); }, 800);
-
-            // Periodic sync (30s)
-            autoRefreshTimer = setInterval(refreshDashboard, 30000);
+            setInterval(refreshDashboard, 30000);
         });
 
-        function initDashboardSockets() {
+        function initSockets() {
             try {
                 socket = (typeof initSocketIO === 'function')
-                    ? initSocketIO(() => console.log('NOC Sockets Online'))
+                    ? initSocketIO(() => {})
                     : (typeof io !== 'undefined' ? io(window.location.origin, {
                         transports: ['polling', 'websocket'],
                         reconnection: true,
                         reconnectionAttempts: 5,
-                        reconnectionDelay: 3000,
-                        timeout: 10000
+                        reconnectionDelay: 3000
                     }) : null);
-
                 if (socket) {
-                    socket.on('mass_outage_alert', () => refreshDashboard());
-                    socket.on('mass_outage_resolved', () => refreshDashboard());
-                    socket.on('olt_down_alert', () => refreshDashboard());
-                    socket.on('device_status_changed', (data) => updateDeviceInMemory(data));
-                    socket.on('device_health_updated', (data) => updateDeviceInMemory(data));
-                    socket.on('new_alarm', () => refreshDashboard());
-                    socket.on('alarm_resolved', () => refreshDashboard());
+                    ['mass_outage_alert', 'mass_outage_resolved', 'olt_down_alert', 'new_alarm', 'alarm_resolved', 'device_status_changed']
+                        .forEach(ev => socket.on(ev, () => refreshDashboard()));
                 }
             } catch (err) {
                 console.warn('Socket warning:', err);
             }
         }
 
-        function updateDeviceInMemory(data) {
-            if (!data) return;
-            const devId = data.device_id || data.olt_id;
-            const dev = loadedDevices.find(d => d.id === devId);
-            if (dev) {
-                if (data.status) dev.status = data.status;
-                if (data.latency_ms !== undefined) dev.last_response_time_ms = data.latency_ms;
-                renderAttentionNodes();
-            }
+        function isOnline(st) { return st === 'ONLINE' || st === 'UP'; }
+
+        function normalizeCat(rawType, rawCat) {
+            const c = (rawCat || '').toLowerCase().trim();
+            const t = (rawType || '').toLowerCase().trim();
+            const k = (t === 'service' || c === 'service') ? 'service' : ((c && c !== 'other' && c !== 'generic') ? c : t);
+            if (!k) return 'OTHER';
+            if (k.includes('olt')) return 'OLT';
+            if (k.includes('switch')) return 'SWITCH';
+            if (k.includes('router') || k.includes('mikrotik') || k.includes('ccr')) return 'ROUTER';
+            if (k.includes('firewall') || k.includes('vpn')) return 'FIREWALL';
+            if (k.includes('wireless') || k.includes('ptp') || k === 'ap') return 'WIRELESS';
+            if (k.includes('power') || k.includes('ups')) return 'POWER';
+            if (k.includes('server')) return 'SERVER';
+            if (k.includes('service')) return 'SERVICE';
+            return 'OTHER';
         }
 
-        // ----------------------------------------------------------------------
-        // MAIN REFRESH DISPATCHER
-        // ----------------------------------------------------------------------
         async function refreshDashboard() {
             const spin = document.getElementById('refreshSpinIcon');
             if (spin) spin.classList.add('spin-animation');
@@ -1407,773 +997,409 @@
                 if (auth && auth.token && auth.token !== 'null') {
                     headers['Authorization'] = `Bearer ${auth.token}`;
                 }
-                const fetchOpts = { headers, credentials: 'include' };
+                const opts = { headers, credentials: 'include' };
 
-                const [
-                    sumRes, devRes, leasedRes, servRes, probOnuRes, probPonRes, alarmsRes, ipRes, outagesRes
-                ] = await Promise.allSettled([
-                    fetch('/api/network/summary', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/monitoring/devices?auto_ping=true', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/leased-lines?auto_ping=true', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/monitoring/service-status', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/onus/top-problems', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/pons/top-problems', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/alarms?status=active', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/ipam/pools', fetchOpts).then(r => r.ok ? r.json() : null),
-                    fetch('/api/network/active-outages', fetchOpts).then(r => r.ok ? r.json() : null)
+                const [sumRes, devRes, leasedRes, alarmsRes, evtRes, anaRes] = await Promise.allSettled([
+                    fetch('/api/network/summary', opts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/monitoring/devices', opts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/leased-lines', opts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/alarms?status=active', opts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/network/monitoring/debug-log?limit=8', opts).then(r => r.ok ? r.json() : null),
+                    fetch('/api/mobile/analytics/home', opts).then(r => r.ok ? r.json() : null)
                 ]);
 
-                // Track alarm count for consistent KPI card #4
-                let activeAlarmCount = 0;
-
-                // 1. Process Genuine Fleet Summary
-                if (sumRes.status === 'fulfilled' && sumRes.value) {
-                    const s = sumRes.value;
-                    const onlineNodes = s.online_devices !== undefined ? s.online_devices : s.online_olts || 0;
-                    const totalNodes = s.total_devices !== undefined ? s.total_devices : s.total_olts || 0;
-                    
-                    document.getElementById('kpiFleetVal').innerHTML = `${onlineNodes} <small>/ ${totalNodes}</small>`;
-                    updateFleetBar(onlineNodes, totalNodes);
-
-                    // Subscribers
-                    const totalOnus = s.total_onus || 0;
-                    const onlineOnus = s.online_onus || 0;
-                    const offlineOnus = s.offline_onus || 0;
-                    document.getElementById('kpiOnuVal').textContent = totalOnus.toLocaleString();
-                    document.getElementById('kpiOnuSub').textContent = `${onlineOnus.toLocaleString()} online · ${offlineOnus.toLocaleString()} offline`;
-                    if (totalOnus > 0) {
-                        const upPct = Math.round((onlineOnus / totalOnus) * 100);
-                        document.getElementById('trackOnuUp').style.width = `${upPct}%`;
-                        document.getElementById('trackOnuDown').style.width = `${100 - upPct}%`;
-                    } else {
-                        document.getElementById('trackOnuUp').style.width = '0%';
-                        document.getElementById('trackOnuDown').style.width = '0%';
-                    }
-
-                    // Optical Health
-                    const opt = s.optical_health || { normal: 0, warning: 0, critical: 0 };
-                    document.getElementById('kpiOptVal').innerHTML = `${opt.normal} <small>ok</small>`;
-                    document.getElementById('kpiOptSub').textContent = `${opt.warning} warn · ${opt.critical} crit`;
-                    const totalOpt = (opt.normal + opt.warning + opt.critical) || 1;
-                    document.getElementById('trackOptNorm').style.width = `${Math.round((opt.normal / totalOpt) * 100)}%`;
-                    document.getElementById('trackOptWarn').style.width = `${Math.round((opt.warning / totalOpt) * 100)}%`;
-                    document.getElementById('trackOptCrit').style.width = `${Math.round((opt.critical / totalOpt) * 100)}%`;
-
-                    activeAlarmCount = s.active_alarms || 0;
+                const s = (sumRes.status === 'fulfilled' && sumRes.value) ? sumRes.value : {};
+                if (devRes.status === 'fulfilled' && devRes.value) loadedDevices = devRes.value.items || [];
+                if (leasedRes.status === 'fulfilled' && leasedRes.value) loadedLeased = leasedRes.value.items || [];
+                if (alarmsRes.status === 'fulfilled' && alarmsRes.value) rawAlarms = Array.isArray(alarmsRes.value) ? alarmsRes.value : (alarmsRes.value.items || []);
+                if (evtRes.status === 'fulfilled' && evtRes.value) rawEvents = evtRes.value.items || [];
+                if (anaRes.status === 'fulfilled' && anaRes.value && anaRes.value.alert_spikes_24h) {
+                    alertSeriesData = anaRes.value.alert_spikes_24h;
                 }
 
-                // 2. Monitoring Engine Status
-                if (servRes.status === 'fulfilled' && servRes.value) {
-                    const st = servRes.value;
-                    const isAct = st.engine_status === 'ACTIVE' || st.scheduler_status === 'RUNNING' || st.service_status === 'RUNNING';
-                    const beaconEl = document.getElementById('nocEngineBeacon');
-                    const textEl = document.getElementById('nocEngineText');
-                    if (beaconEl && textEl) {
-                        beaconEl.className = `status-beacon-pill ${isAct ? 'active' : 'warning'}`;
-                        textEl.textContent = isAct ? 'NOC LIVE' : 'IDLE';
-                    }
+                // Engine live pill
+                const beacon = document.getElementById('nocEngineBeacon');
+                const bTxt = document.getElementById('nocEngineText');
+                const engineUp = s.engine_status === 'ACTIVE' || s.service_status === 'RUNNING' || s.scheduler_status === 'RUNNING';
+                if (beacon && bTxt) {
+                    beacon.className = 'noc-live-pill' + (engineUp ? '' : ' idle');
+                    bTxt.textContent = engineUp ? 'Live' : 'Idle';
                 }
 
-                // 3. Devices & Leased Lines
-                if (devRes.status === 'fulfilled' && devRes.value) {
-                    loadedDevices = devRes.value.items || [];
-                }
-                if (leasedRes.status === 'fulfilled' && leasedRes.value) {
-                    loadedLeasedLines = leasedRes.value.items || [];
-                }
+                renderKpis(s);
+                renderHealthGauge(s);
+                renderAccessFlow(s);
+                renderOltList(s);
+                renderDonut(s);
+                renderAlertChart();
+                renderAlarms(s);
+                renderRecentEvents();
 
-                // Keep Fleet Reachability KPI & breakdown accurately synced (non-zero types only)
-                if (loadedDevices.length || loadedLeasedLines.length) {
-                    const totalManaged = loadedDevices.length + loadedLeasedLines.length;
-                    const onlineManaged = loadedDevices.filter(d => (d.status || '').toUpperCase() === 'ONLINE').length +
-                                         loadedLeasedLines.filter(l => (l.status || '').toUpperCase() === 'ONLINE').length;
-                    const fleetValEl = document.getElementById('kpiFleetVal');
-                    if (fleetValEl) {
-                        fleetValEl.innerHTML = `${onlineManaged} <small>/ ${totalManaged}</small>`;
-                    }
-                    updateFleetBar(onlineManaged, totalManaged);
-                    const subEl = document.getElementById('kpiFleetSub');
-                    if (subEl) subEl.textContent = buildFleetBreakdownText(loadedDevices, loadedLeasedLines);
-                } else if (sumRes.status === 'fulfilled' && sumRes.value) {
-                    const subEl = document.getElementById('kpiFleetSub');
-                    if (subEl) subEl.textContent = buildFleetBreakdownFromSummary(sumRes.value);
-                }
-
-                // 4. Incident Stream (must run before Attention & KPI #4 so counts match everywhere)
-                if (outagesRes.status === 'fulfilled' && outagesRes.value) {
-                    rawIncidentsCache = outagesRes.value.active_outages || [];
-                    renderIncidentStream();
-                }
-
-                // 5. Event Alarms Stream
-                if (alarmsRes.status === 'fulfilled' && alarmsRes.value) {
-                    rawAlarmsCache = alarmsRes.value || [];
-                    if (!activeAlarmCount && rawAlarmsCache.length) {
-                        activeAlarmCount = rawAlarmsCache.length;
-                    }
-                    renderAlarmsFeed();
-                }
-
-                // Update KPI #4 consistently with Incident Stream & Alarms
-                updateIncidentKpi(rawIncidentsCache.length, activeAlarmCount);
-
-                // Render Attention Nodes after incidents are loaded so status note is accurate
-                renderAttentionNodes();
-
-                // 6. Optical Watchdog
-                if (probOnuRes.status === 'fulfilled' && probOnuRes.value) {
-                    rawOnusCache = probOnuRes.value || [];
-                    renderOpticalOnus();
-                }
-                if (probPonRes.status === 'fulfilled' && probPonRes.value) {
-                    rawPonsCache = probPonRes.value || [];
-                    renderOpticalPons();
-                }
-
-                // 7. IPAM Pools
-                if (ipRes.status === 'fulfilled' && ipRes.value) {
-                    rawPoolsCache = ipRes.value || [];
-                    renderIpamPools();
-                }
-
-                // Footer freshness timestamp
-                const footEl = document.getElementById('nocFooterStatus');
-                if (footEl) {
-                    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    footEl.textContent = `Poll 30s · Updated ${nowStr}`;
-                }
-
+                const syncEl = document.getElementById('lastSyncTime');
+                if (syncEl) syncEl.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             } catch (err) {
-                console.error('NOC Refresh Error:', err);
+                console.error('NOC refresh error:', err);
             } finally {
                 if (spin) spin.classList.remove('spin-animation');
             }
         }
 
-        // ----------------------------------------------------------------------
-        // KPI HELPERS (Accurate, Contradiction-Free Metrics)
-        // ----------------------------------------------------------------------
-        function updateFleetBar(online, total) {
-            const upBar = document.getElementById('trackFleetUp');
-            const downBar = document.getElementById('trackFleetDown');
-            const iconBox = document.getElementById('iconFleetBox');
-            if (!upBar || !downBar) return;
-            if (!total) {
-                upBar.style.width = '0%';
-                downBar.style.width = '0%';
-                return;
-            }
-            const upPct = Math.round((online / total) * 100);
-            upBar.style.width = `${upPct}%`;
-            downBar.style.width = `${100 - upPct}%`;
-            if (iconBox) {
-                iconBox.className = online < total ? 'noc-hud-icon-box is-warn' : 'noc-hud-icon-box is-healthy';
+        function renderKpis(s) {
+            const totDev = (loadedDevices.length + loadedLeased.length) || (s.total_devices || 0);
+            const upDev = (loadedDevices.length + loadedLeased.length)
+                ? loadedDevices.filter(d => isOnline((d.status || '').toUpperCase())).length + loadedLeased.filter(l => isOnline((l.status || '').toUpperCase())).length
+                : (s.online_devices || 0);
+            const devPct = totDev ? ((upDev / totDev) * 100).toFixed(1) : '0.0';
+
+            document.getElementById('kpiDevicesVal').textContent = totDev.toLocaleString();
+            const dPctEl = document.getElementById('kpiDevicesPct');
+            dPctEl.textContent = `${devPct}% up`;
+            dPctEl.className = 'noc-kpi-badge tabnum ' + (Number(devPct) >= 95 ? '' : (Number(devPct) >= 80 ? 'warn' : 'crit'));
+
+            const totSub = s.total_onus || 0;
+            const upSub = s.online_onus || 0;
+            const subPct = totSub ? ((upSub / totSub) * 100).toFixed(1) : '0.0';
+            document.getElementById('kpiSubsVal').textContent = totSub.toLocaleString();
+            const sPctEl = document.getElementById('kpiSubsPct');
+            sPctEl.textContent = `${subPct}% up`;
+            sPctEl.className = 'noc-kpi-badge tabnum ' + (Number(subPct) >= 90 ? '' : (Number(subPct) >= 75 ? 'warn' : 'crit'));
+
+            const opt = s.optical_health || { normal: 0, warning: 0, critical: 0 };
+            const optTot = opt.normal + opt.warning + opt.critical;
+            const optPct = optTot ? ((opt.normal / optTot) * 100).toFixed(1) : '0.0';
+            document.getElementById('kpiOptVal').textContent = opt.normal.toLocaleString();
+            const oPctEl = document.getElementById('kpiOptPct');
+            oPctEl.textContent = optTot ? `${optPct}% ok` : '--';
+            oPctEl.className = 'noc-kpi-badge tabnum ' + (Number(optPct) >= 80 ? '' : (Number(optPct) >= 55 ? 'warn' : 'crit'));
+
+            const almCnt = s.active_alarms !== undefined ? s.active_alarms : rawAlarms.length;
+            const card = document.getElementById('kpiAlarmCard');
+            const ico = document.getElementById('kpiAlarmIco');
+            const glyph = document.getElementById('kpiAlarmGlyph');
+            const val = document.getElementById('kpiAlarmVal');
+            const lbl = document.getElementById('kpiAlarmLbl');
+            const badge = document.getElementById('kpiAlarmBadge');
+            const bellDot = document.getElementById('headerBellDot');
+
+            val.textContent = almCnt;
+            lbl.textContent = almCnt === 1 ? 'Active Alarm' : 'Active Alarms';
+            if (bellDot) bellDot.style.display = almCnt > 0 ? 'block' : 'none';
+
+            if (almCnt > 0) {
+                card.classList.add('is-alert');
+                ico.className = 'noc-kpi-ico is-danger';
+                glyph.className = 'bi bi-exclamation-triangle';
+                badge.className = 'noc-kpi-badge crit tabnum';
+                badge.textContent = 'Review';
+            } else {
+                card.classList.remove('is-alert');
+                ico.className = 'noc-kpi-ico is-ok';
+                glyph.className = 'bi bi-shield-check';
+                badge.className = 'noc-kpi-badge tabnum';
+                badge.textContent = 'Clear';
             }
         }
 
-        function buildFleetBreakdownText(devices, leasedLines) {
-            const counts = {};
-            const labelMap = {
-                olt: 'OLT', epon_olt: 'OLT', gpon_olt: 'OLT',
-                switch: 'Switch',
-                router: 'Router', mikrotik: 'Router', mikrotik_ccr: 'Router', ccr: 'Router',
-                server: 'Server',
-                firewall: 'Firewall',
-                wireless: 'Wireless', ptp: 'Wireless',
-                power: 'Power', ups: 'Power'
+        function renderHealthGauge(s) {
+            const totDev = (loadedDevices.length + loadedLeased.length) || (s.total_devices || 0);
+            const upDev = (loadedDevices.length + loadedLeased.length)
+                ? loadedDevices.filter(d => isOnline((d.status || '').toUpperCase())).length + loadedLeased.filter(l => isOnline((l.status || '').toUpperCase())).length
+                : (s.online_devices || 0);
+            const offDev = Math.max(0, totDev - upDev);
+            const losOnu = s.los_onus || 0;
+            const pct = totDev ? (upDev / totDev) * 100 : 100;
+
+            const arcLen = 276.5;
+            const arc = document.getElementById('healthArcPath');
+            if (arc) {
+                arc.style.strokeDasharray = String(arcLen);
+                arc.style.strokeDashoffset = (arcLen * (1 - pct / 100)).toFixed(1);
+            }
+
+            document.getElementById('gaugePct').textContent = `${pct.toFixed(1)}%`;
+            const lbl = document.getElementById('gaugeStateLbl');
+            const badge = document.getElementById('gaugeBadge');
+            const ico = document.getElementById('gaugeBadgeIco');
+            if (pct >= 95) {
+                lbl.textContent = 'Healthy';
+                badge.className = 'noc-gauge-badge';
+                ico.className = 'bi bi-check-lg';
+            } else if (pct >= 80) {
+                lbl.textContent = 'Degraded';
+                badge.className = 'noc-gauge-badge warn';
+                ico.className = 'bi bi-exclamation-lg';
+            } else {
+                lbl.textContent = 'Critical';
+                badge.className = 'noc-gauge-badge crit';
+                ico.className = 'bi bi-x-lg';
+            }
+
+            document.getElementById('gsOnline').textContent = upDev;
+            document.getElementById('gsOffline').textContent = offDev;
+            document.getElementById('gsLos').textContent = losOnu;
+        }
+
+        function renderAccessFlow(s) {
+            const olts = s.olts || loadedDevices.filter(d => normalizeCat(d.device_type, d.device_category) === 'OLT');
+            const totalPon = olts.reduce((acc, o) => acc + (o.total_pon_ports || 0), 0);
+            const totalOnu = s.total_onus || 0;
+            const oltDown = olts.some(o => !isOnline((o.status || '').toUpperCase()));
+            const losOnu = s.los_onus || 0;
+
+            document.getElementById('flowOltCount').textContent = olts.length || s.total_olts || 0;
+            document.getElementById('flowPonCount').textContent = totalPon;
+            document.getElementById('flowOnuCount').textContent = totalOnu.toLocaleString();
+
+            document.getElementById('dotFlowOlt').className = 'noc-flow-dot' + (oltDown ? ' crit' : '');
+            document.getElementById('dotFlowPon').className = 'noc-flow-dot' + (losOnu > 5 ? ' warn' : '');
+            document.getElementById('dotFlowOnu').className = 'noc-flow-dot' + (losOnu > 0 ? ' warn' : '');
+
+            // Compact non-OLT infra pills right below flow diagram
+            const bar = document.getElementById('infraChipsBar');
+            const labels = {
+                SWITCH: ['Switches', 'switches.html'],
+                ROUTER: ['Routers', 'mikrotik-ccr.html'],
+                FIREWALL: ['Firewalls', 'firewalls.html'],
+                WIRELESS: ['Wireless', 'wireless.html'],
+                POWER: ['Power/UPS', 'power-ups.html'],
+                SERVER: ['Servers', 'servers.html'],
+                SERVICE: ['Services', 'services.html']
             };
-            devices.forEach(d => {
-                const raw = (d.device_type || '').toLowerCase();
-                const label = labelMap[raw] || (raw ? raw.charAt(0).toUpperCase() + raw.slice(1).replace(/_/g, ' ') : 'Other');
-                counts[label] = (counts[label] || 0) + 1;
-            });
-            if (leasedLines.length) {
-                counts['Leased'] = (counts['Leased'] || 0) + leasedLines.length;
-            }
-            const entries = Object.entries(counts)
-                .filter(([, n]) => n > 0)
-                .sort((a, b) => b[1] - a[1]);
-            if (!entries.length) return 'No managed nodes';
-            const top = entries.slice(0, 3).map(([k, n]) => `${n} ${k}`);
-            const rest = entries.slice(3).reduce((acc, [, n]) => acc + n, 0);
-            if (rest > 0) top.push(`${rest} other`);
-            return top.join(' · ');
-        }
-
-        function buildFleetBreakdownFromSummary(s) {
-            const parts = [];
-            if (s.total_olts) parts.push(`${s.total_olts} OLT`);
-            if (s.total_switches) parts.push(`${s.total_switches} Switch`);
-            if (s.total_routers) parts.push(`${s.total_routers} Router`);
-            if (s.total_servers) parts.push(`${s.total_servers} Server`);
-            if (s.total_leased_lines) parts.push(`${s.total_leased_lines} Leased`);
-            return parts.length ? parts.join(' · ') : 'No managed nodes';
-        }
-
-        function updateIncidentKpi(incidentCount, alarmCount) {
-            const labelEl = document.getElementById('kpiAlarmLabel');
-            const valEl = document.getElementById('kpiAlarmVal');
-            const subEl = document.getElementById('kpiAlarmSub');
-            const shieldEl = document.getElementById('iconAlarmShield');
-            const boxEl = document.getElementById('iconAlarmBox');
-            const barEl = document.getElementById('trackAlarmBar');
-            if (!valEl || !subEl) return;
-
-            if (incidentCount > 0) {
-                if (labelEl) labelEl.textContent = 'Active Incidents';
-                valEl.textContent = incidentCount;
-                valEl.className = 'noc-hud-val text-danger';
-                subEl.textContent = alarmCount > 0 ? `${alarmCount} open alarms` : 'Needs triage';
-                subEl.className = 'noc-hud-meta noc-text-secondary';
-                if (shieldEl) shieldEl.className = 'bi bi-exclamation-diamond';
-                if (boxEl) boxEl.className = 'noc-hud-icon-box is-danger';
-                if (barEl) barEl.style.width = '100%';
-            } else if (alarmCount > 0) {
-                if (labelEl) labelEl.textContent = 'Open Alarms';
-                valEl.textContent = alarmCount;
-                valEl.className = 'noc-hud-val';
-                subEl.textContent = '0 active incidents';
-                subEl.className = 'noc-hud-meta noc-text-secondary';
-                if (shieldEl) shieldEl.className = 'bi bi-bell';
-                if (boxEl) boxEl.className = 'noc-hud-icon-box is-warn';
-                if (barEl) barEl.style.width = '45%';
-            } else {
-                if (labelEl) labelEl.textContent = 'Active Incidents';
-                valEl.textContent = '0';
-                valEl.className = 'noc-hud-val';
-                subEl.textContent = 'All systems clear';
-                subEl.className = 'noc-hud-meta noc-text-secondary';
-                if (shieldEl) shieldEl.className = 'bi bi-shield-check';
-                if (boxEl) boxEl.className = 'noc-hud-icon-box is-healthy';
-                if (barEl) barEl.style.width = '0%';
-            }
-        }
-
-        // ----------------------------------------------------------------------
-        // INCIDENT RADAR STREAM (Deduplicated Titles, Clean Spacing)
-        // ----------------------------------------------------------------------
-        function isPowerIncident(inc) {
-            return inc.incident_type === 'MASS_POWER_OUTAGE' || (inc.title && inc.title.toLowerCase().includes('power'));
-        }
-
-        function formatIncidentDisplay(inc) {
-            let title = (inc.title || inc.device_name || 'Incident').trim();
-            // Strip redundant prefix already communicated by the status tag
-            title = title.replace(/^(OLT OFFLINE|DEVICE OFFLINE|MASS POWER OUTAGE|OUTAGE)\s*:\s*/i, '');
-            // Deduplicate identical trailing "(value)" e.g. "103.153.166.3 (103.153.166.3)" -> "103.153.166.3"
-            const dupParen = title.match(/^(.+?)\s*\(\s*\1\s*\)\s*$/i);
-            if (dupParen) title = dupParen[1].trim();
-            // Hide right-side device name if already present in the cleaned title
-            const devName = (inc.device_name || '').trim();
-            const showDev = devName && !title.toLowerCase().includes(devName.toLowerCase());
-            return { title, devName: showDev ? devName : '' };
-        }
-
-        function filterIncidentStream(type) {
-            currentIncidentFilter = type;
-            ['fltIncAll', 'fltIncPwr', 'fltIncOut'].forEach(id => {
-                const btn = document.getElementById(id);
-                if (btn) btn.classList.remove('active');
-            });
-            if (type === 'ALL') document.getElementById('fltIncAll')?.classList.add('active');
-            if (type === 'POWER') document.getElementById('fltIncPwr')?.classList.add('active');
-            if (type === 'OUTAGE') document.getElementById('fltIncOut')?.classList.add('active');
-            renderIncidentStream();
-        }
-
-        function renderIncidentStream() {
-            const panel = document.getElementById('incidentStreamPanel');
-            const list = document.getElementById('incidentStreamList');
-            const countEl = document.getElementById('incidentStreamCount');
-            const filterGroup = document.getElementById('incidentFilterGroup');
-
-            if (!panel || !list) return;
-
-            if (!rawIncidentsCache.length) {
-                panel.style.display = 'none';
-                return;
-            }
-            panel.style.display = 'block';
-            if (countEl) countEl.textContent = rawIncidentsCache.length;
-
-            // Only show category filter pills when multiple categories actually exist
-            const hasPower = rawIncidentsCache.some(isPowerIncident);
-            const hasOutage = rawIncidentsCache.some(i => !isPowerIncident(i));
-            if (filterGroup) {
-                filterGroup.style.display = (hasPower && hasOutage) ? 'inline-flex' : 'none';
-            }
-            if (!(hasPower && hasOutage) && currentIncidentFilter !== 'ALL') {
-                currentIncidentFilter = 'ALL';
-            }
-
-            let filtered = rawIncidentsCache;
-            if (currentIncidentFilter === 'POWER') {
-                filtered = rawIncidentsCache.filter(isPowerIncident);
-            } else if (currentIncidentFilter === 'OUTAGE') {
-                filtered = rawIncidentsCache.filter(i => !isPowerIncident(i));
-            }
-
-            if (!filtered.length) {
-                list.innerHTML = `<div class="p-3 text-center noc-text-muted small">No matching incidents.</div>`;
-                return;
-            }
-
-            list.innerHTML = filtered.map(inc => {
-                const isPower = isPowerIncident(inc);
-                const tagClass = isPower ? 'incident-tag-pwr' : 'incident-tag-outage';
-                const tagLabel = isPower ? 'POWER' : 'OUTAGE';
-                const timeStr = inc.started_at ? new Date(inc.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                const { title, devName } = formatIncidentDisplay(inc);
-
-                return `
-                <div class="incident-chip-row">
-                    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
-                        <span class="${tagClass}">${tagLabel}</span>
-                        <span class="incident-title-text" title="${escapeHtml(inc.title || title)}">${escapeHtml(title)}</span>
-                        ${inc.affected_count ? `
-                        <span class="noc-count-pill is-danger">${inc.affected_count} ONUs</span>` : ''}
-                    </div>
-                    <div class="incident-meta">
-                        ${devName ? `<span class="d-none d-sm-inline noc-text-secondary">${escapeHtml(devName)}</span>` : ''}
-                        ${timeStr ? `<span class="incident-time"><i class="bi bi-clock"></i><span>${timeStr}</span></span>` : ''}
-                        <a href="alerts.html" class="noc-quiet-link">View</a>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        // ----------------------------------------------------------------------
-        // ATTENTION NODES RADAR (The Down & Degraded Hardware)
-        // ----------------------------------------------------------------------
-        function isAttentionWorthy(item) {
-            const st = (item.status || '').toUpperCase();
-            if (['OFFLINE', 'DOWN', 'LOS', 'CRITICAL', 'UNREACHABLE', 'TIMEOUT'].includes(st)) return true;
-            if (st === 'DEGRADED') return true;
-            const loss = (item.packet_loss !== null && item.packet_loss !== undefined) ? item.packet_loss : item.last_packet_loss;
-            if (loss !== null && loss !== undefined && loss >= 10) return true;
-            return false;
-        }
-
-        function getAttentionItems() {
-            const list = [];
+            const groups = {};
             loadedDevices.forEach(d => {
-                if (isAttentionWorthy(d)) {
-                    const lossVal = (d.packet_loss !== null && d.packet_loss !== undefined) ? d.packet_loss : d.last_packet_loss;
-                    list.push({
-                        id: d.id,
-                        name: d.name || 'Device',
-                        type: (d.device_type || 'DEVICE').toUpperCase(),
-                        ip: d.ip_address || 'N/A',
-                        status: (d.status || 'OFFLINE').toUpperCase(),
-                        packet_loss: lossVal,
-                        latency_ms: d.last_response_time_ms,
-                        location: d.location || 'Core POP',
-                        raw_type: (d.device_type || '').toLowerCase(),
-                        detail_url: getDeviceDetailLink(d),
-                        is_leased: false
-                    });
-                }
+                const c = normalizeCat(d.device_type, d.device_category);
+                if (c === 'OLT') return;
+                if (!groups[c]) groups[c] = { up: 0, total: 0 };
+                groups[c].total++;
+                if (isOnline((d.status || '').toUpperCase())) groups[c].up++;
             });
-            loadedLeasedLines.forEach(l => {
-                if (isAttentionWorthy(l)) {
-                    const lossVal = (l.packet_loss !== null && l.packet_loss !== undefined) ? l.packet_loss : l.last_packet_loss;
-                    list.push({
-                        id: l.id,
-                        name: l.name || l.circuit_id || 'Leased Circuit',
-                        type: 'LEASED',
-                        ip: l.ip_address || 'N/A',
-                        status: (l.status || 'OFFLINE').toUpperCase(),
-                        packet_loss: lossVal,
-                        latency_ms: l.latency_ms,
-                        location: l.provider || 'Transit',
-                        raw_type: 'leased_line',
-                        detail_url: 'leased-lines.html',
-                        is_leased: true
-                    });
-                }
+            const chips = [];
+            Object.entries(labels).forEach(([cat, [lbl, href]]) => {
+                const g = groups[cat];
+                if (!g) return;
+                const down = g.up < g.total;
+                chips.push(`<a href="${href}" class="noc-infra-chip"><span class="noc-infra-dot ${down ? 'crit' : ''}"></span>${lbl} <strong class="tabnum">${g.up}/${g.total}</strong></a>`);
             });
-            return list;
+            if (loadedLeased.length) {
+                const up = loadedLeased.filter(l => isOnline((l.status || '').toUpperCase())).length;
+                chips.push(`<a href="leased-lines.html" class="noc-infra-chip"><span class="noc-infra-dot ${up < loadedLeased.length ? 'crit' : ''}"></span>Leased <strong class="tabnum">${up}/${loadedLeased.length}</strong></a>`);
+            }
+            bar.innerHTML = chips.length ? chips.join('') : '<span style="font-size:0.68rem; color:var(--noc-ink-3);">No auxiliary device categories configured</span>';
         }
 
-        function setDeviceTypeFilter(type, btn) {
-            currentAttentionTab = type;
-            document.querySelectorAll('.device-filter-pill').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            renderAttentionNodes();
-        }
+        function renderOltList(s) {
+            const box = document.getElementById('oltStatusList');
+            const olts = (s.olts && s.olts.length)
+                ? s.olts
+                : loadedDevices.filter(d => normalizeCat(d.device_type, d.device_category) === 'OLT');
 
-        function setAttentionViewMode(mode) {
-            currentAttentionView = mode;
-            document.getElementById('btnViewGrid')?.classList.toggle('active', mode === 'GRID');
-            document.getElementById('btnViewList')?.classList.toggle('active', mode === 'LIST');
-            renderAttentionNodes();
-        }
-
-        function renderAttentionNodes() {
-            const container = document.getElementById('attentionNodesContainer');
-            const badgeCount = document.getElementById('badgeAttentionCount');
-            const metaEl = document.getElementById('attentionFilteredMeta');
-            const filterGroup = document.getElementById('attentionFilterGroup');
-            const searchRow = document.getElementById('attentionSearchRow');
-            const searchVal = (document.getElementById('attentionSearchInput')?.value || '').trim().toLowerCase();
-
-            if (!container) return;
-
-            const allAttention = getAttentionItems();
-            const totalManaged = loadedDevices.length + loadedLeasedLines.length;
-
-            if (badgeCount) {
-                badgeCount.textContent = allAttention.length;
-                badgeCount.className = allAttention.length > 0 ? 'noc-count-pill is-danger' : 'noc-count-pill is-healthy';
+            if (!olts.length) {
+                box.innerHTML = '<div class="py-3 text-center" style="font-size:0.75rem; color:var(--noc-ink-3);">No OLTs added yet.</div>';
+                return;
             }
 
-            // Collapse dead controls when zero nodes are down/degraded
-            if (!allAttention.length) {
-                if (filterGroup) filterGroup.style.display = 'none';
-                if (searchRow) searchRow.style.display = 'none';
-                const incNote = rawIncidentsCache.length > 0
-                    ? `<span class="noc-text-muted font-mono-tech" style="font-size: 0.7rem;">${rawIncidentsCache.length} open incident${rawIncidentsCache.length > 1 ? 's' : ''} above</span>`
-                    : `<span class="noc-text-muted font-mono-tech" style="font-size: 0.7rem;">${totalManaged} endpoints responding</span>`;
-                container.innerHTML = `
-                    <div class="noc-healthy-strip">
-                        <div class="d-flex align-items-center gap-2.5">
-                            <span class="noc-healthy-icon"><i class="bi bi-check-lg"></i></span>
-                            <span class="fw-semibold noc-text-primary" style="font-size: 0.82rem;">All managed nodes reachable</span>
-                        </div>
-                        ${incNote}
+            box.innerHTML = olts.slice(0, 6).map(o => {
+                const st = (o.status || 'UNKNOWN').toUpperCase();
+                const ok = isOnline(st);
+                const cls = ok ? '' : (st === 'DEGRADED' ? 'warn' : 'crit');
+                const pillTxt = ok ? 'Online' : (st.charAt(0) + st.slice(1).toLowerCase().replace(/_/g, ' '));
+                return `
+                <a href="olt-details.html?id=${o.id}" class="noc-olt-row">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <i class="bi bi-hdd-network" style="color:var(--noc-ink-3); font-size:0.9rem;"></i>
+                        <span class="noc-olt-name" title="${escapeHtml(o.name)}">${escapeHtml(o.name)}</span>
                     </div>
-                `;
-                return;
-            }
+                    <div class="noc-olt-meta">
+                        <span class="noc-st-pill ${cls}">${escapeHtml(pillTxt)}</span>
+                        <span class="tabnum" title="PON Ports"><i class="bi bi-diagram-3 me-1"></i>${o.total_pon_ports || 0}</span>
+                        <span class="tabnum" title="Subscribers"><i class="bi bi-people me-1"></i>${o.total_onus || 0}</span>
+                    </div>
+                </a>`;
+            }).join('');
+        }
 
-            if (filterGroup) filterGroup.style.display = 'flex';
-            if (searchRow) searchRow.style.display = 'flex';
+        function renderDonut(s) {
+            const tot = s.total_onus || 0;
+            const on = s.online_onus || 0;
+            const los = s.los_onus || 0;
+            const off = Math.max(0, tot - on - los);
+            const C = 2 * Math.PI * 46; // ~289
 
-            // Filter by type & search text
-            let filtered = allAttention;
-            if (currentAttentionTab !== 'ALL') {
-                filtered = filtered.filter(item => item.type.includes(currentAttentionTab));
-            }
-            if (searchVal) {
-                filtered = filtered.filter(item => 
-                    item.name.toLowerCase().includes(searchVal) ||
-                    item.ip.toLowerCase().includes(searchVal) ||
-                    item.location.toLowerCase().includes(searchVal)
-                );
-            }
+            const onLen = tot ? (on / tot) * C : 0;
+            const offLen = tot ? (off / tot) * C : 0;
+            const losLen = tot ? (los / tot) * C : 0;
 
-            if (metaEl) metaEl.textContent = `${filtered.length} of ${allAttention.length}`;
+            const dOn = document.getElementById('donutOn');
+            const dOff = document.getElementById('donutOff');
+            const dLos = document.getElementById('donutLos');
 
-            if (!filtered.length) {
-                container.innerHTML = `<div class="p-3 text-center noc-text-muted small">No nodes match filter.</div>`;
-                return;
-            }
+            if (dOn) { dOn.setAttribute('stroke-dasharray', `${onLen.toFixed(1)} ${C.toFixed(1)}`); dOn.setAttribute('stroke-dashoffset', '0'); }
+            if (dOff) { dOff.setAttribute('stroke-dasharray', `${offLen.toFixed(1)} ${C.toFixed(1)}`); dOff.setAttribute('stroke-dashoffset', `-${onLen.toFixed(1)}`); }
+            if (dLos) { dLos.setAttribute('stroke-dasharray', `${losLen.toFixed(1)} ${C.toFixed(1)}`); dLos.setAttribute('stroke-dashoffset', `-${(onLen + offLen).toFixed(1)}`); }
 
-            // RENDER MODE: MATRIX GRID
-            if (currentAttentionView === 'GRID') {
-                container.innerHTML = `
-                <div class="hardware-node-grid">
-                    ${filtered.map(item => {
-                        const isOff = item.status === 'OFFLINE' || item.status === 'DOWN' || item.status === 'LOS';
-                        const badgeColor = isOff ? 'danger' : 'warning';
-                        const lossText = (item.packet_loss !== null && item.packet_loss !== undefined) ? `${item.packet_loss}% loss` : (isOff ? '100% loss' : '--');
-                        const latText = (item.latency_ms !== null && item.latency_ms !== undefined && item.latency_ms > 0) ? `${item.latency_ms}ms` : '--';
+            document.getElementById('donutTotal').textContent = tot.toLocaleString();
+            document.getElementById('legOnCnt').textContent = on.toLocaleString();
+            document.getElementById('legOffCnt').textContent = off.toLocaleString();
+            document.getElementById('legLosCnt').textContent = los.toLocaleString();
 
-                        let iconClass = 'bi-hdd-network';
-                        if (item.type.includes('SWITCH')) iconClass = 'bi-hdd-stack';
-                        if (item.type.includes('ROUTER')) iconClass = 'bi-router';
-                        if (item.type.includes('LEASED')) iconClass = 'bi-broadcast-pin';
+            document.getElementById('legOnPct').textContent = tot ? `${((on / tot) * 100).toFixed(1)}%` : '0.0%';
+            document.getElementById('legOffPct').textContent = tot ? `${((off / tot) * 100).toFixed(1)}%` : '0.0%';
+            document.getElementById('legLosPct').textContent = tot ? `${((los / tot) * 100).toFixed(1)}%` : '0.0%';
+        }
 
-                        return `
-                        <div class="hardware-node-card">
-                            <div>
-                                <div class="hardware-node-head">
-                                    <span class="sev-tag ${badgeColor}">${item.status}</span>
-                                    <span class="noc-count-pill" style="font-size: 0.58rem;">${item.type}</span>
-                                </div>
-                                <div class="hardware-node-title" title="${escapeHtml(item.name)}">
-                                    <i class="bi ${iconClass} me-1 noc-text-muted"></i>${escapeHtml(item.name)}
-                                </div>
-                                <div class="hardware-node-ip">${escapeHtml(item.ip)}</div>
-                            </div>
+        function renderAlertChart() {
+            const canvas = document.getElementById('alertActivityChart');
+            if (!canvas || typeof Chart === 'undefined') return;
 
-                            <div class="hardware-node-foot">
-                                <div class="font-mono-tech text-${badgeColor} fw-semibold">
-                                    ${lossText} <span class="noc-text-muted">· ${latText}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <button class="noc-icon-btn" onclick="pingAttentionDevice(${item.id}, '${escapeForAttr(item.raw_type)}', ${item.is_leased}, this)" title="Ping node">
-                                        <i class="bi bi-broadcast"></i>
-                                    </button>
-                                    <a href="${item.detail_url}" class="noc-icon-btn" title="Open details">
-                                        <i class="bi bi-arrow-up-right"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        `;
-                    }).join('')}
-                </div>
-                `;
+            const key = document.getElementById('alertSeriesSelect')?.value || 'counts';
+            const labels = alertSeriesData.labels && alertSeriesData.labels.length ? alertSeriesData.labels : ['00:00', '06:00', '12:00', '18:00', 'Now'];
+            const values = (alertSeriesData[key] && alertSeriesData[key].length) ? alertSeriesData[key] : labels.map(() => 0);
+            const total = values.reduce((a, b) => a + (Number(b) || 0), 0);
+
+            const tEl = document.getElementById('chartTotalVal');
+            const sEl = document.getElementById('chartSubLbl');
+            if (tEl) tEl.textContent = total.toLocaleString();
+            if (sEl) sEl.textContent = key === 'counts' ? 'total events in last 24h' : `${key} events in last 24h`;
+
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const strokeColor = key === 'critical' ? '#ef4444' : (key === 'warning' ? '#f59e0b' : '#7c3aed');
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 155);
+            if (key === 'critical') {
+                grad.addColorStop(0, 'rgba(239, 68, 68, 0.32)');
+                grad.addColorStop(1, 'rgba(239, 68, 68, 0.01)');
+            } else if (key === 'warning') {
+                grad.addColorStop(0, 'rgba(245, 158, 11, 0.30)');
+                grad.addColorStop(1, 'rgba(245, 158, 11, 0.01)');
             } else {
-                // RENDER MODE: LINEAR LIST
-                container.innerHTML = `
-                <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.75rem;">
-                        <thead class="font-mono-tech noc-text-muted" style="font-size: 0.64rem; background: var(--noc-bg-base);">
-                            <tr>
-                                <th class="ps-3">Status</th>
-                                <th>Node</th>
-                                <th>IP</th>
-                                <th>Loss</th>
-                                <th class="text-end pe-3">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${filtered.map(item => {
-                                const isOff = item.status === 'OFFLINE' || item.status === 'DOWN' || item.status === 'LOS';
-                                const badgeColor = isOff ? 'danger' : 'warning';
-                                const lossText = (item.packet_loss !== null && item.packet_loss !== undefined) ? `${item.packet_loss}%` : (isOff ? '100%' : '--');
-
-                                return `
-                                <tr>
-                                    <td class="ps-3"><span class="sev-tag ${badgeColor}">${item.status}</span></td>
-                                    <td class="fw-semibold noc-text-primary text-truncate" style="max-width: 180px;">${escapeHtml(item.name)}</td>
-                                    <td><code class="noc-text-secondary">${escapeHtml(item.ip)}</code></td>
-                                    <td class="font-mono-tech text-${badgeColor}">${lossText}</td>
-                                    <td class="text-end pe-3">
-                                        <button class="noc-quiet-link border-0 bg-transparent" onclick="pingAttentionDevice(${item.id}, '${escapeForAttr(item.raw_type)}', ${item.is_leased}, this)">Ping</button>
-                                        <a href="${item.detail_url}" class="noc-quiet-link">Open</a>
-                                    </td>
-                                </tr>
-                                `;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>
-                `;
+                grad.addColorStop(0, 'rgba(124, 58, 237, 0.34)');
+                grad.addColorStop(1, 'rgba(124, 58, 237, 0.01)');
             }
-        }
 
-        async function pingAttentionDevice(devId, rawType, isLeased, btn) {
-            const originalHtml = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width: 10px; height: 10px;"></span>';
-            }
-            try {
-                const url = isLeased ? `/api/network/leased-lines/${devId}/poll` : `/api/network/monitoring/devices/${devId}/test`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${auth.token}` },
-                    credentials: 'include'
-                });
-                const data = await res.json();
-                if (res.ok && (data.success || isLeased)) {
-                    Toast.success(`Ping: ${data.latency_ms || 0}ms (${data.packet_loss || 0}% Loss)`);
-                } else {
-                    Toast.warning(data.message || data.error || 'Host unreachable');
+            if (alertChartInstance) alertChartInstance.destroy();
+
+            alertChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        data: values,
+                        borderColor: strokeColor,
+                        borderWidth: 2.2,
+                        backgroundColor: grad,
+                        fill: true,
+                        tension: 0.38,
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        pointHoverBackgroundColor: strokeColor
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: isDark ? '#1e2438' : '#111827',
+                            padding: 8,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: isDark ? '#7d8ba8' : '#6b7280', maxTicksLimit: 6, font: { size: 10 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)' },
+                            ticks: { color: isDark ? '#7d8ba8' : '#6b7280', precision: 0, maxTicksLimit: 4, font: { size: 10 } }
+                        }
+                    }
                 }
-                await refreshDashboard();
-            } catch (err) {
-                Toast.error('Ping check error: ' + err.message);
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = originalHtml;
-                }
-            }
+            });
         }
 
-        function getDeviceDetailLink(dev) {
-            const dt = (dev.device_type || '').toLowerCase();
-            if (dt === 'olt') return `olt-details.html?id=${dev.id}`;
-            if (dt === 'switch') return `switches.html`;
-            if (dt === 'router' || dt.includes('mikrotik') || dt === 'ccr') return `mikrotik-ccr.html`;
-            if (dt === 'server') return `servers.html`;
-            return `olt-details.html?id=${dev.id}`;
-        }
+        function renderAlarms(s) {
+            const stack = document.getElementById('activeAlarmsStack');
+            const headCnt = document.getElementById('alarmsHeadCount');
+            const total = s.active_alarms !== undefined ? s.active_alarms : rawAlarms.length;
+            if (headCnt) headCnt.textContent = `(${total})`;
 
-        // ----------------------------------------------------------------------
-        // OPTICAL SENTINEL (Top Problem ONUs & PONs)
-        // ----------------------------------------------------------------------
-        function setOpticalTab(tab, btn) {
-            currentOpticalSubTab = tab;
-            document.getElementById('btnOptSubTab')?.classList.toggle('active', tab === 'ONUS');
-            document.getElementById('btnOptPonTab')?.classList.toggle('active', tab === 'PONS');
-            document.getElementById('opticalOnuList').style.display = tab === 'ONUS' ? 'block' : 'none';
-            document.getElementById('opticalPonList').style.display = tab === 'PONS' ? 'block' : 'none';
-        }
-
-        function renderOpticalOnus() {
-            const container = document.getElementById('opticalOnuList');
-            if (!container) return;
-
-            if (!rawOnusCache.length) {
-                container.innerHTML = '<div class="p-3 text-center noc-text-muted small">All ONUs within optimal optical range.</div>';
+            if (!rawAlarms.length) {
+                stack.innerHTML = `
+                    <div class="p-3 text-center rounded-3" style="background:var(--noc-ok-soft); color:var(--noc-ok); font-size:0.78rem; font-weight:600;">
+                        <i class="bi bi-check-circle me-1"></i>No active alarms right now
+                    </div>`;
                 return;
             }
 
-            container.innerHTML = rawOnusCache.map(o => {
-                const rxDbm = o.rx_power_dbm !== null && o.rx_power_dbm !== undefined ? `${o.rx_power_dbm} dBm` : '--';
-                const isCrit = o.rx_power_dbm !== null && o.rx_power_dbm < -27.0;
-                const pillClass = isCrit ? 'danger' : 'warning';
-
-                return `
-                <div class="sentinel-row">
-                    <div class="min-w-0">
-                        <div class="fw-semibold noc-text-primary text-truncate" style="max-width: 180px;">
-                            ${escapeHtml(o.name || o.serial_number || 'ONU')}
-                        </div>
-                        <div class="noc-text-muted font-mono-tech text-truncate" style="font-size: 0.67rem;">
-                            ${escapeHtml(o.olt_name)} · ${escapeHtml(o.pon_port_name)}
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
-                        <span class="opt-dbm-pill ${pillClass}">${rxDbm}</span>
-                        <a href="olt-details.html?id=${o.olt_id}&onu_id=${o.id}" class="noc-icon-btn" title="Inspect ONU">
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        function renderOpticalPons() {
-            const container = document.getElementById('opticalPonList');
-            if (!container) return;
-
-            if (!rawPonsCache.length) {
-                container.innerHTML = '<div class="p-3 text-center noc-text-muted small">All PON ports healthy.</div>';
-                return;
-            }
-
-            container.innerHTML = rawPonsCache.map(p => `
-                <div class="sentinel-row">
-                    <div class="min-w-0">
-                        <div class="fw-semibold noc-text-primary text-truncate">${escapeHtml(p.name)}</div>
-                        <div class="noc-text-muted font-mono-tech" style="font-size: 0.67rem;">
-                            ${p.online_onus}/${p.registered_onus} online
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
-                        <span class="opt-dbm-pill danger">${p.offline_percentage}% off</span>
-                        <a href="olt-details.html?id=${p.olt_id}&tab=pons" class="noc-icon-btn" title="Open PONs">
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // ----------------------------------------------------------------------
-        // IPAM CAPACITY MATRIX (Collapses to 1-line strip when unconfigured)
-        // ----------------------------------------------------------------------
-        function renderIpamPools() {
-            const container = document.getElementById('ipamPoolsList');
-            const headEl = document.getElementById('ipamPanelHead');
-            const countEl = document.getElementById('ipamPoolCount');
-            const manageLink = document.getElementById('ipamManageLink');
-            if (!container) return;
-
-            if (countEl) {
-                countEl.textContent = rawPoolsCache.length;
-                countEl.style.display = rawPoolsCache.length ? 'inline-block' : 'none';
-            }
-
-            if (!rawPoolsCache.length) {
-                if (headEl) headEl.classList.add('is-compact-empty');
-                if (manageLink) manageLink.innerHTML = 'Configure <i class="bi bi-chevron-right" style="font-size: 0.62rem;"></i>';
-                container.innerHTML = '';
-                return;
-            }
-
-            if (headEl) headEl.classList.remove('is-compact-empty');
-            if (manageLink) manageLink.innerHTML = 'Manage <i class="bi bi-chevron-right" style="font-size: 0.62rem;"></i>';
-
-            container.innerHTML = rawPoolsCache.map(p => {
-                const util = p.utilization || 0;
-                let barStyle = 'background: #10b981;';
-                if (util > 85) barStyle = 'background: #ef4444;';
-                else if (util > 65) barStyle = 'background: #f59e0b;';
-
-                return `
-                <div class="ipam-track-row">
-                    <div class="d-flex justify-content-between align-items-center mb-1 font-mono-tech" style="font-size: 0.72rem;">
-                        <strong class="noc-text-primary">${escapeHtml(p.name)}</strong>
-                        <span class="noc-text-muted">${p.used_ips}/${p.total_ips} (${util}%)</span>
-                    </div>
-                    <div class="progress" style="height: 4px; border-radius: 9999px; background: var(--noc-card-border);">
-                        <div class="progress-bar" style="width: ${util}%; ${barStyle}"></div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        // ----------------------------------------------------------------------
-        // LIVE ALARMS EVENT FEED (Clean Top 8 + Link to Full Feed)
-        // ----------------------------------------------------------------------
-        function renderAlarmsFeed() {
-            const container = document.getElementById('alarmsFeedList');
-            const countEl = document.getElementById('alarmEventCount');
-            const footEl = document.getElementById('alarmsFeedFoot');
-            if (!container) return;
-
-            if (countEl) {
-                countEl.textContent = rawAlarmsCache.length;
-                countEl.className = rawAlarmsCache.length > 0 ? 'noc-count-pill is-warn' : 'noc-count-pill';
-            }
-
-            if (!rawAlarmsCache.length) {
-                if (footEl) footEl.style.display = 'none';
-                container.innerHTML = '<div class="p-3 text-center noc-text-muted small"><i class="bi bi-check-circle me-1" style="color: #10b981;"></i>No active alarms.</div>';
-                return;
-            }
-
-            const MAX_VISIBLE = 8;
-            const visible = rawAlarmsCache.slice(0, MAX_VISIBLE);
-
-            container.innerHTML = visible.map(a => {
+            stack.innerHTML = rawAlarms.slice(0, 3).map(a => {
                 const isCrit = (a.severity || '').toLowerCase() === 'critical';
-                const badgeColor = isCrit ? 'danger' : 'warning';
-                const sevShort = isCrit ? 'CRIT' : 'WARN';
-                const timeStr = a.created_at ? formatTime(a.created_at) : '';
-
                 return `
-                <div class="sentinel-row">
-                    <div class="min-w-0 flex-grow-1">
-                        <div class="d-flex align-items-center gap-1.5 mb-0.5">
-                            <span class="sev-tag ${badgeColor}">${sevShort}</span>
-                            <span class="fw-semibold noc-text-primary text-truncate" style="max-width: 170px; font-size: 0.74rem;">${escapeHtml(a.olt_name)}</span>
-                        </div>
-                        <div class="noc-text-muted text-truncate" style="font-size: 0.69rem;" title="${escapeHtml(a.message)}">
-                            ${escapeHtml(a.message)}
+                <div class="noc-alarm-tile ${isCrit ? '' : 'warn'}">
+                    <div class="d-flex align-items-start gap-2 min-w-0">
+                        <i class="bi bi-exclamation-triangle mt-0.5" style="color:${isCrit ? 'var(--noc-crit)' : 'var(--noc-warn)'}; font-size:1rem;"></i>
+                        <div class="min-w-0">
+                            <div class="fw-bold text-truncate" style="font-size:0.78rem; color:var(--noc-ink);">${escapeHtml(a.olt_name || 'System Alert')}</div>
+                            <div class="text-truncate" style="font-size:0.7rem; color:var(--noc-ink-2);" title="${escapeHtml(a.message)}">${escapeHtml(a.message)}</div>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
-                        <span class="noc-text-muted font-mono-tech" style="font-size: 0.66rem; font-variant-numeric: tabular-nums;">${timeStr}</span>
-                        <button class="noc-icon-btn" onclick="acknowledgeAlarm(${a.id})" title="Acknowledge alarm">
-                            <i class="bi bi-check2"></i>
-                        </button>
+                    <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                        <span style="font-size:0.65rem; color:var(--noc-ink-3); white-space:nowrap;">${relativeTime(a.created_at)}</span>
+                        <button type="button" class="noc-alarm-ack" onclick="ackAlarm(${a.id})" title="Acknowledge" aria-label="Acknowledge alarm"><i class="bi bi-check2"></i></button>
                     </div>
-                </div>
-                `;
+                </div>`;
             }).join('');
-
-            if (footEl) {
-                if (rawAlarmsCache.length > MAX_VISIBLE) {
-                    footEl.style.display = 'flex';
-                    footEl.innerHTML = `<span>Showing ${MAX_VISIBLE} of ${rawAlarmsCache.length}</span><a href="alerts.html" class="noc-quiet-link">Open Alerts Hub <i class="bi bi-chevron-right" style="font-size: 0.62rem;"></i></a>`;
-                } else {
-                    footEl.style.display = 'none';
-                }
-            }
         }
 
-        async function acknowledgeAlarm(alarmId) {
+        function renderRecentEvents() {
+            const strip = document.getElementById('recentEventsStrip');
+            const items = rawEvents.length ? rawEvents.slice(0, 4) : rawAlarms.slice(0, 4).map(a => ({
+                event_type: (a.severity || 'INFO').toUpperCase(),
+                message: a.message,
+                olt_name: a.olt_name,
+                created_at: a.created_at
+            }));
+
+            if (!items.length) {
+                strip.innerHTML = '<div style="font-size:0.76rem; color:var(--noc-ink-3);">No recent events recorded yet.</div>';
+                return;
+            }
+
+            strip.innerHTML = items.map(ev => {
+                const typeStr = String(ev.event_type || ev.category || 'EVENT').toUpperCase();
+                const isOff = typeStr.includes('OFFLINE') || typeStr.includes('DOWN') || typeStr.includes('FAIL') || typeStr.includes('CRIT') || typeStr.includes('LOS');
+                const isOn = typeStr.includes('ONLINE') || typeStr.includes('UP') || typeStr.includes('RECOVER') || typeStr.includes('RESOLV');
+                const isCfg = typeStr.includes('CONFIG') || typeStr.includes('UPDATE') || typeStr.includes('WARN');
+                const cls = isOff ? 'crit' : (isOn ? 'ok' : (isCfg ? 'warn' : ''));
+                const ico = isOff ? 'bi-exclamation-triangle' : (isOn ? 'bi-check-lg' : (isCfg ? 'bi-gear' : 'bi-wifi'));
+                const title = typeStr.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                const sub = (ev.olt_name || '') + (ev.message ? (ev.olt_name ? ' · ' : '') + ev.message : '');
+                return `
+                <div class="noc-event-item">
+                    <span class="noc-event-ico ${cls}"><i class="bi ${ico}"></i></span>
+                    <div class="min-w-0">
+                        <div class="fw-bold text-truncate" style="font-size:0.78rem; color:var(--noc-ink);">${escapeHtml(title)}</div>
+                        <div class="text-truncate" style="font-size:0.69rem; color:var(--noc-ink-2);" title="${escapeHtml(sub)}">${escapeHtml(sub || 'System event')}</div>
+                        <div style="font-size:0.65rem; color:var(--noc-ink-3); margin-top:2px;">${relativeTime(ev.created_at || ev.timestamp)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function relativeTime(iso) {
+            if (!iso) return '';
+            const dt = new Date(iso);
+            if (Number.isNaN(dt.getTime())) return '';
+            const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+            if (diffSec < 60) return `${diffSec}s ago`;
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)} min ago`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+            return `${Math.floor(diffSec / 86400)}d ago`;
+        }
+
+        async function ackAlarm(alarmId) {
             try {
                 const res = await fetch(`/api/network/alarms/${alarmId}/ack`, {
                     method: 'POST',
@@ -2181,168 +1407,81 @@
                     credentials: 'include'
                 });
                 if (res.ok) {
-                    Toast.success('Alarm acknowledged');
+                    if (typeof Toast !== 'undefined') Toast.success('Alarm acknowledged');
                     refreshDashboard();
                 }
-            } catch (err) {
-                console.error(err);
-            }
+            } catch (err) { console.error(err); }
         }
 
-        let isSweepingFleet = false;
-        async function triggerParallelPing(silent = false) {
-            if (isSweepingFleet) return;
-            isSweepingFleet = true;
-            if (!silent && typeof Toast !== 'undefined') Toast.info('Sweeping entire network fleet in parallel...', 2000);
-            try {
-                const res = await fetch('/api/network/fleet/ping-all', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${auth.token}` },
-                    credentials: 'include'
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (!silent && typeof Toast !== 'undefined') {
-                        Toast.success(`Fleet ping complete (${data.online || 0} online, ${data.offline || 0} offline)`);
-                    }
-                    await refreshDashboard();
-                }
-            } catch (err) {
-                console.error('Fleet ping error:', err);
-            } finally {
-                isSweepingFleet = false;
-            }
-        }
-
-        // ----------------------------------------------------------------------
-        // OMNIBAR SPOTLIGHT SEARCH (Instant Fast Hardware Lookup)
-        // ----------------------------------------------------------------------
+        // Spotlight Search
         let macSearchDebounce = null;
-
         function handleDashboardMacSearch(val) {
-            const query = (val || '').trim();
-            const container = document.getElementById('dashboardMacSearchResults');
-            if (!container) return;
-
+            const q = (val || '').trim();
+            const c = document.getElementById('dashboardMacSearchResults');
+            if (!c) return;
             if (macSearchDebounce) clearTimeout(macSearchDebounce);
-
-            if (!query) {
-                container.style.display = 'none';
-                container.innerHTML = '';
-                return;
-            }
-
-            container.style.display = 'block';
-            container.innerHTML = `
-                <div class="text-center py-2 text-muted small font-mono-tech">
-                    <span class="spinner-border spinner-border-sm me-1" style="color: #8304f3;"></span>
-                    Searching network topology...
-                </div>
-            `;
-
-            macSearchDebounce = setTimeout(() => {
-                executeDashboardMacSearch(query);
-            }, 250);
+            if (!q) { c.style.display = 'none'; c.innerHTML = ''; return; }
+            c.style.display = 'block';
+            c.innerHTML = '<div class="text-center py-2 mono" style="font-size:0.72rem; color:var(--noc-ink-3);">Searching...</div>';
+            macSearchDebounce = setTimeout(() => executeDashboardMacSearch(q), 250);
         }
 
         function triggerImmediateDashboardMacSearch() {
-            const input = document.getElementById('dashboardMacSearchInput');
-            if (!input) return;
-            const query = (input.value || '').trim();
-            if (query) executeDashboardMacSearch(query);
+            const inp = document.getElementById('dashboardMacSearchInput');
+            if (inp && inp.value.trim()) executeDashboardMacSearch(inp.value.trim());
         }
 
         async function executeDashboardMacSearch(query) {
-            const container = document.getElementById('dashboardMacSearchResults');
-            if (!container) return;
-
+            const c = document.getElementById('dashboardMacSearchResults');
+            if (!c) return;
             try {
                 const headers = {};
-                if (window.auth && window.auth.token) {
-                    headers['Authorization'] = `Bearer ${window.auth.token}`;
-                }
-                const res = await fetch(`/api/network/olts/search-subscriber?q=${encodeURIComponent(query)}`, {
-                    headers,
-                    credentials: 'include'
-                });
-                if (!res.ok) {
-                    container.innerHTML = '<div class="text-danger p-2 small">Error searching network database.</div>';
-                    return;
-                }
+                if (window.auth && window.auth.token) headers['Authorization'] = `Bearer ${window.auth.token}`;
+                const res = await fetch(`/api/network/olts/search-subscriber?q=${encodeURIComponent(query)}`, { headers, credentials: 'include' });
+                if (!res.ok) { c.innerHTML = '<div class="text-danger p-2 small">Search error.</div>'; return; }
                 const data = await res.json();
                 const results = data.results || [];
-
                 if (!results.length) {
-                    container.innerHTML = `
-                        <div class="p-3 text-center text-muted small">
-                            <i class="bi bi-search d-block mb-1 fs-5 text-muted"></i>
-                            <div>No hardware or subscriber found for <strong class="font-mono-tech noc-text-primary">"${escapeHtml(query)}"</strong></div>
-                        </div>
-                    `;
+                    c.innerHTML = `<div class="p-3 text-center small" style="color:var(--noc-ink-3);">No match for <strong class="mono">${escapeHtml(query)}</strong></div>`;
                     return;
                 }
-
-                container.innerHTML = `
-                    <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom font-mono-tech" style="font-size: 0.68rem;">
-                        <span class="badge text-white" style="background: #8304f3;">${results.length} MATCH${results.length > 1 ? 'ES' : ''}</span>
-                        <button type="button" class="btn btn-link btn-xs text-muted p-0 text-decoration-none" onclick="clearDashboardMacSearch()">Close</button>
+                c.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom mono" style="font-size:0.66rem;">
+                        <span>${results.length} match${results.length > 1 ? 'es' : ''}</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="color:var(--noc-ink-3);" onclick="clearDashboardMacSearch()">Close</button>
                     </div>
                     <div class="d-flex flex-column gap-1">
                         ${results.map(r => {
-                            const rxText = r.rx_power_display || (r.rx_power_dbm !== null && r.rx_power_dbm !== undefined ? `${r.rx_power_dbm.toFixed(2)} dBm` : '-- dBm');
-                            const isOnline = (r.status || '').toUpperCase() === 'ONLINE';
-                            const oltLink = `olt-details.html?id=${r.olt_id}${r.onu_id ? '&onu_id=' + r.onu_id : ''}`;
-
+                            const rxTxt = r.rx_power_display || (r.rx_power_dbm !== null && r.rx_power_dbm !== undefined ? `${r.rx_power_dbm.toFixed(2)} dBm` : '--');
+                            const ok = (r.status || '').toUpperCase() === 'ONLINE';
                             return `
                             <div class="noc-spotlight-row">
                                 <div class="min-w-0">
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <span class="noc-count-pill ${isOnline ? 'is-healthy' : ''}">${r.status || 'ONLINE'}</span>
-                                        <strong class="noc-text-primary text-truncate">${escapeHtml(r.customer_name || 'Learned Hardware')}</strong>
-                                        ${r.mac_address ? `<code class="font-mono-tech noc-text-secondary">${escapeHtml(r.mac_address)}</code>` : ''}
+                                        <span class="noc-st-pill ${ok ? '' : 'crit'}">${escapeHtml(r.status || 'ONLINE')}</span>
+                                        <strong class="text-truncate">${escapeHtml(r.customer_name || 'Hardware')}</strong>
                                     </div>
-                                    <div class="noc-text-muted font-mono-tech mt-0.5" style="font-size: 0.68rem;">
-                                        ${escapeHtml(r.olt_name)} · ${escapeHtml(r.pon_name || `PON ${r.pon_num}`)} · Port ${r.pon_num}:${r.onu_index}
-                                    </div>
+                                    <div class="mono" style="font-size:0.64rem; color:var(--noc-ink-3);">${escapeHtml(r.olt_name)} · ${escapeHtml(r.pon_name || `PON ${r.pon_num}`)}</div>
                                 </div>
-                                <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
-                                    <span class="opt-dbm-pill ${isOnline ? 'warning' : 'danger'}">${rxText}</span>
-                                    <a href="${oltLink}" class="noc-quiet-link">Inspect</a>
-                                </div>
-                            </div>
-                            `;
+                                <a href="olt-details.html?id=${r.olt_id}${r.onu_id ? '&onu_id=' + r.onu_id : ''}" class="noc-view-link">${rxTxt}</a>
+                            </div>`;
                         }).join('')}
-                    </div>
-                `;
+                    </div>`;
             } catch (err) {
-                console.error('Omnibar search error:', err);
-                container.innerHTML = '<div class="text-danger p-2 small">Network error during search.</div>';
+                c.innerHTML = '<div class="text-danger p-2 small">Network error.</div>';
             }
         }
 
         function clearDashboardMacSearch() {
-            const input = document.getElementById('dashboardMacSearchInput');
-            if (input) input.value = '';
-            const container = document.getElementById('dashboardMacSearchResults');
-            if (container) {
-                container.style.display = 'none';
-                container.innerHTML = '';
-            }
+            const inp = document.getElementById('dashboardMacSearchInput');
+            if (inp) inp.value = '';
+            const c = document.getElementById('dashboardMacSearchResults');
+            if (c) { c.style.display = 'none'; c.innerHTML = ''; }
         }
 
         function escapeHtml(str) {
             if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function escapeForAttr(str) {
-            if (!str) return '';
-            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
     </script>
 </body>

@@ -229,17 +229,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Network Overview'), findsOneWidget);
+    expect(find.text('NETWORK OVERVIEW'), findsOneWidget);
     expect(find.text('Mass Outage Detected'), findsOneWidget);
     expect(find.text('Ack All (84)'), findsOneWidget);
     expect(find.text('Total Devices'), findsOneWidget);
     expect(find.text('Online'), findsOneWidget);
     expect(find.text('Offline'), findsOneWidget);
-    expect(find.text('Critical'), findsWidgets);
-    expect(find.text('Network Availability'), findsOneWidget);
-    expect(find.text('97.9%'), findsWidgets);
-    expect(find.text('Degraded: 1'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Needs Attention'), 200);
+    expect(find.text('Critical Alerts'), findsOneWidget);
+    expect(find.text('97.9%'), findsOneWidget);
+    expect(find.text('Quick Access'), findsOneWidget);
+    expect(find.text('IPAM'), findsOneWidget);
+    expect(find.text('Topology'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Needs Attention'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Needs Attention'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -274,6 +279,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('All 145 devices healthy'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Quiet 24h'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Quiet 24h'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

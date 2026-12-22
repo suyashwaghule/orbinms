@@ -12,6 +12,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
+import '../tools/orbi_models.dart';
 import 'alerts_controller.dart';
 import 'alerts_models.dart';
 
@@ -225,6 +226,20 @@ class AlertsPage extends ConsumerWidget {
           : AppBar(
               title: const Text('Alerts'),
               actions: [
+                IconButton(
+                  tooltip: 'Ask Orbi about alerts',
+                  constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+                  onPressed: () => unawaited(
+                    context.push(
+                      AppRoutes.assistant,
+                      extra: const OrbiLaunchArgs(
+                        initialContext: <String, Object?>{'screen': 'alerts'},
+                        initialPrompt: 'Show fleet overview',
+                      ),
+                    ),
+                  ),
+                ),
                 TextButton.icon(
                   onPressed: () => context.push(AppRoutes.downtime),
                   icon: const Icon(Icons.history_rounded, size: 18),

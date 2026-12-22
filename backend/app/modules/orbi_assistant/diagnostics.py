@@ -37,10 +37,28 @@ from .analytics import (
     compute_onu_traffic_baseline,
     compute_optical_drift_slope,
 )
+from .analyzers import (
+    analyze_audit_logs,
+    analyze_config_diff,
+    analyze_discovery_deep,
+    analyze_fiber_and_topology,
+    analyze_incidents_and_maintenance,
+    analyze_interface_details,
+    analyze_ipam_subpools,
+    analyze_mac_table_and_offline_logs,
+    analyze_notification_delivery,
+    analyze_poller_and_platform,
+    analyze_traps_and_syslog,
+)
+from .calculators import calculate_cidr_subnet, calculate_optical_budget, calculate_sla
 from .intent_engine import parse_query
+from .knowledge_base import answer_knowledge_query, detect_audience_level
 from .llm_router import maybe_enhance_with_llm
 from .ml_engine import predict_onu_failure_risk, score_device_isolation_anomaly
 from .playbooks import detect_playbook_trigger, run_playbook_step
+from .reports import generate_comparison, generate_incident_report_draft, generate_shift_handover
+from .time_parser import parse_time_window, serialize_time_window
+from .timeline import build_minute_timeline, get_freshness_summary, parse_pagination_offset
 
 
 _CATEGORY_SETUP_PLAYBOOKS: Dict[str, Dict[str, Any]] = {
@@ -212,11 +230,14 @@ def _fmt_duration(seconds: Optional[int]) -> str:
 
 
 def _resolve_target_device_and_onu(
-    parsed: Dict[str, Any], user: Any
+    parsed: Dict[str, Any],
+    user: Any,
+    session_state: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Optional[NetworkDevice], Optional[OLTOnu]]:
-    """Resolve target NetworkDevice and/or OLTOnu respecting tenant/site scope."""
+    """Resolve target NetworkDevice and/or OLTOnu respecting tenant/site scope and follow-ups."""
     ctx = parsed.get("context") or {}
     entities = parsed.get("entities") or {}
+    sess = session_state or {}
 
     base_q = apply_device_tenant_scope(
         NetworkDevice.query.filter(NetworkDevice.is_deleted.is_(False)),
@@ -301,6 +322,35 @@ def _resolve_target_device_and_onu(
                     device = cand
             except (TypeError, ValueError):
                 pass
+
+    # 5. Conversational follow-up fallback from session_state ("its CPU", "same window", "show next 20")
+    raw_low = (parsed.get("raw") or "").lower()
+    is_followup = any(
+        tok in raw_low
+        for tok in (
+            "its ", "that device", "that olt", "that onu", "same window", "same time",
+            "that window", "show next", "next 20", "next 50", "next page", "more",
+            "any traps", "any syslog", "any config", "timeline", "minute",
+        )
+    )
+    if not onu and is_followup and sess.get("last_onu_id"):
+        try:
+            cand_onu = OLTOnu.query.filter(OLTOnu.id == int(sess["last_onu_id"])).first()
+            if cand_onu:
+                parent = base_q.filter(NetworkDevice.id == cand_onu.olt_id).first()
+                if parent:
+                    onu = cand_onu
+                    device = parent
+        except (TypeError, ValueError):
+            pass
+
+    if not device and is_followup and sess.get("last_device_id"):
+        try:
+            cand = base_q.filter(NetworkDevice.id == int(sess["last_device_id"])).first()
+            if cand and can_access_device(cand, user):
+                device = cand
+        except (TypeError, ValueError):
+            pass
 
     return device, onu
 
@@ -1117,12 +1167,53 @@ def ask_orbi(
     """Process a user query and return Orbi's structured response payload."""
     parsed = parse_query(message, context)
     intent = parsed["intent"]
-    device, onu = _resolve_target_device_and_onu(parsed, user)
-    window_hours = parsed["entities"]["window_hours"]
-
     sess = session_state or {}
+    ctx = context or {}
+    client_channel = str(ctx.get("client") or "web").strip().lower()
+    if client_channel not in ("mobile", "web"):
+        client_channel = "web"
+
+    tz_name = str(ctx.get("tz") or getattr(user, "timezone", None) or "Asia/Kolkata")
+    time_window = parse_time_window(
+        message,
+        tz_name=tz_name,
+        session_state=sess,
+        default_minutes=60,
+    )
+    device, onu = _resolve_target_device_and_onu(parsed, user, session_state=sess)
+    window_hours = time_window["window_hours"] if time_window["is_explicit"] else parsed["entities"]["window_hours"]
+
     active_pb = sess.get("playbook_id")
     active_step = sess.get("step")
+
+    low_msg = (parsed["raw"] or "").lower()
+    wants_pagination = any(
+        tok in low_msg
+        for tok in ("show next", "next 20", "next 50", "next page", "load more", "more rows", "more events")
+    ) or low_msg.strip() == "more"
+    if wants_pagination and sess.get("last_intent"):
+        intent = str(sess["last_intent"])
+    wants_raw_metrics = any(
+        tok in low_msg
+        for tok in ("minute-by-minute", "minute by minute", "per minute", "every minute", "raw metrics", "metric table")
+    )
+    wants_timeline = (
+        intent == "timeline"
+        or wants_raw_metrics
+        or (
+            intent not in (
+                "mac_lookup", "interface_detail", "config_diff", "traps_syslog",
+                "fiber_topology", "discovery_deep", "ipam_subpools",
+                "notification_delivery", "poller_platform", "audit_logs",
+                "incidents_maintenance",
+            )
+            and time_window["is_explicit"]
+            and time_window["window_minutes"] <= 180
+            and any(k in low_msg for k in ("what happened", "events", "traps", "syslog", "cpu", "latency", "rx", "flap"))
+        )
+    )
+
+    offset = parse_pagination_offset(sess, message)
 
     # Continue active troubleshooting playbook first; only trigger a new one if none is active
     # or the user explicitly switches to a different playbook.
@@ -1130,50 +1221,209 @@ def ask_orbi(
     if active_pb and active_step and not parsed["entities"]["oids"] and (not triggered_pb or triggered_pb == active_pb):
         res = run_playbook_step(str(active_pb), str(active_step), message, device=device, onu=onu)
         intent = "playbook"
+        res.setdefault("data_scope", "playbook")
+        res.setdefault("analyzer_used", f"playbook:{active_pb}")
     elif triggered_pb:
         res = run_playbook_step(triggered_pb, "start", message, device=device, onu=onu)
         intent = "playbook"
+        res.setdefault("data_scope", "playbook")
+        res.setdefault("analyzer_used", f"playbook:{triggered_pb}")
+    elif intent == "mac_lookup":
+        wants_offline = ("offline" in low_msg or "flap" in low_msg) or (wants_pagination and sess.get("last_analyzer") == "mac_offline_logs")
+        res = analyze_mac_table_and_offline_logs(
+            device=device,
+            onu=onu,
+            macs=parsed["entities"]["macs"],
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+            wants_offline=wants_offline,
+        )
+    elif intent == "interface_detail":
+        res = analyze_interface_details(
+            device=device,
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+            errors_only=("error" in low_msg or "discard" in low_msg or "crc" in low_msg),
+        )
+    elif intent == "config_diff":
+        res = analyze_config_diff(device=device, user=user, client=client_channel)
+    elif intent == "traps_syslog":
+        mode = "traps" if ("trap" in low_msg and "syslog" not in low_msg) else ("syslog" if ("syslog" in low_msg and "trap" not in low_msg) else "both")
+        res = analyze_traps_and_syslog(
+            device=device,
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+            mode=mode,
+        )
+    elif intent == "fiber_topology":
+        res = analyze_fiber_and_topology(
+            device=device,
+            user=user,
+            client=client_channel,
+            offset=offset,
+        )
+    elif intent == "discovery_deep":
+        focus = "history" if "history" in low_msg else ("interfaces" if "interface" in low_msg else "neighbors")
+        res = analyze_discovery_deep(
+            user=user,
+            client=client_channel,
+            offset=offset,
+            focus=focus,
+        )
+    elif intent == "ipam_subpools":
+        res = analyze_ipam_subpools(
+            user=user,
+            raw_text=parsed["raw"],
+            client=client_channel,
+            offset=offset,
+        )
+    elif intent == "notification_delivery":
+        res = analyze_notification_delivery(
+            device=device,
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+        )
+    elif intent == "poller_platform":
+        res = analyze_poller_and_platform(user=user, client=client_channel)
+    elif intent == "audit_logs":
+        res = analyze_audit_logs(
+            device=device,
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+        )
+    elif intent == "incidents_maintenance":
+        res = analyze_incidents_and_maintenance(
+            device=device,
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+        )
+    elif intent == "calc_optical":
+        res = calculate_optical_budget(parsed["raw"])
+    elif intent == "calc_cidr":
+        res = calculate_cidr_subnet(parsed["raw"])
+    elif intent == "calc_sla":
+        res = calculate_sla(parsed["raw"], device=device, onu=onu, time_window=time_window, user=user)
+    elif intent == "shift_handover":
+        handover_tw = time_window if time_window["is_explicit"] else parse_time_window("last 12 hours", tz_name=tz_name)
+        res = generate_shift_handover(user=user, time_window=handover_tw)
+    elif intent == "incident_report":
+        report_tw = time_window if time_window["is_explicit"] else parse_time_window("last 24 hours", tz_name=tz_name)
+        res = generate_incident_report_draft(device=device, onu=onu, time_window=report_tw, user=user)
+    elif intent == "compare":
+        res = generate_comparison(parsed["raw"], user=user, fallback_device=device)
+    elif intent == "knowledge_qa":
+        res = answer_knowledge_query(parsed["raw"])
+    elif wants_timeline:
+        res = build_minute_timeline(
+            device=device,
+            onu=onu,
+            time_window=time_window,
+            user=user,
+            client=client_channel,
+            offset=offset,
+            wants_raw_metrics=wants_raw_metrics,
+        )
+        intent = "timeline"
     elif intent == "greeting":
         res = _greeting_response(parsed["page_key"])
+        res.setdefault("data_scope", "summary")
+        res.setdefault("analyzer_used", "greeting")
     elif intent == "mib_lookup":
         res = _lookup_mib_or_trap(parsed)
+        res.setdefault("data_scope", "on_demand_detail")
+        res.setdefault("analyzer_used", "mib_catalog")
     elif intent == "setup_guide":
         res = _build_setup_guidance(parsed, device)
+        res.setdefault("data_scope", "on_demand_detail")
+        res.setdefault("analyzer_used", "setup_guide")
     elif intent == "root_cause":
         res = _analyze_root_cause(device, onu, window_hours, user)
+        res.setdefault("data_scope", "summary")
+        res.setdefault("analyzer_used", "root_cause")
     elif intent == "optical_diag":
         if onu:
             res = _analyze_onu_optical(onu, device, window_hours)
+            res.setdefault("analyzer_used", "onu_optical")
         elif device:
             res = _analyze_device_health(device, window_hours)
+            res.setdefault("analyzer_used", "device_health")
         else:
             res = _analyze_fleet_overview(user)
+            res.setdefault("analyzer_used", "fleet_overview")
+        res.setdefault("data_scope", "summary")
     elif intent == "discovery_diag":
         res = analyze_auto_discovery(user)
+        res.setdefault("data_scope", "summary")
+        res.setdefault("analyzer_used", "auto_discovery")
     elif intent == "ipam_services":
-        low_msg = (parsed["raw"] or "").lower()
         if any(k in low_msg for k in ("leased line", "circuit", "probe", "synthetic", "ssl", "tls")):
             res = analyze_services_and_circuits(user)
+            res.setdefault("analyzer_used", "services_circuits")
         else:
             res = analyze_ipam_deep(user, raw_text=parsed["raw"])
+            res.setdefault("analyzer_used", "ipam_deep")
+        res.setdefault("data_scope", "summary")
     elif intent == "device_health":
-        if onu and not ("olt" in (parsed["raw"] or "").lower()):
+        if onu and not ("olt" in low_msg):
             res = _analyze_onu_optical(onu, device, window_hours)
+            res.setdefault("analyzer_used", "onu_optical")
         elif device:
             res = _analyze_device_health(device, window_hours)
+            res.setdefault("analyzer_used", "device_health")
         else:
             res = _analyze_fleet_overview(user)
+            res.setdefault("analyzer_used", "fleet_overview")
+        res.setdefault("data_scope", "summary")
     else:
         res = _analyze_fleet_overview(user)
+        res.setdefault("data_scope", "summary")
+        res.setdefault("analyzer_used", "fleet_overview")
 
     res["intent"] = intent
     res["confidence"] = parsed["confidence"]
+    res.setdefault("audience", detect_audience_level(message))
     if "playbook_state" not in res:
         res["playbook_state"] = None
+    if "freshness" not in res and (device or intent in ("device_health", "root_cause", "optical_diag")):
+        res["freshness"] = get_freshness_summary(device, tz_name=tz_name)
     if device:
         res["resolved_device"] = {"id": device.id, "name": device.name, "ip_address": device.ip_address}
     if onu:
         res["resolved_onu"] = {"id": onu.id, "serial_number": onu.serial_number, "status": onu.status}
+
+    if device and client_channel == "mobile" and res.get("data_scope") == "summary":
+        sugs = list(res.get("suggestions") or [])
+        if len(sugs) < 4 and "Show learned MAC table" not in sugs and (device.device_category or "").lower() == "olt":
+            sugs.append("Show learned MAC table")
+        elif len(sugs) < 4 and "Show config diff" not in sugs:
+            sugs.append("Show config diff")
+        res["suggestions"] = sugs
+
+    pb_out = res.get("playbook_state") or {}
+    pg_out = res.get("pagination") or {}
+    res["session_state"] = {
+        "playbook_id": pb_out.get("playbook_id") if isinstance(pb_out, dict) else None,
+        "step": pb_out.get("step") if isinstance(pb_out, dict) else None,
+        "last_device_id": device.id if device else None,
+        "last_onu_id": onu.id if onu else None,
+        "last_intent": intent,
+        "last_analyzer": res.get("analyzer_used"),
+        "last_time_window": serialize_time_window(time_window),
+        "pagination_cursor": pg_out.get("next_token") if isinstance(pg_out, dict) else None,
+    }
+
     if intent != "playbook":
         res = maybe_enhance_with_llm(message, res)
     else:

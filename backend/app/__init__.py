@@ -257,7 +257,7 @@ def create_app(config_override=None):
     @limiter.exempt
     def serve_portals(filename):
         response = send_from_directory(PORTALS_DIR, filename)
-        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
         return response
 
     @app.route('/service-worker.js')
@@ -293,7 +293,7 @@ def create_app(config_override=None):
     @limiter.exempt
     def serve_assets(filename):
         response = send_from_directory(ASSETS_DIR, filename)
-        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
         return response
 
     @app.route('/<path:filename>')

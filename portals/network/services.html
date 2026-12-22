@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -231,9 +253,11 @@
             transition: width 0.2s linear;
         }
     </style>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <!-- Sidebar Navigation -->
@@ -276,43 +300,20 @@
     <!-- Main Content Stage -->
     <div class="main-content">
         <!-- Top Navbar -->
-        <header class="header">
-            <div class="header-left">
-                <button class="mobile-menu-toggle me-2 d-lg-none" id="mobileMenuToggle">
-                    <i class="bi bi-list fs-4"></i>
-                </button>
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network Operations Center</a></li>
-                        <li class="breadcrumb-item"><a href="#">Services</a></li>
-                        <li class="breadcrumb-item active">External Ping Monitors</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">External Services</h1>
             </div>
-
-            <div class="header-right">
-                <button class="header-action" id="themeToggle" title="Toggle Theme">
-                    <i class="bi bi-moon"></i>
-                </button>
-
-                <button class="header-action" id="btnAudioToggle" title="Toggle Sound Alerts">
-                    <i class="bi bi-volume-up-fill text-primary" id="audioIcon"></i>
-                </button>
-
-                <button class="header-action" onclick="pingAllServicesNow()" title="Ping All Services">
-                    <i class="bi bi-arrow-clockwise"></i>
-                </button>
-
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown">
-                        <div class="user-avatar bg-primary text-white">NA</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">NOC Operator</div>
-                            <div class="user-role">Network Operations</div>
-                        </div>
-                        <i class="bi bi-chevron-down ms-2"></i>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end">
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" id="btnAudioToggle" title="Toggle Sound Alerts" aria-label="Toggle Sound Alerts"><i class="bi bi-volume-up-fill" style="color:var(--orbi-violet,#7c3aed);" id="audioIcon"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="btnPingAllTop" onclick="pingAllServicesNow()" title="Ping all services" aria-label="Ping all services"><i class="bi bi-arrow-repeat"></i></button>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">NOC Operator</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
@@ -321,55 +322,31 @@
 
         <!-- Main Body -->
         <main class="content">
-            <!-- Persistent Down Outage Alert Banner (Appears when any service is DOWN) -->
-            <div class="outage-alert-banner mb-2 d-none" id="criticalOutageBanner">
+            <!-- Persistent Down Outage Alert Banner -->
+            <div class="outage-alert-banner mb-3 d-none" id="criticalOutageBanner">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="fs-2 text-warning">
-                            <i class="bi bi-exclamation-triangle-fill"></i>
-                        </div>
+                        <div class="fs-2 text-warning"><i class="bi bi-exclamation-triangle-fill"></i></div>
                         <div>
                             <h5 class="fw-bold mb-0 text-white" id="outageBannerTitle">SERVICE DOWN ALERT DETECTED</h5>
-                            <p class="mb-0 text-white-50 small" id="outageBannerDesc">One or more core transit / DNS providers are unreachable on ping basis.</p>
+                            <p class="mb-0 text-white-50 small" id="outageBannerDesc">One or more core transit / DNS providers are unreachable.</p>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <button class="btn btn-sm btn-light fw-bold px-3 py-1.5" onclick="pingAllServicesNow()">
-                            <i class="bi bi-broadcast me-1"></i>Re-test All
-                        </button>
-                        <button class="btn btn-sm btn-outline-light px-2" onclick="dismissOutageBanner()">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
+                        <button class="btn btn-sm btn-light fw-bold px-3 py-1.5" onclick="pingAllServicesNow()"><i class="bi bi-broadcast me-1"></i>Re-test All</button>
+                        <button class="btn btn-sm btn-outline-light px-2" onclick="dismissOutageBanner()"><i class="bi bi-x-lg"></i></button>
                     </div>
                 </div>
             </div>
 
-            <!-- Page Title Bar -->
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <div>
-                    <h1 class="content-title mb-0">External Services</h1>
-                    <p class="content-subtitle mb-0">Upstream transit, DNS &amp; BGP probes</p>
+            <!-- Compact Status & Primary Action Row -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="card px-3 py-1.5 d-flex flex-row align-items-center gap-2" style="border-radius:999px;">
+                    <span class="status-pulse status-pulse-online" id="autoPollPulse"></span>
+                    <span class="small fw-semibold text-secondary" id="autoPollStatus">Auto-Ping: 10s</span>
+                    <div class="auto-poll-bar"><div class="auto-poll-fill" id="autoPollProgress"></div></div>
                 </div>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <!-- Auto Polling Indicator -->
-                    <div class="bg-white border rounded-pill px-3 py-1.5 shadow-sm d-flex align-items-center gap-2">
-                        <span class="status-pulse status-pulse-online" id="autoPollPulse"></span>
-                        <span class="small fw-semibold text-secondary" id="autoPollStatus">Auto-Ping: 10s</span>
-                        <div class="auto-poll-bar">
-                            <div class="auto-poll-fill" id="autoPollProgress"></div>
-                        </div>
-                    </div>
-
-                    <!-- Ping All Button -->
-                    <button class="btn btn-primary btn-sm px-3 shadow-sm" id="btnPingAllTop" onclick="pingAllServicesNow()">
-                        <i class="bi bi-broadcast me-1"></i>Ping All Services
-                    </button>
-
-                    <!-- Add Service Button -->
-                    <button class="btn btn-outline-secondary btn-sm px-3" onclick="openAddServiceModal()">
-                        <i class="bi bi-plus-circle me-1"></i>Add Monitor
-                    </button>
-                </div>
+                <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="openAddServiceModal()" style="font-size:0.76rem;"><i class="bi bi-plus-lg"></i><span>Add Monitor</span></button>
             </div>
 
             <!-- KPI Cards Summary -->
@@ -838,7 +815,7 @@
             const orig = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;"></span>';
             }
 
             try {

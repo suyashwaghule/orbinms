@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -281,9 +303,11 @@
             color: #e2e8f0;
         }
     </style>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <aside class="sidebar">
@@ -323,158 +347,70 @@
     </aside>
 
     <div class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
-                        <li class="breadcrumb-item active">MikroTik CCR</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">MikroTik CCR</h1>
             </div>
-            <div class="header-right">
-                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown">
-                        <div class="user-avatar bg-primary text-white">NA</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">Network Admin</div>
-                            <div class="user-role">Network Admin</div>
-                        </div>
-                        <i class="bi bi-chevron-down ms-2"></i>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end">
+            <div class="header-search-priority">
+                <div class="header-search-box">
+                    <i class="bi bi-search search-lead-icon"></i>
+                    <input type="text" class="form-control header-search-input" id="ccrSearchInput" placeholder="Search CCR name, IP, model, site..." oninput="filterCCRs()" onkeydown="if(event.key==='Escape'){this.value=''; filterCCRs();}" autocomplete="off" spellcheck="false" aria-label="Search MikroTik CCRs">
+                    <div class="search-trailing-actions"><kbd class="search-kbd-badge d-none d-sm-inline-flex">Ctrl K</kbd></div>
+                </div>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="btnPingAllCCRs" onclick="pingAllCCRs()" title="Ping all CCRs" aria-label="Ping all CCRs"><i class="bi bi-arrow-repeat"></i></button>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li><a class="dropdown-item text-danger" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
             </div>
         </header>
 
         <main class="content">
-            <div class="content-header mb-2">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <h1 class="content-title mb-0">MikroTik CCR</h1>
-                        <p class="content-subtitle mb-0">Core routing, BNG &amp; BGP telemetry</p>
-                    </div>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('mikrotik')">
-                            <i class="bi bi-book"></i><span>Setup Guide</span>
-                        </button>
-                        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllCCRs" onclick="pingAllCCRs()">
-                            <i class="bi bi-broadcast"></i><span>Ping All</span>
-                        </button>
-                        <a href="ip-management.html" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5">
-                            <i class="bi bi-diagram-3"></i><span>IPAM</span>
-                        </a>
-                        <button class="btn btn-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="openAddCCRModal()">
-                            <i class="bi bi-plus-circle"></i><span>Add Router</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Real-Time CCR Down Alert Banner -->
             <div id="ccrDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
-                    <div>
-                        <strong>Router Alert:</strong> <span id="ccrDownCountText">1 MikroTik CCR router is currently DOWN / OFFLINE</span>!
-                    </div>
-                </div>
-                <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineCCRs()">
-                    <i class="bi bi-funnel me-1"></i>View Down Routers
-                </button>
+                <div class="d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i><div><strong>Router Alert:</strong> <span id="ccrDownCountText">1 MikroTik CCR router is currently DOWN / OFFLINE</span>!</div></div>
+                <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineCCRs()"><i class="bi bi-funnel me-1"></i>View Down Routers</button>
             </div>
 
-            <!-- Standardized 4-Cell Telemetry HUD Grid -->
-            <div class="noc-hud-grid">
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label">Total MikroTik CCRs</div>
-                        <div class="noc-hud-value text-dark" id="statTotalCCRs">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-slate-100 text-slate-700">
-                        <i class="bi bi-router"></i>
-                    </div>
+            <div class="noc-hud-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:0.85rem;margin-bottom:0.9rem;">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;"><i class="bi bi-router"></i></span>
+                    <div><div class="noc-hud-value" id="statTotalCCRs" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total MikroTik CCRs</div></div>
                 </div>
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label text-success">Online / Reachable</div>
-                        <div class="noc-hud-value text-success" id="statOnlineCCRs">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-success-subtle text-success">
-                        <i class="bi bi-check2-circle"></i>
-                    </div>
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;"><i class="bi bi-check2-circle"></i></span>
+                    <div><div class="noc-hud-value" id="statOnlineCCRs" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Online / Reachable</div></div>
                 </div>
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label text-danger">Offline / Degraded</div>
-                        <div class="noc-hud-value text-danger" id="statOfflineCCRs">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-danger-subtle text-danger">
-                        <i class="bi bi-exclamation-triangle"></i>
-                    </div>
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div><div class="noc-hud-value" id="statOfflineCCRs" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Offline / Degraded</div></div>
                 </div>
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label text-primary">Core Ports Capacity</div>
-                        <div class="noc-hud-value text-primary" id="statTotalPorts">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-primary-subtle text-primary">
-                        <i class="bi bi-ethernet"></i>
-                    </div>
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;"><i class="bi bi-ethernet"></i></span>
+                    <div><div class="noc-hud-value" id="statTotalPorts" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Core Ports</div></div>
                 </div>
             </div>
 
-            <!-- Unified Single-Line Filter & Control Toolbar -->
-            <div class="network-filter-toolbar">
-                <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
-                    <div class="input-group input-group-sm" style="max-width: 280px; min-width: 200px;">
-                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" class="form-control border-start-0 ps-0" id="ccrSearchInput" placeholder="Search CCR name, IP, model, site..." onkeyup="filterCCRs()">
+            <div class="network-filter-toolbar d-flex align-items-center justify-content-end gap-2 py-1">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+                        <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="btnCCRGrid" onclick="setCCRView('grid')" title="Grid View" aria-label="Grid View"><i class="bi bi-grid-fill" style="font-size:0.72rem;"></i></button>
+                        <button type="button" class="btn btn-outline-secondary py-1 px-2" id="btnCCRTable" onclick="setCCRView('table')" title="Table View" aria-label="Table View"><i class="bi bi-list-ul" style="font-size:0.72rem;"></i></button>
                     </div>
-                    <select class="form-select form-select-sm" id="ccrModelFilter" onchange="filterCCRs()" style="width: auto; min-width: 140px;">
-                        <option value="">All Models</option>
-                        <option value="CCR2004">CCR2004 Series</option>
-                        <option value="CCR2116">CCR2116 Series</option>
-                        <option value="CCR2216">CCR2216 (100G)</option>
-                        <option value="CCR1036">CCR1036 Series</option>
-                        <option value="CCR1072">CCR1072 (8x 10G)</option>
-                        <option value="CCR1009">CCR1009 Series</option>
-                    </select>
-                    <select class="form-select form-select-sm" id="ccrRoleFilter" onchange="filterCCRs()" style="width: auto; min-width: 150px;">
-                        <option value="">All Roles</option>
-                        <option value="Core BGP">Core BGP / Peering</option>
-                        <option value="BNG">BNG / PPPoE</option>
-                        <option value="Border">Border Gateway</option>
-                        <option value="NAT">NAT / CGNAT</option>
-                        <option value="Distribution">Distribution</option>
-                        <option value="MPLS">MPLS PE</option>
-                    </select>
-                    <select class="form-select form-select-sm" id="ccrStatusFilter" onchange="filterCCRs()" style="width: auto; min-width: 130px;">
-                        <option value="">All Statuses</option>
-                        <option value="ONLINE">ONLINE</option>
-                        <option value="OFFLINE">OFFLINE</option>
-                        <option value="MAINTENANCE">MAINTENANCE</option>
-                    </select>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="resetCCRFilters()" title="Reset Filters">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </button>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-primary active" id="btnCCRGrid" onclick="setCCRView('grid')" title="Grid View">
-                            <i class="bi bi-grid-fill"></i>
-                        </button>
-                        <button class="btn btn-outline-primary" id="btnCCRTable" onclick="setCCRView('table')" title="Table View">
-                            <i class="bi bi-table"></i>
-                        </button>
-                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('mikrotik')" style="font-size:0.74rem;" title="Setup Guide"><i class="bi bi-book"></i><span class="d-none d-md-inline">Guide</span></button>
+                    <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="openAddCCRModal()" style="font-size:0.75rem;"><i class="bi bi-plus-lg"></i><span>Add Router</span></button>
                 </div>
             </div>
+            <script>document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();var el=document.getElementById('ccrSearchInput');if(el){el.focus();el.select();}}});</script>
 
             <!-- View: Cards Grid -->
             <div id="ccrGridWrap">
@@ -1090,7 +1026,7 @@
             const orig = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;"></span>';
             }
 
             try {

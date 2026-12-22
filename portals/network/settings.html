@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,9 +39,11 @@
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <aside class="sidebar">
@@ -59,31 +83,21 @@
     </aside>
 
     <div class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <button class="header-action d-lg-none me-2" id="mobileMenuToggle"><i class="bi bi-list"></i></button>
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
-                        <li class="breadcrumb-item">System</li>
-                        <li class="breadcrumb-item active">Settings</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">System Settings</h1>
             </div>
-            <div class="header-right">
-                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor: pointer;">
-                        <div class="user-avatar bg-primary text-white" id="userAvatar">AD</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">System Admin</div>
-                            <div class="user-role" id="userRoleBadge">Administrator</div>
-                        </div>
-                        <i class="bi bi-chevron-down ms-2"></i>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="AdminConsole.open2FAModal()"><i class="bi bi-shield-check me-2 text-primary"></i>Setup / Verify 2FA</a></li>
-                        <li><hr class="dropdown-divider"></li>
+            
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="AdminConsole.refreshActiveTab()" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-repeat"></i></button><button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1 me-1" onclick="AdminConsole.open2FAModal()" style="font-size:0.74rem;"><i class="bi bi-shield-lock"></i><span>2FA</span></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" id="userAvatar" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">System Admin</span><span class="d-none" id="userRoleBadge">Administrator</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="AdminConsole.open2FAModal()"><i class="bi bi-shield-check me-2 text-primary"></i>Setup / Verify 2FA</a></li><li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
@@ -91,20 +105,7 @@
         </header>
 
         <main class="content">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <div>
-                    <h1 class="content-title mb-0">System Administration &amp; Settings</h1>
-                    <p class="content-subtitle mb-0">Alerting, thresholds, SSO, RBAC &amp; policy</p>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="AdminConsole.open2FAModal()">
-                        <i class="bi bi-shield-lock me-1"></i>2FA
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="AdminConsole.refreshActiveTab()">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                    </button>
-                </div>
-            </div>
+
 
             <div id="adminAlertBanner" class="alert d-none mb-2" role="alert"></div>
 
@@ -431,12 +432,6 @@
                         <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold">SSO API Log</h6>
                             <div class="d-flex gap-2 align-items-center">
-                                <select class="form-select form-select-sm" id="ssoLogFilter" style="width:auto;" onchange="AdminConsole.loadSsoLogs()">
-                                    <option value="ALL">All outcomes</option>
-                                    <option value="OK">OK</option>
-                                    <option value="REJECTED">REJECTED</option>
-                                    <option value="FAILED">FAILED</option>
-                                </select>
                                 <button class="btn btn-xs btn-outline-secondary" onclick="AdminConsole.loadSsoLogs()" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
                                 <button class="btn btn-xs btn-outline-danger" onclick="AdminConsole.clearSsoLogs()" title="Clear Log"><i class="bi bi-trash"></i></button>
                             </div>
@@ -640,8 +635,7 @@
                         <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold">Immutable Audit Trail</h6>
                             <div class="d-flex gap-2">
-                                <input type="text" class="form-control form-control-sm" id="auditSearchInput" placeholder="Search actor, action, IP..." style="width: 240px;">
-                                <button class="btn btn-sm btn-outline-primary" onclick="AdminConsole.loadAuditLogs()">Filter</button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="AdminConsole.loadAuditLogs()" title="Refresh Audit Trail"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
                         </div>
                         <div class="card-body p-0">
@@ -1412,7 +1406,7 @@
 
             async loadAuditLogs() {
                 try {
-                    const search = document.getElementById('auditSearchInput').value.trim();
+                    const search = (document.getElementById('auditSearchInput')?.value || '').trim();
                     const qs = new URLSearchParams({ limit: '100', ...(search ? { search } : {}) });
                     const data = await this.api(`/api/admin/audit-logs?${qs.toString()}`);
                     document.getElementById('auditTableBody').innerHTML = (data.logs || []).map(l => `

@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,6 +45,15 @@
             background: white;
             border-radius: 0.5rem;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] .alert-card {
+            background: #0a0c16;
+            border-left-color: #2c2350;
+            border-top: 1px solid #1f1a38;
+            border-right: 1px solid #1f1a38;
+            border-bottom: 1px solid #1f1a38;
+            color: #f1f5f9;
         }
 
         .alert-card:hover {
@@ -63,9 +94,11 @@
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <aside class="sidebar">
@@ -105,43 +138,29 @@
     </aside>
 
     <div class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
-                        <li class="breadcrumb-item active">Active Alerts</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Active Alerts</h1>
             </div>
-            <div class="header-right">
-                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown">
-                        <div class="user-avatar bg-primary text-white">
-                            NA</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">Network Admin</div>
-                            <div class="user-role">Admin</div>
-                        </div>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i
-                                    class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadAlerts()" title="Refresh alerts" aria-label="Refresh alerts"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
             </div>
         </header>
 
         <main class="content">
-            <div class="content-header">
-                <div>
-                    <h1 class="content-title">Active Alerts</h1>
-                    <p class="content-subtitle">Live network faults &amp; escalations</p>
-                </div>
-                <button class="btn btn-sm btn-primary" onclick="loadAlerts()"><i
-                        class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-            </div>
+
 
             <div class="row g-3 mb-4">
                 <div class="col-md-4">

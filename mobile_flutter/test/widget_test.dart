@@ -88,12 +88,12 @@ void main() {
 
     expect(find.text('Pulse'), findsWidgets);
     expect(find.text('All 12 devices healthy'), findsOneWidget);
-    expect(find.text('Network'), findsOneWidget);
-    expect(find.text('Alerts'), findsOneWidget);
+    expect(find.text('Network'), findsWidgets);
+    expect(find.text('Alerts'), findsWidgets);
     expect(find.text('Map'), findsOneWidget);
     expect(find.text('Tools'), findsOneWidget);
 
-    await tester.tap(find.text('Alerts'));
+    await tester.tap(find.text('Alerts').last);
     await tester.pumpAndSettle();
     expect(find.text('All clear'), findsOneWidget);
     expect(find.text('Downtime'), findsOneWidget);

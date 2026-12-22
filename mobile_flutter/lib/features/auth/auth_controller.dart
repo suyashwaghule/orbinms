@@ -22,6 +22,21 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> _restore() async {
+    // Hydrate from local storage first so the app opens immediately without
+    // blocking on a network round-trip.
+    final cached = await _repo.readCachedSession();
+    if (!ref.mounted) return;
+    if (cached != null) {
+      state = AuthState(
+        status: AuthStatus.authenticated,
+        user: cached.user,
+        serverUrl: cached.serverUrl,
+        mode: cached.mode,
+        deviceName: cached.deviceName,
+        isOfflineSession: false,
+      );
+    }
+
     final result = await _repo.restoreSession();
     if (!ref.mounted) return;
     final session = result.session;

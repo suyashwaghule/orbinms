@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -331,6 +353,8 @@
             border-bottom-color: #334155;
         }
     </style>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
 <body data-portal="network">
@@ -2059,10 +2083,7 @@
                 if (userEl) userEl.textContent = auth.user.name || auth.user.email || 'NOC Operator';
             }
 
-            // Theme toggle listener
-            document.getElementById('themeToggle')?.addEventListener('click', () => {
-                if (typeof toggleTheme === 'function') toggleTheme();
-            });
+            // Theme toggle is handled globally by ThemeManager in common.js
 
             await loadOlts();
 

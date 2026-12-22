@@ -97,15 +97,20 @@ class OltRepository {
     );
   }
 
-  Future<List<OltMacEntry>> fetchMacTable(int oltId, {String? search}) async {
+  Future<List<OltMacEntry>> fetchMacTable(
+    int oltId, {
+    String? search,
+    bool refresh = false,
+  }) async {
     final data = await _apiClient.getJson(
       '/api/network/olts/$oltId/mac-table',
       query: <String, Object?>{
-        'per_page': 200,
+        'per_page': 500,
+        if (refresh) 'refresh': 'true',
         if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       },
     );
-    final raw = data['items'] ?? data['macs'];
+    final raw = data['entries'] ?? data['items'] ?? data['macs'];
     final out = <OltMacEntry>[];
     if (raw is List<Object?>) {
       for (final item in raw) {
@@ -119,7 +124,7 @@ class OltRepository {
 
   Future<List<OltAutofindOnu>> fetchAutofind(int oltId) async {
     final data = await _apiClient.getJson('/api/network/olts/$oltId/autofind');
-    final raw = data['items'] ?? data['onus'] ?? data['autofind'];
+    final raw = data['autofind_onus'] ?? data['items'] ?? data['onus'] ?? data['autofind'];
     final out = <OltAutofindOnu>[];
     if (raw is List<Object?>) {
       for (final item in raw) {

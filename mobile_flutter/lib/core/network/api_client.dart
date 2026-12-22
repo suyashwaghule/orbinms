@@ -367,7 +367,7 @@ class ApiClient {
 }
 
 final dioProvider = Provider<Dio>((ref) {
-  final cfg = ref.watch(appConfigProvider);
+  final cfg = ref.read(appConfigProvider);
   return Dio(
     BaseOptions(
       connectTimeout: cfg.connectTimeout,
@@ -387,7 +387,7 @@ final sessionRevokedHookProvider = Provider<SessionRevokedHook>(
 );
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final cfg = ref.watch(appConfigProvider);
+  final cfg = ref.read(appConfigProvider);
   final dio = ref.watch(dioProvider);
   final secureStore = ref.watch(secureStoreProvider);
   final netCtrl = ref.read(connectivityProvider.notifier);

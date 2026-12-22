@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,9 +85,9 @@
            ========================================================= */
         .olt-fleet-hud-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.65rem;
-            margin-bottom: 0.85rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 0.9rem;
         }
 
         @media (max-width: 991.98px) {
@@ -437,33 +459,35 @@
         }
 
         #oltArchNavTabs {
-            background: #f1f5f9;
+            background: var(--orbi-card-alt, #f8f7fd);
             padding: 3px;
-            border-radius: 9px;
-            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            border: 1px solid var(--orbi-border, #eae6f7);
         }
 
         [data-theme="dark"] #oltArchNavTabs {
-            background: #170e2e;
-            border-color: #2c1c52;
+            background: var(--orbi-card-alt, #13172b);
+            border-color: var(--orbi-border, #1f2540);
         }
 
         #oltArchNavTabs .nav-link {
-            border-radius: 6px;
-            color: #64748b;
-            transition: all 0.2s ease;
-            font-size: 0.76rem;
+            border-radius: 7px;
+            color: var(--orbi-ink-2, #4b5563);
+            transition: all 0.14s ease;
+            font-size: 0.75rem;
+            box-shadow: none;
         }
 
         #oltArchNavTabs .nav-link:hover {
-            color: #0f172a;
-            background: #e2e8f0;
+            color: var(--orbi-ink, #111827);
+            background: rgba(124, 58, 237, 0.06);
         }
 
         #oltArchNavTabs .nav-link.active {
-            background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%);
-            color: #ffffff;
-            box-shadow: 0 2px 6px rgba(131, 4, 243, 0.28);
+            background: var(--orbi-card, #ffffff);
+            color: var(--orbi-violet, #7c3aed);
+            border-color: var(--orbi-violet-border, rgba(124, 58, 237, 0.22));
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
         }
 
         #oltArchNavTabs .nav-link.active .text-success,
@@ -1201,7 +1225,7 @@
            Carrier-Grade Light Theme OLT Operations Dashboard Styles
            ========================================================= */
         :root,
-        body[data-theme="dark"] {
+        [data-theme="light"] {
             --olt-body-bg: #f8fafc;
             --olt-card-bg: #ffffff;
             --olt-card-border: #e2e8f0;
@@ -1219,11 +1243,11 @@
             --olt-purple: #7c3aed;
         }
 
-        body[data-theme="dark"] {
-            --olt-body-bg: #090e1a;
-            --olt-card-bg: #0f172a;
-            --olt-card-border: #1e293b;
-            --olt-card-border-subtle: #1e293b;
+        [data-theme="dark"] {
+            --olt-body-bg: #05070e;
+            --olt-card-bg: #0a0c16;
+            --olt-card-border: #1f1a38;
+            --olt-card-border-subtle: #18142c;
             --olt-text-main: #f8fafc;
             --olt-text-muted: #94a3b8;
             --olt-text-sub: #cbd5e1;
@@ -1288,9 +1312,10 @@
         }
 
         .main-content {
-            margin-left: 240px !important;
-            background-color: var(--olt-body-bg) !important;
+            margin-left: 208px;
+            background-color: var(--olt-body-bg);
             min-height: 100vh;
+            min-width: 0;
         }
 
         .content {
@@ -2464,9 +2489,11 @@
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <!-- Sidebar -->
@@ -2523,73 +2550,64 @@
 
     <!-- Main Content -->
     <div class="main-content">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-left">
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0 align-items-center">
-                        <li class="breadcrumb-item"><a href="dashboard.html" class="text-decoration-none"
-                                style="font-size: 0.74rem;">Network</a></li>
-                        <li class="breadcrumb-item"><a href="javascript:void(0)" onclick="showOltFleetView()"
-                                class="text-decoration-none" style="font-size: 0.74rem;">OLT &amp; ONU Diagnostics</a>
-                        </li>
-                        <li class="breadcrumb-item active fw-bold font-monospace dropdown d-inline-flex align-items-center"
-                            id="breadcrumbOltItem" style="color: var(--text-primary);">
-                            <button
-                                class="btn btn-link dropdown-toggle fw-bold text-decoration-none p-0 d-inline-flex align-items-center gap-1 font-monospace"
-                                type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                                id="breadcrumbOltDropdownBtn"
-                                style="color: var(--text-primary); font-size: 0.74rem; border: none; background: transparent;">
-                                <span id="breadcrumbActiveOlt">Fleet Operations</span>
-                            </button>
-                            <ul class="dropdown-menu shadow border py-1" id="breadcrumbOltDropdownList"
-                                style="font-size: 0.74rem; min-width: 230px;">
-                                <!-- Populated dynamically -->
-                            </ul>
-                        </li>
-                    </ol>
-                </nav>
+        <!-- Standardized Top Header (Matches Dashboard) -->
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div class="d-flex align-items-center gap-2">
+                    <h1 class="mb-0 fw-bold" style="font-size: 1rem; letter-spacing: -0.02em; white-space: nowrap;">OLT Management</h1>
+                    <div class="dropdown d-inline-flex align-items-center" id="breadcrumbOltItem">
+                        <button class="btn btn-sm btn-link text-decoration-none p-0 px-2 py-0.5 rounded-pill d-inline-flex align-items-center gap-1"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false" id="breadcrumbOltDropdownBtn"
+                            style="font-size: 0.72rem; font-weight: 600; background: var(--orbi-violet-soft, #f3eeff); color: var(--orbi-violet, #7c3aed); border: 1px solid var(--orbi-violet-border, rgba(124,58,237,0.2));">
+                            <span id="breadcrumbActiveOlt">All OLTs</span>
+                            <i class="bi bi-chevron-down" style="font-size: 0.6rem;"></i>
+                        </button>
+                        <ul class="dropdown-menu shadow border py-1" id="breadcrumbOltDropdownList" style="font-size: 0.74rem; min-width: 230px;"></ul>
+                    </div>
+                    <span class="d-none" id="fleetStatusBeacon"><span id="fleetStatusBeaconText">FLEET MONITOR</span></span>
+                </div>
             </div>
 
-            <!-- Priority Global Hardware & Subscriber Omnibar -->
+            <!-- Single Unified Search Bar (Dashboard Pill UI + OLT/ONU/MAC/ID Search & Live Fleet Filter) -->
             <div class="header-search-priority" id="subscriberGlobalSearchWrapper">
                 <div class="header-search-box">
                     <i class="bi bi-search search-lead-icon"></i>
                     <input type="text" id="subscriberGlobalSearch"
-                        class="form-control header-search-input font-monospace"
-                        placeholder="Search OLT, ONU, MAC, IP, Serial..."
-                        oninput="handleSubscriberSearch(this.value, 'subscriberSearchResults', 'subscriberGlobalSearch')"
+                        class="form-control header-search-input"
+                        placeholder="Search OLT, ONU, MAC, ONU ID, IP, Serial..."
+                        oninput="handleSubscriberSearch(this.value, 'subscriberSearchResults', 'subscriberGlobalSearch'); filterFleetGrid();"
                         onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerImmediateSubscriberSearch('subscriberGlobalSearch', 'subscriberSearchResults');} else if(event.key==='Escape'){clearSubscriberSearch('subscriberGlobalSearch', 'subscriberSearchResults');}"
-                        autocomplete="off" spellcheck="false">
+                        autocomplete="off" spellcheck="false" aria-label="Search OLTs, ONUs, MACs, ONU IDs, IPs, or Serials">
                     <div class="search-trailing-actions">
                         <button type="button" class="search-clear-btn d-none" id="subscriberSearchClearBtn"
                             onclick="clearSubscriberSearch('subscriberGlobalSearch', 'subscriberSearchResults');"
-                            title="Clear Search">
+                            title="Clear Search" aria-label="Clear Search">
                             <i class="bi bi-x-circle-fill"></i>
                         </button>
-                        <kbd class="search-kbd-badge d-none d-sm-inline-flex" title="Press Ctrl+K or / to search">Ctrl
-                            K</kbd>
+                        <kbd class="search-kbd-badge d-none d-sm-inline-flex" title="Press Ctrl+K to search">Ctrl K</kbd>
                     </div>
                 </div>
-                <!-- Dynamic Floating Results Dropdown Overlay -->
                 <div id="subscriberSearchResults" class="search-results-overlay"></div>
             </div>
 
-            <div class="header-right d-flex align-items-center gap-2">
-                <button class="header-action" id="themeToggle" title="Toggle Theme">
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts">
+                    <i class="bi bi-bell"></i>
+                </a>
+                <button type="button" class="header-action" id="btnFleetPollAll" onclick="triggerFleetPoll()" title="Sweep poll all OLTs" aria-label="Sweep poll all OLTs">
+                    <i class="bi bi-arrow-repeat"></i>
+                </button>
+                <button type="button" id="btnFleetPollQuick" class="d-none" onclick="triggerFleetPoll()"></button>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme">
                     <i class="bi bi-moon"></i>
                 </button>
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false"
-                        style="cursor: pointer;">
-                        <div class="user-avatar text-white fw-bold" style="background: #059669 !important;">NA</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">Network Operator</div>
-                            <div class="user-role">NOC Admin</div>
-                        </div>
-                        <i class="bi bi-chevron-down ms-2"></i>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Operator</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
                         <li><a class="dropdown-item text-danger" href="javascript:void(0)"
                                 onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"
                                 id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
@@ -2603,134 +2621,95 @@
 
             <!-- 1. OLT FLEET OVERVIEW / CATALOG VIEW (DEFAULT LANDING VIEW) -->
             <div id="oltFleetView">
-                <!-- Minimalist Command Top Strip -->
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="status-beacon-pill active" id="fleetStatusBeacon">
-                            <span class="status-dot-pulse"></span>
-                            <span id="fleetStatusBeaconText">FLEET MONITOR</span>
+                <!-- Preserved compatibility IDs -->
+                <span class="d-none" id="fleetHeadingCount">0</span>
+                <span class="d-none" id="fleetHeadingTitle">NOC Fleet Operations Center</span>
+                <span class="d-none" id="fleetHeadingSubtitle">Real-time hardware telemetry</span>
+                <span class="d-none" id="archActiveViewBadge"></span>
+
+                <!-- 4 Clean KPI Cards (Matches Dashboard — No Harsh Colored Bottom Bars) -->
+                <div class="olt-fleet-hud-grid">
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                            style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;">
+                            <i class="bi bi-hdd-network"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="olt-hud-val" id="fleetTotalOlts" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div>
+                            <div class="olt-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total OLTs</div>
+                            <div class="olt-hud-meta" id="fleetArchMeta" style="font-size:0.68rem;">0 GPON · 0 EPON</div>
                         </div>
-                        <span class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">/</span>
-                        <h6 class="fw-bold mb-0 text-dark d-inline-flex align-items-center gap-1.5"
-                            style="letter-spacing: -0.01em;">
-                            <i class="bi bi-hdd-network" style="color: #8304f3;"></i>
-                            <span>CHASSIS FLEET</span>
-                        </h6>
-                        <!-- Preserved for JS compatibility -->
-                        <span class="d-none" id="fleetHeadingCount">0</span>
-                        <span class="d-none" id="fleetHeadingTitle">NOC Fleet Operations Center</span>
-                        <span class="d-none" id="fleetHeadingSubtitle">Real-time hardware telemetry</span>
-                        <span class="d-none" id="archActiveViewBadge"></span>
                     </div>
 
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                            style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;">
+                            <i class="bi bi-broadcast"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="olt-hud-val" style="font-size:1.45rem;font-weight:800;line-height:1.1;"><span id="fleetOnlineOlts">0</span> <small class="text-muted fw-semibold" style="font-size:0.82rem;">/ <span class="fleet-count-label">0</span></small></div>
+                            <div class="olt-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Online OLTs</div>
+                            <div class="olt-hud-meta" id="fleetOnlineMeta" style="font-size:0.68rem;">Active &amp; reachable</div>
+                        </div>
+                    </div>
+
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" id="iconAttentionBox"
+                            style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;">
+                            <i class="bi bi-shield-check" id="iconAttentionShield"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="olt-hud-val" id="fleetOfflineOlts" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div>
+                            <div class="olt-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Offline / Attention</div>
+                            <div class="olt-hud-meta" id="fleetOfflineMeta" style="font-size:0.68rem;">Zero degraded chassis</div>
+                        </div>
+                    </div>
+
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                            style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;">
+                            <i class="bi bi-people"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="olt-hud-val" id="fleetTotalOnus" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div>
+                            <div class="olt-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Connected ONUs</div>
+                            <div class="olt-hud-meta" style="font-size:0.68rem;">Active subscribers</div>
+                        </div>
+                    </div>
+
+                    <!-- Preserved hidden track IDs so existing JS updates never error -->
+                    <span class="d-none" id="trackArchGpon"></span>
+                    <span class="d-none" id="trackArchEpon"></span>
+                    <span class="d-none" id="trackFleetOnline"></span>
+                    <span class="d-none" id="trackFleetOffline"></span>
+                    <span class="d-none" id="trackAttentionBar"></span>
+                </div>
+
+                <!-- Single Unified Toolbar (No Duplicate Search Bar, Clean Left Filters + Right Primary Actions) -->
+                <div class="olt-fleet-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <!-- Architecture Segmented Switcher -->
-                        <ul class="nav nav-pills gap-1 m-0" id="oltArchNavTabs" role="tablist">
+                        <!-- Architecture Filter -->
+                        <ul class="nav nav-pills m-0" id="oltArchNavTabs" role="tablist">
                             <li class="nav-item">
-                                <button class="nav-link active fw-bold px-2.5 py-1 btn-sm" id="tabArchAll"
-                                    onclick="setArchFilter('ALL', this)">
-                                    All (<span id="countArchAll">0</span>)
+                                <button class="nav-link active" id="tabArchAll" onclick="setArchFilter('ALL', this)">
+                                    <span>All</span><span class="seg-count" id="countArchAll">0</span>
                                 </button>
                             </li>
                             <li class="nav-item">
-                                <button class="nav-link fw-bold px-2.5 py-1 btn-sm" id="tabArchGpon"
-                                    onclick="setArchFilter('GPON', this)">
-                                    GPON (<span id="countArchGpon">0</span>)
+                                <button class="nav-link" id="tabArchGpon" onclick="setArchFilter('GPON', this)">
+                                    <span>GPON</span><span class="seg-count" id="countArchGpon">0</span>
                                 </button>
                             </li>
                             <li class="nav-item">
-                                <button class="nav-link fw-bold px-2.5 py-1 btn-sm" id="tabArchEpon"
-                                    onclick="setArchFilter('EPON', this)">
-                                    EPON (<span id="countArchEpon">0</span>)
+                                <button class="nav-link" id="tabArchEpon" onclick="setArchFilter('EPON', this)">
+                                    <span>EPON</span><span class="seg-count" id="countArchEpon">0</span>
                                 </button>
                             </li>
                         </ul>
 
-                        <button
-                            class="btn btn-sm btn-outline-primary text-nowrap py-1 px-2.5 rounded-2 fw-semibold d-inline-flex align-items-center gap-1"
-                            type="button" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('olt')"
-                            style="font-size: 0.74rem;">
-                            <i class="bi bi-book"></i><span>Setup Guide</span>
-                        </button>
-                        <button
-                            class="btn btn-sm btn-primary text-nowrap py-1 px-2.5 rounded-2 fw-semibold shadow-sm d-inline-flex align-items-center gap-1"
-                            data-bs-toggle="modal" data-bs-target="#addOLTModal"
-                            style="background: linear-gradient(135deg, #8304f3 0%, #6904ca 100%); border-color: #8304f3; font-size: 0.74rem;">
-                            <i class="bi bi-plus-lg"></i><span>Add Chassis</span>
-                        </button>
-                        <button
-                            class="btn btn-sm btn-outline-secondary text-nowrap py-1 px-2.5 rounded-2 fw-semibold bg-white border shadow-sm d-inline-flex align-items-center gap-1"
-                            id="btnFleetPollAll" onclick="triggerFleetPoll()" title="Sweep poll all chassis"
-                            style="font-size: 0.74rem;">
-                            <i class="bi bi-arrow-repeat"></i><span>Sweep Poll</span>
-                        </button>
-                        <button id="btnFleetPollQuick" style="display:none;" onclick="triggerFleetPoll()"></button>
-                    </div>
-                </div>
+                        <span class="text-muted opacity-50 d-none d-md-inline">|</span>
 
-                <!-- 4-Cell Telemetry HUD Strip (Orbital Violet Brand Accents) -->
-                <div class="olt-fleet-hud-grid">
-                    <!-- 1. Registered Chassis -->
-                    <div class="olt-hud-cell">
-                        <div class="olt-hud-cell-top">
-                            <span class="olt-hud-label">Chassis Fleet</span>
-                            <span class="olt-hud-icon-box"><i class="bi bi-hdd-network"></i></span>
-                        </div>
-                        <div class="olt-hud-val"><span id="fleetTotalOlts">0</span> <small>CHASSIS</small></div>
-                        <div class="olt-micro-track">
-                            <div class="olt-seg-violet" id="trackArchGpon" style="width: 100%;"></div>
-                            <div class="olt-seg-cyan" id="trackArchEpon" style="width: 0%;"></div>
-                        </div>
-                        <div class="olt-hud-meta" id="fleetArchMeta">All registered hardware</div>
-                    </div>
-
-                    <!-- 2. Reachability -->
-                    <div class="olt-hud-cell">
-                        <div class="olt-hud-cell-top">
-                            <span class="olt-hud-label">Reachability</span>
-                            <span class="olt-hud-icon-box"><i class="bi bi-broadcast"></i></span>
-                        </div>
-                        <div class="olt-hud-val"><span id="fleetOnlineOlts">0</span> <small>/ <span
-                                    class="fleet-count-label">0</span></small></div>
-                        <div class="olt-micro-track">
-                            <div class="olt-seg-violet" id="trackFleetOnline" style="width: 0%;"></div>
-                            <div class="olt-seg-red" id="trackFleetOffline" style="width: 100%;"></div>
-                        </div>
-                        <div class="olt-hud-meta" id="fleetOnlineMeta">Active &amp; online nodes</div>
-                    </div>
-
-                    <!-- 3. Offline / Attention -->
-                    <div class="olt-hud-cell">
-                        <div class="olt-hud-cell-top">
-                            <span class="olt-hud-label">Attention Nodes</span>
-                            <span class="olt-hud-icon-box" id="iconAttentionBox"><i class="bi bi-shield-check"
-                                    id="iconAttentionShield"></i></span>
-                        </div>
-                        <div class="olt-hud-val" id="fleetOfflineOlts">0</div>
-                        <div class="olt-micro-track">
-                            <div class="olt-seg-red" id="trackAttentionBar" style="width: 0%;"></div>
-                        </div>
-                        <div class="olt-hud-meta" id="fleetOfflineMeta">Degraded or unreachable</div>
-                    </div>
-
-                    <!-- 4. Connected Subscribers (ONUs) -->
-                    <div class="olt-hud-cell">
-                        <div class="olt-hud-cell-top">
-                            <span class="olt-hud-label">Connected ONUs</span>
-                            <span class="olt-hud-icon-box"><i class="bi bi-router"></i></span>
-                        </div>
-                        <div class="olt-hud-val" id="fleetTotalOnus">0</div>
-                        <div class="olt-micro-track">
-                            <div class="olt-seg-violet" style="width: 100%;"></div>
-                        </div>
-                        <div class="olt-hud-meta">Active optical subscribers</div>
-                    </div>
-                </div>
-
-                <!-- Streamlined Filter & Control Console -->
-                <div class="olt-fleet-toolbar">
-                    <!-- Status Filter Group -->
-                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                        <!-- Status Filter -->
                         <div class="olt-status-filter-pills" id="fleetStatusFilterGroup" role="group">
                             <button type="button" class="olt-status-filter-pill active" id="btnFilterAll"
                                 data-status="ALL" onclick="setFleetFilter('ALL', this)">All</button>
@@ -2743,25 +2722,21 @@
                         </div>
                     </div>
 
-                    <!-- Right: Search Omnibar & Modality Switch -->
-                    <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end"
-                        style="max-width: 480px;">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i
-                                    class="bi bi-search" style="font-size: 0.74rem;"></i></span>
-                            <input type="text" id="fleetSearchInput"
-                                class="form-control border-start-0 ps-0 font-monospace"
-                                placeholder="Filter chassis, IP, vendor, model, location..." oninput="filterFleetGrid()"
-                                style="font-size: 0.76rem;">
-                        </div>
-                        <div class="btn-group btn-group-sm" role="group">
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
                             <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="btnViewGrid"
-                                onclick="setFleetViewMode('grid', this)" title="Matrix Grid"><i class="bi bi-grid-fill"
-                                    style="font-size: 0.72rem;"></i></button>
+                                onclick="setFleetViewMode('grid', this)" title="Grid View" aria-label="Grid View"><i class="bi bi-grid-fill" style="font-size: 0.72rem;"></i></button>
                             <button type="button" class="btn btn-outline-secondary py-1 px-2" id="btnViewList"
-                                onclick="setFleetViewMode('list', this)" title="Console Table"><i class="bi bi-list-ul"
-                                    style="font-size: 0.72rem;"></i></button>
+                                onclick="setFleetViewMode('list', this)" title="Table View" aria-label="Table View"><i class="bi bi-list-ul" style="font-size: 0.72rem;"></i></button>
                         </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 d-inline-flex align-items-center gap-1"
+                            onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('olt')" style="font-size:0.74rem;" title="OLT Setup Guide">
+                            <i class="bi bi-book"></i><span class="d-none d-md-inline">Guide</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1"
+                            data-bs-toggle="modal" data-bs-target="#addOLTModal" style="font-size:0.75rem;">
+                            <i class="bi bi-plus-lg"></i><span>Add OLT</span>
+                        </button>
                     </div>
                 </div>
 
@@ -3832,27 +3807,6 @@
                                             <option value="">All PONs</option>
                                         </select>
 
-                                        <!-- Status Dropdown -->
-                                        <select class="form-select form-select-sm onu-toolbar-control"
-                                            id="onuStatusFilter" onchange="filterOnusList(true)"
-                                            style="width: auto; min-width: 100px;">
-                                            <option value="">All States</option>
-                                            <option value="ONLINE">Online</option>
-                                            <option value="OFFLINE">Offline</option>
-                                        </select>
-
-                                        <!-- Live Search Omnibar -->
-                                        <div class="input-group input-group-sm" style="width: 210px; height: 30px;">
-                                            <span class="input-group-text bg-white border-end-0 py-0 px-2 text-muted"
-                                                style="border-color: #e2e8f0; border-radius: 6px 0 0 6px;">
-                                                <i class="bi bi-search" style="font-size: 0.72rem;"></i>
-                                            </span>
-                                            <input type="text"
-                                                class="form-control border-start-0 py-0 ps-0 onu-toolbar-control"
-                                                id="onuSearchInput" placeholder="Search subscriber, serial, MAC..."
-                                                oninput="filterOnusList(true)" style="border-radius: 0 6px 6px 0;">
-                                        </div>
-
                                         <!-- Column Visibility Selector -->
                                         <div class="dropdown">
                                             <button class="onu-toolbar-btn dropdown-toggle" type="button"
@@ -3987,26 +3941,6 @@
                                             </div>
                                         </div>
                                         <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                            <select class="form-select form-select-sm fw-bold border py-0 px-1.5"
-                                                id="macFilterPonId" onchange="onMacFilterChange()"
-                                                style="width: auto; min-width: 85px; height: 26px; font-size: 0.72rem;">
-                                                <option value="all">All PONs</option>
-                                            </select>
-                                            <select class="form-select form-select-sm fw-bold border py-0 px-1.5"
-                                                id="macFilterVlan" onchange="onMacFilterChange()"
-                                                style="width: auto; min-width: 80px; height: 26px; font-size: 0.72rem;">
-                                                <option value="all">All VLANs</option>
-                                            </select>
-                                            <div class="input-group input-group-sm" style="width: 170px; height: 26px;">
-                                                <span
-                                                    class="input-group-text bg-light text-muted border-end-0 py-0 px-1.5"><i
-                                                        class="bi bi-search" style="font-size: 0.68rem;"></i></span>
-                                                <input type="text" id="macTableSearchInput"
-                                                    class="form-control border-start-0 py-0 ps-0"
-                                                    placeholder="Search MAC..." oninput="debouncedMacSearch()"
-                                                    onkeydown="if(event.key==='Enter'){event.preventDefault(); if(macSearchDebounce){clearTimeout(macSearchDebounce); macSearchDebounce=null;} loadActiveOltMacTable();}"
-                                                    style="font-size: 0.72rem; height: 26px;">
-                                            </div>
                                             <div class="btn-group btn-group-sm" role="group">
                                                 <button class="btn btn-outline-secondary py-0 px-1.5"
                                                     onclick="clearMacTableFilters()" title="Clean / Reset Filters"
@@ -4172,16 +4106,8 @@
                                 </span>
                             </div>
 
-                            <!-- Right: Global Filter & Manual Refresh -->
+                            <!-- Right: Manual Refresh -->
                             <div class="d-flex align-items-center gap-2">
-                                <div class="input-group input-group-sm" style="width: 200px;">
-                                    <span class="input-group-text bg-white border-end-0 py-1"><i
-                                            class="bi bi-search text-muted" style="font-size: 0.72rem;"></i></span>
-                                    <input type="text" id="opticsGlobalSearch"
-                                        class="form-control form-control-sm border-start-0 py-1 font-monospace"
-                                        placeholder="Filter ports / serials..."
-                                        oninput="filterAllOpticsTables(this.value)" style="font-size: 0.75rem;">
-                                </div>
                                 <button class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1.5"
                                     onclick="loadSfpsTab(true)" id="btnRefreshOptics"
                                     title="Poll SFP DDM &amp; Performance from Hardware">
@@ -4204,15 +4130,6 @@
                                     <span class="badge font-mono-num" id="sfpTableCountBadge"
                                         style="background: #e2e8f0; color: #0f172a; font-weight: 700; font-size: 0.72rem;">0
                                         SFPs</span>
-                                    <div class="input-group input-group-sm d-none d-md-flex" style="width: 170px;">
-                                        <span class="input-group-text bg-light border-end-0 py-0"><i
-                                                class="bi bi-search text-muted" style="font-size: 0.68rem;"></i></span>
-                                        <input type="text"
-                                            class="form-control form-control-sm border-start-0 py-0 font-monospace"
-                                            placeholder="Filter SFP table..."
-                                            oninput="filterTableRows(this, 'sfpTransceiverTbody')"
-                                            style="font-size: 0.72rem;">
-                                    </div>
                                 </div>
                             </div>
                             <div class="card-body p-0">
@@ -4365,15 +4282,6 @@
                                     <span class="badge font-mono-num" id="ponperfTableCountBadge"
                                         style="background: #e2e8f0; color: #0f172a; font-weight: 700; font-size: 0.72rem;">0
                                         Ports</span>
-                                    <div class="input-group input-group-sm d-none d-md-flex" style="width: 170px;">
-                                        <span class="input-group-text bg-light border-end-0 py-0"><i
-                                                class="bi bi-search text-muted" style="font-size: 0.68rem;"></i></span>
-                                        <input type="text"
-                                            class="form-control form-control-sm border-start-0 py-0 font-monospace"
-                                            placeholder="Filter ports..."
-                                            oninput="filterTableRows(this, 'ponPortPerfTbody')"
-                                            style="font-size: 0.72rem;">
-                                    </div>
                                 </div>
                             </div>
                             <div class="card-body p-0">
@@ -4416,15 +4324,6 @@
                                     <span class="badge font-mono-num" id="uplinkSfpTableCountBadge"
                                         style="background: #e2e8f0; color: #0f172a; font-weight: 700; font-size: 0.72rem;">0
                                         SFP+</span>
-                                    <div class="input-group input-group-sm d-none d-md-flex" style="width: 170px;">
-                                        <span class="input-group-text bg-light border-end-0 py-0"><i
-                                                class="bi bi-search text-muted" style="font-size: 0.68rem;"></i></span>
-                                        <input type="text"
-                                            class="form-control form-control-sm border-start-0 py-0 font-monospace"
-                                            placeholder="Filter uplink SFP+..."
-                                            oninput="filterTableRows(this, 'uplinkSfpTransceiverTbody')"
-                                            style="font-size: 0.72rem;">
-                                    </div>
                                 </div>
                             </div>
                             <div class="card-body p-0">
@@ -4469,15 +4368,6 @@
                                     <span class="badge font-mono-num" id="uplinkPerfTableCountBadge"
                                         style="background: #e2e8f0; color: #0f172a; font-weight: 700; font-size: 0.72rem;">0
                                         Uplinks</span>
-                                    <div class="input-group input-group-sm d-none d-md-flex" style="width: 170px;">
-                                        <span class="input-group-text bg-light border-end-0 py-0"><i
-                                                class="bi bi-search text-muted" style="font-size: 0.68rem;"></i></span>
-                                        <input type="text"
-                                            class="form-control form-control-sm border-start-0 py-0 font-monospace"
-                                            placeholder="Filter uplink traffic..."
-                                            oninput="filterTableRows(this, 'uplinkPortPerfTbody')"
-                                            style="font-size: 0.72rem;">
-                                    </div>
                                 </div>
                             </div>
                             <div class="card-body p-0">
@@ -7519,11 +7409,10 @@
 
             if (btnFleet) {
                 btnFleet.disabled = true;
-                btnFleet.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Polling Fleet...';
+                btnFleet.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;"></span>';
             }
             if (btnQuick) {
                 btnQuick.disabled = true;
-                btnQuick.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Polling Fleet...';
             }
 
             // Mark all schedule rows as IN_PROGRESS immediately
@@ -7610,14 +7499,13 @@
         function _restoreFleetButtons(count) {
             const btnFleet = document.getElementById('btnFleetPollAll');
             const btnQuick = document.getElementById('btnFleetPollQuick');
-            const label = `<i class="bi bi-broadcast-pin me-1"></i>Poll All (<span class="fleet-count-label">${count}</span>) OLTs`;
             if (btnFleet) {
                 btnFleet.disabled = false;
-                btnFleet.innerHTML = label;
+                btnFleet.innerHTML = '<i class="bi bi-arrow-repeat"></i>';
+                btnFleet.title = `Sweep poll all (${count}) OLTs`;
             }
             if (btnQuick) {
                 btnQuick.disabled = false;
-                btnQuick.innerHTML = label;
             }
         }
 
@@ -7708,7 +7596,7 @@
         }
 
         function filterFleetGrid() {
-            const query = (document.getElementById('fleetSearchInput')?.value || '').trim().toLowerCase();
+            const query = (document.getElementById('subscriberGlobalSearch')?.value || '').trim().toLowerCase();
             const gridContainer = document.getElementById('fleetGridContainer');
             const tableBody = document.getElementById('fleetTableBody');
             if (!gridContainer || !tableBody) return;
@@ -7742,7 +7630,7 @@
                         <i class="bi bi-search text-muted fs-1 d-block mb-2"></i>
                         <h5 class="text-dark fw-bold mb-1">No OLTs matched your filter</h5>
                         <p class="text-muted small">Try searching with a different keyword or resetting architecture / status filters.</p>
-                        <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('fleetSearchInput').value=''; setFleetFilter('ALL', document.getElementById('btnFilterAll')); setArchFilter('ALL', document.getElementById('tabArchAll'))">Reset Filters</button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="clearSubscriberSearch('subscriberGlobalSearch', 'subscriberSearchResults'); setFleetFilter('ALL', document.getElementById('btnFilterAll')); setArchFilter('ALL', document.getElementById('tabArchAll'))">Reset Filters</button>
                     </div>`;
                 tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No OLT devices found.</td></tr>`;
                 return;
@@ -11907,6 +11795,7 @@
                 const c2 = document.getElementById('subscriberDetailSearchResults');
                 if (c2) { c2.style.display = 'none'; c2.innerHTML = ''; }
             }
+            if (typeof filterFleetGrid === 'function') filterFleetGrid();
         }
 
         function copyMacSnippet(mac, btnEl = null) {

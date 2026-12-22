@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -290,9 +312,11 @@
             color: #e2e8f0;
         }
     </style>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <aside class="sidebar">
@@ -332,138 +356,67 @@
     </aside>
 
     <div class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
-                        <li class="breadcrumb-item active">Leased Lines</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Leased Lines</h1>
             </div>
-            <div class="header-right">
-                <button class="header-action" id="themeToggle"><i class="bi bi-moon"></i></button>
-                <div class="user-menu">
-                    <div class="user-avatar" id="userInitials">NA</div>
-                    <div class="user-info d-none d-md-block">
-                        <div class="user-name" id="userName">System Admin</div>
-                        <div class="user-role">Network Operations</div>
-                    </div>
+            <div class="header-search-priority">
+                <div class="header-search-box">
+                    <i class="bi bi-search search-lead-icon"></i>
+                    <input type="text" class="form-control header-search-input" id="lineSearchInput" placeholder="Search circuit ID, name, customer, IP..." oninput="filterLines()" onkeydown="if(event.key==='Escape'){this.value=''; filterLines();}" autocomplete="off" spellcheck="false" aria-label="Search leased lines">
+                    <div class="search-trailing-actions"><kbd class="search-kbd-badge d-none d-sm-inline-flex">Ctrl K</kbd></div>
+                </div>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="btnPingAllLines" onclick="pingAllLines()" title="Ping all circuits" aria-label="Ping all circuits"><i class="bi bi-arrow-repeat"></i></button>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" id="userInitials" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">System Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
                 </div>
             </div>
         </header>
 
         <main class="content">
-            <div class="content-header mb-2">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <h1 class="content-title mb-0">Leased Lines</h1>
-                        <p class="content-subtitle mb-0">Circuit availability &amp; ICMP latency</p>
-                    </div>
-                    <div class="d-flex gap-2 flex-wrap">
-                        <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" id="btnPingAllLines" onclick="pingAllLines()">
-                            <i class="bi bi-broadcast"></i><span>Ping All</span>
-                        </button>
-                        <a href="downtime.html" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5">
-                            <i class="bi bi-exclamation-triangle"></i><span>Logs</span>
-                        </a>
-                        <button class="btn btn-primary btn-sm d-flex align-items-center gap-1.5 fw-semibold" onclick="openAddLeasedLineModal()">
-                            <i class="bi bi-plus-circle"></i><span>Add Circuit</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Outage Alert Banner -->
             <div id="linesDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
-                    <div>
-                        <strong>Circuit Alert:</strong> <span id="linesDownCountText">1 leased line is currently DOWN / OFFLINE</span>!
-                    </div>
-                </div>
-                <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineLines()">
-                    <i class="bi bi-funnel me-1"></i>View Down Circuits
-                </button>
+                <div class="d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i><div><strong>Circuit Alert:</strong> <span id="linesDownCountText">1 leased line is currently DOWN / OFFLINE</span>!</div></div>
+                <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineLines()"><i class="bi bi-funnel me-1"></i>View Down Circuits</button>
             </div>
 
-            <!-- Standardized 4-Cell Telemetry HUD Grid -->
-            <div class="noc-hud-grid">
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label">Total Circuits</div>
-                        <div class="noc-hud-value text-dark" id="statTotalLines">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-slate-100 text-slate-700">
-                        <i class="bi bi-broadcast-pin"></i>
-                    </div>
+            <div class="noc-hud-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:0.85rem;margin-bottom:0.9rem;">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;"><i class="bi bi-broadcast-pin"></i></span>
+                    <div><div class="noc-hud-value" id="statTotalLines" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total Circuits</div></div>
                 </div>
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label text-success">Online Circuits</div>
-                        <div class="noc-hud-value text-success" id="statOnlineLines">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-success-subtle text-success">
-                        <i class="bi bi-check2-circle"></i>
-                    </div>
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;"><i class="bi bi-check2-circle"></i></span>
+                    <div><div class="noc-hud-value" id="statOnlineLines" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Online Circuits</div></div>
                 </div>
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label text-danger">Offline / Degraded</div>
-                        <div class="noc-hud-value text-danger" id="statOfflineLines">0</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-danger-subtle text-danger">
-                        <i class="bi bi-exclamation-triangle"></i>
-                    </div>
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div><div class="noc-hud-value" id="statOfflineLines" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Offline / Degraded</div></div>
                 </div>
-                <div class="noc-hud-cell">
-                    <div>
-                        <div class="noc-hud-label text-primary">Monitored Bandwidth</div>
-                        <div class="noc-hud-value text-primary" id="statTotalBandwidth">0 Mbps</div>
-                    </div>
-                    <div class="noc-hud-icon-box bg-primary-subtle text-primary">
-                        <i class="bi bi-speedometer"></i>
-                    </div>
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;"><i class="bi bi-speedometer"></i></span>
+                    <div><div class="noc-hud-value" id="statTotalBandwidth" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0 Mbps</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Bandwidth</div></div>
                 </div>
             </div>
 
-            <!-- Unified Single-Line Filter & Control Toolbar -->
-            <div class="network-filter-toolbar">
-                <div class="d-flex align-items-center gap-2 flex-grow-1 flex-wrap">
-                    <div class="input-group input-group-sm" style="max-width: 280px; min-width: 200px;">
-                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" class="form-control border-start-0 ps-0" id="lineSearchInput" placeholder="Search circuit ID, name, customer, IP, endpoints..." onkeyup="filterLines()">
+            <div class="network-filter-toolbar d-flex align-items-center justify-content-end gap-2 py-1">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+                        <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="btnLineGrid" onclick="setLineView('grid')" title="Grid View" aria-label="Grid View"><i class="bi bi-grid-fill" style="font-size:0.72rem;"></i></button>
+                        <button type="button" class="btn btn-outline-secondary py-1 px-2" id="btnLineTable" onclick="setLineView('table')" title="Table View" aria-label="Table View"><i class="bi bi-list-ul" style="font-size:0.72rem;"></i></button>
                     </div>
-                    <select class="form-select form-select-sm" id="lineProviderFilter" onchange="filterLines()" style="width: auto; min-width: 150px;">
-                        <option value="">All Providers</option>
-                        <option value="Tata Teleservices">Tata Teleservices</option>
-                        <option value="Bharti Airtel">Bharti Airtel</option>
-                        <option value="Reliance Jio">Reliance Jio</option>
-                        <option value="Vodafone Idea">Vodafone Idea</option>
-                        <option value="BSNL">BSNL</option>
-                        <option value="Other">Other Provider</option>
-                    </select>
-                    <select class="form-select form-select-sm" id="lineStatusFilter" onchange="filterLines()" style="width: auto; min-width: 130px;">
-                        <option value="">All Statuses</option>
-                        <option value="ONLINE">Online</option>
-                        <option value="OFFLINE">Offline</option>
-                        <option value="DEGRADED">Degraded</option>
-                    </select>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="resetLineFilters()" title="Reset Filters">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </button>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button type="button" class="btn btn-outline-primary active" id="btnLineGrid" onclick="setLineView('grid')" title="Grid View">
-                            <i class="bi bi-grid-fill"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline-primary" id="btnLineTable" onclick="setLineView('table')" title="Table View">
-                            <i class="bi bi-table"></i>
-                        </button>
-                    </div>
+                    <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="openAddLeasedLineModal()" style="font-size:0.75rem;"><i class="bi bi-plus-lg"></i><span>Add Circuit</span></button>
                 </div>
             </div>
+            <script>document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();var el=document.getElementById('lineSearchInput');if(el){el.focus();el.select();}}});</script>
 
             <!-- Grid View Container -->
             <div id="linesGridWrap">
@@ -782,14 +735,18 @@
         }
 
         function filterOnlyOfflineLines() {
-            document.getElementById('lineStatusFilter').value = 'OFFLINE';
+            const sf = document.getElementById('lineStatusFilter');
+            if (sf) sf.value = 'OFFLINE';
             filterLines();
         }
 
         function resetLineFilters() {
-            document.getElementById('lineSearchInput').value = '';
-            document.getElementById('lineProviderFilter').value = '';
-            document.getElementById('lineStatusFilter').value = '';
+            const s = document.getElementById('lineSearchInput');
+            const p = document.getElementById('lineProviderFilter');
+            const st = document.getElementById('lineStatusFilter');
+            if (s) s.value = '';
+            if (p) p.value = '';
+            if (st) st.value = '';
             filterLines();
         }
 
@@ -1113,7 +1070,7 @@
             const orig = btn ? btn.innerHTML : '';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Pinging All...';
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:14px;height:14px;"></span>';
             }
 
             try {

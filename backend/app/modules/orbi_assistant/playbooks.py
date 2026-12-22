@@ -22,6 +22,30 @@ PLAYBOOK_CATALOG: Dict[str, Dict[str, str]] = {
         "title": "ONU Auth & Provisioning Debugger",
         "trigger_words": "onu auth,onu not registering,autofind fail,provision fail,troubleshoot onu provision",
     },
+    "mac_flap_loop": {
+        "title": "MAC Flap & L2 Loop Wizard",
+        "trigger_words": "mac flap wizard,loop wizard,troubleshoot mac flap,l2 loop triage,broadcast storm triage",
+    },
+    "onu_slow_speed": {
+        "title": "Subscriber Slow Speed Isolation",
+        "trigger_words": "slow speed wizard,onu slow,subscriber slow,speed triage,troubleshoot slow internet",
+    },
+    "fiber_cut_locator": {
+        "title": "Fiber Cut Distance & Branch Locator",
+        "trigger_words": "fiber cut locator,locate fiber cut,otdr triage,splitter break wizard",
+    },
+    "alert_not_received": {
+        "title": "Alert Delivery Troubleshooter",
+        "trigger_words": "alert wizard,push not received,troubleshoot alerts,missing alert wizard",
+    },
+    "config_rollback_check": {
+        "title": "Config Drift & Rollback Checklist",
+        "trigger_words": "rollback wizard,config rollback,troubleshoot config change",
+    },
+    "poller_stale_data": {
+        "title": "Stale Telemetry & Poller Triage",
+        "trigger_words": "stale data wizard,poller wizard,metrics stopped updating,graphs stopped",
+    },
 }
 
 
@@ -401,6 +425,109 @@ def _run_onu_auth_fail(step: str, msg_low: str, device: Optional[NetworkDevice])
     )
 
 
+def _run_extended_playbook(
+    playbook_id: str,
+    step: str,
+    msg_low: str,
+    device: Optional[NetworkDevice],
+    onu: Optional[OLTOnu],
+) -> Dict[str, Any]:
+    label = _dev_label(device)
+    if playbook_id == "mac_flap_loop":
+        if step == "start":
+            return _step_payload(
+                playbook_id, "scope", 1, 2,
+                f"Starting MAC Flap & L2 Loop Wizard for {label}. Step 1: Is CPU spiking alongside broadcast traffic or is only one MAC bouncing between ports?",
+                state="warning",
+                suggestions=["CPU & broadcast spiking", "Single MAC bouncing", "Exit playbook"],
+            )
+        advice = (
+            "Severe L2 loop/broadcast storm likely. Enable storm-control and BPDU guard on access ports, then isolate suspect trunk/PON ports one by one."
+            if "spike" in msg_low or "broadcast" in msg_low or "cpu" in msg_low
+            else "Single MAC bouncing indicates a subscriber patch-cord loop, dual-homed rogue switch, or cloned MAC. Check ONU LAN ports and learned MAC table."
+        )
+        return _step_payload(playbook_id, "done", 2, 2, advice, state="warning", suggestions=["Show learned MAC table", "Show fleet overview"], completed=True)
+
+    if playbook_id == "onu_slow_speed":
+        if step == "start":
+            rx_note = f" Current ONU Rx is {onu.rx_power_dbm} dBm." if onu and onu.rx_power_dbm is not None else ""
+            return _step_payload(
+                playbook_id, "layer", 1, 2,
+                f"Starting Slow Speed Isolation.{rx_note} Step 1: Is optical Rx worse than -25 dBm, or is Rx healthy (between -12 and -24 dBm)?",
+                suggestions=["Rx weak (below -25 dBm)", "Rx is healthy", "Exit playbook"],
+            )
+        advice = (
+            "Weak optical signal causes FEC retries and throughput collapse. Clean SC/APC connectors, check patch-cord bend radius, and verify splitter loss budget."
+            if "weak" in msg_low or "below" in msg_low
+            else "Optical layer is healthy — check parent PON utilization, uplink interface discards/errors, PPPoE rate-limit profile, and leased-line backhaul latency."
+        )
+        return _step_payload(playbook_id, "done", 2, 2, advice, state="warning", suggestions=["Optical budget 1:32 5km", "Show interfaces with errors"], completed=True)
+
+    if playbook_id == "fiber_cut_locator":
+        if step == "start":
+            return _step_payload(
+                playbook_id, "branch", 1, 2,
+                "Starting Fiber Cut Locator. Step 1: Are ALL ONUs on the PON port down, or only a cluster with similar distances?",
+                state="critical",
+                suggestions=["All ONUs on PON down", "Subset at similar distance", "Exit playbook"],
+            )
+        advice = (
+            "All ONUs down points to the main feeder fiber between ODF and primary splitter, or the OLT PON SFP module itself. Measure ODF power first, then shoot OTDR."
+            if "all" in msg_low
+            else "A subset at matching distance isolates a branch distribution fiber or secondary splitter (1:8 / 1:16 FAT box). Open GIS Fiber Map to dispatch splicers directly."
+        )
+        return _step_payload(
+            playbook_id, "done", 2, 2, advice, state="critical",
+            actions=[{"label": "Open GIS Fiber Map", "href": "/portals/network/gis-map.html"}],
+            completed=True,
+        )
+
+    if playbook_id == "alert_not_received":
+        if step == "start":
+            return _step_payload(
+                playbook_id, "channel", 1, 2,
+                "Starting Alert Delivery Troubleshooter. Step 1: Which channel missed the alert — Mobile Push (FCM), Email/Telegram, or In-App?",
+                suggestions=["Mobile Push (FCM)", "Email / Telegram", "Exit playbook"],
+            )
+        advice = (
+            "Check Mobile Settings -> Push Preferences (minimum severity & quiet hours) and verify the device token is registered. Ask 'Show notification log' to confirm send status."
+            if "push" in msg_low or "mobile" in msg_low
+            else "Verify the NotificationRule is set to AUTOMATED (not DISABLED/MANUAL), check active Maintenance Windows suppressing alerts, and inspect SMTP/bot errors in Notification Logs."
+        )
+        return _step_payload(playbook_id, "done", 2, 2, advice, state="warning", suggestions=["Why didn't I get an alert delivery?", "Show maintenance windows"], completed=True)
+
+    if playbook_id == "config_rollback_check":
+        if step == "start":
+            return _step_payload(
+                playbook_id, "diff", 1, 2,
+                f"Starting Config Rollback Checklist for {label}. Step 1: Did the issue begin immediately after a recorded config change?",
+                suggestions=["Yes, right after config change", "Not sure / check diff", "Exit playbook"],
+            )
+        return _step_payload(
+            playbook_id, "done", 2, 2,
+            f"Inspect the secret-redacted diff below via 'Show config diff for {device.name if device else 'device'}', verify management access before reverting, and capture a fresh backup right after rollback.",
+            state="warning",
+            suggestions=[f"Show config diff for {device.name}" if device else "Show config diff"],
+            completed=True,
+        )
+
+    if playbook_id == "poller_stale_data":
+        if step == "start":
+            return _step_payload(
+                playbook_id, "scope", 1, 2,
+                "Starting Stale Telemetry Triage. Step 1: Are graphs frozen for ALL devices or only ONE device?",
+                suggestions=["All devices frozen", "Only one device", "Exit playbook"],
+            )
+        advice = (
+            "All devices stale indicates orbinms-monitor.service or the PollerNode heartbeat stalled. Ask 'Show poller status' and verify the monitoring daemon service is running."
+            if "all" in msg_low
+            else "Single device stale usually means ICMP/SNMP timeout, expired PollerDeviceLease, or wrong community string. Trigger 'Test Connectivity' or 'Poll Now'."
+        )
+        return _step_payload(playbook_id, "done", 2, 2, advice, state="warning", suggestions=["Show poller status", "Troubleshoot SNMP unreachable"], completed=True)
+
+    return _step_payload(playbook_id, "done", 1, 1, "Unknown playbook requested. Switching back to standard diagnostics.", completed=True)
+
+
 def run_playbook_step(
     playbook_id: str,
     step: str,
@@ -431,11 +558,4 @@ def run_playbook_step(
     if playbook_id == "onu_auth_fail":
         return _run_onu_auth_fail(step, msg_low, device)
 
-    return _step_payload(
-        playbook_id,
-        "done",
-        1,
-        1,
-        "Unknown playbook requested. Switching back to standard diagnostics.",
-        completed=True,
-    )
+    return _run_extended_playbook(playbook_id, step, msg_low, device, onu)

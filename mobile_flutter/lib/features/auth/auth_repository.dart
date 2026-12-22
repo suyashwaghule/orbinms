@@ -264,6 +264,27 @@ class AuthRepository {
     }
   }
 
+  /// Reads locally cached session metadata without waiting on the network,
+  /// so cold start opens directly into the app shell with zero splash screen.
+  Future<AuthSessionResult?> readCachedSession() async {
+    final savedUrl = (await secureStore.readServerUrl())?.trim();
+    final serverUrl = (savedUrl != null && savedUrl.isNotEmpty) ? savedUrl : defaultServerUrl;
+    final refreshToken = await secureStore.readRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      return null;
+    }
+    final meta = await _readUserMeta();
+    final user = meta.user;
+    if (user == null) return null;
+    return AuthSessionResult(
+      accessToken: '',
+      user: user,
+      serverUrl: serverUrl,
+      mode: meta.mode,
+      deviceName: meta.deviceName,
+    );
+  }
+
   /// Restores an existing paired session at boot.
   /// Returns cached user with `isOfflineSession: true` if server is unreachable,
   /// so field engineers never get logged out in zero-signal basements.
@@ -562,7 +583,7 @@ class AuthRepository {
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final cfg = ref.watch(appConfigProvider);
+  final cfg = ref.read(appConfigProvider);
   return AuthRepository(
     dio: ref.watch(dioProvider),
     secureStore: ref.watch(secureStoreProvider),

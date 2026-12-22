@@ -1,14 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
+import '../tools/orbi_models.dart';
 import 'alerts_models.dart';
 import 'alerts_repository.dart';
 
@@ -167,6 +170,20 @@ class _DowntimePageState extends ConsumerState<DowntimePage> {
       appBar: AppBar(
         title: const Text('Downtime Logs'),
         actions: [
+          IconButton(
+            tooltip: 'Ask Orbi about downtime',
+            constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
+            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+            onPressed: () => unawaited(
+              context.push(
+                AppRoutes.assistant,
+                extra: const OrbiLaunchArgs(
+                  initialContext: <String, Object?>{'screen': 'downtime'},
+                  initialPrompt: 'Show incidents and maintenance windows in last 24 hours',
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Export CSV',
             constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),

@@ -79,6 +79,27 @@
 }
 
 /* Dark Mode Variables - OrbiNMS Obsidian Protocol Architecture */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    color-scheme: dark;
+    background-color: #05070e;
+    color: #f8fafc;
+}
+
+html[data-theme="light"],
+html[data-theme="light"] body {
+    color-scheme: light;
+    background-color: #faf8ff;
+    color: #140826;
+}
+
+html.orbi-theme-preload,
+html.orbi-theme-preload *,
+html.orbi-theme-preload *::before,
+html.orbi-theme-preload *::after {
+    transition: none !important;
+}
+
 [data-theme="dark"] {
     /* Tier 0: Deep Obsidian Void Canvas */
     --bg-canvas: #05070e;
@@ -1843,4 +1864,75 @@ body.bg-dark .table-dark-noc {
 .sidebar-logo-img {
     border-radius: 8px !important;
     box-shadow: 0 2px 8px rgba(131, 4, 243, 0.35);
+}
+
+/* ==========================================================================
+   Smooth Cross-Page Navigation (Native View Transitions + Frozen Sidebar)
+   ========================================================================== */
+@view-transition {
+    navigation: auto;
+}
+
+.sidebar {
+    view-transition-name: orbi-sidebar;
+}
+
+::view-transition-old(orbi-sidebar),
+::view-transition-new(orbi-sidebar) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-group(orbi-sidebar) {
+    animation: none;
+}
+
+::view-transition-old(root) {
+    animation: orbi-page-out 110ms ease-out both;
+}
+
+::view-transition-new(root) {
+    animation: orbi-page-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes orbi-page-out {
+    from { opacity: 1; }
+    to { opacity: 0.92; }
+}
+
+@keyframes orbi-page-in {
+    from { opacity: 0.72; }
+    to { opacity: 1; }
+}
+
+/* Slim top navigation progress bar */
+#orbiNavProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 0%;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #7c3aed 0%, #a855f7 60%, #c084fc 100%);
+    box-shadow: 0 0 8px rgba(124, 58, 237, 0.55);
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+#orbiNavProgress.is-active {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+    #orbiNavProgress {
+        transition: none !important;
+    }
 }

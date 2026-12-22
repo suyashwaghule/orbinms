@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="orbi_launch_bg">#F4F5F8</color>
-    <color name="orbi_icon_bg">#7E03E6</color>
+    <color name="orbi_splash_bg">#7E03E5</color>
+    <color name="orbi_icon_bg">#7E03E5</color>
     <color name="orbi_accent">#6327CF</color>
     <color name="orbi_notification_accent">#7039E5</color>
 </resources>

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
 import 'discovery_models.dart';
+import 'orbi_models.dart';
 
 class IpamPool {
   const IpamPool({
@@ -351,31 +352,49 @@ class ToolsRepository {
   }
 
   // --- Orbi AI ---
-  Future<({String answer, String? interactionId, List<String> suggestions})> askOrbi(
+  Future<OrbiResponse> askOrbi(
     String prompt, {
+    Map<String, Object?>? context,
+    Map<String, Object?>? sessionState,
     CancelToken? cancelToken,
   }) async {
     final data = await _api.postJson(
       '/api/network/orbi/ask',
-      body: <String, Object?>{'question': prompt, 'query': prompt},
+      body: <String, Object?>{
+        'message': prompt,
+        'client': 'mobile',
+        if (context != null && context.isNotEmpty) 'context': context,
+        if (sessionState != null && sessionState.isNotEmpty) 'session_state': sessionState,
+      },
       cancelToken: cancelToken,
     );
-    final answer = (data['answer'] ?? data['reply'] ?? data['message'] ?? '').toString();
-    final id = data['interaction_id']?.toString();
-    final rawSugs = data['suggestions'];
-    final sugs = rawSugs is List<Object?>
-        ? rawSugs.map((e) => e.toString()).toList()
-        : const <String>[];
-    return (answer: answer, interactionId: id, suggestions: sugs);
+    return OrbiResponse.fromJson(data);
+  }
+
+  Future<OrbiResponse> executeOrbiAction({
+    required String actionId,
+    required int deviceId,
+    int? onuId,
+  }) async {
+    final data = await _api.postJson(
+      '/api/network/orbi/actions/execute',
+      body: <String, Object?>{
+        'action_id': actionId,
+        'confirmed': true,
+        'device_id': deviceId,
+        'onu_id': ?onuId,
+      },
+    );
+    return OrbiResponse.fromJson(data);
   }
 
   Future<void> sendOrbiFeedback(String interactionId, bool helpful) async {
+    final parsedId = int.tryParse(interactionId);
     await _api.postJson(
       '/api/network/orbi/feedback',
       body: <String, Object?>{
-        'interaction_id': interactionId,
-        'helpful': helpful,
-        'rating': helpful ? 1 : -1,
+        'interaction_id': parsedId ?? interactionId,
+        'feedback': helpful ? 'helpful' : 'not_helpful',
       },
     );
   }

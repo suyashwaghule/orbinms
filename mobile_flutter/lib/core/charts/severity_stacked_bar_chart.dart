@@ -210,13 +210,24 @@ class _SeverityStackedBarPainter extends CustomPainter {
 
     // 2. Stacked bars (top-corner rounding ONLY on topmost non-zero segment)
     final slotW = plot.width / buckets.length;
-    final barW = (slotW * 0.62).clamp(3.0, 22.0);
-    final labelStep = math.max(1, (buckets.length / 6).ceil());
+    final barW = (slotW * 0.72).clamp(5.0, 22.0);
+    final labelStep = math.max(1, (buckets.length / 5).ceil());
+    final trackPaint = Paint()..color = gridColor.withValues(alpha: 0.25);
+    double lastLabelRight = double.negativeInfinity;
 
     for (var i = 0; i < buckets.length; i++) {
       final b = buckets[i];
       final cx = plot.left + slotW * i + slotW / 2;
       final left = cx - barW / 2;
+
+      // Subtle slot track so sparse alerts still feel structured
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(left, plot.top, left + barW, plot.bottom),
+          Radius.circular(math.min(4.0, barW / 2)),
+        ),
+        trackPaint,
+      );
 
       if (selectedIndex == i) {
         canvas.drawRect(
@@ -268,14 +279,24 @@ class _SeverityStackedBarPainter extends CustomPainter {
         );
       }
 
-      if (i == 0 || i == buckets.length - 1 || i % labelStep == 0) {
-        _paintText(
-          canvas,
-          b.label,
-          Offset(cx, plot.bottom + 5),
-          labelColor,
-          centerX: true,
-        );
+      // Collision-free X-axis labels (never overlap like "16:0019:00")
+      final wantsLabel = i == 0 || i == buckets.length - 1 || i % labelStep == 0;
+      if (wantsLabel) {
+        const estHalfW = 24.0;
+        final labelLeft = (cx - estHalfW).clamp(plot.left, plot.right - estHalfW * 2);
+        if (labelLeft >= lastLabelRight + 8.0) {
+          final drawX = (i == 0)
+              ? plot.left + estHalfW
+              : (i == buckets.length - 1 ? plot.right - estHalfW : cx);
+          _paintText(
+            canvas,
+            b.label,
+            Offset(drawX, plot.bottom + 5),
+            labelColor,
+            centerX: true,
+          );
+          lastLabelRight = drawX + estHalfW;
+        }
       }
     }
   }

@@ -3133,6 +3133,10 @@ class OrbiInteractionLog(BaseModel):
     feedback = db.Column(db.String(24), nullable=True)  # helpful, not_helpful
     actual_root_cause = db.Column(db.String(255), nullable=True)
     resolved_by_orbi = db.Column(db.Boolean, default=False, nullable=False)
+    client = db.Column(db.String(20), nullable=True)  # web, mobile
+    data_scope = db.Column(db.String(32), nullable=True)  # summary, on_demand_detail, playbook
+    analyzer_used = db.Column(db.String(64), nullable=True)
+    latency_ms = db.Column(db.Float, nullable=True)
     feedback_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
@@ -3153,6 +3157,10 @@ class OrbiInteractionLog(BaseModel):
             'feedback': self.feedback,
             'actual_root_cause': self.actual_root_cause or '',
             'resolved_by_orbi': bool(self.resolved_by_orbi),
+            'client': self.client or 'web',
+            'data_scope': self.data_scope or 'summary',
+            'analyzer_used': self.analyzer_used or '',
+            'latency_ms': safe_float(self.latency_ms),
             'feedback_at': safe_isoformat(self.feedback_at),
             'created_at': safe_isoformat(self.created_at),
         }

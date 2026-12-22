@@ -129,14 +129,18 @@ class ProportionalBar extends StatelessWidget {
                 ),
               )
             : Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < visible.length; i++) ...[
                     Expanded(
                       flex: visible[i].count,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: visible[i].color,
-                          borderRadius: AppRadius.pill,
+                      child: SizedBox(
+                        height: height,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: visible[i].color,
+                            borderRadius: AppRadius.pill,
+                          ),
                         ),
                       ),
                     ),

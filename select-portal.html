@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
   <meta name="theme-color" content="#8304f3">
@@ -18,10 +18,20 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', t);
-        if (t === 'dark') document.documentElement.classList.add('dark');
-        else document.documentElement.classList.remove('dark');
+        if (!localStorage.getItem('orbinms_light_default_v1')) {
+          localStorage.setItem('orbinms_light_default_v1', '1');
+          localStorage.setItem('joitex_theme', 'light');
+          localStorage.setItem('theme', 'light');
+        }
+        var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+        var t = stored === 'dark' ? 'dark' : 'light';
+        var isDark = t === 'dark';
+        var root = document.documentElement;
+        root.setAttribute('data-theme', t);
+        root.setAttribute('data-bs-theme', t);
+        root.classList.toggle('dark', isDark);
+        root.style.colorScheme = t;
+        root.style.backgroundColor = isDark ? '#05070e' : '#faf8ff';
       } catch (e) { }
     })();
   </script>

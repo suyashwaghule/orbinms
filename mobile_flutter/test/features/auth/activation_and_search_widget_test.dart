@@ -29,7 +29,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  testWidgets('ActivationPage expands manual code and Advanced settings cleanly at 360x740', (tester) async {
+  testWidgets('ActivationPage shows minimal orbital layout without Advanced section at 360x740', (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -46,14 +46,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Scan QR Code'), findsOneWidget);
+    expect(find.text('Advanced (Server URL & Device Name)'), findsNothing);
+    expect(find.text('Operator sign-in'), findsOneWidget);
+
     await tester.tap(find.text('Enter code manually'));
     await tester.pumpAndSettle();
     expect(find.text('Activation code'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Advanced (Server URL & Device Name)'));
-    await tester.tap(find.text('Advanced (Server URL & Device Name)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Test Connection'), findsOneWidget);
+    expect(find.text('Activate Device'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

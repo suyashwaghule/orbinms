@@ -22,6 +22,7 @@ import '../../features/settings/settings_page.dart';
 import '../../features/tools/discovery_page.dart';
 import '../../features/tools/ipam_page.dart';
 import '../../features/tools/notifications_page.dart';
+import '../../features/tools/orbi_models.dart';
 import '../../features/tools/orbi_assistant_page.dart';
 import '../../features/tools/services_page.dart';
 import '../../features/tools/tools_hub_page.dart';
@@ -34,7 +35,6 @@ import '../widgets/widgets.dart';
 class AppRoutes {
   const AppRoutes._();
 
-  static const String splash = '/splash';
   static const String activation = '/activation';
   static const String search = '/search';
   static const String pulse = '/pulse';
@@ -51,54 +51,6 @@ class AppRoutes {
   static const String settings = '/tools/settings';
   static const String assistant = '/assistant';
   static const String gallery = '/gallery';
-}
-
-/// Clean calm branded hydration splash while restoring Keystore session.
-class AuthSplashPage extends StatelessWidget {
-  const AuthSplashPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.orbi;
-    return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: c.bgSurface,
-                borderRadius: AppRadius.lgAll,
-                border: Border.all(color: c.borderStrong),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Image.asset(
-                'assets/branding/orbinms-icon.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Icon(
-                  Icons.hub_outlined,
-                  size: 32,
-                  color: c.accentText,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpace.x4),
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.2,
-                color: c.accentFill,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// Temporary screen placeholder until Phases 8-14 implement each tab.
@@ -261,22 +213,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final auth = ref.read(authProvider);
       if (auth.status == AuthStatus.hydrating) {
-        return loc == AppRoutes.splash ? null : AppRoutes.splash;
+        return null;
       }
       if (auth.status == AuthStatus.unauthenticated) {
         return loc == AppRoutes.activation ? null : AppRoutes.activation;
       }
       // Authenticated
-      if (loc == AppRoutes.splash || loc == AppRoutes.activation) {
+      if (loc == AppRoutes.activation) {
         return AppRoutes.pulse;
       }
       return null;
     },
     routes: [
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => const AuthSplashPage(),
-      ),
       GoRoute(
         path: AppRoutes.activation,
         builder: (context, state) => const ActivationPage(),
@@ -289,7 +237,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.assistant,
-        builder: (context, state) => const OrbiAssistantPage(),
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is OrbiLaunchArgs) {
+            return OrbiAssistantPage(
+              initialContext: extra.initialContext,
+              initialPrompt: extra.initialPrompt,
+            );
+          }
+          return const OrbiAssistantPage();
+        },
       ),
       if (kDebugMode)
         GoRoute(

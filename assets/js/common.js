@@ -6,25 +6,41 @@
 var ThemeManager = window.ThemeManager = window.ThemeManager || {
     resolveDefaultTheme() {
         try {
-            if (!localStorage.getItem('orbinms_dark_default_v1')) {
-                localStorage.setItem('orbinms_dark_default_v1', '1');
-                localStorage.setItem('joitex_theme', 'dark');
-                localStorage.setItem('theme', 'dark');
+            if (!localStorage.getItem('orbinms_light_default_v1')) {
+                localStorage.setItem('orbinms_light_default_v1', '1');
+                localStorage.setItem('joitex_theme', 'light');
+                localStorage.setItem('theme', 'light');
             }
-            return localStorage.getItem('joitex_theme') || 'dark';
+            const stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+            return stored === 'dark' ? 'dark' : 'light';
         } catch (_) {
-            return 'dark';
+            return 'light';
+        }
+    },
+
+    releasePreload() {
+        const root = document.documentElement;
+        if (!root.classList.contains('orbi-theme-preload')) return;
+        const clear = () => root.classList.remove('orbi-theme-preload');
+        if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => requestAnimationFrame(clear));
+        } else {
+            setTimeout(clear, 32);
         }
     },
 
     init() {
         const savedTheme = this.resolveDefaultTheme();
-        this.setTheme(savedTheme);
+        this.setTheme(savedTheme, { disableTransitions: true });
+        this.releasePreload();
 
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle && !themeToggle._themeBound) {
             themeToggle._themeBound = true;
-            themeToggle.addEventListener('click', () => this.toggle());
+            themeToggle.addEventListener('click', (e) => {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                this.toggle();
+            });
         }
 
         const lightBtn = document.getElementById('themeLightBtn');
@@ -39,35 +55,53 @@ var ThemeManager = window.ThemeManager = window.ThemeManager || {
         }
     },
 
-    setTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.setAttribute('data-bs-theme', theme);
-        if (document.body) {
-            document.body.setAttribute('data-theme', theme);
-            document.body.setAttribute('data-bs-theme', theme);
+    setTheme(theme, options) {
+        const normalized = theme === 'dark' ? 'dark' : 'light';
+        const isDark = normalized === 'dark';
+        const root = document.documentElement;
+        const disableTransitions = Boolean(options && options.disableTransitions);
+
+        if (disableTransitions) {
+            root.classList.add('orbi-theme-preload');
         }
-        localStorage.setItem('joitex_theme', theme);
+
+        root.setAttribute('data-theme', normalized);
+        root.setAttribute('data-bs-theme', normalized);
+        root.classList.toggle('dark', isDark);
+        root.style.colorScheme = normalized;
+        root.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+
+        if (document.body) {
+            document.body.setAttribute('data-theme', normalized);
+            document.body.setAttribute('data-bs-theme', normalized);
+        }
+
+        try {
+            localStorage.setItem('joitex_theme', normalized);
+            localStorage.setItem('theme', normalized);
+        } catch (_) { }
 
         // Update toggle button icon if exists
         const themeToggle = document.getElementById('themeToggle');
         if (themeToggle) {
             const icon = themeToggle.querySelector('i');
             if (icon) {
-                icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+                icon.className = isDark ? 'bi bi-sun' : 'bi bi-moon';
             }
+            themeToggle.setAttribute('aria-label', isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme');
+            themeToggle.setAttribute('title', isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme');
         }
 
         const lightBtn = document.getElementById('themeLightBtn');
         const darkBtn = document.getElementById('themeDarkBtn');
         if (lightBtn && darkBtn) {
-            lightBtn.classList.toggle('active', theme === 'light');
-            darkBtn.classList.toggle('active', theme === 'dark');
+            lightBtn.classList.toggle('active', !isDark);
+            darkBtn.classList.toggle('active', isDark);
         }
 
         // Dynamically harmonize Chart.js if active
         if (typeof Chart !== 'undefined' && Chart.defaults) {
             try {
-                const isDark = theme === 'dark';
                 Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
                 Chart.defaults.borderColor = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
                 if (Chart.instances) {
@@ -86,15 +120,19 @@ var ThemeManager = window.ThemeManager = window.ThemeManager || {
             } catch (_) { }
         }
 
+        if (disableTransitions) {
+            this.releasePreload();
+        }
+
         try {
-            window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme } }));
+            window.dispatchEvent(new CustomEvent('themechanged', { detail: { theme: normalized } }));
         } catch (_) { }
     },
 
     toggle() {
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        this.setTheme(newTheme);
+        this.setTheme(newTheme, { disableTransitions: true });
     }
 };
 
@@ -166,6 +204,11 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
             </div>
             <nav class="sidebar-nav">${sectionsHtml}</nav>
         `;
+        try {
+            const savedScroll = Number(sessionStorage.getItem('orbi_sidebar_scroll') || '0');
+            const navEl = sidebar.querySelector('.sidebar-nav');
+            if (navEl && savedScroll > 0) navEl.scrollTop = savedScroll;
+        } catch (_) { }
     },
 
     init() {
@@ -2029,9 +2072,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(err => console.warn('ServiceWorker Registration Failed:', err));
     }
 
-    // Theme toggle handler
-    const themeToggle = document.getElementById('themeToggle');
-    themeToggle?.addEventListener('click', () => ThemeManager.toggle());
+    // Theme toggle is bound once inside ThemeManager.init()
 
     // Global Universal Logout Handler
     window.handleAppLogout = function (e) {
@@ -3171,21 +3212,138 @@ if (document.readyState === 'loading') {
         head.appendChild(l);
     }
 
-    // Auto-inject Universal Per-Column Filter, Column Visibility & Minimal UI Tools
-    if (!document.getElementById('orbiTableToolsCss')) {
-        const tl = document.createElement('link');
-        tl.id = 'orbiTableToolsCss';
-        tl.rel = 'stylesheet';
-        tl.href = '/assets/css/table-tools.css?v=1.0.0';
-        head.appendChild(tl);
+    // Auto-inject Reusable In-Column Table Filter & Sort System (3-layer: CSS + Engine + Configs + Registry)
+    if (!document.getElementById('orbiColumnFilterCss')) {
+        const cfl = document.createElement('link');
+        cfl.id = 'orbiColumnFilterCss';
+        cfl.rel = 'stylesheet';
+        cfl.href = '/assets/css/column-filter.css?v=2.2.0';
+        head.appendChild(cfl);
     }
-    if (!document.getElementById('orbiTableToolsScript')) {
-        const ts = document.createElement('script');
-        ts.id = 'orbiTableToolsScript';
-        ts.src = '/assets/js/components/table-tools.js?v=1.0.0';
-        ts.async = true;
-        head.appendChild(ts);
+    const cfScripts = [
+        { id: 'orbiColumnFilterEngine', src: '/assets/js/components/column-filter.js?v=2.0.0' },
+        { id: 'orbiColumnFilterCfgFleet', src: '/assets/js/components/column-filter-configs/network-fleet.js?v=2.2.0' },
+        { id: 'orbiColumnFilterCfgOps', src: '/assets/js/components/column-filter-configs/operations.js?v=2.2.0' },
+        { id: 'orbiColumnFilterCfgAdmin', src: '/assets/js/components/column-filter-configs/admin-workbench.js?v=2.2.0' },
+        { id: 'orbiColumnFilterRegistry', src: '/assets/js/components/column-filter-registry.js?v=2.2.0' }
+    ];
+    cfScripts.forEach((def) => {
+        if (document.getElementById(def.id)) return;
+        const s = document.createElement('script');
+        s.id = def.id;
+        s.src = def.src;
+        s.async = false;
+        head.appendChild(s);
+    });
+})();
+
+// Smooth Cross-Page Navigation: Speculation Rules prefetch + instant active state + sidebar scroll lock + top progress bar
+(function initOrbiSmoothNav() {
+    if (typeof document === 'undefined' || window.OrbiSmoothNavInit) return;
+    window.OrbiSmoothNavInit = true;
+
+    const p = ((window.location && window.location.pathname) || '').toLowerCase();
+    if (!p.includes('/portals/')) return;
+
+    const prefetched = new Set();
+
+    function getProgressEl() {
+        let el = document.getElementById('orbiNavProgress');
+        if (!el && document.body) {
+            el = document.createElement('div');
+            el.id = 'orbiNavProgress';
+            document.body.appendChild(el);
+        }
+        return el;
     }
+
+    function startProgress() {
+        const el = getProgressEl();
+        if (!el) return;
+        el.style.width = '18%';
+        el.classList.add('is-active');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                el.style.width = '78%';
+            });
+        });
+    }
+
+    function resetProgress() {
+        const el = document.getElementById('orbiNavProgress');
+        if (!el) return;
+        el.classList.remove('is-active');
+        el.style.width = '0%';
+    }
+
+    function prefetchUrl(href) {
+        if (!href || prefetched.has(href)) return;
+        prefetched.add(href);
+        try {
+            const link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.as = 'document';
+            link.href = href;
+            (document.head || document.documentElement).appendChild(link);
+        } catch (_) { }
+    }
+
+    // Inject Chromium Speculation Rules (safe prefetch-only; avoids premature Socket.IO/API execution)
+    try {
+        if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && !document.getElementById('orbiSpecRules')) {
+            const sr = document.createElement('script');
+            sr.id = 'orbiSpecRules';
+            sr.type = 'speculationrules';
+            sr.textContent = JSON.stringify({
+                prefetch: [{
+                    source: 'document',
+                    where: {
+                        and: [
+                            { href_matches: '/portals/network/*.html' },
+                            { not: { selector_matches: '[data-no-prefetch], [target="_blank"]' } }
+                        ]
+                    },
+                    eagerness: 'moderate'
+                }]
+            });
+            (document.head || document.documentElement).appendChild(sr);
+        }
+    } catch (_) { }
+
+    // Prefetch fallback on hover/focus for non-SpeculationRules browsers
+    document.addEventListener('pointerenter', (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('.sidebar .sidebar-nav a.nav-link[href]') : null;
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        prefetchUrl(a.href);
+    }, true);
+
+    // Instant visual feedback + persist sidebar scroll position on click
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target && e.target.closest ? e.target.closest('.sidebar .sidebar-nav a.nav-link[href]') : null;
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || a.target === '_blank') return;
+
+        let targetUrl;
+        try { targetUrl = new URL(a.href, window.location.href); } catch (_) { return; }
+        if (targetUrl.origin !== window.location.origin) return;
+        if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+
+        // Instant active state highlight before page switch completes
+        document.querySelectorAll('.sidebar .sidebar-nav .nav-link.active').forEach((el) => el.classList.remove('active'));
+        a.classList.add('active');
+
+        const navEl = document.querySelector('.sidebar .sidebar-nav');
+        if (navEl) {
+            try { sessionStorage.setItem('orbi_sidebar_scroll', String(navEl.scrollTop || 0)); } catch (_) { }
+        }
+        startProgress();
+    }, true);
+
+    window.addEventListener('pageshow', resetProgress);
 })();
 
 

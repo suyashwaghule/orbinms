@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="dark">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
     <meta name="theme-color" content="#7f03e5">
@@ -16,19 +16,20 @@
     <script>
         (function () {
             try {
-                if (!localStorage.getItem('orbinms_dark_default_v1')) {
-                    localStorage.setItem('orbinms_dark_default_v1', '1');
-                    localStorage.setItem('joitex_theme', 'dark');
-                    localStorage.setItem('theme', 'dark');
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
                 }
-                var saved = localStorage.getItem('joitex_theme');
-                var theme = saved || 'dark';
-                document.documentElement.setAttribute('data-theme', theme);
-                if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
+                var saved = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = saved === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var root = document.documentElement;
+                root.setAttribute('data-theme', theme);
+                root.setAttribute('data-bs-theme', theme);
+                root.classList.toggle('dark', isDark);
+                root.style.colorScheme = theme;
+                root.style.backgroundColor = isDark ? '#05070e' : '#faf8ff';
             } catch (e) { }
         })();
     </script>

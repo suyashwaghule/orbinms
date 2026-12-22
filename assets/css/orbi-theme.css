@@ -1,0 +1,817 @@
+/* ==========================================================================
+   OrbiNMS Unified Soft-Violet Visual Theme & Layout System
+   Matches dashboard.html across all portal pages.
+   Light default (#f4f2fc soft lavender canvas) + full Obsidian Dark parity.
+   Zero emojis, zero external CDNs, zero layout-breaking overrides.
+   ========================================================================== */
+
+:root {
+    --orbi-canvas: #f4f2fc;
+    --orbi-canvas-grad:
+        radial-gradient(circle at 8% 0%, rgba(168, 85, 247, 0.09), transparent 42%),
+        radial-gradient(circle at 95% 8%, rgba(124, 58, 237, 0.07), transparent 36%);
+    --orbi-card: #ffffff;
+    --orbi-card-alt: #f8f7fd;
+    --orbi-border: #eae6f7;
+    --orbi-border-strong: #d7cff0;
+    --orbi-shadow: 0 4px 18px rgba(76, 29, 149, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --orbi-shadow-lg: 0 14px 34px rgba(76, 29, 149, 0.12);
+    --orbi-ink: #111827;
+    --orbi-ink-2: #4b5563;
+    --orbi-ink-3: #6b7280;
+    --orbi-violet: #7c3aed;
+    --orbi-violet-dark: #6d28d9;
+    --orbi-violet-soft: #f3eeff;
+    --orbi-violet-border: rgba(124, 58, 237, 0.22);
+    --orbi-ok: #059669;
+    --orbi-ok-soft: #e6f9f0;
+    --orbi-ok-border: rgba(16, 185, 129, 0.26);
+    --orbi-warn: #b45309;
+    --orbi-warn-soft: #fef4e2;
+    --orbi-warn-border: rgba(245, 158, 11, 0.28);
+    --orbi-crit: #dc2626;
+    --orbi-crit-soft: #fdecef;
+    --orbi-crit-border: rgba(239, 68, 68, 0.24);
+    --orbi-radius: 16px;
+    --orbi-radius-sm: 11px;
+    --orbi-rail-w: 208px;
+    --orbi-head-h: 56px;
+
+    /* Align legacy CSS variables across pages */
+    --bg-canvas: var(--orbi-canvas);
+    --bg-primary: var(--orbi-card);
+    --bg-secondary: var(--orbi-canvas);
+    --bg-tertiary: var(--orbi-card-alt);
+    --bg-elevated: var(--orbi-card);
+    --text-primary: var(--orbi-ink);
+    --text-secondary: var(--orbi-ink-2);
+    --text-muted: var(--orbi-ink-3);
+    --border-color: var(--orbi-border);
+    --border-hover: var(--orbi-border-strong);
+    --primary: var(--orbi-violet);
+    --primary-rgb: 124, 58, 237;
+    --primary-dark: var(--orbi-violet-dark);
+    --primary-light: var(--orbi-violet-soft);
+    --sidebar-width: var(--orbi-rail-w);
+    --header-height: var(--orbi-head-h);
+}
+
+[data-theme="dark"] {
+    --orbi-canvas: #070912;
+    --orbi-canvas-grad:
+        radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.14), transparent 40%),
+        radial-gradient(circle at 90% 8%, rgba(168, 85, 247, 0.08), transparent 36%);
+    --orbi-card: #0e1120;
+    --orbi-card-alt: #13172b;
+    --orbi-border: #1f2540;
+    --orbi-border-strong: #2d3559;
+    --orbi-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --orbi-shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+    --orbi-ink: #f8fafc;
+    --orbi-ink-2: #a8b3ca;
+    --orbi-ink-3: #7d8ba8;
+    --orbi-violet: #a855f7;
+    --orbi-violet-dark: #9333ea;
+    --orbi-violet-soft: rgba(168, 85, 247, 0.16);
+    --orbi-violet-border: rgba(168, 85, 247, 0.34);
+    --orbi-ok: #34d399;
+    --orbi-ok-soft: rgba(16, 185, 129, 0.15);
+    --orbi-ok-border: rgba(16, 185, 129, 0.34);
+    --orbi-warn: #fbbf24;
+    --orbi-warn-soft: rgba(245, 158, 11, 0.15);
+    --orbi-warn-border: rgba(245, 158, 11, 0.34);
+    --orbi-crit: #f87171;
+    --orbi-crit-soft: rgba(239, 68, 68, 0.14);
+    --orbi-crit-border: rgba(239, 68, 68, 0.34);
+
+    --bg-canvas: var(--orbi-canvas);
+    --bg-primary: var(--orbi-card);
+    --bg-secondary: var(--orbi-canvas);
+    --bg-tertiary: var(--orbi-card-alt);
+    --bg-elevated: var(--orbi-card);
+    --text-primary: var(--orbi-ink);
+    --text-secondary: var(--orbi-ink-2);
+    --text-muted: var(--orbi-ink-3);
+    --border-color: var(--orbi-border);
+    --border-hover: var(--orbi-border-strong);
+    --primary: var(--orbi-violet);
+    --primary-rgb: 168, 85, 247;
+    --primary-dark: var(--orbi-violet-dark);
+    --primary-light: var(--orbi-violet-soft);
+}
+
+/* ==========================================================================
+   1. Canvas & Full-Width Shell
+   ========================================================================== */
+html[data-theme="light"] body[data-portal],
+html[data-theme="dark"] body[data-portal],
+body[data-portal] {
+    background-color: var(--orbi-canvas) !important;
+    background-image: var(--orbi-canvas-grad) !important;
+    background-attachment: fixed !important;
+    color: var(--orbi-ink);
+    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dashboard-wrapper,
+.main-content {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+.main-content {
+    margin-left: var(--orbi-rail-w) !important;
+    width: calc(100% - var(--orbi-rail-w)) !important;
+    max-width: calc(100% - var(--orbi-rail-w)) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    min-height: 100vh;
+    overflow-x: clip !important;
+}
+
+.sidebar.collapsed ~ .main-content {
+    margin-left: 60px !important;
+    width: calc(100% - 60px) !important;
+    max-width: calc(100% - 60px) !important;
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+.content,
+.main-content > main {
+    padding: 1rem 1.25rem 4.25rem !important;
+    width: 100%;
+    max-width: none;
+}
+
+@media (max-width: 768px) {
+    .content,
+    .main-content > main {
+        padding: 0.75rem 0.75rem 5rem !important;
+    }
+}
+
+/* ==========================================================================
+   2. Unified Slim Navigation Rail
+   ========================================================================== */
+.sidebar,
+[data-theme="dark"] .sidebar {
+    width: var(--orbi-rail-w) !important;
+    background: var(--orbi-card) !important;
+    border-right: 1px solid var(--orbi-border) !important;
+    box-shadow: none !important;
+}
+
+.sidebar.collapsed {
+    width: 60px !important;
+}
+
+.sidebar .sidebar-header,
+.sidebar .brand,
+[data-theme="dark"] .sidebar .sidebar-header,
+[data-theme="dark"] .sidebar .brand {
+    height: var(--orbi-head-h) !important;
+    padding: 0 0.85rem !important;
+    background: transparent !important;
+    border-bottom: 1px solid var(--orbi-border) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+.sidebar .sidebar-logo,
+[data-theme="dark"] .sidebar .sidebar-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 800;
+    font-size: 0.94rem;
+    letter-spacing: -0.02em;
+    color: var(--orbi-ink) !important;
+    text-decoration: none;
+}
+
+.sidebar .sidebar-logo-img {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.24) !important;
+}
+
+.sidebar .sidebar-toggle {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--orbi-ink-3) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.sidebar .sidebar-toggle:hover {
+    background: var(--orbi-violet-soft) !important;
+    color: var(--orbi-violet) !important;
+}
+
+.sidebar .nav-section-title,
+.sidebar .nav-section-header,
+[data-theme="dark"] .sidebar .nav-section-title,
+[data-theme="dark"] .sidebar .nav-section-header {
+    font-size: 0.6rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    color: var(--orbi-ink-3) !important;
+    padding: 0.65rem 0.95rem 0.2rem !important;
+    font-family: inherit !important;
+}
+
+.sidebar .nav-link,
+[data-theme="dark"] .sidebar .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+    padding: 0.36rem 0.72rem !important;
+    margin: 1px 0.5rem !important;
+    border-radius: 9px !important;
+    border: 1px solid transparent !important;
+    font-size: 0.79rem !important;
+    font-weight: 500 !important;
+    color: var(--orbi-ink-2) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.sidebar .nav-link i,
+[data-theme="dark"] .sidebar .nav-link i {
+    font-size: 0.9rem !important;
+    width: 17px !important;
+    text-align: center;
+    color: var(--orbi-ink-3) !important;
+}
+
+.sidebar .nav-link:hover,
+[data-theme="dark"] .sidebar .nav-link:hover {
+    background: var(--orbi-card-alt) !important;
+    color: var(--orbi-ink) !important;
+    border-color: transparent !important;
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-item.active > .nav-link,
+[data-theme="dark"] .sidebar .nav-link.active,
+[data-theme="dark"] .sidebar .nav-item.active > .nav-link {
+    background: var(--orbi-violet-soft) !important;
+    border: 1px solid var(--orbi-violet-border) !important;
+    border-left: 1px solid var(--orbi-violet-border) !important;
+    color: var(--orbi-violet) !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+.sidebar .nav-link.active i,
+.sidebar .nav-item.active > .nav-link i,
+[data-theme="dark"] .sidebar .nav-link.active i,
+[data-theme="dark"] .sidebar .nav-item.active > .nav-link i {
+    color: var(--orbi-violet) !important;
+}
+
+/* ==========================================================================
+   3. Unified Translucent Header Bar
+   ========================================================================== */
+.header,
+.noc-topbar,
+.portal-topbar,
+[data-theme="dark"] .header,
+[data-theme="dark"] .noc-topbar,
+[data-theme="dark"] .portal-topbar {
+    min-height: var(--orbi-head-h) !important;
+    background: color-mix(in srgb, var(--orbi-canvas) 84%, transparent) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--orbi-border) 75%, transparent) !important;
+    box-shadow: none !important;
+}
+
+.header .header-title h1,
+.header h1,
+.header h5 {
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+    color: var(--orbi-ink) !important;
+    margin-bottom: 0 !important;
+}
+
+.header .header-action,
+.header .theme-toggle {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--orbi-ink-2) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    text-decoration: none !important;
+}
+
+.header .header-action:hover,
+.header .theme-toggle:hover {
+    background: var(--orbi-card) !important;
+    border-color: var(--orbi-border) !important;
+    color: var(--orbi-violet) !important;
+}
+
+.header .user-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28) !important;
+}
+
+.header-search-priority {
+    position: relative;
+    flex: 1 1 auto !important;
+    max-width: 440px !important;
+    min-width: 180px !important;
+    margin: 0 0.75rem !important;
+}
+
+.header-search-box {
+    position: relative;
+    width: 100%;
+}
+
+.header-search-input,
+.header-search-box .form-control {
+    height: 36px !important;
+    border-radius: 999px !important;
+    background: var(--orbi-card) !important;
+    border: 1px solid var(--orbi-border) !important;
+    color: var(--orbi-ink) !important;
+    box-shadow: var(--orbi-shadow) !important;
+    font-size: 0.78rem !important;
+    font-family: 'Geist', 'Inter', -apple-system, sans-serif !important;
+    padding-left: 2.3rem !important;
+    padding-right: 4.5rem !important;
+}
+
+.header-search-input:focus,
+.header-search-box .form-control:focus {
+    border-color: var(--orbi-violet) !important;
+    box-shadow: 0 0 0 3px var(--orbi-violet-soft) !important;
+}
+
+.search-results-overlay {
+    border-radius: 14px !important;
+    border: 1px solid var(--orbi-border-strong) !important;
+    background: var(--orbi-card) !important;
+    box-shadow: var(--orbi-shadow-lg) !important;
+}
+
+/* ==========================================================================
+   4. Soft Rounded Cards, KPI Tiles, Filter Bars & Panels
+   ========================================================================== */
+.card,
+.noc-kpi-card,
+.disc-kpi-card,
+.kpi-metric-card,
+.kpi-compact-card,
+.stat-card-compact,
+.cat-card,
+.disc-card,
+.switch-card,
+.router-card,
+.server-card,
+.olt-card,
+.alert-card,
+.noc-filter-bar,
+.network-filter-toolbar,
+.olt-fleet-toolbar,
+.noc-empty-card,
+.cat-health-panel,
+.chart-container,
+.hardware-node-card,
+.modal-content,
+.dropdown-menu,
+.offcanvas,
+[data-theme="dark"] .card,
+[data-theme="dark"] .noc-kpi-card,
+[data-theme="dark"] .disc-kpi-card,
+[data-theme="dark"] .kpi-metric-card,
+[data-theme="dark"] .kpi-compact-card,
+[data-theme="dark"] .stat-card-compact,
+[data-theme="dark"] .cat-card,
+[data-theme="dark"] .disc-card,
+[data-theme="dark"] .switch-card,
+[data-theme="dark"] .router-card,
+[data-theme="dark"] .server-card,
+[data-theme="dark"] .olt-card,
+[data-theme="dark"] .alert-card,
+[data-theme="dark"] .noc-filter-bar,
+[data-theme="dark"] .network-filter-toolbar,
+[data-theme="dark"] .olt-fleet-toolbar,
+[data-theme="dark"] .noc-empty-card,
+[data-theme="dark"] .cat-health-panel,
+[data-theme="dark"] .chart-container,
+[data-theme="dark"] .hardware-node-card,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .offcanvas {
+    background: var(--orbi-card) !important;
+    border: 1px solid var(--orbi-border) !important;
+    border-radius: var(--orbi-radius) !important;
+    box-shadow: var(--orbi-shadow) !important;
+    color: var(--orbi-ink) !important;
+}
+
+.dropdown-menu,
+.modal-content {
+    box-shadow: var(--orbi-shadow-lg) !important;
+}
+
+.card-header,
+.table-card-header,
+.modal-header,
+.modal-footer,
+[data-theme="dark"] .card-header,
+[data-theme="dark"] .table-card-header,
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+    background: var(--orbi-card) !important;
+    border-color: var(--orbi-border) !important;
+    color: var(--orbi-ink) !important;
+}
+
+.card-header {
+    border-top-left-radius: var(--orbi-radius) !important;
+    border-top-right-radius: var(--orbi-radius) !important;
+    padding: 0.65rem 1rem !important;
+}
+
+.noc-kpi-card,
+.disc-kpi-card,
+.kpi-metric-card {
+    transition: transform 0.14s ease, border-color 0.14s ease !important;
+}
+
+.noc-kpi-card:hover,
+.disc-kpi-card:hover,
+.cat-card:hover,
+.switch-card:hover,
+.router-card:hover,
+.server-card:hover,
+.olt-card:hover {
+    border-color: var(--orbi-violet-border) !important;
+}
+
+.noc-kpi-label,
+.disc-kpi-label,
+[data-theme="dark"] .noc-kpi-label {
+    color: var(--orbi-ink-3) !important;
+}
+
+.noc-kpi-value,
+.disc-kpi-val,
+[data-theme="dark"] .noc-kpi-value {
+    color: var(--orbi-ink) !important;
+}
+
+.cat-metric-row,
+.switch-spec-console,
+.server-spec-console,
+[data-theme="dark"] .cat-metric-row,
+[data-theme="dark"] .switch-spec-console,
+[data-theme="dark"] .server-spec-console {
+    background: var(--orbi-card-alt) !important;
+    border: 1px solid var(--orbi-border) !important;
+    border-radius: var(--orbi-radius-sm) !important;
+}
+
+.cat-metric-item small {
+    color: var(--orbi-ink-3) !important;
+}
+
+.cat-metric-item span {
+    color: var(--orbi-ink) !important;
+}
+
+/* Soft overrides for legacy hardcoded bg-light/bg-white cards in dark mode */
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .list-group-item,
+[data-theme="dark"] .modal-body {
+    background-color: var(--orbi-card-alt) !important;
+    border-color: var(--orbi-border) !important;
+    color: var(--orbi-ink) !important;
+}
+
+[data-theme="dark"] .modal-body {
+    background-color: var(--orbi-card) !important;
+}
+
+/* ==========================================================================
+   5. Unified Tables, Tabs, Inputs, Buttons & Badges
+   ========================================================================== */
+.table-responsive,
+[data-theme="dark"] .table-responsive {
+    background: var(--orbi-card) !important;
+    border: 1px solid var(--orbi-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--orbi-shadow) !important;
+}
+
+.table thead th,
+.table th,
+[data-theme="dark"] .table thead th,
+[data-theme="dark"] .table th,
+.table-dark-noc thead th,
+.network-tech-table thead th {
+    background: var(--orbi-card-alt) !important;
+    color: var(--orbi-ink-2, var(--orbi-ink-3)) !important;
+    border-bottom: 1px solid var(--orbi-border) !important;
+    border-right-color: var(--orbi-border) !important;
+    font-family: inherit !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0.03em !important;
+    padding: 12px 14px !important;
+    min-height: 44px;
+    vertical-align: middle !important;
+}
+
+.table tbody td,
+.table td,
+[data-theme="dark"] .table tbody td,
+[data-theme="dark"] .table td {
+    color: var(--orbi-ink) !important;
+    border-bottom: 1px solid var(--orbi-border) !important;
+    border-right-color: transparent !important;
+    background-color: transparent !important;
+}
+
+.table-hover tbody tr:hover td,
+.table tbody tr:hover td,
+[data-theme="dark"] .table-hover tbody tr:hover td,
+[data-theme="dark"] .table tbody tr:hover td {
+    background-color: var(--orbi-card-alt) !important;
+}
+
+.table-dark-noc,
+[data-theme="dark"] .table-dark-noc {
+    --bs-table-bg: transparent !important;
+    --bs-table-striped-bg: var(--orbi-card-alt) !important;
+    --bs-table-border-color: var(--orbi-border) !important;
+    color: var(--orbi-ink) !important;
+}
+
+/* Soft Tabs & Filter Pills */
+.nav-tabs,
+[data-theme="dark"] .nav-tabs {
+    border-bottom: 1px solid var(--orbi-border) !important;
+    gap: 0.25rem;
+}
+
+.nav-tabs .nav-link,
+[data-theme="dark"] .nav-tabs .nav-link {
+    border: 1px solid transparent !important;
+    border-radius: 10px 10px 0 0 !important;
+    color: var(--orbi-ink-2) !important;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.nav-tabs .nav-link:hover,
+[data-theme="dark"] .nav-tabs .nav-link:hover {
+    color: var(--orbi-violet) !important;
+    background: var(--orbi-card-alt) !important;
+    border-color: var(--orbi-border) !important;
+}
+
+.nav-tabs .nav-link.active,
+[data-theme="dark"] .nav-tabs .nav-link.active {
+    background: var(--orbi-violet-soft) !important;
+    border-color: var(--orbi-violet-border) !important;
+    color: var(--orbi-violet) !important;
+    box-shadow: none !important;
+}
+
+/* Kill legacy sidebar active indicator bar on ALL content tabs/pills & segmented controls */
+.nav-link.active::before,
+.sidebar .nav-link.active::before,
+.nav-pills .nav-link.active::before,
+.nav-tabs .nav-link.active::before {
+    display: none !important;
+    content: none !important;
+}
+
+.nav-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px !important;
+    padding: 3px !important;
+    border-radius: 10px !important;
+    background: var(--orbi-card-alt) !important;
+    border: 1px solid var(--orbi-border) !important;
+}
+
+.nav-pills .nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.35rem !important;
+    padding: 0.28rem 0.72rem !important;
+    border-radius: 7px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--orbi-ink-2) !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    box-shadow: none !important;
+    white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.nav-pills .nav-link:hover {
+    color: var(--orbi-ink) !important;
+    background: rgba(124, 58, 237, 0.06) !important;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link,
+[data-theme="dark"] .nav-pills .nav-link.active {
+    background: var(--orbi-card) !important;
+    color: var(--orbi-violet) !important;
+    border: 1px solid var(--orbi-violet-border) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07) !important;
+}
+
+.nav-pills .nav-link .seg-count {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--orbi-border);
+    color: var(--orbi-ink-2);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+}
+
+.nav-pills .nav-link.active .seg-count {
+    background: var(--orbi-violet-soft);
+    color: var(--orbi-violet);
+}
+
+/* Form Controls */
+.form-control,
+.form-select,
+.input-group-text,
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .input-group-text {
+    background-color: var(--orbi-card) !important;
+    border-color: var(--orbi-border-strong) !important;
+    color: var(--orbi-ink) !important;
+    border-radius: 10px;
+}
+
+.form-control:focus,
+.form-select:focus,
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: var(--orbi-card) !important;
+    border-color: var(--orbi-violet) !important;
+    box-shadow: 0 0 0 3px var(--orbi-violet-soft) !important;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+    border-color: #7c3aed !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.22);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%) !important;
+    border-color: #6d28d9 !important;
+}
+
+.btn-outline-primary {
+    border-color: var(--orbi-violet-border) !important;
+    color: var(--orbi-violet) !important;
+    border-radius: 10px;
+}
+
+.btn-outline-primary:hover {
+    background: var(--orbi-violet-soft) !important;
+    color: var(--orbi-violet) !important;
+    border-color: var(--orbi-violet) !important;
+}
+
+.btn-outline-secondary,
+[data-theme="dark"] .btn-outline-secondary {
+    border-color: var(--orbi-border-strong) !important;
+    color: var(--orbi-ink-2) !important;
+    background: var(--orbi-card) !important;
+    border-radius: 10px;
+}
+
+.btn-outline-secondary:hover,
+[data-theme="dark"] .btn-outline-secondary:hover {
+    border-color: var(--orbi-violet-border) !important;
+    background: var(--orbi-violet-soft) !important;
+    color: var(--orbi-violet) !important;
+}
+
+/* GIS Map floating trays harmonize cleanly without altering map canvas */
+.gis-workbench {
+    border-radius: var(--orbi-radius) !important;
+    border-color: var(--orbi-border) !important;
+    box-shadow: var(--orbi-shadow) !important;
+}
+
+.gis-action-pill-group,
+.gis-palette-tray,
+.gis-inspector-tray {
+    background: var(--orbi-card) !important;
+    border-color: var(--orbi-border) !important;
+    box-shadow: var(--orbi-shadow-lg) !important;
+    color: var(--orbi-ink) !important;
+}
+
+/* Alert Card Soft Accent */
+.alert-card {
+    border-left-width: 4px !important;
+}
+
+/* Anchor floating widgets neatly to bottom-right dock across all pages */
+body[data-portal="network"] #orbiLauncherWrap.orbi-launcher-wrap {
+    top: auto !important;
+    left: auto !important;
+    bottom: 12px !important;
+    right: 60px !important;
+}
+
+body[data-portal="network"] .orbi-fab-btn {
+    width: 42px !important;
+    height: 42px !important;
+}
+
+body[data-portal="network"] .orbi-fab-mascot {
+    width: 38px !important;
+    height: 38px !important;
+}
+
+body[data-portal="network"] #quickPortalWidget.quick-fab-container {
+    top: auto !important;
+    left: auto !important;
+    bottom: 12px !important;
+    right: 14px !important;
+    width: 40px !important;
+    height: 40px !important;
+    transform: none !important;
+}
+
+body[data-portal="network"] .quick-fab-trigger {
+    width: 40px !important;
+    height: 40px !important;
+}
+
+/* Soft scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--orbi-border-strong);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--orbi-violet-border);
+}

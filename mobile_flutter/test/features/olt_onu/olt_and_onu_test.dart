@@ -56,6 +56,41 @@ void main() {
     expect(res.items.single.ponPortId, 1);
   });
 
+  test('OltRepository parses backend entries[] payload for MAC table', () async {
+    final api = _MockApiClient();
+    when(
+      () => api.getJson(
+        '/api/network/olts/7/mac-table',
+        query: <String, Object?>{'per_page': 500},
+      ),
+    ).thenAnswer(
+      (_) async => <String, Object?>{
+        'olt_id': 7,
+        'total_macs': 1,
+        'entries': <Object?>[
+          <String, Object?>{
+            'mac_address': 'aa:bb:cc:11:22:33',
+            'vlan_id': 200,
+            'pon_name': 'GPON0/1',
+            'onu_id': 44,
+            'onu_name': 'GPON0/1:5',
+            'customer_name': 'Alice Fiber',
+            'serial_number': 'HWTC00000001',
+          },
+        ],
+      },
+    );
+
+    final repo = OltRepository(api);
+    final rows = await repo.fetchMacTable(7);
+    expect(rows.length, 1);
+    expect(rows.single.macAddress, 'aa:bb:cc:11:22:33');
+    expect(rows.single.displaySubscriber, 'Alice Fiber');
+    expect(rows.single.onuId, 44);
+    expect(rows.single.ponName, 'GPON0/1');
+    expect(rows.single.vlanId, 200);
+  });
+
   test('OltMacEntry normalizes separators during search', () {
     const entry = OltMacEntry(macAddress: 'AA:BB:CC:11:22:33', ponName: 'PON 0/1');
     expect(entry.matchesNormalized('aabb.cc11-2233'), isTrue);

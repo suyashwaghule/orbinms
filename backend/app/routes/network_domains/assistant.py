@@ -2,6 +2,7 @@
 
 from datetime import datetime
 import logging
+import time
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 from sqlalchemy import func
@@ -23,25 +24,36 @@ logger = logging.getLogger("orbinms.orbi.routes")
 def orbi_ask():
     """Evaluate a natural-language question against Orbi's predefined expert & live DB engine."""
     payload = request.get_json(silent=True) or {}
-    message = str(payload.get("message") or "").strip()
+    raw_message = payload.get("message")
+    if raw_message is None or not str(raw_message).strip():
+        raw_message = payload.get("question")
+    if raw_message is None or not str(raw_message).strip():
+        raw_message = payload.get("query")
+    message = str(raw_message or "").strip()
     if not message:
         return jsonify({"success": False, "message": "Please enter a question for Orbi."}), 400
     if len(message) > 1000:
         message = message[:1000]
 
-    context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+    raw_client = str(payload.get("client") or "").strip().lower()
+    client_channel = raw_client if raw_client in ("mobile", "web") else "web"
+
+    context = dict(payload.get("context")) if isinstance(payload.get("context"), dict) else {}
+    context.setdefault("client", client_channel)
     session_state = payload.get("session_state") if isinstance(payload.get("session_state"), dict) else None
     user = get_current_authenticated_user()
+    t0 = time.perf_counter()
     try:
         result = ask_orbi(message, context=context, user=user, session_state=session_state)
     except Exception:
         db.session.rollback()
-        logger.exception("orbi_ask failed for message=%r page=%r", message[:120], context.get("page"))
+        logger.exception("orbi_ask failed for message=%r page=%r client=%s", message[:120], context.get("page"), client_channel)
         return jsonify({
             "success": False,
             "error": "Internal server error occurred",
             "message": "Orbi hit an unexpected error analyzing that query. Please try again or check server logs.",
         }), 500
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
 
     interaction_id = None
     try:
@@ -49,7 +61,7 @@ def orbi_ask():
             user_id=getattr(user, "id", None),
             username=getattr(user, "name", None) or getattr(user, "email", None) or "",
             tenant_id=getattr(user, "tenant_id", None),
-            page_key=str(context.get("page") or context.get("path") or "")[:64],
+            page_key=str(context.get("page") or context.get("screen") or context.get("path") or "")[:64],
             device_id=(result.get("resolved_device") or {}).get("id"),
             onu_id=(result.get("resolved_onu") or {}).get("id"),
             question=message,
@@ -57,6 +69,10 @@ def orbi_ask():
             confidence=float(result.get("confidence") or 0.0),
             response_state=str(result.get("state") or "idle")[:24],
             reply_summary=str(result.get("reply") or "")[:600],
+            client=client_channel,
+            data_scope=str(result.get("data_scope") or "summary")[:32],
+            analyzer_used=str(result.get("analyzer_used") or "")[:64],
+            latency_ms=latency_ms,
         )
         db.session.add(log_row)
         db.session.commit()
@@ -64,7 +80,7 @@ def orbi_ask():
     except Exception:
         db.session.rollback()
 
-    return jsonify({"success": True, "interaction_id": interaction_id, **result}), 200
+    return jsonify({"success": True, "interaction_id": interaction_id, "client": client_channel, "latency_ms": latency_ms, **result}), 200
 
 
 @assistant_bp.route("/orbi/context-summary", methods=["GET", "POST"])
@@ -76,12 +92,13 @@ def orbi_context_summary():
         context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
     else:
         context = {
-            "page": request.args.get("page", ""),
+            "page": request.args.get("page") or request.args.get("screen", ""),
             "path": request.args.get("path", ""),
             "device_id": request.args.get("device_id"),
             "olt_id": request.args.get("olt_id"),
             "onu_id": request.args.get("onu_id"),
             "onu_serial": request.args.get("onu_serial"),
+            "client": request.args.get("client", "web"),
         }
     user = get_current_authenticated_user()
     summary = get_context_summary(context=context, user=user)
@@ -116,6 +133,13 @@ def orbi_submit_feedback():
     payload = request.get_json(silent=True) or {}
     interaction_id = payload.get("interaction_id")
     feedback = str(payload.get("feedback") or "").strip().lower()
+    if feedback not in ("helpful", "not_helpful"):
+        if isinstance(payload.get("helpful"), bool):
+            feedback = "helpful" if payload["helpful"] else "not_helpful"
+        elif payload.get("rating") in (1, "1"):
+            feedback = "helpful"
+        elif payload.get("rating") in (-1, "-1", 0, "0"):
+            feedback = "not_helpful"
     if feedback not in ("helpful", "not_helpful"):
         return jsonify({"success": False, "message": "feedback must be 'helpful' or 'not_helpful'."}), 400
 

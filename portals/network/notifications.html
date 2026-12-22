@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,9 +38,11 @@
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/notification-policy.css?v=2.6.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
-<body data-theme="dark" data-portal="network">
+<body data-portal="network">
     <div class="sidebar-overlay"></div>
 
     <aside class="sidebar">
@@ -58,29 +82,21 @@
     </aside>
 
     <div class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <button class="header-action d-lg-none me-2" id="mobileMenuToggle"><i class="bi bi-list"></i></button>
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
-                        <li class="breadcrumb-item">Policy</li>
-                        <li class="breadcrumb-item active">Notification Policy</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Notification Policy</h1>
             </div>
-            <div class="header-right">
-                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown" role="button" aria-expanded="false" style="cursor: pointer;">
-                        <div class="user-avatar bg-primary text-white" id="userAvatar">NOC</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">NOC Engineer</div>
-                            <div class="user-role" id="userRoleBadge">Network Operations</div>
-                        </div>
-                        <i class="bi bi-chevron-down ms-2"></i>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="NotificationPolicyManager.loadRules()" title="Refresh rules" aria-label="Refresh rules"><i class="bi bi-arrow-repeat"></i></button><button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1 me-1" onclick="NotificationPolicyManager.openCreateRuleModal()" style="font-size:0.75rem;"><i class="bi bi-plus-lg"></i><span>Add Alert Rule</span></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" id="userAvatar" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">NOC Engineer</span><span class="d-none" id="userRoleBadge">Network Operations</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        
                         <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
@@ -88,20 +104,7 @@
         </header>
 
         <main class="content">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <div>
-                    <h1 class="content-title mb-0 fs-5 fw-bold">Notification Policy</h1>
-                    <p class="content-subtitle mb-0 small text-muted">Incident rules &amp; alert routing</p>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="NotificationPolicyManager.loadRules()">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                    </button>
-                    <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="NotificationPolicyManager.openCreateRuleModal()">
-                        <i class="bi bi-plus-circle me-1"></i>Add Custom Alert
-                    </button>
-                </div>
-            </div>
+
 
             <!-- Compact KPI Metrics Deck (Rule 3) -->
             <div class="row g-2 mb-3">
@@ -166,20 +169,6 @@
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold small text-dark"><i class="bi bi-sliders me-1.5 text-primary"></i>NOC Alerts Matrix</span>
                         <span class="badge bg-secondary-subtle text-secondary font-monospace" id="ruleCounterBadge" style="font-size: 0.68rem;">0 Rules</span>
-                    </div>
-                    <!-- Single-row compact toolbar -->
-                    <div class="d-flex align-items-center gap-2">
-                        <select class="form-select form-select-sm" id="modeFilterSelect" style="width: 120px; font-size: 0.76rem;">
-                            <option value="ALL">All Modes</option>
-                            <option value="AUTOMATED">Automated</option>
-                            <option value="SCHEDULED">Scheduled</option>
-                            <option value="MANUAL">Manual</option>
-                            <option value="DISABLED">Disabled</option>
-                        </select>
-                        <div class="input-group input-group-sm" style="width: 200px;">
-                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" class="form-control border-start-0 ps-0" id="ruleSearchInput" placeholder="Search rules...">
-                        </div>
                     </div>
                 </div>
                 <div class="card-body p-0">

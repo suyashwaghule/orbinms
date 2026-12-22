@@ -1,7 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-bs-theme="light">
 
 <head>
+    <!-- Pre-paint Theme Initialization (Default: Light, prevents dark/light inversion flash across pages) -->
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
     <meta name="theme-color" content="#8304f3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -219,6 +241,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+
 </head>
 
 <body data-portal="network">
@@ -234,57 +258,35 @@
     </aside>
 
     <div class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <button class="btn btn-link d-lg-none p-0 me-2" id="mobileMenuToggle"><i class="bi bi-list fs-4"></i></button>
-                <nav aria-label="breadcrumb" class="breadcrumb-container d-none d-md-block">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="dashboard.html">Network</a></li>
-                        <li class="breadcrumb-item active">Auto Discovery &amp; Topology</li>
-                    </ol>
-                </nav>
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Auto Discovery</h1>
             </div>
-            <div class="header-right">
-                <button class="header-action" id="themeToggle" title="Toggle Theme"><i class="bi bi-moon"></i></button>
-                <div class="dropdown">
-                    <div class="user-menu" data-bs-toggle="dropdown">
-                        <div class="user-avatar bg-primary text-white">SA</div>
-                        <div class="user-info d-none d-md-block">
-                            <div class="user-name" id="userName">Network Admin</div>
-                            <div class="user-role">Operator</div>
-                        </div>
-                        <i class="bi bi-chevron-down ms-2"></i>
-                    </div>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="rebuildTopology()" title="Correlate Topology" aria-label="Correlate Topology"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
             </div>
         </header>
 
         <main class="content">
-            <div class="content-header mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h1 class="content-title mb-0">Automatic Network Discovery &amp; Topology Engine</h1>
-                    <p class="content-subtitle mb-0">Discovery &amp; topology</p>
-                </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div class="d-flex gap-2 flex-wrap">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('discovery')">
-                        <i class="bi bi-book me-1"></i>Setup Guide
-                    </button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="openCredModal()">
-                        <i class="bi bi-key me-1"></i>SNMP Profiles
-                    </button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick="openSubnetModal()">
-                        <i class="bi bi-diagram-2 me-1"></i>Authorized Scopes
-                    </button>
-                    <button class="btn btn-outline-primary btn-sm" onclick="rebuildTopology()">
-                        <i class="bi bi-arrow-repeat me-1"></i>Correlate Topology
-                    </button>
-                    <button class="btn btn-primary btn-sm fw-semibold" onclick="switchTab('scan-tab')">
-                        <i class="bi bi-radar me-1"></i>New Discovery Scan
-                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5" onclick="openCredModal()" style="font-size:0.74rem;"><i class="bi bi-key me-1"></i>SNMP Profiles</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5" onclick="openSubnetModal()" style="font-size:0.74rem;"><i class="bi bi-diagram-2 me-1"></i>Scopes</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('discovery')" style="font-size:0.74rem;"><i class="bi bi-book me-1"></i>Guide</button>
                 </div>
+                <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="switchTab('scan-tab')" style="font-size:0.75rem;"><i class="bi bi-radar"></i><span>New Scan</span></button>
             </div>
 
             <!-- A. Discovery Overview KPI Grid -->
@@ -427,39 +429,10 @@
                 <!-- C. Discovery Results Table Pane -->
                 <div class="tab-pane fade" id="devicesPane">
                     <div class="disc-card p-3">
-                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-                            <div class="d-flex flex-wrap gap-2">
-                                <input type="text" class="form-control form-control-sm" id="devSearch" style="width: 210px;" placeholder="Search hostname, IP, MAC, model..." oninput="resetPageAndLoadDevices()">
-                                <select class="form-select form-select-sm" id="devVendorFilter" style="width: 130px;" onchange="resetPageAndLoadDevices()">
-                                    <option value="">All Vendors</option>
-                                    <option>Huawei</option><option>ZTE</option><option>FiberHome</option>
-                                    <option>VSOL</option><option>SyROtech</option><option>MikroTik</option>
-                                    <option>Cisco</option><option>TP-Link</option><option>Ubiquiti</option>
-                                    <option>Juniper</option><option>Nokia</option><option>Unknown</option>
-                                </select>
-                                <select class="form-select form-select-sm" id="devTypeFilter" style="width: 145px;" onchange="resetPageAndLoadDevices()">
-                                    <option value="">All Device Types</option>
-                                    <option>OLT</option><option>Router</option><option>Switch</option>
-                                    <option>Firewall</option><option>Wireless Access Point</option>
-                                    <option>Server</option><option>ONU/ONT</option><option>Unknown Device</option>
-                                </select>
-                                <select class="form-select form-select-sm" id="devAvailFilter" style="width: 120px;" onchange="resetPageAndLoadDevices()">
-                                    <option value="">All States</option>
-                                    <option value="ONLINE">Online</option>
-                                    <option value="OFFLINE">Offline</option>
-                                    <option value="PING_UNAVAILABLE">No ICMP</option>
-                                </select>
-                                <select class="form-select form-select-sm" id="devImportFilter" style="width: 135px;" onchange="resetPageAndLoadDevices()">
-                                    <option value="">All Import States</option>
-                                    <option value="NEW">New</option>
-                                    <option value="IMPORTED">Imported</option>
-                                    <option value="SYNCED">Synced</option>
-                                    <option value="IGNORED">Ignored</option>
-                                </select>
-                                <div class="form-check form-switch mb-0 ms-1 align-self-center">
-                                    <input class="form-check-input" type="checkbox" id="devShowIgnored" onchange="resetPageAndLoadDevices()">
-                                    <label class="form-check-label small fw-semibold" for="devShowIgnored">Show Ignored <span class="badge bg-secondary ms-1 d-none" id="devIgnoredCountBadge">0</span></label>
-                                </div>
+                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="devShowIgnored" onchange="resetPageAndLoadDevices()">
+                                <label class="form-check-label small fw-semibold" for="devShowIgnored">Show Ignored <span class="badge bg-secondary ms-1 d-none" id="devIgnoredCountBadge">0</span></label>
                             </div>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-success btn-sm fw-semibold" onclick="bulkImportSelected()">
@@ -1013,7 +986,7 @@
         }
 
         async function loadDevices() {
-            const importStatusVal = document.getElementById('devImportFilter').value;
+            const importStatusVal = document.getElementById('devImportFilter')?.value || '';
             const showIgnoredEl = document.getElementById('devShowIgnored');
             const includeIgnored = (showIgnoredEl && showIgnoredEl.checked) || importStatusVal === 'IGNORED';
             const params = new URLSearchParams({
@@ -1021,10 +994,10 @@
                 per_page: 25,
                 sort_by: currentSortBy,
                 sort_dir: currentSortDir,
-                search: document.getElementById('devSearch').value,
-                vendor: document.getElementById('devVendorFilter').value,
-                device_type: document.getElementById('devTypeFilter').value,
-                availability: document.getElementById('devAvailFilter').value,
+                search: document.getElementById('devSearch')?.value || '',
+                vendor: document.getElementById('devVendorFilter')?.value || '',
+                device_type: document.getElementById('devTypeFilter')?.value || '',
+                availability: document.getElementById('devAvailFilter')?.value || '',
                 import_status: importStatusVal,
                 include_ignored: includeIgnored ? 'true' : 'false',
             });

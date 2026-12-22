@@ -1,14 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors/app_failure.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/widgets.dart';
 import '../olt/olt_detail_page.dart';
+import '../tools/orbi_models.dart';
 import 'category_hero_widgets.dart';
 import 'device_detail_models.dart';
 import 'device_detail_repository.dart';
@@ -194,6 +197,26 @@ class _DeviceDetailPageState extends ConsumerState<DeviceDetailPage>
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Ask Orbi about this device',
+            constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
+            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+            onPressed: () {
+              final targetName = dev?.name ?? 'Device #${widget.deviceId}';
+              unawaited(
+                context.push(
+                  AppRoutes.assistant,
+                  extra: OrbiLaunchArgs(
+                    initialContext: <String, Object?>{
+                      'screen': 'device_detail',
+                      'device_id': widget.deviceId,
+                    },
+                    initialPrompt: 'Check health of $targetName',
+                  ),
+                ),
+              );
+            },
+          ),
           if (dev != null)
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.x3),

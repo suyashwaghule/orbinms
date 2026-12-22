@@ -860,3 +860,764 @@ def test_keyword_mib_search_and_nullable_fields(app, client, admin_headers):
     assert setup_resp.status_code == 200
     assert setup_resp.get_json()["intent"] == "setup_guide"
 
+
+def test_orbi_mobile_contract_and_legacy_aliases(app, client, admin_headers):
+    # Canonical mobile payload: message + client=mobile + context.screen
+    r1 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={
+            "message": "Show fleet overview",
+            "client": "mobile",
+            "context": {"screen": "orbi_assistant"},
+        },
+    )
+    assert r1.status_code == 200
+    d1 = r1.get_json()
+    assert d1["success"] is True
+    assert d1["client"] == "mobile"
+    assert d1["interaction_id"] is not None
+
+    # Legacy alias: question
+    r2 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"question": "Show fleet overview"},
+    )
+    assert r2.status_code == 200
+    assert r2.get_json()["success"] is True
+
+    # Legacy alias: query
+    r3 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"query": "Show fleet overview"},
+    )
+    assert r3.status_code == 200
+    assert r3.get_json()["success"] is True
+
+    # Canonical feedback payload
+    fb1 = client.post(
+        "/api/network/orbi/feedback",
+        headers=admin_headers,
+        json={"interaction_id": d1["interaction_id"], "feedback": "helpful"},
+    )
+    assert fb1.status_code == 200
+    assert fb1.get_json()["item"]["feedback"] == "helpful"
+
+    # Legacy mobile boolean feedback payload
+    fb2 = client.post(
+        "/api/network/orbi/feedback",
+        headers=admin_headers,
+        json={"interaction_id": r2.get_json()["interaction_id"], "helpful": False},
+    )
+    assert fb2.status_code == 200
+    assert fb2.get_json()["item"]["feedback"] == "not_helpful"
+
+    # Legacy numeric rating feedback payload
+    fb3 = client.post(
+        "/api/network/orbi/feedback",
+        headers=admin_headers,
+        json={"interaction_id": r3.get_json()["interaction_id"], "rating": 1},
+    )
+    assert fb3.status_code == 200
+    assert fb3.get_json()["item"]["feedback"] == "helpful"
+
+    # GET context-summary accepts screen param
+    cs = client.get(
+        "/api/network/orbi/context-summary?screen=olt-details&client=mobile",
+        headers=admin_headers,
+    )
+    assert cs.status_code == 200
+    assert cs.get_json()["success"] is True
+
+
+def test_phase1_time_parser_minute_and_clock_ranges():
+    from app.modules.orbi_assistant.time_parser import parse_time_window, serialize_time_window
+
+    fixed_now = datetime(2026, 12, 22, 10, 0, 0)  # 15:30 IST
+
+    tw_rel = parse_time_window("Show CPU in the last 15 minutes", tz_name="Asia/Kolkata", now_utc=fixed_now)
+    assert tw_rel["is_explicit"] is True
+    assert tw_rel["window_minutes"] == 15
+    assert tw_rel["granularity"] == "minute"
+
+    tw_rng = parse_time_window("What happened between 14:10 and 14:40?", tz_name="Asia/Kolkata", now_utc=fixed_now)
+    assert tw_rng["is_explicit"] is True
+    assert 30 <= tw_rng["window_minutes"] <= 31
+    assert tw_rng["start_utc"].hour == 8 and tw_rng["start_utc"].minute == 40  # 14:10 IST -> 08:40 UTC
+
+    tw_at = parse_time_window("Who flapped at 14:22?", tz_name="Asia/Kolkata", now_utc=fixed_now)
+    assert tw_at["is_explicit"] is True
+    assert tw_at["window_minutes"] == 20  # +-10m around 14:22
+
+    # Session window reuse on follow-up
+    sess = {"last_time_window": serialize_time_window(tw_rng)}
+    tw_reuse = parse_time_window("Any traps in that same window?", tz_name="Asia/Kolkata", session_state=sess, now_utc=fixed_now)
+    assert tw_reuse["reused_from_session"] is True
+    assert tw_reuse["start_utc"] == tw_rng["start_utc"]
+
+
+def test_phase1_minute_timeline_pagination_and_followup_memory(app, client, admin_headers):
+    from app.models_network import OLTEvent, SNMPTrapEvent, SyslogMessage
+
+    now_u = datetime.utcnow()
+    with app.app_context():
+        dev = NetworkDevice(
+            name="OLT-TIMELINE-1",
+            vendor="Huawei",
+            ip_address="10.20.30.40",
+            device_type="olt",
+            device_category="olt",
+            status="ONLINE",
+            cpu_usage=35.0,
+            last_polled_at=now_u - timedelta(seconds=20),
+            last_ping_poll=now_u - timedelta(seconds=10),
+        )
+        db.session.add(dev)
+        db.session.flush()
+
+        # Seed 25 events to verify mobile 20-row cap + "Show next 20" continuation
+        for i in range(25):
+            ts = now_u - timedelta(minutes=i)
+            db.session.add(
+                OLTEvent(
+                    olt_id=dev.id,
+                    event_type="status_change",
+                    severity="warning",
+                    description=f"Synthetic minute event #{i}",
+                    created_at=ts,
+                )
+            )
+            db.session.add(
+                DeviceMetricHistory(
+                    device_id=dev.id,
+                    metric_type="cpu",
+                    value=30.0 + (i % 10),
+                    created_at=ts,
+                )
+            )
+        db.session.add(
+            SNMPTrapEvent(
+                device_id=dev.id,
+                source_ip="10.20.30.40",
+                trap_oid="1.3.6.1.6.3.1.1.5.3",
+                trap_name="linkDown",
+                severity="warning",
+                summary="Community public leaked check community=mysecret",
+                received_at=now_u - timedelta(minutes=3),
+            )
+        )
+        db.session.add(
+            SyslogMessage(
+                device_id=dev.id,
+                source_ip="10.20.30.40",
+                severity=4,
+                severity_label="warning",
+                app_name="gpon",
+                message="Password=supersecret on port 1/1",
+                received_at=now_u - timedelta(minutes=2),
+            )
+        )
+        db.session.commit()
+
+    # Turn 1: resolve device
+    t1 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Check health of OLT-TIMELINE-1", "client": "mobile"},
+    )
+    assert t1.status_code == 200
+    d1 = t1.get_json()
+    assert d1["resolved_device"]["name"] == "OLT-TIMELINE-1"
+    assert "freshness" in d1
+    sess = d1["session_state"]
+
+    # Turn 2: follow-up using session_state (no device name repeated!)
+    t2 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={
+            "message": "Show its timeline for the last 45 minutes",
+            "client": "mobile",
+            "session_state": sess,
+        },
+    )
+    assert t2.status_code == 200
+    d2 = t2.get_json()
+    assert d2["intent"] == "timeline"
+    assert d2["data_scope"] == "on_demand_detail"
+    assert d2["pagination"]["limit"] == 20
+    assert d2["pagination"]["total"] >= 27
+    assert d2["pagination"]["has_more"] is True
+    # Secrets redacted from trap/syslog timeline items
+    tl_text = str(d2["cards"])
+    assert "mysecret" not in tl_text
+    assert "supersecret" not in tl_text
+
+    # Turn 3: pagination continuation "Show next 20"
+    t3 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={
+            "message": "Show next 20",
+            "client": "mobile",
+            "session_state": d2["session_state"],
+        },
+    )
+    assert t3.status_code == 200
+    d3 = t3.get_json()
+    assert d3["intent"] == "timeline"
+    assert d3["pagination"]["offset"] == 20
+    assert d3["pagination"]["has_more"] is False
+
+    # Turn 4: minute-by-minute telemetry table in same window
+    t4 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={
+            "message": "Show minute-by-minute CPU in that same window",
+            "client": "mobile",
+            "session_state": d2["session_state"],
+        },
+    )
+    assert t4.status_code == 200
+    d4 = t4.get_json()
+    assert any(c.get("type") == "table" for c in d4["cards"])
+
+    # Verify interaction log persisted new Phase 1 columns
+    with app.app_context():
+        row = db.session.get(OrbiInteractionLog, d2["interaction_id"])
+        assert row is not None
+        assert row.client == "mobile"
+        assert row.data_scope == "on_demand_detail"
+        assert row.analyzer_used == "minute_timeline"
+        assert row.latency_ms is not None and row.latency_ms >= 0.0
+
+
+def test_phase1_retention_pruner_covers_metrics_traps_and_syslog(app):
+    from app.models_network import InterfaceMetricHistory, SNMPTrapEvent, SyslogMessage
+    from app.monitoring.v2.retention import RetentionPruner
+
+    now_u = datetime.utcnow()
+    with app.app_context():
+        dev = NetworkDevice(
+            name="RET-TEST-DEV",
+            vendor="Generic",
+            ip_address="10.88.88.1",
+            device_type="switch",
+            status="ONLINE",
+        )
+        db.session.add(dev)
+        db.session.flush()
+
+        # Old (should be pruned) vs recent (should remain)
+        db.session.add(DeviceMetricHistory(device_id=dev.id, metric_type="cpu", value=50.0, created_at=now_u - timedelta(days=35)))
+        db.session.add(DeviceMetricHistory(device_id=dev.id, metric_type="cpu", value=51.0, created_at=now_u - timedelta(days=5)))
+        db.session.add(InterfaceMetricHistory(device_id=dev.id, if_index=1, rx_rate_mbps=10.0, created_at=now_u - timedelta(days=35)))
+        db.session.add(InterfaceMetricHistory(device_id=dev.id, if_index=1, rx_rate_mbps=12.0, created_at=now_u - timedelta(days=5)))
+        db.session.add(SNMPTrapEvent(device_id=dev.id, source_ip="10.88.88.1", trap_oid="1.3.6.1.6.3.1.1.5.3", received_at=now_u - timedelta(days=35)))
+        db.session.add(SNMPTrapEvent(device_id=dev.id, source_ip="10.88.88.1", trap_oid="1.3.6.1.6.3.1.1.5.3", received_at=now_u - timedelta(days=5)))
+        db.session.add(SyslogMessage(device_id=dev.id, source_ip="10.88.88.1", message="old log", received_at=now_u - timedelta(days=18)))
+        db.session.add(SyslogMessage(device_id=dev.id, source_ip="10.88.88.1", message="fresh log", received_at=now_u - timedelta(days=3)))
+        db.session.commit()
+
+    stats = RetentionPruner().prune(app)
+    assert stats["device_metric_history"] >= 1
+    assert stats["interface_metric_history"] >= 1
+    assert stats["snmp_trap_events"] >= 1
+    assert stats["syslog_messages"] >= 1
+
+    with app.app_context():
+        assert DeviceMetricHistory.query.count() == 1
+        assert InterfaceMetricHistory.query.count() == 1
+        assert SNMPTrapEvent.query.count() == 1
+        assert SyslogMessage.query.count() == 1
+
+
+def test_phase2_full_59_model_analyzers_and_mobile_on_demand_gating(app, client, admin_headers):
+    from app.models import MobilePushToken, NotificationLog, NotificationRule
+    from app.models_network import (
+        ApiKey,
+        DeviceConfigSnapshot,
+        FiberJunction,
+        FiberRoute,
+        IPSubPool,
+        MaintenanceWindow,
+        NetworkIncident,
+        OLTInterface,
+        OLTPonMacEntry,
+        PollerNode,
+        SNMPTrapEvent,
+        SyslogMessage,
+        TopologyLink,
+        WebhookIntegration,
+    )
+    from app.modules.auto_discovery.models import DiscoveredDevice, DiscoveryHistory, DiscoveryNeighbor
+
+    now_u = datetime.utcnow()
+    with app.app_context():
+        olt = NetworkDevice(
+            name="OLT-P2-MAIN",
+            vendor="SyROtech",
+            ip_address="10.50.0.1",
+            device_type="olt",
+            device_category="olt",
+            status="ONLINE",
+            cpu_usage=22.0,
+        )
+        db.session.add(olt)
+        db.session.flush()
+
+        # 24 learned MAC entries for mobile 20-row cap test
+        for i in range(24):
+            db.session.add(
+                OLTPonMacEntry(
+                    olt_id=olt.id,
+                    pon_id=1,
+                    onu_index=i + 1,
+                    vlan_id=100,
+                    mac_address=f"AA:BB:CC:00:00:{i:02X}",
+                    status="ACTIVE",
+                    last_seen_at=now_u,
+                )
+            )
+
+        db.session.add(
+            OLTInterface(
+                olt_id=olt.id,
+                if_index=10,
+                name="10GE 0/0/1",
+                oper_status="up",
+                rx_errors=12,
+                tx_errors=3,
+                rx_discards=2,
+            )
+        )
+
+        # Two config snapshots with secrets that MUST be redacted
+        db.session.add(
+            DeviceConfigSnapshot(
+                device_id=olt.id,
+                vendor="SyROtech",
+                config_text="hostname OLT-P2-MAIN\nsnmp-server community oldsecret ro\n",
+                sha256_hash="11111111aaaa",
+                line_count=2,
+                has_changes=False,
+                created_at=now_u - timedelta(hours=2),
+            )
+        )
+        db.session.add(
+            DeviceConfigSnapshot(
+                device_id=olt.id,
+                vendor="SyROtech",
+                config_text="hostname OLT-P2-MAIN\nsnmp-server community newsecret ro\nvlan 200\n",
+                sha256_hash="22222222bbbb",
+                line_count=3,
+                has_changes=True,
+                created_at=now_u - timedelta(minutes=10),
+            )
+        )
+
+        db.session.add(
+            SNMPTrapEvent(
+                device_id=olt.id,
+                source_ip="10.50.0.1",
+                trap_oid="1.3.6.1.6.3.1.1.5.3",
+                trap_name="linkDown",
+                severity="warning",
+                summary="port down",
+                received_at=now_u - timedelta(minutes=5),
+            )
+        )
+        db.session.add(
+            SyslogMessage(
+                device_id=olt.id,
+                source_ip="10.50.0.1",
+                severity_label="warning",
+                app_name="olt",
+                message="rx marginal",
+                received_at=now_u - timedelta(minutes=4),
+            )
+        )
+
+        j1 = FiberJunction(
+            junction_code="JC-P2-1",
+            name="Splitter-North",
+            junction_type="SPLITTER_1_16",
+            latitude=19.07,
+            longitude=72.87,
+            status="DAMAGED",
+        )
+        db.session.add(j1)
+        db.session.flush()
+        db.session.add(
+            FiberRoute(
+                route_code="FR-P2-1",
+                name="Core-North-Feeder",
+                start_device_id=olt.id,
+                end_junction_id=j1.id,
+                cable_type="24F",
+                total_length_meters=1250.0,
+                status="CUT",
+            )
+        )
+        db.session.add(
+            TopologyLink(
+                source_device_id=olt.id,
+                source_port="10GE 0/0/1",
+                target_sysname="SW-CORE-1",
+                target_port="Xe0/1",
+                protocol="LLDP",
+            )
+        )
+
+        pool = IPPool(name="Pool-P2", cidr="10.60.0.0/24", total_ips=254, used_ips=20)
+        db.session.add(pool)
+        db.session.flush()
+        db.session.add(
+            IPSubPool(pool_id=pool.id, name="Mgmt-VLAN10", cidr="10.60.0.0/28", purpose="Management", vlan_id=10, total_ips=14, used_ips=5)
+        )
+
+        ddev = DiscoveredDevice(ip_address="10.50.0.99", hostname="SW-DISC-1", vendor="Cisco")
+        db.session.add(ddev)
+        db.session.flush()
+        db.session.add(
+            DiscoveryNeighbor(
+                discovered_device_id=ddev.id,
+                protocol="LLDP",
+                local_interface="Gi0/1",
+                remote_device_id_str="OLT-P2-MAIN",
+                remote_port_id="10GE 0/0/1",
+            )
+        )
+        db.session.add(
+            DiscoveryHistory(event_type="SCAN_DONE", summary="Completed subnet sweep", actor="system")
+        )
+
+        db.session.add(
+            NotificationRule(event_key="OLT_DOWN_P2", event_name="OLT Down P2", category="NETWORK", dispatch_mode="AUTOMATED")
+        )
+        db.session.add(
+            NotificationLog(
+                channel="EMAIL",
+                dispatch_type="AUTOMATED",
+                recipient="noc@example.com",
+                event_key="OLT_DOWN_P2",
+                reference_id=str(olt.id),
+                message_body="OLT-P2-MAIN unreachable",
+                status="FAILED",
+                error_details="SMTP timeout",
+                created_at=now_u - timedelta(minutes=15),
+            )
+        )
+        db.session.add(
+            PollerNode(node_id="poller-p2-1", hostname="vps-1", status="ONLINE", last_heartbeat=now_u)
+        )
+        db.session.add(
+            WebhookIntegration(
+                name="Jira-P2",
+                connector_type="jira",
+                target_url="https://jira.example.com/hook",
+                secret_token="top_secret_webhook_token",
+                is_active=True,
+            )
+        )
+        db.session.add(
+            ApiKey(name="OSS-Key", key_prefix="orb_p2_", key_hash="hash_never_leak_999", is_active=True, revoked=False)
+        )
+        db.session.add(
+            DeviceWriteAuditLog(
+                device_id=olt.id,
+                device_name=olt.name,
+                device_ip=olt.ip_address,
+                user_name="AdminOp",
+                transport="snmp_set",
+                operation="onu_reboot",
+                status="success",
+                created_at=now_u - timedelta(minutes=10),
+            )
+        )
+        db.session.add(
+            MaintenanceWindow(
+                device_id=olt.id,
+                title="Night Fiber Splice",
+                reason="Planned splice",
+                start_time=now_u - timedelta(minutes=30),
+                end_time=now_u + timedelta(minutes=30),
+                is_active=True,
+            )
+        )
+        db.session.add(
+            NetworkIncident(
+                incident_number="INC-P2-001",
+                title="North Feeder Cut",
+                severity="critical",
+                device_name=olt.name,
+                status="active",
+                started_at=now_u - timedelta(minutes=20),
+                affected_count=16,
+            )
+        )
+        db.session.commit()
+
+    # 1. Default mobile summary MUST NOT dump MAC table or config diff unasked
+    sum_resp = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Check health of OLT-P2-MAIN", "client": "mobile"},
+    ).get_json()
+    assert sum_resp["data_scope"] == "summary"
+    assert not any(c.get("type") == "table" for c in sum_resp["cards"])
+    assert "newsecret" not in str(sum_resp)
+
+    # 2. Explicit mobile on-demand MAC table returns 20 rows + Show next 20
+    mac_r1 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show learned MAC table for OLT-P2-MAIN", "client": "mobile"},
+    ).get_json()
+    assert mac_r1["intent"] == "mac_lookup"
+    assert mac_r1["data_scope"] == "on_demand_detail"
+    assert mac_r1["pagination"]["limit"] == 20
+    assert mac_r1["pagination"]["total"] == 24
+    assert mac_r1["pagination"]["has_more"] is True
+
+    mac_r2 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show next 20", "client": "mobile", "session_state": mac_r1["session_state"]},
+    ).get_json()
+    assert mac_r2["intent"] == "mac_lookup"
+    assert mac_r2["pagination"]["offset"] == 20
+    assert mac_r2["pagination"]["has_more"] is False
+
+    # 3. Interface details (includes OLTInterface)
+    if_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show interfaces with errors on OLT-P2-MAIN", "client": "mobile"},
+    ).get_json()
+    assert if_r["intent"] == "interface_detail"
+    assert "10GE 0/0/1" in str(if_r["cards"])
+
+    # 4. Config diff MUST redact secrets
+    cfg_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show config diff for OLT-P2-MAIN", "client": "mobile"},
+    ).get_json()
+    assert cfg_r["intent"] == "config_diff"
+    assert "newsecret" not in str(cfg_r)
+    assert "oldsecret" not in str(cfg_r)
+    assert "[REDACTED]" in str(cfg_r["cards"])
+
+    # 5. Traps & Syslog
+    ts_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show traps and syslog for OLT-P2-MAIN in last 30 minutes", "client": "mobile"},
+    ).get_json()
+    assert ts_r["intent"] == "traps_syslog"
+    assert "linkDown" in str(ts_r["cards"])
+
+    # 6. Fiber routes, junctions & topology
+    fb_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show fiber route and topology for OLT-P2-MAIN", "client": "mobile"},
+    ).get_json()
+    assert fb_r["intent"] == "fiber_topology"
+    assert "Core-North-Feeder" in str(fb_r["cards"])
+
+    # 7. Discovery neighbors
+    dn_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show LLDP neighbors", "client": "mobile"},
+    ).get_json()
+    assert dn_r["intent"] == "discovery_deep"
+    assert "OLT-P2-MAIN" in str(dn_r["cards"])
+
+    # 8. IPAM sub-pools
+    sp_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show IP sub-pools", "client": "mobile"},
+    ).get_json()
+    assert sp_r["intent"] == "ipam_subpools"
+    assert "Mgmt-VLAN10" in str(sp_r["cards"])
+
+    # 9. Notification delivery proof
+    nd_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Why didn't I get an alert delivery for OLT-P2-MAIN?", "client": "mobile"},
+    ).get_json()
+    assert nd_r["intent"] == "notification_delivery"
+    assert "FAILED" in str(nd_r["cards"])
+
+    # 10. Poller & platform health (MUST NOT leak webhook token or API key hash)
+    pp_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show poller and platform status", "client": "mobile"},
+    ).get_json()
+    assert pp_r["intent"] == "poller_platform"
+    assert "top_secret_webhook_token" not in str(pp_r)
+    assert "hash_never_leak_999" not in str(pp_r)
+
+    # 11. Audit logs
+    al_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Who rebooted or changed OLT-P2-MAIN audit log?", "client": "mobile"},
+    ).get_json()
+    assert al_r["intent"] == "audit_logs"
+    assert "onu_reboot" in str(al_r["cards"])
+
+    # 12. Incidents & Maintenance
+    im_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Show active incidents and maintenance windows for OLT-P2-MAIN", "client": "mobile"},
+    ).get_json()
+    assert im_r["intent"] == "incidents_maintenance"
+    assert "Night Fiber Splice" in str(im_r["cards"])
+    assert "INC-P2-001" in str(im_r["cards"])
+
+
+def test_phase3_kb_calculators_playbooks_compare_and_reports(app, client, admin_headers):
+    from app.models_network import OLTDowntimeLog
+
+    with app.app_context():
+        a = NetworkDevice(
+            name="OLT-CMP-A",
+            vendor="Huawei",
+            ip_address="10.70.0.1",
+            device_type="olt",
+            device_category="olt",
+            status="ONLINE",
+            cpu_usage=25.0,
+            memory_usage=40.0,
+            last_response_time_ms=8.5,
+            online_onus=50,
+            los_onus=0,
+        )
+        b = NetworkDevice(
+            name="OLT-CMP-B",
+            vendor="SyROtech",
+            ip_address="10.70.0.2",
+            device_type="olt",
+            device_category="olt",
+            status="DEGRADED",
+            cpu_usage=78.0,
+            memory_usage=65.0,
+            last_response_time_ms=22.1,
+            online_onus=40,
+            los_onus=4,
+        )
+        db.session.add_all([a, b])
+        db.session.flush()
+        db.session.add(
+            OLTDowntimeLog(
+                olt_id=b.id,
+                status="resolved",
+                failure_code="SNMP_FAIL",
+                cause="Uplink flap",
+                duration_seconds=300,
+                started_at=datetime.utcnow() - timedelta(hours=1),
+            )
+        )
+        db.session.commit()
+
+    # 1. Offline FTS5 Knowledge Base + field-tech plain-English mode
+    kb_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Explain simply LOS vs Dying Gasp", "client": "mobile"},
+    ).get_json()
+    assert kb_r["intent"] == "knowledge_qa"
+    assert kb_r["audience"] == "field_tech"
+    assert "Dying Gasp" in kb_r["reply"]
+    assert len(kb_r["cards"]) >= 1
+
+    # 2. Optical Link Budget Calculator
+    opt_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Optical budget +4 dBm 1:32 5km 4 connectors 4 splices"},
+    ).get_json()
+    assert opt_r["intent"] == "calc_optical"
+    assert "-17.35 dBm" in opt_r["reply"] or "expected ONU Rx" in opt_r["reply"]
+
+    # 3. CIDR Subnet Calculator
+    cidr_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "subnet 10.10.20.0/26"},
+    ).get_json()
+    assert cidr_r["intent"] == "calc_cidr"
+    assert "62 usable host" in cidr_r["reply"]
+
+    # 4. SLA Budget Calculator
+    sla_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "sla 99.9%"},
+    ).get_json()
+    assert sla_r["intent"] == "calc_sla"
+    assert "43.2 min/month" in sla_r["reply"]
+
+    # 5. Shift Handover Briefing
+    sh_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Give me shift handover briefing"},
+    ).get_json()
+    assert sh_r["intent"] == "shift_handover"
+    assert "Shift Handover Briefing" in sh_r["reply"]
+
+    # 6. Incident Report Draft
+    ir_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Draft incident report for OLT-CMP-B"},
+    ).get_json()
+    assert ir_r["intent"] == "incident_report"
+    assert "Uplink flap" in str(ir_r["cards"])
+
+    # 7. Compare Mode (Device vs Device)
+    cmp_r = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Compare OLT-CMP-A vs OLT-CMP-B"},
+    ).get_json()
+    assert cmp_r["intent"] == "compare"
+    assert any(c.get("type") == "table" for c in cmp_r["cards"])
+    assert "78.0%" in str(cmp_r["cards"])
+
+    # 8. New Extended Playbooks (mac_flap_loop & poller_stale_data)
+    pb1 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Start mac flap wizard for OLT-CMP-B"},
+    ).get_json()
+    assert pb1["intent"] == "playbook"
+    assert pb1["playbook_state"]["playbook_id"] == "mac_flap_loop"
+
+    pb2 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "CPU & broadcast spiking", "session_state": pb1["session_state"]},
+    ).get_json()
+    assert pb2["playbook_state"] is None
+    assert "storm-control" in pb2["reply"].lower()
+
+    pb3 = client.post(
+        "/api/network/orbi/ask",
+        headers=admin_headers,
+        json={"message": "Start poller wizard"},
+    ).get_json()
+    assert pb3["playbook_state"]["playbook_id"] == "poller_stale_data"
+

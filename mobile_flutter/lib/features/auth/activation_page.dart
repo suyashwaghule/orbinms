@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +14,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/widgets.dart';
 import 'auth_controller.dart';
-import 'auth_models.dart';
 import 'pairing_code_formatter.dart';
 
 class ActivationPage extends ConsumerStatefulWidget {
@@ -25,35 +25,29 @@ class ActivationPage extends ConsumerStatefulWidget {
 
 class _ActivationPageState extends ConsumerState<ActivationPage> {
   final TextEditingController _codeCtrl = TextEditingController();
-  final TextEditingController _serverCtrl = TextEditingController();
-  final TextEditingController _deviceNameCtrl = TextEditingController();
 
+  late String _serverUrl;
+  String _deviceName = '';
   bool _showManualCode = false;
-  bool _showAdvanced = false;
-  bool _checkingServer = false;
-  ServerCheckResult? _serverCheck;
   String? _localError;
 
   @override
   void initState() {
     super.initState();
-    final cfg = ref.read(appConfigProvider);
-    _serverCtrl.text = cfg.defaultServerUrl;
+    _serverUrl = ref.read(appConfigProvider).defaultServerUrl;
     unawaited(_populateDeviceName());
   }
 
   Future<void> _populateDeviceName() async {
     final name = await ref.read(deviceIdentityProvider).getReadableDeviceName();
-    if (mounted && _deviceNameCtrl.text.isEmpty) {
-      _deviceNameCtrl.text = name;
+    if (mounted && _deviceName.isEmpty) {
+      _deviceName = name;
     }
   }
 
   @override
   void dispose() {
     _codeCtrl.dispose();
-    _serverCtrl.dispose();
-    _deviceNameCtrl.dispose();
     super.dispose();
   }
 
@@ -67,7 +61,7 @@ class _ActivationPageState extends ConsumerState<ActivationPage> {
 
     if (payload is QrPairingPayload) {
       if (payload.serverUrl != null && payload.serverUrl!.isNotEmpty) {
-        _serverCtrl.text = payload.serverUrl!;
+        _serverUrl = payload.serverUrl!;
       }
       _codeCtrl.text = payload.code;
       setState(() {
@@ -79,7 +73,7 @@ class _ActivationPageState extends ConsumerState<ActivationPage> {
     }
 
     setState(() {
-      _localError = 'Scanned code is not an OrbiNMS activation QR. Use a code from Mobile App settings.';
+      _localError = 'Scanned code is not an OrbiNMS activation QR.';
     });
   }
 
@@ -90,7 +84,7 @@ class _ActivationPageState extends ConsumerState<ActivationPage> {
     final parsed = QrPayloadParser.parse(text);
     if (parsed is QrPairingPayload) {
       if (parsed.serverUrl != null && parsed.serverUrl!.isNotEmpty) {
-        _serverCtrl.text = parsed.serverUrl!;
+        _serverUrl = parsed.serverUrl!;
       }
       _codeCtrl.text = parsed.code;
     } else {
@@ -100,27 +94,13 @@ class _ActivationPageState extends ConsumerState<ActivationPage> {
     setState(() => _localError = null);
   }
 
-  Future<void> _testServer() async {
-    setState(() {
-      _checkingServer = true;
-      _serverCheck = null;
-    });
-    final res = await ref.read(authProvider.notifier).testServer(_serverCtrl.text);
-    if (!mounted) return;
-    setState(() {
-      _checkingServer = false;
-      _serverCheck = res;
-      if (res.ok) _serverCtrl.text = res.serverUrl;
-    });
-  }
-
   Future<void> _submitPairing() async {
     FocusScope.of(context).unfocus();
     setState(() => _localError = null);
     final ok = await ref.read(authProvider.notifier).pairWithCode(
-          serverUrl: _serverCtrl.text,
+          serverUrl: _serverUrl,
           code: _codeCtrl.text,
-          deviceName: _deviceNameCtrl.text,
+          deviceName: _deviceName,
         );
     if (!mounted) return;
     if (ok) {
@@ -169,14 +149,14 @@ class _ActivationPageState extends ConsumerState<ActivationPage> {
     );
   }
 
-  void _openEmergencyLoginSheet() {
+  void _openOperatorLoginSheet() {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _EmergencyLoginSheet(
-        initialServerUrl: _serverCtrl.text,
+        initialServerUrl: _serverUrl,
       ),
     );
   }
@@ -199,324 +179,431 @@ class _ActivationPageState extends ConsumerState<ActivationPage> {
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpace.x5),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight - (AppSpace.x5 * 2),
-                maxWidth: 460,
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Top bar with pre-login theme toggle
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const StatusPill(
-                          label: 'HTTPS Secured',
-                          tone: OrbiTone.ok,
-                          icon: Icons.lock_outline_rounded,
-                        ),
-                        IconButton(
-                          tooltip: isDark ? 'Switch to Light theme' : 'Switch to Dark theme',
-                          onPressed: _cycleTheme,
-                          constraints: const BoxConstraints(
-                            minWidth: AppSpace.tapMin,
-                            minHeight: AppSpace.tapMin,
-                          ),
-                          icon: Icon(
-                            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                            color: c.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: AppSpace.x6),
-
-                    // Calm brand header
-                    Column(
-                      children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            color: c.bgSurface,
-                            borderRadius: AppRadius.lgAll,
-                            border: Border.all(color: c.borderStrong),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Image.asset(
-                            'assets/branding/orbinms-icon.png',
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Icon(
-                              Icons.hub_outlined,
-                              size: 36,
-                              color: c.accentText,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.x4),
-                        Text('OrbiNMS', style: text.displaySmall),
-                        const SizedBox(height: AppSpace.x1),
-                        Text(
-                          'Field & On-Call Network Operations',
-                          style: text.bodyMedium?.copyWith(color: c.textSecondary),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: AppSpace.x6),
-
-                    // Revoked session notice (when bounced from active session)
-                    if (auth.revokedMessage != null && auth.revokedMessage!.isNotEmpty) ...[
-                      StatusCard(
-                        tone: OrbiTone.warn,
-                        padding: const EdgeInsets.all(AppSpace.x3),
-                        child: Row(
-                          children: [
-                            Icon(Icons.info_outline_rounded, size: 18, color: c.warnText),
-                            const SizedBox(width: AppSpace.x2),
-                            Expanded(
-                              child: Text(
-                                auth.revokedMessage!,
-                                style: text.bodyMedium?.copyWith(color: c.warnText),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.x4),
-                    ],
-
-                    // Primary pairing card
-                    StatusCard(
-                      padding: const EdgeInsets.all(AppSpace.x5),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Pair this device',
-                            style: text.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpace.x1),
-                          Text(
-                            'Scan the activation QR shown in OrbiNMS Web Portal > Mobile App.',
-                            style: text.bodyMedium?.copyWith(color: c.textSecondary),
-                          ),
-                          const SizedBox(height: AppSpace.x5),
-
-                          // Primary CTA: Scan QR Code
-                          AppButton(
-                            label: 'Scan QR Code',
-                            icon: Icons.qr_code_scanner_rounded,
-                            loading: auth.isBusy && !_showManualCode,
-                            expand: true,
-                            onPressed: auth.isBusy ? null : _scanQr,
-                          ),
-                          const SizedBox(height: AppSpace.x2),
-
-                          // Secondary toggle: Enter code manually
-                          AppButton(
-                            label: _showManualCode ? 'Hide manual code' : 'Enter code manually',
-                            variant: AppButtonVariant.ghost,
-                            icon: _showManualCode ? Icons.expand_less_rounded : Icons.keyboard_outlined,
-                            expand: true,
-                            onPressed: () => setState(() => _showManualCode = !_showManualCode),
-                          ),
-
-                          if (_showManualCode) ...[
-                            const SizedBox(height: AppSpace.x3),
-                            TextField(
-                              controller: _codeCtrl,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              textCapitalization: TextCapitalization.characters,
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _submitPairing(),
-                              inputFormatters: <TextInputFormatter>[
-                                PairingCodeFormatter(
-                                  onExtractedServerUrl: (url) {
-                                    _serverCtrl.text = url;
-                                  },
-                                ),
-                              ],
-                              style: AppText.mono(context, size: 15, weight: FontWeight.w600),
-                              decoration: InputDecoration(
-                                labelText: 'Activation code',
-                                hintText: 'ORBI-XXXX-XXXX',
-                                suffixIcon: IconButton(
-                                  tooltip: 'Paste code or link',
-                                  onPressed: _pasteCode,
-                                  constraints: const BoxConstraints(
-                                    minWidth: AppSpace.tapMin,
-                                    minHeight: AppSpace.tapMin,
-                                  ),
-                                  icon: Icon(Icons.content_paste_rounded, color: c.accentText),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpace.x3),
-                            AppButton(
-                              label: 'Activate Device',
-                              icon: Icons.check_circle_outline_rounded,
-                              loading: auth.isBusy,
-                              expand: true,
-                              onPressed: auth.isBusy ? null : _submitPairing,
-                            ),
-                          ],
-
-                          if (displayError != null && displayError.isNotEmpty) ...[
-                            const SizedBox(height: AppSpace.x3),
-                            Container(
-                              padding: const EdgeInsets.all(AppSpace.x3),
-                              decoration: BoxDecoration(
-                                color: c.errSoft,
-                                borderRadius: AppRadius.mdAll,
-                                border: Border.all(color: c.errBorder),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.error_outline_rounded, size: 18, color: c.errText),
-                                  const SizedBox(width: AppSpace.x2),
-                                  Expanded(
-                                    child: Text(
-                                      displayError,
-                                      style: text.bodyMedium?.copyWith(color: c.errText),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-
-                          const SizedBox(height: AppSpace.x2),
-                          Divider(color: c.border, height: AppSpace.x5),
-
-                          // Collapsed Advanced server & device name section
-                          InkWell(
-                            borderRadius: AppRadius.mdAll,
-                            onTap: () => setState(() => _showAdvanced = !_showAdvanced),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: AppSpace.tapMin),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.tune_rounded, size: 18, color: c.textMuted),
-                                  const SizedBox(width: AppSpace.x2),
-                                  Expanded(
-                                    child: Text(
-                                      'Advanced (Server URL & Device Name)',
-                                      style: text.labelLarge?.copyWith(color: c.textSecondary),
-                                    ),
-                                  ),
-                                  Icon(
-                                    _showAdvanced ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-                                    color: c.textMuted,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (_showAdvanced) ...[
-                            const SizedBox(height: AppSpace.x3),
-                            TextField(
-                              controller: _serverCtrl,
-                              autocorrect: false,
-                              enableSuggestions: false,
-                              keyboardType: TextInputType.url,
-                              style: AppText.mono(context, size: 13),
-                              decoration: const InputDecoration(
-                                labelText: 'Server URL (HTTPS)',
-                                hintText: 'https://orbi.example.com',
-                              ),
-                            ),
-                            const SizedBox(height: AppSpace.x2),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: AppButton(
-                                label: 'Test Connection',
-                                variant: AppButtonVariant.secondary,
-                                icon: Icons.wifi_tethering_rounded,
-                                loading: _checkingServer,
-                                onPressed: _checkingServer ? null : _testServer,
-                              ),
-                            ),
-                            if (_serverCheck != null) ...[
-                              const SizedBox(height: AppSpace.x2),
-                              Text(
-                                _serverCheck!.message,
-                                style: text.bodySmall?.copyWith(
-                                  color: _serverCheck!.ok ? c.okText : c.errText,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpace.x3),
-                            TextField(
-                              controller: _deviceNameCtrl,
-                              textCapitalization: TextCapitalization.words,
-                              decoration: const InputDecoration(
-                                labelText: 'Device name',
-                                hintText: 'e.g. Pixel 8 Field NOC',
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: AppSpace.x4),
-
-                    // Subtle secondary links
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: AppSpace.x2,
-                      runSpacing: AppSpace.x1,
-                      children: [
-                        TextButton(
-                          onPressed: _openHelpSheet,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(AppSpace.tapMin, AppSpace.tapMin),
-                          ),
-                          child: Text(
-                            'Where is my code?',
-                            style: text.labelLarge?.copyWith(color: c.textSecondary),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: _openEmergencyLoginSheet,
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(AppSpace.tapMin, AppSpace.tapMin),
-                          ),
-                          child: Text(
-                            'Operator sign-in',
-                            style: text.labelLarge?.copyWith(color: c.accentText),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: AppSpace.x2),
-
-                    Text(
-                      'OrbiNMS Mobile v${cfg.fullVersion}',
-                      style: text.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+      resizeToAvoidBottomInset: true,
+      body: Stack(
+        children: [
+          // Subtle architectural orbital background geometry (offline CustomPainter)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _OrbitalBackdropPainter(
+                  accent: c.accentFill,
+                  border: c.border,
+                  isDark: isDark,
                 ),
               ),
             ),
           ),
-        ),
+
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.x5,
+                  AppSpace.x2,
+                  AppSpace.x5,
+                  AppSpace.x4,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, constraints.maxHeight - AppSpace.x6),
+                    maxWidth: 460,
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Minimal top bar: quiet security indicator + circular theme toggle
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: c.ok,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpace.x2),
+                                Text(
+                                  'Encrypted session',
+                                  style: text.labelMedium?.copyWith(
+                                    color: c.textSecondary,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Material(
+                              color: c.bgSurface.withValues(alpha: isDark ? 0.85 : 0.92),
+                              shape: CircleBorder(
+                                side: BorderSide(color: c.border),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: IconButton(
+                                tooltip: isDark ? 'Switch to Light theme' : 'Switch to Dark theme',
+                                onPressed: _cycleTheme,
+                                constraints: const BoxConstraints(
+                                  minWidth: 42,
+                                  minHeight: 42,
+                                ),
+                                icon: Icon(
+                                  isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                                  size: 20,
+                                  color: c.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Hero brand centerpiece nestled in orbital rings
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: AppSpace.x8),
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 92,
+                                height: 92,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF7E03E6),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: isDark ? 0.16 : 0.9),
+                                    width: 3,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: c.accentFill.withValues(alpha: isDark ? 0.42 : 0.28),
+                                      blurRadius: 34,
+                                      offset: const Offset(0, 12),
+                                    ),
+                                  ],
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Image.asset(
+                                  'assets/branding/orbinms-icon.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const Icon(
+                                    Icons.hub_outlined,
+                                    size: 44,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.x5),
+                              RichText(
+                                text: TextSpan(
+                                  style: text.displaySmall?.copyWith(
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -1.0,
+                                  ),
+                                  children: [
+                                    TextSpan(text: 'Orbi', style: TextStyle(color: c.textPrimary)),
+                                    TextSpan(text: 'NMS', style: TextStyle(color: c.accentText)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.x2),
+                              Text(
+                                'Network Operations, Everywhere',
+                                style: text.bodyLarge?.copyWith(
+                                  color: c.textSecondary,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Bottom-anchored ergonomic action deck
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (auth.revokedMessage != null && auth.revokedMessage!.isNotEmpty) ...[
+                              Container(
+                                padding: const EdgeInsets.all(AppSpace.x3),
+                                margin: const EdgeInsets.only(bottom: AppSpace.x3),
+                                decoration: BoxDecoration(
+                                  color: c.warnSoft,
+                                  borderRadius: AppRadius.mdAll,
+                                  border: Border.all(color: c.warnBorder),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.info_outline_rounded, size: 18, color: c.warnText),
+                                    const SizedBox(width: AppSpace.x2),
+                                    Expanded(
+                                      child: Text(
+                                        auth.revokedMessage!,
+                                        style: text.bodySmall?.copyWith(color: c.warnText),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+
+                            Container(
+                              padding: const EdgeInsets.all(AppSpace.x5),
+                              decoration: BoxDecoration(
+                                color: c.bgSurface.withValues(alpha: isDark ? 0.92 : 0.96),
+                                borderRadius: const BorderRadius.all(Radius.circular(24)),
+                                border: Border.all(color: c.borderStrong),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
+                                    blurRadius: 28,
+                                    offset: const Offset(0, 10),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    'Pair this device',
+                                    style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Scan your QR in Web Portal > Mobile App',
+                                    style: text.bodySmall?.copyWith(color: c.textMuted),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: AppSpace.x5),
+
+                                  // Primary CTA: Scan QR Code
+                                  AppButton(
+                                    label: 'Scan QR Code',
+                                    icon: Icons.qr_code_scanner_rounded,
+                                    loading: auth.isBusy && !_showManualCode,
+                                    expand: true,
+                                    onPressed: auth.isBusy ? null : _scanQr,
+                                  ),
+                                  const SizedBox(height: AppSpace.x2),
+
+                                  // Secondary CTA: Manual code toggle
+                                  AppButton(
+                                    label: _showManualCode ? 'Hide manual code' : 'Enter code manually',
+                                    variant: AppButtonVariant.secondary,
+                                    icon: _showManualCode
+                                        ? Icons.expand_less_rounded
+                                        : Icons.keyboard_outlined,
+                                    expand: true,
+                                    onPressed: () => setState(() => _showManualCode = !_showManualCode),
+                                  ),
+
+                                  AnimatedSize(
+                                    duration: const Duration(milliseconds: 220),
+                                    curve: Curves.easeOutCubic,
+                                    child: _showManualCode
+                                        ? Column(
+                                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                                            children: [
+                                              const SizedBox(height: AppSpace.x4),
+                                              TextField(
+                                                controller: _codeCtrl,
+                                                autocorrect: false,
+                                                enableSuggestions: false,
+                                                textCapitalization: TextCapitalization.characters,
+                                                textInputAction: TextInputAction.done,
+                                                onSubmitted: (_) => _submitPairing(),
+                                                inputFormatters: <TextInputFormatter>[
+                                                  PairingCodeFormatter(
+                                                    onExtractedServerUrl: (url) {
+                                                      _serverUrl = url;
+                                                    },
+                                                  ),
+                                                ],
+                                                style: AppText.mono(
+                                                  context,
+                                                  size: 15,
+                                                  weight: FontWeight.w600,
+                                                ),
+                                                decoration: InputDecoration(
+                                                  labelText: 'Activation code',
+                                                  hintText: 'ORBI-XXXX-XXXX',
+                                                  suffixIcon: IconButton(
+                                                    tooltip: 'Paste code or link',
+                                                    onPressed: _pasteCode,
+                                                    constraints: const BoxConstraints(
+                                                      minWidth: AppSpace.tapMin,
+                                                      minHeight: AppSpace.tapMin,
+                                                    ),
+                                                    icon: Icon(
+                                                      Icons.content_paste_rounded,
+                                                      color: c.accentText,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(height: AppSpace.x3),
+                                              AppButton(
+                                                label: 'Activate Device',
+                                                icon: Icons.check_circle_outline_rounded,
+                                                loading: auth.isBusy,
+                                                expand: true,
+                                                onPressed: auth.isBusy ? null : _submitPairing,
+                                              ),
+                                            ],
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+
+                                  if (displayError != null && displayError.isNotEmpty) ...[
+                                    const SizedBox(height: AppSpace.x3),
+                                    Container(
+                                      padding: const EdgeInsets.all(AppSpace.x3),
+                                      decoration: BoxDecoration(
+                                        color: c.errSoft,
+                                        borderRadius: AppRadius.mdAll,
+                                        border: Border.all(color: c.errBorder),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.error_outline_rounded, size: 18, color: c.errText),
+                                          const SizedBox(width: AppSpace.x2),
+                                          Expanded(
+                                            child: Text(
+                                              displayError,
+                                              style: text.bodySmall?.copyWith(color: c.errText),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(height: AppSpace.x3),
+
+                            // Clean balanced secondary footer row (responsive Wrap — never overflows at 360px)
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: AppSpace.x2,
+                              runSpacing: AppSpace.x1,
+                              children: [
+                                TextButton(
+                                  onPressed: _openHelpSheet,
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(AppSpace.tapMin, 40),
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.x2),
+                                  ),
+                                  child: Text(
+                                    'Need a code?',
+                                    style: text.labelLarge?.copyWith(color: c.textSecondary),
+                                  ),
+                                ),
+                                Text(
+                                  '|',
+                                  style: text.bodySmall?.copyWith(color: c.borderStrong),
+                                ),
+                                TextButton(
+                                  onPressed: _openOperatorLoginSheet,
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(AppSpace.tapMin, 40),
+                                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.x2),
+                                  ),
+                                  child: Text(
+                                    'Operator sign-in',
+                                    style: text.labelLarge?.copyWith(color: c.accentText),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: AppSpace.x1),
+
+                            Text(
+                              'v${cfg.fullVersion}',
+                              style: AppText.mono(context, size: 12, color: c.textMuted),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Subtle tilted orbital rings and soft radial violet glow behind the brand hero.
+class _OrbitalBackdropPainter extends CustomPainter {
+  const _OrbitalBackdropPainter({
+    required this.accent,
+    required this.border,
+    required this.isDark,
+  });
+
+  final Color accent;
+  final Color border;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final heroCenter = Offset(size.width * 0.5, size.height * 0.335);
+
+    // Soft radial aura behind logo
+    final auraRadius = size.width * 0.65;
+    final auraPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          accent.withValues(alpha: isDark ? 0.22 : 0.12),
+          accent.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(center: heroCenter, radius: auraRadius));
+    canvas.drawCircle(heroCenter, auraRadius, auraPaint);
+
+    // Concentric fine rings
+    final ringPaint = Paint()
+      ..color = border.withValues(alpha: isDark ? 0.45 : 0.7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    for (final r in const <double>[88, 146, 210]) {
+      canvas.drawCircle(heroCenter, r, ringPaint);
+    }
+
+    // Tilted Orbital Violet satellite ellipse
+    canvas.save();
+    canvas.translate(heroCenter.dx, heroCenter.dy);
+    canvas.rotate(-0.24);
+    final orbitPaint = Paint()
+      ..color = accent.withValues(alpha: isDark ? 0.32 : 0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final orbitRect = Rect.fromCenter(center: Offset.zero, width: 256, height: 84);
+    canvas.drawOval(orbitRect, orbitPaint);
+
+    // Subtle telemetry satellite dots on the orbit
+    final dotPaint = Paint()..color = accent.withValues(alpha: isDark ? 0.85 : 0.7);
+    canvas.drawCircle(const Offset(128, 0), 3.8, dotPaint);
+    canvas.drawCircle(const Offset(-112, 20), 2.8, dotPaint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrbitalBackdropPainter old) =>
+      old.accent != accent || old.border != border || old.isDark != isDark;
 }
 
 class _HelpStep extends StatelessWidget {
@@ -649,7 +736,7 @@ class _EmergencyLoginSheetState extends ConsumerState<_EmergencyLoginSheet> {
                         children: [
                           Text('Operator Sign-In', style: text.titleMedium),
                           Text(
-                            'Emergency fallback using email & password.',
+                            'Sign in with your OrbiNMS email & password.',
                             style: text.bodySmall,
                           ),
                         ],

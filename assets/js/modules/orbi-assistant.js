@@ -593,6 +593,7 @@
                 credentials: 'same-origin',
                 body: JSON.stringify({
                     message: question,
+                    client: 'web',
                     context: collectPageContext(),
                     session_state: this.sessionState
                 })
@@ -609,6 +610,9 @@
                     self.setMascotState('warning');
                     self.appendOrbiMessage({ reply: errText });
                     return;
+                }
+                if (resp.data.session_state && typeof resp.data.session_state === 'object') {
+                    self.sessionState = resp.data.session_state;
                 }
                 self.setPlaybookState(resp.data.playbook_state || null);
                 self.setMascotState(resp.data.state || 'idle');
@@ -664,12 +668,26 @@
                         html += '<div class="orbi-metric-cell"><div class="orbi-metric-label">' + esc(it.label) + '</div><div class="orbi-metric-val' + tone + '">' + esc(it.value) + '</div></div>';
                     });
                     html += '</div></div>';
-                } else if (card.type === 'list') {
+                } else if (card.type === 'list' || card.type === 'timeline') {
                     html += '<div class="orbi-card"><div class="orbi-card-title">' + esc(card.title) + '</div>';
                     (card.items || []).forEach(function (it) {
                         html += '<div class="orbi-list-item"><div class="orbi-list-head">' + esc(it.title) + '</div><div class="orbi-list-meta">' + esc(it.meta) + '</div></div>';
                     });
                     html += '</div>';
+                } else if (card.type === 'table' && card.columns && card.columns.length) {
+                    html += '<div class="orbi-card"><div class="orbi-card-title">' + esc(card.title) + '</div><div style="overflow-x:auto;"><table class="table table-sm mb-0" style="font-size:0.75rem;"><thead><tr>';
+                    card.columns.forEach(function (col) {
+                        html += '<th>' + esc(col) + '</th>';
+                    });
+                    html += '</tr></thead><tbody>';
+                    (card.rows || []).forEach(function (row) {
+                        html += '<tr>';
+                        for (var cIdx = 0; cIdx < card.columns.length; cIdx++) {
+                            html += '<td style="font-family:monospace;">' + esc(row[cIdx] !== undefined ? row[cIdx] : '') + '</td>';
+                        }
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table></div></div>';
                 } else if (card.type === 'steps') {
                     html += '<div class="orbi-card"><div class="orbi-card-title">' + esc(card.title) + '</div><ol class="orbi-steps-ol">';
                     (card.steps || []).forEach(function (st) {

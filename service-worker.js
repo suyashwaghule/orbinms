@@ -3,7 +3,7 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v24';
+const CACHE_NAME = 'orbinms-v38';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
@@ -16,11 +16,18 @@ const STATIC_ASSETS = [
   '/assets/css/tokens.css',
   '/assets/css/style.css',
   '/assets/css/dashboard.css',
+  '/assets/css/orbi-theme.css',
+  '/assets/css/column-filter.css',
   '/assets/css/table-tools.css',
   '/assets/js/common.js',
   '/assets/js/auth.js',
   '/assets/js/portal-selection.js',
   '/assets/js/components/api-client.js',
+  '/assets/js/components/column-filter.js',
+  '/assets/js/components/column-filter-configs/network-fleet.js',
+  '/assets/js/components/column-filter-configs/operations.js',
+  '/assets/js/components/column-filter-configs/admin-workbench.js',
+  '/assets/js/components/column-filter-registry.js',
   '/assets/js/components/table-tools.js',
   '/assets/js/modules/routers.js',
   '/assets/js/modules/category-devices.js',

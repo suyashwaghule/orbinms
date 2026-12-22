@@ -455,20 +455,21 @@ function initThemeToggle() {
     const darkBtn = document.getElementById('themeDarkBtn');
     const label = document.getElementById('themeLabel');
 
-    // Read stored theme, defaulting to OrbiNMS Obsidian Dark
+    // Read stored theme, defaulting to OrbiNMS Light Theme
     try {
-        if (!localStorage.getItem('orbinms_dark_default_v1')) {
-            localStorage.setItem('orbinms_dark_default_v1', '1');
-            localStorage.setItem('joitex_theme', 'dark');
-            localStorage.setItem('theme', 'dark');
+        if (!localStorage.getItem('orbinms_light_default_v1')) {
+            localStorage.setItem('orbinms_light_default_v1', '1');
+            localStorage.setItem('joitex_theme', 'light');
+            localStorage.setItem('theme', 'light');
         }
     } catch (_) { }
-    const savedTheme = localStorage.getItem('joitex_theme') || localStorage.getItem('theme') || 'dark';
+    const storedTheme = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+    const savedTheme = storedTheme === 'dark' ? 'dark' : 'light';
     applyTheme(savedTheme, false);
 
     if (toggleBtn) {
         toggleBtn.addEventListener('click', function () {
-            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             applyTheme(newTheme, true);
         });
@@ -487,28 +488,31 @@ function initThemeToggle() {
     }
 
     function applyTheme(theme, animate) {
-        document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') {
-            document.documentElement.classList.add('dark');
-            if (darkBtn) darkBtn.classList.add('active');
-            if (lightBtn) lightBtn.classList.remove('active');
-        } else {
-            document.documentElement.classList.remove('dark');
-            if (lightBtn) lightBtn.classList.add('active');
-            if (darkBtn) darkBtn.classList.remove('active');
-        }
-        localStorage.setItem('joitex_theme', theme);
+        const normalized = theme === 'dark' ? 'dark' : 'light';
+        const isDark = normalized === 'dark';
+        const root = document.documentElement;
+        root.setAttribute('data-theme', normalized);
+        root.setAttribute('data-bs-theme', normalized);
+        root.classList.toggle('dark', isDark);
+        root.style.colorScheme = normalized;
+        root.style.backgroundColor = isDark ? '#05070e' : '#faf8ff';
+        if (darkBtn) darkBtn.classList.toggle('active', isDark);
+        if (lightBtn) lightBtn.classList.toggle('active', !isDark);
+        try {
+            localStorage.setItem('joitex_theme', normalized);
+            localStorage.setItem('theme', normalized);
+        } catch (_) { }
 
         if (label) {
-            label.textContent = theme === 'dark' ? 'Dark' : 'Light';
+            label.textContent = isDark ? 'Dark' : 'Light';
         }
 
         // Add 3D flip animation feedback to toggle icon if present
         const iconWrap = document.getElementById('toggleIconWrap');
         if (iconWrap && animate) {
-            iconWrap.style.transform = theme === 'dark' ? 'rotateY(180deg) scale(1.15)' : 'rotateY(0deg) scale(1.15)';
+            iconWrap.style.transform = isDark ? 'rotateY(180deg) scale(1.15)' : 'rotateY(0deg) scale(1.15)';
             setTimeout(() => {
-                iconWrap.style.transform = theme === 'dark' ? 'rotateY(180deg)' : 'rotateY(0deg)';
+                iconWrap.style.transform = isDark ? 'rotateY(180deg)' : 'rotateY(0deg)';
             }, 250);
         }
     }

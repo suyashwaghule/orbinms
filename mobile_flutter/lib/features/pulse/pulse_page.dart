@@ -66,10 +66,15 @@ class PulsePage extends ConsumerWidget {
     }
   }
 
-  String _firstName(String? displayName) {
+  String _cleanGreetingName(String? displayName) {
     final trimmed = (displayName ?? '').trim();
     if (trimmed.isEmpty) return '';
-    return trimmed.split(RegExp(r'\s+')).first;
+    final first = trimmed.split(RegExp(r'\s+')).first;
+    final lower = first.toLowerCase();
+    if (lower == 'system' || lower == 'admin' || lower == 'root' || lower == 'operator') {
+      return '';
+    }
+    return first;
   }
 
   @override
@@ -82,8 +87,7 @@ class PulsePage extends ConsumerWidget {
 
     final (String syncLabel, OrbiTone syncTone, IconData syncIcon) =
         _buildSyncBadge(net, state);
-
-    final firstName = _firstName(user?.displayName);
+    final greetingName = _cleanGreetingName(user?.displayName);
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
@@ -94,19 +98,18 @@ class PulsePage extends ConsumerWidget {
             Container(
               width: 30,
               height: 30,
-              decoration: BoxDecoration(
-                color: c.accentSoft,
-                borderRadius: AppRadius.smAll,
-                border: Border.all(color: c.accentBorder),
+              decoration: const BoxDecoration(
+                color: Color(0xFF7E03E6),
+                shape: BoxShape.circle,
               ),
               clipBehavior: Clip.antiAlias,
               child: Image.asset(
                 'assets/branding/orbinms-icon.png',
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Icon(
+                errorBuilder: (_, _, _) => const Icon(
                   Icons.hub_outlined,
                   size: 18,
-                  color: c.accentText,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -116,7 +119,7 @@ class PulsePage extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 text: TextSpan(
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   children: [
                     TextSpan(text: 'Orbi ', style: TextStyle(color: c.textPrimary)),
                     TextSpan(text: 'NMS', style: TextStyle(color: c.accentText)),
@@ -169,7 +172,7 @@ class PulsePage extends ConsumerWidget {
             );
           }
         },
-        child: _buildBody(context, ref, state, text, c, firstName),
+        child: _buildBody(context, ref, state, text, c, greetingName),
       ),
     );
   }
@@ -180,31 +183,29 @@ class PulsePage extends ConsumerWidget {
     PulseState state,
     TextTheme text,
     OrbiColors c,
-    String firstName,
+    String greetingName,
   ) {
-    // First cold boot without cache -> shaped skeleton layout
     if (state.loading && state.snapshot == null) {
       return ListView(
         padding: const EdgeInsets.all(AppSpace.x4),
         children: const [
-          SkeletonShimmer(height: 96, borderRadius: BorderRadius.all(Radius.circular(16))),
+          SkeletonShimmer(height: 138, borderRadius: BorderRadius.all(Radius.circular(20))),
           SizedBox(height: AppSpace.x3),
           Row(
             children: [
-              Expanded(child: SkeletonShimmer(height: 88, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              Expanded(child: SkeletonShimmer(height: 82, borderRadius: BorderRadius.all(Radius.circular(16)))),
               SizedBox(width: AppSpace.x3),
-              Expanded(child: SkeletonShimmer(height: 88, borderRadius: BorderRadius.all(Radius.circular(16)))),
+              Expanded(child: SkeletonShimmer(height: 82, borderRadius: BorderRadius.all(Radius.circular(16)))),
             ],
           ),
           SizedBox(height: AppSpace.x3),
-          SkeletonShimmer(height: 112, borderRadius: BorderRadius.all(Radius.circular(16))),
+          SkeletonShimmer(height: 130, borderRadius: BorderRadius.all(Radius.circular(16))),
           SizedBox(height: AppSpace.x4),
           SkeletonCardList(count: 2),
         ],
       );
     }
 
-    // Hard error with zero cache
     if (state.snapshot == null) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -232,51 +233,23 @@ class PulsePage extends ConsumerWidget {
         AppSpace.x8,
       ),
       children: [
-        // Overview header (zero emojis)
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpace.x3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (firstName.isNotEmpty)
-                Text(
-                  'Welcome back, $firstName',
-                  style: text.bodySmall?.copyWith(color: c.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              Text('Network Overview', style: text.headlineSmall),
-            ],
-          ),
-        ),
-
-        // 1. Empty-fleet onboarding card
-        if (fleet.isEmpty) ...[
-          StatusCard(
-            tone: OrbiTone.accent,
-            padding: const EdgeInsets.all(AppSpace.x5),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Ready to monitor your network', style: text.titleMedium),
-                const SizedBox(height: AppSpace.x1),
-                Text(
-                  'Run Auto-Discovery or add your first OLT from Tools to see live telemetry here.',
-                  style: text.bodyMedium?.copyWith(color: c.textSecondary),
-                ),
-                const SizedBox(height: AppSpace.x4),
-                AppButton(
-                  label: 'Open Tools',
-                  icon: Icons.radar_rounded,
-                  onPressed: () => context.go(AppRoutes.tools),
-                ),
-              ],
+        if (greetingName.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.x1),
+            child: Text(
+              'Welcome back, $greetingName',
+              style: text.bodySmall?.copyWith(color: c.textSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+
+        // 1. Solid Brand-Color Status Hero with Single Integrated Availability Ring
+        if (fleet.isEmpty) ...[
+          _EmptyFleetHero(onOpenTools: () => context.go(AppRoutes.tools)),
           const SizedBox(height: AppSpace.x3),
         ] else ...[
-          // 1. Incident-First Status Hero (above the fold on 360x740)
-          _StatusHeroCard(
+          _SolidStatusHero(
             fleet: fleet,
             massOutage: massOutage,
             onOpenAlerts: () => context.go(AppRoutes.alerts),
@@ -289,7 +262,7 @@ class PulsePage extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpace.x3),
 
-          // 2. Crisp 2x2 Soft-Tinted KPI Card Grid
+          // 2. Crisp 2x2 KPI Cards with Solid Semantic Icon Squares
           _KpiGrid2x2(
             fleet: fleet,
             onTapTotal: () => context.go(AppRoutes.network),
@@ -297,21 +270,85 @@ class PulsePage extends ConsumerWidget {
             onTapOffline: () => context.go('${AppRoutes.network}?filter=offline'),
             onTapCritical: () => context.go('${AppRoutes.alerts}?severity=critical'),
           ),
-          const SizedBox(height: AppSpace.x3),
+          const SizedBox(height: AppSpace.x4),
+        ],
 
-          // 3. Honest Network Availability Card with Circular Ring Gauge
-          _AvailabilityRingCard(
-            fleet: fleet,
-            onTapDegraded: () => context.go('${AppRoutes.network}?filter=degraded'),
+        // 3. Quick Access Buttons for Important Pages
+        Text('Quick Access', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: AppSpace.x2),
+        _QuickActionsGrid(
+          actions: [
+            _QuickActionItem(
+              label: 'OLTs',
+              icon: Icons.router_rounded,
+              color: const Color(0xFF6D28D9),
+              onTap: () => context.go('${AppRoutes.network}?segment=olts'),
+            ),
+            _QuickActionItem(
+              label: 'IPAM',
+              icon: Icons.lan_outlined,
+              color: const Color(0xFF0284C7),
+              onTap: () => unawaited(context.push(AppRoutes.ipam)),
+            ),
+            _QuickActionItem(
+              label: 'Topology',
+              icon: Icons.hub_outlined,
+              color: const Color(0xFF7E03E6),
+              onTap: () => unawaited(context.push(AppRoutes.discovery)),
+            ),
+            _QuickActionItem(
+              label: 'Orbi AI',
+              icon: Icons.auto_awesome_outlined,
+              color: const Color(0xFF9333EA),
+              onTap: () => unawaited(context.push(AppRoutes.assistant)),
+            ),
+            _QuickActionItem(
+              label: 'Services',
+              icon: Icons.http_rounded,
+              color: const Color(0xFF059669),
+              onTap: () => unawaited(context.push(AppRoutes.services)),
+            ),
+            _QuickActionItem(
+              label: 'Fiber Map',
+              icon: Icons.map_outlined,
+              color: const Color(0xFF0D9488),
+              onTap: () => context.go(AppRoutes.map),
+            ),
+            _QuickActionItem(
+              label: 'Downtime',
+              icon: Icons.history_rounded,
+              color: const Color(0xFFD97706),
+              onTap: () => unawaited(context.push(AppRoutes.downtime)),
+            ),
+            _QuickActionItem(
+              label: 'Alerts',
+              icon: Icons.notifications_active_outlined,
+              color: const Color(0xFFDC2626),
+              onTap: () => context.go(AppRoutes.alerts),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.x4),
+
+        // 4. Meaningful Optical Health Card (Real Donut + Fixed Multi-Segment Bar + Exact Counts)
+        if (snap.opticalFleet.total > 0) ...[
+          _OpticalHealthCard(
+            optical: snap.opticalFleet,
+            onTapCritical: () => context.go('${AppRoutes.network}?filter=critical_rx'),
           ),
           const SizedBox(height: AppSpace.x4),
         ],
 
-        // 4. Needs Attention / Recent Alerts Queue
+        // 5. Needs Attention Queue (deduplicated clean titles)
         if (snap.alertGroups.isNotEmpty || snap.attentionNodes.isNotEmpty) ...[
           Row(
             children: [
-              Expanded(child: Text('Needs Attention', style: text.titleMedium)),
+              Expanded(
+                child: Text(
+                  'Needs Attention',
+                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
               TextButton(
                 onPressed: () => context.go(AppRoutes.alerts),
                 child: Text(
@@ -342,9 +379,9 @@ class PulsePage extends ConsumerWidget {
           const SizedBox(height: AppSpace.x3),
         ],
 
-        // 5. Pinned Watchlist / Favorites
+        // 6. Pinned Watchlist / Favorites
         if (state.pins.isNotEmpty) ...[
-          Text('Pinned Watchlist', style: text.titleMedium),
+          Text('Pinned Watchlist', style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.x2),
           for (final pin in state.pins) ...[
             _PinnedWatchCard(
@@ -360,15 +397,6 @@ class PulsePage extends ConsumerWidget {
           const SizedBox(height: AppSpace.x3),
         ],
 
-        // 6. Single Optical Fleet Card
-        if (snap.opticalFleet.total > 0) ...[
-          _OpticalFleetCard(
-            optical: snap.opticalFleet,
-            onTapCritical: () => context.go('${AppRoutes.network}?filter=critical_rx'),
-          ),
-          const SizedBox(height: AppSpace.x3),
-        ],
-
         // 7. 24h Alert Activity (collapses to 1-line "Quiet 24h" badge when zero!)
         if (snap.totalAlerts24h == 0)
           StatusCard(
@@ -380,12 +408,7 @@ class PulsePage extends ConsumerWidget {
               children: [
                 Icon(Icons.verified_outlined, size: 18, color: c.okText),
                 const SizedBox(width: AppSpace.x2),
-                Expanded(
-                  child: Text(
-                    'Quiet 24h',
-                    style: text.bodyLarge,
-                  ),
-                ),
+                Expanded(child: Text('Quiet 24h', style: text.bodyLarge)),
                 Text(
                   '0 alerts',
                   style: AppText.mono(context, size: 12, color: c.textMuted),
@@ -402,18 +425,28 @@ class PulsePage extends ConsumerWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('24h Alert Activity', style: text.titleMedium),
+                      child: Text(
+                        '24h Alert Activity',
+                        style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
-                    Text(
-                      Formatters.pluralize(snap.totalAlerts24h, 'event'),
-                      style: AppText.mono(context, size: 12, color: c.textMuted),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: c.accentSoft,
+                        borderRadius: AppRadius.pill,
+                      ),
+                      child: Text(
+                        Formatters.pluralize(snap.totalAlerts24h, 'event'),
+                        style: AppText.mono(context, size: 12, weight: FontWeight.w700, color: c.accentText),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.x3),
                 SeverityStackedBarChart(
                   buckets: snap.alertBuckets24h,
-                  height: 160,
+                  height: 142,
                   onBarTap: (_) => context.go(AppRoutes.alerts),
                 ),
               ],
@@ -424,17 +457,282 @@ class PulsePage extends ConsumerWidget {
   }
 
   (String, OrbiTone, IconData) _buildSyncBadge(ConnectivitySnapshot net, PulseState state) {
-    if (net.isOffline) {
-      return ('Offline', OrbiTone.warn, Icons.cloud_off_rounded);
-    }
+    if (net.isOffline) return ('Offline', OrbiTone.warn, Icons.cloud_off_rounded);
     if (state.isStale && state.snapshot != null) {
-      final rel = Formatters.relativeTime(state.snapshot!.syncedAt);
-      return ('Stale $rel', OrbiTone.warn, Icons.schedule_rounded);
+      return ('Stale ${Formatters.relativeTime(state.snapshot!.syncedAt)}', OrbiTone.warn, Icons.schedule_rounded);
     }
-    if (state.refreshing) {
-      return ('Syncing', OrbiTone.info, Icons.sync_rounded);
-    }
+    if (state.refreshing) return ('Syncing', OrbiTone.info, Icons.sync_rounded);
     return ('Live', OrbiTone.ok, Icons.circle);
+  }
+}
+
+class _SolidStatusHero extends StatelessWidget {
+  const _SolidStatusHero({
+    required this.fleet,
+    required this.massOutage,
+    required this.onOpenAlerts,
+    required this.onOpenAffected,
+    this.onAckAll,
+  });
+
+  final PulseFleetKpi fleet;
+  final PulseAlertGroup? massOutage;
+  final VoidCallback onOpenAlerts;
+  final VoidCallback onOpenAffected;
+  final VoidCallback? onAckAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final ratio = fleet.totalDevices > 0
+        ? (fleet.onlineDevices / fleet.totalDevices).clamp(0.0, 1.0)
+        : 0.0;
+    final pctLabel = fleet.totalDevices > 0 ? '${(ratio * 100).toStringAsFixed(ratio == 1 ? 0 : 1)}%' : '--';
+
+    final hasOffline = fleet.offlineDevices > 0;
+    final hasCritical = fleet.criticalAlerts > 0;
+
+    final List<Color> gradient;
+    final String headline;
+    final String subtitle;
+    final IconData statusIcon;
+
+    if (massOutage != null) {
+      gradient = const [Color(0xFFB91C1C), Color(0xFFDC2626)];
+      headline = 'Mass Outage Detected';
+      subtitle = massOutage!.displayTitle;
+      statusIcon = Icons.warning_rounded;
+    } else if (hasOffline) {
+      gradient = const [Color(0xFFB91C1C), Color(0xFFDC2626)];
+      headline = '${Formatters.pluralize(fleet.offlineDevices, 'device')} offline';
+      subtitle = '${fleet.onlineDevices}/${fleet.totalDevices} online  |  ${Formatters.pluralize(fleet.criticalAlerts, 'critical alert')}';
+      statusIcon = Icons.error_outline_rounded;
+    } else if (hasCritical) {
+      gradient = const [Color(0xFF5B21B6), Color(0xFF7C3AED)];
+      headline = '${Formatters.pluralize(fleet.criticalAlerts, 'critical alert')} active';
+      subtitle = '${fleet.onlineDevices}/${fleet.totalDevices} devices online  |  Review alarms';
+      statusIcon = Icons.notifications_active_rounded;
+    } else {
+      gradient = const [Color(0xFF047857), Color(0xFF059669)];
+      headline = 'All ${fleet.totalDevices} devices healthy';
+      subtitle = fleet.degradedDevices > 0
+          ? '${Formatters.pluralize(fleet.degradedDevices, 'degraded node')} under watch'
+          : 'Zero outages or critical alarms';
+      statusIcon = Icons.verified_rounded;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.x4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradient,
+        ),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        boxShadow: [
+          BoxShadow(
+            color: gradient.first.withValues(alpha: 0.30),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(statusIcon, size: 16, color: Colors.white),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'NETWORK OVERVIEW',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.x2),
+                    Text(
+                      headline,
+                      style: text.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: text.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.x3),
+              // Single crisp availability ring (never duplicated elsewhere!)
+              SizedBox(
+                width: 72,
+                height: 72,
+                child: CustomPaint(
+                  painter: _RingGaugePainter(
+                    fraction: ratio,
+                    trackColor: Colors.white.withValues(alpha: 0.24),
+                    arcColor: Colors.white,
+                    stroke: 7.5,
+                  ),
+                  child: Center(
+                    child: Text(
+                      pctLabel,
+                      style: AppText.mono(
+                        context,
+                        size: 13,
+                        weight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (massOutage != null || hasOffline || hasCritical) ...[
+            const SizedBox(height: AppSpace.x3),
+            Wrap(
+              spacing: AppSpace.x2,
+              runSpacing: AppSpace.x2,
+              children: [
+                if (massOutage != null && onAckAll != null)
+                  _HeroButton(
+                    label: 'Ack All (${massOutage!.unackedCount})',
+                    icon: Icons.done_all_rounded,
+                    filled: true,
+                    accent: gradient.first,
+                    onTap: onAckAll!,
+                  )
+                else
+                  _HeroButton(
+                    label: 'Review Alerts',
+                    icon: Icons.notifications_active_outlined,
+                    filled: true,
+                    accent: gradient.first,
+                    onTap: onOpenAlerts,
+                  ),
+                _HeroButton(
+                  label: hasOffline ? 'View Offline' : 'Open Fleet',
+                  icon: Icons.dns_outlined,
+                  filled: false,
+                  accent: Colors.white,
+                  onTap: hasOffline ? onOpenAffected : onOpenAlerts,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroButton extends StatelessWidget {
+  const _HeroButton({
+    required this.label,
+    required this.icon,
+    required this.filled,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool filled;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: filled ? Colors.white : Colors.white.withValues(alpha: 0.16),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.mdAll,
+        side: filled ? BorderSide.none : BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: filled ? accent : Colors.white),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: filled ? accent : Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyFleetHero extends StatelessWidget {
+  const _EmptyFleetHero({required this.onOpenTools});
+  final VoidCallback onOpenTools;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.x5),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF5B21B6), Color(0xFF7C3AED)],
+        ),
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Ready to monitor your network',
+            style: text.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpace.x1),
+          Text(
+            'Run Auto-Discovery or add your first OLT from Tools to see live telemetry here.',
+            style: text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+          ),
+          const SizedBox(height: AppSpace.x4),
+          _HeroButton(
+            label: 'Open Tools',
+            icon: Icons.radar_rounded,
+            filled: true,
+            accent: const Color(0xFF5B21B6),
+            onTap: onOpenTools,
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -456,39 +754,30 @@ class _KpiGrid2x2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.orbi;
-    final total = fleet.totalDevices;
-    final onlinePct = total > 0 ? '${((fleet.onlineDevices / total) * 100).toStringAsFixed(1)}%' : null;
-    final offlinePct = total > 0 && fleet.offlineDevices > 0
-        ? '${((fleet.offlineDevices / total) * 100).toStringAsFixed(1)}%'
-        : null;
+    final offlineActive = fleet.offlineDevices > 0;
+    final critActive = fleet.criticalAlerts > 0;
 
     return Column(
       children: [
         Row(
           children: [
             Expanded(
-              child: _SoftKpiTile(
+              child: _SolidKpiTile(
                 label: 'Total Devices',
                 value: fleet.totalDevices.toString(),
                 icon: Icons.dns_rounded,
-                bg: c.accentSoft,
-                border: c.accentBorder,
-                iconBg: c.bgSurface,
-                accent: c.accentText,
+                solidColor: const Color(0xFF6D28D9),
                 onTap: onTapTotal,
               ),
             ),
             const SizedBox(width: AppSpace.x3),
             Expanded(
-              child: _SoftKpiTile(
+              child: _SolidKpiTile(
                 label: 'Online',
                 value: fleet.onlineDevices.toString(),
-                badge: onlinePct,
-                icon: Icons.check_circle_outline_rounded,
-                bg: c.okSoft,
-                border: c.okBorder,
-                iconBg: c.bgSurface,
-                accent: c.okText,
+                subLabel: fleet.degradedDevices > 0 ? '${fleet.degradedDevices} degraded' : 'All reachable',
+                icon: Icons.check_circle_rounded,
+                solidColor: const Color(0xFF059669),
                 onTap: onTapOnline,
               ),
             ),
@@ -498,29 +787,23 @@ class _KpiGrid2x2 extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: _SoftKpiTile(
+              child: _SolidKpiTile(
                 label: 'Offline',
                 value: fleet.offlineDevices.toString(),
-                badge: offlinePct,
-                icon: Icons.cancel_outlined,
-                bg: fleet.offlineDevices > 0 ? c.errSoft : c.bgSurface,
-                border: fleet.offlineDevices > 0 ? c.errBorder : c.border,
-                iconBg: fleet.offlineDevices > 0 ? c.bgSurface : c.bgSubtle,
-                accent: fleet.offlineDevices > 0 ? c.errText : c.textMuted,
+                subLabel: offlineActive ? 'Needs triage' : 'None down',
+                icon: Icons.portable_wifi_off_rounded,
+                solidColor: offlineActive ? const Color(0xFFDC2626) : c.textMuted,
                 onTap: onTapOffline,
               ),
             ),
             const SizedBox(width: AppSpace.x3),
             Expanded(
-              child: _SoftKpiTile(
-                label: 'Critical',
+              child: _SolidKpiTile(
+                label: 'Critical Alerts',
                 value: fleet.criticalAlerts.toString(),
-                badge: fleet.degradedDevices > 0 ? '${fleet.degradedDevices} deg' : null,
-                icon: Icons.warning_amber_rounded,
-                bg: fleet.criticalAlerts > 0 ? c.warnSoft : c.bgSurface,
-                border: fleet.criticalAlerts > 0 ? c.warnBorder : c.border,
-                iconBg: fleet.criticalAlerts > 0 ? c.bgSurface : c.bgSubtle,
-                accent: fleet.criticalAlerts > 0 ? c.warnText : c.textMuted,
+                subLabel: critActive ? 'Active alarms' : 'Clear',
+                icon: Icons.warning_rounded,
+                solidColor: critActive ? const Color(0xFFD97706) : c.textMuted,
                 onTap: onTapCritical,
               ),
             ),
@@ -531,39 +814,36 @@ class _KpiGrid2x2 extends StatelessWidget {
   }
 }
 
-class _SoftKpiTile extends StatelessWidget {
-  const _SoftKpiTile({
+class _SolidKpiTile extends StatelessWidget {
+  const _SolidKpiTile({
     required this.label,
     required this.value,
     required this.icon,
-    required this.bg,
-    required this.border,
-    required this.iconBg,
-    required this.accent,
+    required this.solidColor,
     required this.onTap,
-    this.badge,
+    this.subLabel,
   });
 
   final String label;
   final String value;
-  final String? badge;
+  final String? subLabel;
   final IconData icon;
-  final Color bg;
-  final Color border;
-  final Color iconBg;
-  final Color accent;
+  final Color solidColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.orbi;
     final text = Theme.of(context).textTheme;
+
     return Material(
-      color: bg,
+      color: c.bgSurface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.lgAll,
-        side: BorderSide(color: border),
+        side: BorderSide(color: c.border),
       ),
+      elevation: c.isDark ? 0 : 1,
+      shadowColor: Colors.black.withValues(alpha: 0.06),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -571,16 +851,17 @@ class _SoftKpiTile extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpace.x3),
           child: Row(
             children: [
+              // Solid crisp icon tile matching OrbiNMS brand palette
               Container(
-                width: 38,
-                height: 38,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: iconBg,
+                  color: solidColor,
                   borderRadius: AppRadius.mdAll,
                 ),
-                child: Icon(icon, size: 20, color: accent),
+                child: Icon(icon, size: 22, color: Colors.white),
               ),
-              const SizedBox(width: AppSpace.x2),
+              const SizedBox(width: AppSpace.x3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -591,39 +872,26 @@ class _SoftKpiTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
-                    Wrap(
-                      spacing: AppSpace.x1,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          value,
-                          style: AppText.tabular(
-                            (text.headlineSmall ?? const TextStyle()).copyWith(
-                              color: c.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                    Text(
+                      value,
+                      style: AppText.tabular(
+                        (text.headlineSmall ?? const TextStyle()).copyWith(
+                          color: c.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
                         ),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: iconBg,
-                              borderRadius: AppRadius.pill,
-                            ),
-                            child: Text(
-                              badge!,
-                              style: AppText.mono(
-                                context,
-                                size: 12,
-                                weight: FontWeight.w700,
-                                color: accent,
-                              ),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
+                    if (subLabel != null)
+                      Text(
+                        subLabel!,
+                        style: text.bodySmall?.copyWith(
+                          color: c.textMuted,
+                          fontSize: 11,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),
@@ -635,98 +903,191 @@ class _SoftKpiTile extends StatelessWidget {
   }
 }
 
-class _AvailabilityRingCard extends StatelessWidget {
-  const _AvailabilityRingCard({
-    required this.fleet,
-    required this.onTapDegraded,
+class _QuickActionItem {
+  const _QuickActionItem({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
   });
 
-  final PulseFleetKpi fleet;
-  final VoidCallback onTapDegraded;
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+}
+
+class _QuickActionsGrid extends StatelessWidget {
+  const _QuickActionsGrid({required this.actions});
+  final List<_QuickActionItem> actions;
 
   @override
   Widget build(BuildContext context) {
     final c = context.orbi;
     final text = Theme.of(context).textTheme;
-    final ratio = fleet.totalDevices > 0
-        ? (fleet.onlineDevices / fleet.totalDevices).clamp(0.0, 1.0)
-        : 0.0;
-    final pctLabel = fleet.totalDevices > 0
-        ? '${(ratio * 100).toStringAsFixed(1)}%'
-        : '--';
-    final ringColor = ratio >= 0.98
-        ? c.accentFill
-        : (ratio >= 0.90 ? c.warn : c.err);
-    final pctTextColor = ratio >= 0.98
-        ? c.accentText
-        : (ratio >= 0.90 ? c.warnText : c.errText);
 
-    return StatusCard(
-      onTap: fleet.degradedDevices > 0 ? onTapDegraded : null,
-      padding: const EdgeInsets.all(AppSpace.x4),
-      child: Row(
-        children: [
-          Expanded(
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        mainAxisSpacing: AppSpace.x2,
+        crossAxisSpacing: AppSpace.x2,
+        childAspectRatio: 0.92,
+      ),
+      itemCount: actions.length,
+      itemBuilder: (context, idx) {
+        final a = actions[idx];
+        return Material(
+          color: c.bgSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.lgAll,
+            side: BorderSide(color: c.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: a.onTap,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Network Availability', style: text.titleMedium),
-                const SizedBox(height: AppSpace.x1),
-                Text(
-                  pctLabel,
-                  style: AppText.tabular(
-                    (text.displaySmall ?? const TextStyle()).copyWith(
-                      color: pctTextColor,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: a.color.withValues(alpha: c.isDark ? 0.22 : 0.12),
+                    borderRadius: AppRadius.mdAll,
                   ),
+                  child: Icon(a.icon, size: 20, color: a.color),
                 ),
-                const SizedBox(height: AppSpace.x1),
-                Wrap(
-                  spacing: AppSpace.x3,
-                  runSpacing: AppSpace.x1,
-                  children: [
-                    Text(
-                      '${fleet.onlineDevices}/${fleet.totalDevices} online',
-                      style: text.bodySmall?.copyWith(color: c.textSecondary),
-                    ),
-                    if (fleet.degradedDevices > 0)
-                      Text(
-                        'Degraded: ${fleet.degradedDevices}',
-                        style: text.bodySmall?.copyWith(color: c.warnText),
-                      )
-                    else
-                      Text(
-                        'Degraded: 0',
-                        style: text.bodySmall?.copyWith(color: c.textMuted),
-                      ),
-                  ],
+                const SizedBox(height: 6),
+                Text(
+                  a.label,
+                  style: text.labelMedium?.copyWith(
+                    color: c.textPrimary,
+                    fontSize: 12,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppSpace.x3),
-          SizedBox(
-            width: 82,
-            height: 82,
-            child: CustomPaint(
-              painter: _RingGaugePainter(
-                fraction: ratio,
-                trackColor: c.bgSubtle,
-                arcColor: ringColor,
-              ),
-              child: Center(
+        );
+      },
+    );
+  }
+}
+
+class _OpticalHealthCard extends StatelessWidget {
+  const _OpticalHealthCard({
+    required this.optical,
+    required this.onTapCritical,
+  });
+
+  final PulseOpticalFleet optical;
+  final VoidCallback onTapCritical;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.orbi;
+    final text = Theme.of(context).textTheme;
+
+    return StatusCard(
+      onTap: optical.critical > 0 ? onTapCritical : null,
+      padding: const EdgeInsets.all(AppSpace.x4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
                 child: Text(
-                  pctLabel,
-                  style: AppText.mono(
-                    context,
-                    size: 13,
-                    weight: FontWeight.w700,
-                    color: c.textPrimary,
+                  'Optical Health',
+                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: c.bgSubtle,
+                  borderRadius: AppRadius.pill,
+                ),
+                child: Text(
+                  Formatters.pluralize(optical.total, 'ONU'),
+                  style: AppText.mono(context, size: 12, weight: FontWeight.w700, color: c.textPrimary),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.x3),
+          // Fixed thick multi-segment bar (always visible!)
+          ProportionalBar(
+            height: 12,
+            segments: [
+              ProportionalSegment(count: optical.optimal, color: const Color(0xFF059669), label: 'Optimal'),
+              ProportionalSegment(count: optical.marginal, color: const Color(0xFFD97706), label: 'Marginal'),
+              ProportionalSegment(count: optical.critical, color: const Color(0xFFDC2626), label: 'Critical'),
+              ProportionalSegment(count: optical.noddm, color: c.borderStrong, label: 'No DDM'),
+            ],
+          ),
+          const SizedBox(height: AppSpace.x3),
+          Row(
+            children: [
+              SizedBox(
+                width: 82,
+                height: 82,
+                child: CustomPaint(
+                  painter: _OpticalDonutPainter(
+                    optimal: optical.optimal,
+                    marginal: optical.marginal,
+                    critical: optical.critical,
+                    noddm: optical.noddm,
+                    noddmColor: c.borderStrong,
+                  ),
+                  child: Center(
+                    child: Text(
+                      '${optical.pct(optical.optimal).round()}%\nOK',
+                      textAlign: TextAlign.center,
+                      style: AppText.mono(context, size: 11, weight: FontWeight.w700, color: c.textPrimary),
+                    ),
                   ),
                 ),
               ),
-            ),
+              const SizedBox(width: AppSpace.x4),
+              Expanded(
+                child: Column(
+                  children: [
+                    _OpticalRow(
+                      label: 'Optimal',
+                      count: optical.optimal,
+                      pct: optical.pct(optical.optimal),
+                      color: const Color(0xFF059669),
+                    ),
+                    const SizedBox(height: 6),
+                    _OpticalRow(
+                      label: 'Marginal',
+                      count: optical.marginal,
+                      pct: optical.pct(optical.marginal),
+                      color: const Color(0xFFD97706),
+                    ),
+                    const SizedBox(height: 6),
+                    _OpticalRow(
+                      label: 'Critical',
+                      count: optical.critical,
+                      pct: optical.pct(optical.critical),
+                      color: const Color(0xFFDC2626),
+                    ),
+                    const SizedBox(height: 6),
+                    _OpticalRow(
+                      label: 'No DDM',
+                      count: optical.noddm,
+                      pct: optical.pct(optical.noddm),
+                      color: c.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -734,20 +1095,118 @@ class _AvailabilityRingCard extends StatelessWidget {
   }
 }
 
+class _OpticalRow extends StatelessWidget {
+  const _OpticalRow({
+    required this.label,
+    required this.count,
+    required this.pct,
+    required this.color,
+  });
+
+  final String label;
+  final int count;
+  final double pct;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(label, style: text.bodySmall?.copyWith(color: context.orbi.textPrimary))),
+        Text(
+          '$count',
+          style: AppText.mono(context, size: 12, weight: FontWeight.w700, color: context.orbi.textPrimary),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 34,
+          child: Text(
+            '${pct.round()}%',
+            textAlign: TextAlign.end,
+            style: AppText.mono(context, size: 12, color: color),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OpticalDonutPainter extends CustomPainter {
+  const _OpticalDonutPainter({
+    required this.optimal,
+    required this.marginal,
+    required this.critical,
+    required this.noddm,
+    required this.noddmColor,
+  });
+
+  final int optimal;
+  final int marginal;
+  final int critical;
+  final int noddm;
+  final Color noddmColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = optimal + marginal + critical + noddm;
+    if (total <= 0) return;
+
+    const stroke = 11.0;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - stroke) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    var start = -math.pi / 2;
+    final parts = <(int, Color)>[
+      (optimal, const Color(0xFF059669)),
+      (marginal, const Color(0xFFD97706)),
+      (critical, const Color(0xFFDC2626)),
+      (noddm, noddmColor),
+    ];
+
+    for (final (count, color) in parts) {
+      if (count <= 0) continue;
+      final sweep = (count / total) * 2 * math.pi;
+      final paint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.butt;
+      canvas.drawArc(rect, start, math.max(0.02, sweep - 0.04), false, paint);
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OpticalDonutPainter old) =>
+      old.optimal != optimal ||
+      old.marginal != marginal ||
+      old.critical != critical ||
+      old.noddm != noddm;
+}
+
 class _RingGaugePainter extends CustomPainter {
   const _RingGaugePainter({
     required this.fraction,
     required this.trackColor,
     required this.arcColor,
+    this.stroke = 8.0,
   });
 
   final double fraction;
   final Color trackColor;
   final Color arcColor;
+  final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 9.0;
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (math.min(size.width, size.height) - stroke) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
@@ -771,168 +1230,17 @@ class _RingGaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RingGaugePainter oldDelegate) =>
-      oldDelegate.fraction != fraction ||
-      oldDelegate.trackColor != trackColor ||
-      oldDelegate.arcColor != arcColor;
+  bool shouldRepaint(covariant _RingGaugePainter old) =>
+      old.fraction != fraction ||
+      old.trackColor != trackColor ||
+      old.arcColor != arcColor;
 }
 
-class _StatusHeroCard extends StatelessWidget {
-  const _StatusHeroCard({
-    required this.fleet,
-    required this.massOutage,
-    required this.onOpenAlerts,
-    required this.onOpenAffected,
-    this.onAckAll,
-  });
-
-  final PulseFleetKpi fleet;
-  final PulseAlertGroup? massOutage;
-  final VoidCallback onOpenAlerts;
-  final VoidCallback onOpenAffected;
-  final VoidCallback? onAckAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.orbi;
-    final text = Theme.of(context).textTheme;
-
-    if (massOutage != null) {
-      return StatusCard(
-        tone: OrbiTone.err,
-        padding: const EdgeInsets.all(AppSpace.x4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.warning_rounded, size: 20, color: c.errText),
-                const SizedBox(width: AppSpace.x2),
-                Expanded(
-                  child: Text(
-                    'Mass Outage Detected',
-                    style: text.labelMedium?.copyWith(color: c.errText),
-                  ),
-                ),
-                if (massOutage!.startedAt != null)
-                  Text(
-                    Formatters.relativeTime(massOutage!.startedAt),
-                    style: AppText.mono(context, size: 12, color: c.errText),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.x1),
-            Text(
-              massOutage!.displayTitle,
-              style: text.titleMedium,
-            ),
-            const SizedBox(height: AppSpace.x3),
-            Wrap(
-              spacing: AppSpace.x2,
-              runSpacing: AppSpace.x2,
-              children: [
-                if (onAckAll != null)
-                  AppButton(
-                    label: 'Ack All (${massOutage!.unackedCount})',
-                    icon: Icons.done_all_rounded,
-                    variant: AppButtonVariant.danger,
-                    onPressed: onAckAll,
-                  ),
-                AppButton(
-                  label: 'Open Affected',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: onOpenAffected,
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (fleet.offlineDevices > 0 || fleet.criticalAlerts > 0) {
-      return StatusCard(
-        tone: OrbiTone.err,
-        padding: const EdgeInsets.all(AppSpace.x4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.error_outline_rounded, size: 20, color: c.errText),
-                const SizedBox(width: AppSpace.x2),
-                Expanded(
-                  child: Text(
-                    '${Formatters.pluralize(fleet.offlineDevices, 'device')} offline',
-                    style: text.titleMedium,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${Formatters.pluralize(fleet.criticalAlerts, 'critical alert')} active across ${fleet.totalDevices} monitored nodes.',
-              style: text.bodyMedium?.copyWith(color: c.textSecondary),
-            ),
-            const SizedBox(height: AppSpace.x3),
-            Wrap(
-              spacing: AppSpace.x2,
-              runSpacing: AppSpace.x2,
-              children: [
-                AppButton(
-                  label: 'Review Alerts',
-                  variant: AppButtonVariant.danger,
-                  onPressed: onOpenAlerts,
-                ),
-                AppButton(
-                  label: 'View Offline',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: onOpenAffected,
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    return StatusCard(
-      tone: OrbiTone.ok,
-      padding: const EdgeInsets.all(AppSpace.x4),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: c.okSoft,
-              borderRadius: AppRadius.mdAll,
-            ),
-            child: Icon(Icons.check_circle_outline_rounded, color: c.okText, size: 22),
-          ),
-          const SizedBox(width: AppSpace.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'All ${fleet.totalDevices} devices healthy',
-                  style: text.titleMedium,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  fleet.degradedDevices > 0
-                      ? '${Formatters.pluralize(fleet.degradedDevices, 'degraded node')} monitoring closely.'
-                      : 'No active outages or critical alarms.',
-                  style: text.bodyMedium?.copyWith(color: c.textSecondary),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+/// Cleans repeated IP suffixes like `OLT '103.153.166.3' (103.153.166.3)` -> `OLT 103.153.166.3`.
+String _cleanAlertTitle(String raw) {
+  final stripped = raw.replaceAll("'", '');
+  final dupIp = RegExp(r'(\d{1,3}(?:\.\d{1,3}){3})\s*\(\1\)');
+  return stripped.replaceAllMapped(dupIp, (m) => m.group(1)!).trim();
 }
 
 class _AttentionGroupRow extends StatelessWidget {
@@ -951,6 +1259,14 @@ class _AttentionGroupRow extends StatelessWidget {
     final c = context.orbi;
     final text = Theme.of(context).textTheme;
     final tone = StatusPill.toneFromStatus(group.severity);
+    final stripeColor = tone == OrbiTone.err
+        ? const Color(0xFFDC2626)
+        : (tone == OrbiTone.warn ? const Color(0xFFD97706) : const Color(0xFF6D28D9));
+    final cleanSource = group.source.toLowerCase() == 'system' ? '' : group.source;
+    final metaParts = <String>[
+      if (cleanSource.isNotEmpty) cleanSource,
+      if (group.startedAt != null) Formatters.relativeTime(group.startedAt),
+    ];
 
     return Dismissible(
       key: ValueKey<String>('pulse_grp_${group.groupKey}'),
@@ -972,46 +1288,84 @@ class _AttentionGroupRow extends StatelessWidget {
         ),
       ),
       onDismissed: (_) => onAck(),
-      child: StatusCard(
-        tone: tone,
-        onTap: onOpen,
-        padding: const EdgeInsets.fromLTRB(AppSpace.x3, AppSpace.x2, AppSpace.x2, AppSpace.x2),
-        child: Row(
-          children: [
-            CategoryIconTile(
-              icon: group.isMassOutage ? Icons.hub_outlined : Icons.notifications_active_outlined,
-            ),
-            const SizedBox(width: AppSpace.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    group.displayTitle,
-                    style: text.bodyLarge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+      child: Material(
+        color: c.bgSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lgAll,
+          side: BorderSide(color: c.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: stripeColor),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpace.x3, AppSpace.x3, AppSpace.x2, AppSpace.x3),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: stripeColor.withValues(alpha: c.isDark ? 0.22 : 0.12),
+                            borderRadius: AppRadius.mdAll,
+                          ),
+                          child: Icon(
+                            group.isMassOutage ? Icons.hub_outlined : Icons.warning_amber_rounded,
+                            size: 18,
+                            color: stripeColor,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.x3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _cleanAlertTitle(group.displayTitle),
+                                style: text.bodyMedium?.copyWith(
+                                  color: c.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if (metaParts.isNotEmpty)
+                                Text(
+                                  metaParts.join('  |  '),
+                                  style: text.bodySmall,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.x1),
+                        TextButton(
+                          onPressed: onAck,
+                          style: TextButton.styleFrom(
+                            backgroundColor: c.accentSoft,
+                            minimumSize: const Size(52, 36),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+                          ),
+                          child: Text(
+                            group.count > 1 ? 'Ack (${group.unackedCount})' : 'Ack',
+                            style: text.labelMedium?.copyWith(color: c.accentText),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    '${group.source}${group.startedAt != null ? ' - ${Formatters.relativeTime(group.startedAt)}' : ''}',
-                    style: text.bodySmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            TextButton(
-              onPressed: onAck,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(AppSpace.tapMin, AppSpace.tapMin),
-              ),
-              child: Text(
-                group.count > 1 ? 'Ack (${group.unackedCount})' : 'Ack',
-                style: text.labelLarge?.copyWith(color: c.accentText),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1135,99 +1489,6 @@ class _PinnedWatchCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _OpticalFleetCard extends StatelessWidget {
-  const _OpticalFleetCard({
-    required this.optical,
-    required this.onTapCritical,
-  });
-
-  final PulseOpticalFleet optical;
-  final VoidCallback onTapCritical;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.orbi;
-    final text = Theme.of(context).textTheme;
-
-    return StatusCard(
-      onTap: optical.critical > 0 ? onTapCritical : null,
-      padding: const EdgeInsets.all(AppSpace.x4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text('Optical Fleet', style: text.titleMedium)),
-              Text(
-                Formatters.pluralize(optical.total, 'ONU'),
-                style: AppText.mono(context, size: 12, color: c.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.x3),
-          ProportionalBar(
-            height: 10,
-            segments: [
-              ProportionalSegment(count: optical.optimal, color: c.ok, label: 'Optimal'),
-              ProportionalSegment(count: optical.marginal, color: c.warn, label: 'Marginal'),
-              ProportionalSegment(count: optical.critical, color: c.err, label: 'Critical'),
-              ProportionalSegment(count: optical.noddm, color: c.borderStrong, label: 'No DDM'),
-            ],
-          ),
-          const SizedBox(height: AppSpace.x3),
-          Wrap(
-            spacing: AppSpace.x4,
-            runSpacing: AppSpace.x1,
-            children: [
-              _OpticalLegend(label: 'Optimal', count: optical.optimal, pct: optical.pct(optical.optimal), color: c.okText),
-              _OpticalLegend(label: 'Marginal', count: optical.marginal, pct: optical.pct(optical.marginal), color: c.warnText),
-              _OpticalLegend(label: 'Critical', count: optical.critical, pct: optical.pct(optical.critical), color: c.errText),
-              _OpticalLegend(label: 'No DDM', count: optical.noddm, pct: optical.pct(optical.noddm), color: c.textMuted),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OpticalLegend extends StatelessWidget {
-  const _OpticalLegend({
-    required this.label,
-    required this.count,
-    required this.pct,
-    required this.color,
-  });
-
-  final String label;
-  final int count;
-  final double pct;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          '$label ',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        Text(
-          '${pct.round()}%',
-          style: AppText.mono(context, size: 12, weight: FontWeight.w700, color: color),
-        ),
-      ],
     );
   }
 }
