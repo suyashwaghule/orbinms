@@ -13,6 +13,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.variant = AppButtonVariant.primary,
     this.icon,
+    this.leading,
     this.loading = false,
     this.expand = false,
     this.enableHaptics = true,
@@ -22,6 +23,7 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final IconData? icon;
+  final Widget? leading;
   final bool loading;
   final bool expand;
   final bool enableHaptics;
@@ -71,7 +73,10 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[
+              if (leading != null) ...[
+                leading!,
+                const SizedBox(width: AppSpace.x2),
+              ] else if (icon != null) ...[
                 Icon(icon, size: 18, color: fg),
                 const SizedBox(width: AppSpace.x2),
               ],

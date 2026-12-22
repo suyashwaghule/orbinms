@@ -114,7 +114,7 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
         { id: 'notifications', file: 'notifications.html', readKey: 'network:notifications:read', writeKey: 'network:notifications:write' },
         { id: 'workbench', file: 'workbench.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'mobile_app', file: 'mobile-app.html', readKey: 'network:read', writeKey: 'network:read' },
-        { id: 'settings', file: 'settings.html', readKey: 'admin:settings:read', writeKey: 'admin:settings:write' }
+        { id: 'settings', file: 'settings.html', readKey: 'network:read', writeKey: 'admin:settings:write' }
     ]
 };
 var SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES;

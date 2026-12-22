@@ -6,6 +6,7 @@ export 'app_search_bar.dart';
 export 'app_snack.dart';
 export 'copyable_value.dart';
 export 'metric_strip.dart';
+export 'orbi_mascot_logo.dart';
 export 'skeleton_shimmer.dart';
 export 'state_views.dart';
 export 'status_card.dart';

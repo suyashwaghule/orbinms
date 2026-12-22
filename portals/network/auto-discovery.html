@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <script src="/assets/vendor/socketio/socket.io.min.js"></script>
     <script src="/assets/vendor/cytoscape/cytoscape.min.js"></script>
-    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.7.0">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.1">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <style>
@@ -241,7 +241,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=2.0.0">
 
 </head>
 
@@ -708,7 +708,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.2"></script>
+    <script src="../../assets/js/common.js?v=2.7.1"></script>
     <script src="../../assets/js/modules/isometric-topology.js?v=1.0.0"></script>
     <script>
         let cy = null;
@@ -1011,8 +1011,18 @@
                 const snmpBadge = d.snmp_status === 'RESPONSIVE' ? 'disc-badge-online' : 'disc-badge-neutral';
                 const ignoredBadge = d.ignored ? '<span class="badge bg-secondary ms-1">Ignored</span>' : '';
                 const impBtn = d.monitoring_device_id
-                    ? `<span class="badge disc-badge-info me-1" title="Linked Monitoring #${d.monitoring_device_id}">Monitored</span>`
-                    : `<button class="btn btn-outline-success btn-sm" onclick="importDevice(${d.id})" title="Add to Monitoring"><i class="bi bi-plus-circle"></i></button>`;
+                    ? (() => {
+                        const lbl = esc(d.monitoring_portal_label || 'Uncategorized');
+                        const tip = esc(`${d.monitoring_device_name || d.ip_address} (#${d.monitoring_device_id}) - ${lbl}`);
+                        const badgeCls = d.monitoring_portal_url ? 'disc-badge-info' : 'disc-badge-warn';
+                        const badgeHtml = d.monitoring_portal_url
+                            ? `<a href="${esc(d.monitoring_portal_url)}" class="badge ${badgeCls} text-decoration-none me-1" title="Open ${lbl} page (${tip})">Monitored: ${lbl}</a>`
+                            : `<span class="badge ${badgeCls} me-1" title="${tip} - Click tag icon to assign a category page or X to remove">Monitored: ${lbl}</span>`;
+                        return `${badgeHtml}` +
+                            `<button class="btn btn-outline-primary btn-sm me-1" onclick="openCategoryModal(${d.id}, 'reclassify', '${esc((d.monitoring_device_category || '').replace(/'/g, ''))}')" title="Assign / Change Category Page"><i class="bi bi-tag"></i></button>` +
+                            `<button class="btn btn-outline-danger btn-sm me-1" onclick="unmonitorDevice(${d.id}, '${esc((d.ip_address || '').replace(/'/g, ''))}', ${d.monitoring_device_id})" title="Unmonitor & Remove from Fleet"><i class="bi bi-x-circle"></i></button>`;
+                    })()
+                    : `<button class="btn btn-outline-success btn-sm" onclick="importDevice(${d.id}, '${esc((d.device_type || '').replace(/'/g, ''))}')" title="Add to Monitoring"><i class="bi bi-plus-circle"></i></button>`;
                 const ignoreOrRestoreBtn = d.ignored
                     ? `<button class="btn btn-outline-warning btn-sm" onclick="restoreDevice(${d.id})" title="Restore to Scanned Devices"><i class="bi bi-arrow-counterclockwise"></i></button>`
                     : `<button class="btn btn-outline-danger btn-sm" onclick="ignoreDevice(${d.id})" title="Ignore Device"><i class="bi bi-eye-slash"></i></button>`;
@@ -1051,12 +1061,71 @@
             document.querySelectorAll('.dev-row-chk').forEach(c => { c.checked = master.checked; });
         }
 
-        async function importDevice(id) {
+        let pendingCategoryDiscId = null;
+        let pendingCategoryMode = 'import';
+
+        function openCategoryModal(id, mode, currentCat) {
+            pendingCategoryDiscId = id;
+            pendingCategoryMode = mode || 'import';
+            const titleEl = document.getElementById('discCategoryModalTitle');
+            const submitEl = document.getElementById('discCategorySubmitBtn');
+            const selEl = document.getElementById('discCategorySelect');
+            if (titleEl) titleEl.textContent = mode === 'reclassify' ? 'Move Device to Category Page' : 'Choose Category Before Monitoring';
+            if (submitEl) submitEl.textContent = mode === 'reclassify' ? 'Save Category' : 'Add to Monitoring';
+            if (selEl) selEl.value = currentCat || 'switch';
+            const modalEl = document.getElementById('discCategoryModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        }
+
+        async function submitCategoryModal() {
+            const id = pendingCategoryDiscId;
+            if (!id) return;
+            const cat = (document.getElementById('discCategorySelect')?.value || '').trim();
+            if (!cat) return;
+            const url = pendingCategoryMode === 'reclassify'
+                ? `/api/auto-discovery/devices/${id}/reclassify`
+                : `/api/auto-discovery/devices/${id}/import`;
+            const body = pendingCategoryMode === 'reclassify'
+                ? { device_category: cat }
+                : { is_monitored: true, device_category: cat };
+            const r = await fetch(url, {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify(body)
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Operation failed'); return; }
+            const modalEl = document.getElementById('discCategoryModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getInstance(modalEl)?.hide();
+            }
+            loadDevices();
+            loadOverview();
+            loadTopology();
+        }
+
+        async function importDevice(id, deviceType) {
+            if (!deviceType || deviceType.toLowerCase() === 'unknown device') {
+                openCategoryModal(id, 'import', 'switch');
+                return;
+            }
             const r = await fetch(`/api/auto-discovery/devices/${id}/import`, {
                 method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ is_monitored: true })
             });
             const j = await r.json();
             if (!r.ok) { alert(j.error || 'Import failed'); return; }
+            loadDevices();
+            loadOverview();
+            loadTopology();
+        }
+
+        async function unmonitorDevice(id, ipAddr, monId) {
+            if (!confirm(`Stop monitoring ${ipAddr} (Device #${monId}) and remove it from the monitored fleet?`)) return;
+            const r = await fetch(`/api/auto-discovery/devices/${id}/unmonitor`, {
+                method: 'POST', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ delete_monitoring_device: true })
+            });
+            const j = await r.json();
+            if (!r.ok) { alert(j.error || 'Unmonitor failed'); return; }
             loadDevices();
             loadOverview();
             loadTopology();
@@ -1454,6 +1523,35 @@
         });
     </script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
+
+    <!-- Category Picker / Reclassify Modal -->
+    <div class="modal fade" id="discCategoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h6 class="modal-title fw-bold mb-0" id="discCategoryModalTitle">Choose Category</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="discCategorySelect" class="form-label small fw-semibold">Sidebar Portal Category</label>
+                    <select id="discCategorySelect" class="form-select form-select-sm">
+                        <option value="olt">OLT Management</option>
+                        <option value="switch">Switches</option>
+                        <option value="router">Routers</option>
+                        <option value="firewall">Firewalls &amp; VPN</option>
+                        <option value="wireless">Wireless &amp; PtP</option>
+                        <option value="power">Power &amp; UPS</option>
+                        <option value="server">Servers</option>
+                    </select>
+                    <div class="form-text mt-2">Assigning a category makes the device visible on that sidebar page immediately.</div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="discCategorySubmitBtn" onclick="submitCategoryModal()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

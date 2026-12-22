@@ -38,60 +38,43 @@
     }
 
     /**
-     * Creates a single-piece thick, curved arm ending in a smooth curvy tip.
+     * Deforms a SphereGeometry into a bold, plump superellipsoid.
      */
-    function createCurvyHandGeometry(sideSign) {
+    function createBoldArmSegmentGeometry() {
+        // Short, chunky, rounded capsule-style forearm (no pointy taper)
         var pts = [];
-        var segs = 28;
+        var segs = 22;
         for (var i = 0; i <= segs; i++) {
-            var t = i / segs; // 0 = tip, 1 = shoulder top
+            var t = i / segs; // 0 = wrist bottom, 1 = shoulder top
             var r;
-            if (t < 0.14) {
-                // Smooth rounded tip cap
-                var u = t / 0.14;
-                r = 0.048 * Math.sin(u * Math.PI * 0.5);
-            } else if (t > 0.84) {
-                // Smooth rounded shoulder cap
-                var v = (1 - t) / 0.16;
+            if (t < 0.20) {
+                var u = t / 0.20;
+                r = 0.132 * Math.sin(u * Math.PI * 0.5);
+            } else if (t > 0.80) {
+                var v = (1 - t) / 0.20;
                 r = 0.145 * Math.sin(v * Math.PI * 0.5);
             } else {
-                // Smooth organic fullness tapering softly toward the tip
-                var m = (t - 0.14) / 0.70;
-                r = 0.048 + 0.105 * Math.pow(Math.sin(m * Math.PI * 0.52), 0.75);
+                var m = (t - 0.20) / 0.60;
+                r = 0.132 + 0.022 * Math.sin(m * Math.PI);
             }
-            var y = (t - 0.5) * 0.68;
+            var y = (t - 0.5) * 0.36;
             pts.push(new THREE.Vector2(Math.max(0.001, r), y));
         }
-
         var geom = new THREE.LatheGeometry(pts, 28);
-        var pos = geom.attributes.position;
-        for (var j = 0; j < pos.count; j++) {
-            var px = pos.getX(j);
-            var py = pos.getY(j);
-            var pz = pos.getZ(j);
-            // Normalized distance down from shoulder (0 at top, 1 at tip)
-            var down = Math.max(0, Math.min(1, (0.34 - py) / 0.68));
-            // Gentle outward & forward S-curve toward the curvy hand tip
-            px += sideSign * (0.095 * Math.pow(down, 1.65) - 0.02 * Math.sin(down * Math.PI));
-            pz += 0.085 * Math.pow(down, 1.5);
-            pos.setXYZ(j, px, py, pz);
-        }
-        pos.needsUpdate = true;
         geom.computeVertexNormals();
         return geom;
     }
 
     /**
-     * Creates a soft, seamlessly flared antenna stem blending out of the head.
+     * Creates a bold, compact flared antenna stem with thick base collar.
      */
     function createBlendedAntennaGeometry() {
         var pts = [];
         var segs = 22;
         for (var i = 0; i <= segs; i++) {
-            var t = i / segs; // 0 = wide soft base, 1 = slender tip neck
-            // Smooth exponential bell-flare blending into the curved head crown
-            var r = 0.032 + 0.165 * Math.pow(1 - t, 3.2);
-            var y = t * 0.25;
+            var t = i / segs;
+            var r = 0.044 + 0.145 * Math.pow(1 - t, 2.8);
+            var y = t * 0.22;
             pts.push(new THREE.Vector2(r, y));
         }
         var geom = new THREE.LatheGeometry(pts, 28);
@@ -368,24 +351,39 @@
             '<svg viewBox="0 0 180 215" width="100%" height="100%" aria-label="OrbiNMS Assistant">' +
             '  <defs>' +
             '    <linearGradient id="orbiBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
-            '      <stop offset="0%" stop-color="#ffffff"/>' +
-            '      <stop offset="100%" stop-color="#dbe2f0"/>' +
+            '      <stop offset="0%" stop-color="#312b54"/>' +
+            '      <stop offset="55%" stop-color="#1e1938"/>' +
+            '      <stop offset="100%" stop-color="#120e26"/>' +
+            '    </linearGradient>' +
+            '    <linearGradient id="orbiTrimGrad" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '      <stop offset="0%" stop-color="#8b5cf6"/>' +
+            '      <stop offset="100%" stop-color="#5b21b6"/>' +
             '    </linearGradient>' +
             '  </defs>' +
-            '  <path d="M 80 32 Q 87 28 87 14 L 93 14 Q 93 28 100 32 Z" fill="url(#orbiBodyGrad)"/>' +
-            '  <circle id="orbiSvgAntenna" cx="90" cy="12" r="8" fill="' + cfg.hex + '"/>' +
-            '  <path d="M 46 105 C 32 108 22 135 28 156 C 32 164 42 158 46 140 Z" fill="url(#orbiBodyGrad)" stroke="#cbd5e1" stroke-width="1.2"/>' +
-            '  <path d="M 134 105 C 148 108 158 135 152 156 C 148 164 138 158 134 140 Z" fill="url(#orbiBodyGrad)" stroke="#cbd5e1" stroke-width="1.2"/>' +
-            '  <ellipse cx="90" cy="64" rx="49" ry="40" fill="url(#orbiBodyGrad)" stroke="#cbd5e1" stroke-width="1.2"/>' +
-            '  <rect x="31" y="48" width="14" height="28" rx="7" fill="#e2e8f0"/>' +
-            '  <rect x="135" y="48" width="14" height="28" rx="7" fill="#e2e8f0"/>' +
-            '  <ellipse cx="90" cy="64" rx="37" ry="30" fill="#7f03e5"/>' +
-            '  <path d="M 60 59 Q 74 43 87 59" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round"/>' +
-            '  <path d="M 93 59 Q 106 43 120 59" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round"/>' +
-            '  <path d="M 71 72 Q 90 91 109 72" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round"/>' +
-            '  <path d="M 48 108 C 44 98 136 98 132 108 C 136 164 112 194 90 194 C 68 194 44 164 48 108 Z" fill="url(#orbiBodyGrad)" stroke="#cbd5e1" stroke-width="1.2"/>' +
-            '  <path d="M 72 126 Q 90 122 108 126 Q 108 150 90 158 Q 72 150 72 126 Z" fill="#7f03e5"/>' +
-            '  <polyline points="77,140 82,140 86,133 90,147 94,131 98,143 103,140" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '  <path d="M 79 34 L 85 15 L 95 15 L 101 34 Z" fill="url(#orbiTrimGrad)"/>' +
+            '  <circle id="orbiSvgAntenna" cx="90" cy="13" r="9.5" fill="' + cfg.hex + '" stroke="#c4b5fd" stroke-width="2"/>' +
+            '  <!-- Chunky articulated left & right arms with rounded mitten hands -->' +
+            '  <circle cx="42" cy="112" r="11" fill="url(#orbiTrimGrad)"/>' +
+            '  <rect x="24" y="114" width="22" height="30" rx="11" fill="url(#orbiBodyGrad)" stroke="#6d28d9" stroke-width="2"/>' +
+            '  <rect x="22" y="138" width="26" height="6" rx="3" fill="#7c3aed"/>' +
+            '  <circle cx="35" cy="150" r="12" fill="url(#orbiBodyGrad)" stroke="#a78bfa" stroke-width="2"/>' +
+            '  <circle cx="138" cy="112" r="11" fill="url(#orbiTrimGrad)"/>' +
+            '  <rect x="134" y="114" width="22" height="30" rx="11" fill="url(#orbiBodyGrad)" stroke="#6d28d9" stroke-width="2"/>' +
+            '  <rect x="132" y="138" width="26" height="6" rx="3" fill="#7c3aed"/>' +
+            '  <circle cx="145" cy="150" r="12" fill="url(#orbiBodyGrad)" stroke="#a78bfa" stroke-width="2"/>' +
+            '  <!-- Bold Head & Ear Pods -->' +
+            '  <rect x="28" y="45" width="16" height="36" rx="8" fill="url(#orbiTrimGrad)" stroke="#c4b5fd" stroke-width="1.5"/>' +
+            '  <rect x="136" y="45" width="16" height="36" rx="8" fill="url(#orbiTrimGrad)" stroke="#c4b5fd" stroke-width="1.5"/>' +
+            '  <ellipse cx="90" cy="64" rx="51" ry="41" fill="url(#orbiBodyGrad)" stroke="#6d28d9" stroke-width="2.6"/>' +
+            '  <ellipse cx="90" cy="64" rx="40" ry="32" fill="#130829" stroke="#8b5cf6" stroke-width="3.2"/>' +
+            '  <path d="M 60 59 Q 74 43 87 59" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linecap="round"/>' +
+            '  <path d="M 93 59 Q 106 43 120 59" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linecap="round"/>' +
+            '  <path d="M 71 72 Q 90 91 109 72" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round"/>' +
+            '  <!-- Bold Torso + Glowing Shield -->' +
+            '  <rect x="74" y="96" width="32" height="10" rx="5" fill="#7c3aed"/>' +
+            '  <path d="M 46 108 C 42 97 138 97 134 108 C 138 166 113 196 90 196 C 67 196 42 166 46 108 Z" fill="url(#orbiBodyGrad)" stroke="#6d28d9" stroke-width="2.6"/>' +
+            '  <path d="M 70 125 Q 90 120 110 125 Q 110 152 90 162 Q 70 152 70 125 Z" fill="#7c3aed" stroke="#c4b5fd" stroke-width="2.2"/>' +
+            '  <polyline points="76,141 82,141 86,133 90,149 94,131 98,144 104,141" fill="none" stroke="#ffffff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>' +
             '</svg>';
         return {
             setState: function (nextState) {
@@ -406,80 +404,129 @@
     }
 
     function addStudioLights(scene) {
-        var hemiLight = new THREE.HemisphereLight(srgbColor(0xffffff), srgbColor(0x334155), 0.65);
+        var hemiLight = new THREE.HemisphereLight(srgbColor(0xe9ddff), srgbColor(0x1e1638), 0.78);
         scene.add(hemiLight);
 
-        var keyLight = new THREE.DirectionalLight(srgbColor(0xffffff), 0.82);
-        keyLight.position.set(2.8, 3.6, 4.2);
+        var keyLight = new THREE.DirectionalLight(srgbColor(0xffffff), 1.15);
+        keyLight.position.set(2.8, 3.8, 4.4);
         scene.add(keyLight);
 
-        var fillLight = new THREE.DirectionalLight(srgbColor(0xe2e8f0), 0.44);
-        fillLight.position.set(-3.2, 1.4, 2.6);
+        var fillLight = new THREE.DirectionalLight(srgbColor(0xc4b5fd), 0.58);
+        fillLight.position.set(-3.4, 1.5, 2.8);
         scene.add(fillLight);
 
-        var rimLight = new THREE.DirectionalLight(srgbColor(0xcbd5e1), 0.42);
-        rimLight.position.set(-1.5, -0.5, -2.5);
+        var rimLight = new THREE.DirectionalLight(srgbColor(0xa855f7), 0.85);
+        rimLight.position.set(-1.8, 0.8, -2.6);
         scene.add(rimLight);
     }
 
     /**
-     * Builds the reusable 3D Orbi robot rig so showcase and background scenes stay identical.
+     * Builds the reusable 3D Orbi robot rig with bold slate-indigo armor,
+     * vibrant Orbital Violet accents, high-contrast visor, and chunky rounded mitten hands.
      */
     function buildOrbiRig(initialState) {
         var cfg = STATES[initialState] || STATES.idle;
-        var pearlWhiteMat = new THREE.MeshPhysicalMaterial({
-            color: srgbColor(0xf6f8fc),
-            roughness: 0.22,
-            metalness: 0.03,
-            clearcoat: 0.72,
+
+        // Bold satin deep slate-indigo armor (pops clearly on both light & dark canvases)
+        var chassisMat = new THREE.MeshPhysicalMaterial({
+            color: srgbColor(0x231d42),
+            roughness: 0.26,
+            metalness: 0.36,
+            clearcoat: 0.82,
             clearcoatRoughness: 0.14
         });
 
-        var darkTrimMat = new THREE.MeshStandardMaterial({
-            color: srgbColor(0x6904ca),
-            roughness: 0.30,
-            metalness: 0.24
+        // Bold Orbital Violet secondary armor trim (shoulders, neck collar, cuffs, bezel)
+        var darkTrimMat = new THREE.MeshPhysicalMaterial({
+            color: srgbColor(0x6d28d9),
+            roughness: 0.24,
+            metalness: 0.32,
+            clearcoat: 0.65,
+            clearcoatRoughness: 0.18
         });
 
+        // Crisp lavender-silver highlight rings
+        var silverRingMat = new THREE.MeshStandardMaterial({
+            color: srgbColor(0xc4b5fd),
+            roughness: 0.22,
+            metalness: 0.60
+        });
+
+        // Deep high-contrast dark-violet glass visor so expressive white/amber/red eyes pop
         var visorMat = new THREE.MeshPhysicalMaterial({
-            color: srgbColor(0x7f03e5),
-            roughness: 0.18,
-            metalness: 0.06,
-            clearcoat: 0.65,
+            color: srgbColor(0x160a30),
+            emissive: srgbColor(0x2e1065),
+            emissiveIntensity: 0.45,
+            roughness: 0.12,
+            metalness: 0.12,
+            clearcoat: 0.92,
+            clearcoatRoughness: 0.08
+        });
+
+        var shieldMat = new THREE.MeshPhysicalMaterial({
+            color: srgbColor(0x7c3aed),
+            emissive: srgbColor(0x5b21b6),
+            emissiveIntensity: 0.35,
+            roughness: 0.22,
+            metalness: 0.18,
+            clearcoat: 0.72,
             clearcoatRoughness: 0.14
         });
 
         var antennaOrbMat = new THREE.MeshPhysicalMaterial({
             color: srgbColor(cfg.accent),
-            roughness: 0.20,
-            metalness: 0.06,
-            clearcoat: 0.72,
-            clearcoatRoughness: 0.12
+            emissive: srgbColor(cfg.accent),
+            emissiveIntensity: 0.48,
+            roughness: 0.16,
+            metalness: 0.10,
+            clearcoat: 0.85,
+            clearcoatRoughness: 0.10
         });
 
         var earAccentMat = new THREE.MeshStandardMaterial({
             color: srgbColor(cfg.accent),
-            roughness: 0.28,
-            metalness: 0.20
+            emissive: srgbColor(cfg.accent),
+            emissiveIntensity: 0.35,
+            roughness: 0.24,
+            metalness: 0.28
         });
 
         var robotRoot = new THREE.Group();
         robotRoot.position.y = 0.02;
 
-        // 1. Taller, Thick, Curvy Torso + Shield Pulse Badge
+        // 1. Bold Armored Torso + Framed Shield Pulse Badge + Chest Collar
         var torsoGroup = new THREE.Group();
         torsoGroup.position.set(0, -0.58, 0);
         robotRoot.add(torsoGroup);
 
-        var torsoMesh = new THREE.Mesh(createTorsoGeometry(), pearlWhiteMat);
+        var torsoMesh = new THREE.Mesh(createTorsoGeometry(), chassisMat);
         torsoGroup.add(torsoMesh);
 
-        var neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.18, 28), darkTrimMat);
-        neckMesh.position.set(0, 0.75, 0);
+        // Bold sculpted chest belt/seam ring wrapping the mid-torso
+        var beltRing = new THREE.Mesh(new THREE.TorusGeometry(0.555, 0.028, 12, 44), darkTrimMat);
+        beltRing.rotation.x = Math.PI * 0.5;
+        beltRing.scale.set(1.06, 0.95, 1.0);
+        beltRing.position.set(0, -0.24, 0);
+        torsoGroup.add(beltRing);
+
+        var neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.29, 0.20, 28), darkTrimMat);
+        neckMesh.position.set(0, 0.74, 0);
         torsoGroup.add(neckMesh);
 
-        var shieldMesh = new THREE.Mesh(createShieldGeometry(), visorMat);
-        shieldMesh.position.set(0, 0.12, 0.648);
+        var neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.022, 10, 32), silverRingMat);
+        neckRing.rotation.x = Math.PI * 0.5;
+        neckRing.position.set(0, 0.68, 0);
+        torsoGroup.add(neckRing);
+
+        // Framed chest shield badge (silver outer bezel + glowing violet shield + white ECG pulse)
+        var shieldBezel = new THREE.Mesh(createShieldGeometry(), silverRingMat);
+        shieldBezel.scale.set(1.13, 1.13, 0.92);
+        shieldBezel.position.set(0, 0.14, 0.625);
+        shieldBezel.rotation.x = -0.07;
+        torsoGroup.add(shieldBezel);
+
+        var shieldMesh = new THREE.Mesh(createShieldGeometry(), shieldMat);
+        shieldMesh.position.set(0, 0.14, 0.648);
         shieldMesh.rotation.x = -0.07;
         torsoGroup.add(shieldMesh);
 
@@ -489,44 +536,88 @@
             depthWrite: false
         });
         var pulsePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36), pulsePlaneMat);
-        pulsePlane.position.set(0, 0.12, 0.710);
+        pulsePlane.position.set(0, 0.14, 0.715);
         pulsePlane.rotation.x = -0.07;
         torsoGroup.add(pulsePlane);
 
-        // 2. Smooth Single-Piece Arms with Curvy Tips
-        function buildCurvyArm(sideSign) {
+        // 2. Bold Articulated Robot Arms (Shoulder Ball + Short Chunky Forearm + Cuff + Rounded Mitten Hand)
+        function buildBoldArm(sideSign) {
             var armPivot = new THREE.Group();
-            armPivot.position.set(sideSign * 0.66, 0.36, 0.04);
+            armPivot.position.set(sideSign * 0.66, 0.33, 0.04);
 
-            var armMesh = new THREE.Mesh(createCurvyHandGeometry(sideSign), pearlWhiteMat);
-            armMesh.position.set(sideSign * 0.05, -0.32, 0.03);
-            armMesh.rotation.z = sideSign * 0.22;
-            armPivot.add(armMesh);
+            // Violet armored shoulder socket ball
+            var shoulderBall = new THREE.Mesh(new THREE.SphereGeometry(0.165, 24, 24), darkTrimMat);
+            armPivot.add(shoulderBall);
+
+            var shoulderRing = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 10, 28), silverRingMat);
+            shoulderRing.rotation.y = Math.PI * 0.5;
+            shoulderRing.position.set(-sideSign * 0.05, 0, 0);
+            armPivot.add(shoulderRing);
+
+            // Short, thick rounded forearm capsule angled cleanly outward
+            var armSeg = new THREE.Mesh(createBoldArmSegmentGeometry(), chassisMat);
+            armSeg.position.set(sideSign * 0.11, -0.20, 0.04);
+            armSeg.rotation.z = sideSign * 0.32;
+            armSeg.rotation.x = -0.10;
+            armPivot.add(armSeg);
+
+            // Violet wrist cuff ring
+            var cuff = new THREE.Mesh(new THREE.TorusGeometry(0.132, 0.028, 12, 28), darkTrimMat);
+            cuff.position.set(sideSign * 0.16, -0.35, 0.06);
+            cuff.rotation.x = Math.PI * 0.5 - 0.12;
+            cuff.rotation.y = sideSign * 0.30;
+            armPivot.add(cuff);
+
+            // Bold rounded mitten hand (zero pointy cone ends!)
+            var handPad = new THREE.Mesh(
+                createSuperEllipsoidGeometry(0.145, 26, 22, 0.85, 0.96, 1.06, 0.92),
+                chassisMat
+            );
+            handPad.position.set(sideSign * 0.18, -0.45, 0.075);
+            handPad.rotation.z = sideSign * 0.18;
+            armPivot.add(handPad);
+
+            // Subtle glowing palm pad facing slightly inward
+            var palmCap = new THREE.Mesh(
+                createSuperEllipsoidGeometry(0.088, 18, 14, 0.85, 0.45, 0.85, 0.82),
+                silverRingMat
+            );
+            palmCap.position.set(sideSign * 0.11, -0.45, 0.10);
+            palmCap.rotation.z = sideSign * 0.18;
+            armPivot.add(palmCap);
 
             return armPivot;
         }
 
-        var leftArmPivot = buildCurvyArm(-1);
-        var rightArmPivot = buildCurvyArm(1);
+        var leftArmPivot = buildBoldArm(-1);
+        var rightArmPivot = buildBoldArm(1);
         torsoGroup.add(leftArmPivot);
         torsoGroup.add(rightArmPivot);
 
-        // 3. Rounder Head + Circular Visor + Ear Pods + Soft Blended Top Antenna
+        // 3. Bold Armored Head + Framed Dark High-Contrast Visor + Chunky Ear Pods + Glowing Antenna
         var headGroup = new THREE.Group();
         headGroup.position.set(0, 0.78, 0.02);
         robotRoot.add(headGroup);
 
         var headShell = new THREE.Mesh(
-            createSuperEllipsoidGeometry(0.74, 52, 40, 0.90, 1.03, 0.95, 0.88),
-            pearlWhiteMat
+            createSuperEllipsoidGeometry(0.75, 52, 40, 0.88, 1.04, 0.95, 0.89),
+            chassisMat
         );
         headGroup.add(headShell);
+
+        // Bold Orbital Violet visor bezel framing the dark glass face
+        var visorBezel = new THREE.Mesh(
+            createSuperEllipsoidGeometry(0.625, 44, 34, 0.84, 1.00, 0.90, 0.36),
+            darkTrimMat
+        );
+        visorBezel.position.set(0, -0.01, 0.468);
+        headGroup.add(visorBezel);
 
         var visorMesh = new THREE.Mesh(
             createSuperEllipsoidGeometry(0.58, 44, 34, 0.88, 0.98, 0.88, 0.36),
             visorMat
         );
-        visorMesh.position.set(0, -0.01, 0.495);
+        visorMesh.position.set(0, -0.01, 0.502);
         headGroup.add(visorMesh);
 
         var faceCanvas = document.createElement('canvas');
@@ -550,41 +641,46 @@
             var uy = Math.pow(Math.min(0.98, Math.abs(fy) / (0.58 * 0.88)), invPower);
             var uz = Math.max(0.01, 1 - ux * ux - uy * uy);
             var visorZ = Math.pow(Math.sqrt(uz), 0.88) * 0.58 * 0.36;
-            fPos.setZ(fi, visorZ + 0.012);
+            fPos.setZ(fi, visorZ + 0.014);
         }
         fPos.needsUpdate = true;
         var facePlane = new THREE.Mesh(faceGeom, faceMat);
-        facePlane.position.set(0, -0.01, 0.495);
+        facePlane.position.set(0, -0.01, 0.502);
         headGroup.add(facePlane);
 
         [-1, 1].forEach(function (side) {
             var earGroup = new THREE.Group();
-            earGroup.position.set(side * 0.74, -0.01, 0.02);
+            earGroup.position.set(side * 0.76, -0.01, 0.02);
             earGroup.rotation.z = side * Math.PI * 0.5;
             headGroup.add(earGroup);
 
-            var earCap = new THREE.Mesh(createSuperEllipsoidGeometry(0.24, 24, 20, 0.82, 1.0, 0.52, 1.0), pearlWhiteMat);
+            var earCap = new THREE.Mesh(createSuperEllipsoidGeometry(0.26, 24, 20, 0.80, 1.0, 0.56, 1.0), darkTrimMat);
             earGroup.add(earCap);
 
-            var earRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 12, 32), earAccentMat);
+            var earRing = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.026, 12, 32), earAccentMat);
             earRing.rotation.x = Math.PI * 0.5;
-            earRing.position.y = -0.09;
+            earRing.position.y = -0.095;
             earGroup.add(earRing);
 
-            var earCore = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 24), darkTrimMat);
-            earCore.position.y = -0.09;
+            var earCore = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.055, 24), chassisMat);
+            earCore.position.y = -0.105;
             earGroup.add(earCore);
         });
 
-        // Soft Blended Top Antenna
+        // Bold Antenna Collar + Stem + Glowing Orb
         var antennaGroup = new THREE.Group();
-        antennaGroup.position.set(0, 0.64, -0.02);
+        antennaGroup.position.set(0, 0.65, -0.02);
         headGroup.add(antennaGroup);
 
-        var antennaStem = new THREE.Mesh(createBlendedAntennaGeometry(), pearlWhiteMat);
+        var antennaCollar = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.026, 10, 28), silverRingMat);
+        antennaCollar.rotation.x = Math.PI * 0.5;
+        antennaCollar.position.y = 0.01;
+        antennaGroup.add(antennaCollar);
+
+        var antennaStem = new THREE.Mesh(createBlendedAntennaGeometry(), darkTrimMat);
         antennaGroup.add(antennaStem);
 
-        var antennaOrb = new THREE.Mesh(new THREE.SphereGeometry(0.092, 28, 28), antennaOrbMat);
+        var antennaOrb = new THREE.Mesh(new THREE.SphereGeometry(0.112, 28, 28), antennaOrbMat);
         antennaOrb.position.y = 0.27;
         antennaGroup.add(antennaOrb);
 
@@ -713,7 +809,9 @@
         function applyStateColors(stateKey) {
             var cfg = STATES[stateKey] || STATES.idle;
             antennaOrbMat.color.setHex(cfg.accent).convertSRGBToLinear();
+            if (antennaOrbMat.emissive) antennaOrbMat.emissive.setHex(cfg.accent).convertSRGBToLinear();
             earAccentMat.color.setHex(cfg.accent).convertSRGBToLinear();
+            if (earAccentMat.emissive) earAccentMat.emissive.setHex(cfg.accent).convertSRGBToLinear();
         }
 
         function animate(now) {
@@ -1022,7 +1120,9 @@
         function applyWorkerColors(stateKey) {
             var cfg = STATES[stateKey] || STATES.healthy;
             workerRig.antennaOrbMat.color.setHex(cfg.accent).convertSRGBToLinear();
+            if (workerRig.antennaOrbMat.emissive) workerRig.antennaOrbMat.emissive.setHex(cfg.accent).convertSRGBToLinear();
             workerRig.earAccentMat.color.setHex(cfg.accent).convertSRGBToLinear();
+            if (workerRig.earAccentMat.emissive) workerRig.earAccentMat.emissive.setHex(cfg.accent).convertSRGBToLinear();
         }
 
         function animate(now) {

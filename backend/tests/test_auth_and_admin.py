@@ -163,11 +163,14 @@ def test_healthz_and_honest_stub_endpoints(client, admin_headers):
 def test_settings_portal_page_served(client):
     resp = client.get('/portals/network/settings.html')
     assert resp.status_code == 200
-    assert b'System Administration' in resp.data
-    assert b'Alerting (Telegram / WhatsApp)' in resp.data
-    assert b'Thresholds' in resp.data
-    assert b'SSO API Integration' in resp.data
+    assert b'Settings &amp; Ops' in resp.data
+    assert b'Telegram &amp; WhatsApp' in resp.data
+    assert b'Thresholds &amp; Maintenance' in resp.data
+    assert b'SSO Integration' in resp.data
     assert b'Module Colours' in resp.data
+    assert b'Alert Rules &amp; Logs' in resp.data
+    assert b'Vendors &amp; ZTP' in resp.data
+    assert b'Mobile App' in resp.data
 
 
 def test_unified_settings_alerting_thresholds_sso_colors(app, client, admin_headers):

@@ -22,7 +22,7 @@ abstract final class AppSnack {
       OrbiTone.warn => (Icons.warning_amber_rounded, c.warnText, c.warnBorder),
       OrbiTone.err => (Icons.error_outline_rounded, c.errText, c.errBorder),
       OrbiTone.info => (Icons.info_outline_rounded, c.infoText, c.infoBorder),
-      OrbiTone.accent => (Icons.auto_awesome_outlined, c.accentText, c.accentBorder),
+      OrbiTone.accent => (Icons.info_outline_rounded, c.accentText, c.accentBorder),
       OrbiTone.neutral => (Icons.info_outline_rounded, c.textSecondary, c.borderStrong),
     };
 

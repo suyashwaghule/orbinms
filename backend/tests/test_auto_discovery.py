@@ -531,3 +531,69 @@ def test_topology_includes_all_monitored_devices_and_uplinks(app, client, admin_
     assert 'NOC-CAM-01' in labels
     assert labels['NOC-CAM-01']['device_type'] == 'IP Camera'
     assert any(e['data']['protocol'] == 'UPLINK' for e in data['edges'])
+
+
+def test_auto_discovery_unmonitor_reclassify_and_portal_meta(app, client, admin_headers):
+    from app.models_network import NetworkDevice
+    from app.modules.auto_discovery.models import DiscoveredDevice
+
+    with app.app_context():
+        disc = DiscoveredDevice(
+            ip_address='103.153.166.26',
+            hostname='103.153.166.26',
+            vendor='Unknown',
+            device_type='Unknown Device',
+            snmp_status='UNREACHABLE',
+            availability='ONLINE',
+            import_status='NEW',
+        )
+        db.session.add(disc)
+        db.session.commit()
+        disc_id = disc.id
+
+    # 1. Import without category -> shows Uncategorized metadata (no portal url)
+    r_imp = client.post(
+        f'/api/auto-discovery/devices/{disc_id}/import',
+        headers=admin_headers,
+        json={'is_monitored': True},
+    )
+    assert r_imp.status_code == 200
+    mon_id = r_imp.get_json()['monitoring_device_id']
+
+    r_list1 = client.get('/api/auto-discovery/devices?search=103.153.166.26', headers=admin_headers)
+    assert r_list1.status_code == 200
+    d1 = r_list1.get_json()['devices'][0]
+    assert d1['monitoring_device_id'] == mon_id
+    assert d1['monitoring_portal_label'] == 'Uncategorized'
+    assert d1['monitoring_portal_url'] == ''
+
+    # 2. Reclassify into Switch -> moves NetworkDevice onto Switches portal page
+    r_rec = client.post(
+        f'/api/auto-discovery/devices/{disc_id}/reclassify',
+        headers=admin_headers,
+        json={'device_category': 'switch'},
+    )
+    assert r_rec.status_code == 200
+    assert r_rec.get_json()['portal_url'] == '/portals/network/switches.html'
+
+    r_list2 = client.get('/api/auto-discovery/devices?search=103.153.166.26', headers=admin_headers)
+    d2 = r_list2.get_json()['devices'][0]
+    assert d2['monitoring_portal_label'] == 'Switch'
+    assert d2['monitoring_portal_url'] == '/portals/network/switches.html'
+
+    # 3. Unmonitor & remove -> unlinks DiscoveredDevice and soft-deletes NetworkDevice
+    r_unm = client.post(
+        f'/api/auto-discovery/devices/{disc_id}/unmonitor',
+        headers=admin_headers,
+        json={'delete_monitoring_device': True},
+    )
+    assert r_unm.status_code == 200
+    assert r_unm.get_json()['deleted_monitoring_device'] is True
+
+    with app.app_context():
+        mon_dev = db.session.get(NetworkDevice, mon_id)
+        disc_row = db.session.get(DiscoveredDevice, disc_id)
+        assert mon_dev.is_deleted is True
+        assert mon_dev.is_monitored is False
+        assert disc_row.monitoring_device_id is None
+        assert disc_row.import_status == 'NEW'

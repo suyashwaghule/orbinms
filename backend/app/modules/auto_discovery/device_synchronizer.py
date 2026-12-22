@@ -48,12 +48,71 @@ def _find_existing_monitoring_device(disc: DiscoveredDevice) -> Optional[Network
     return None
 
 
+CATEGORY_UI_SPECS: Dict[str, Dict[str, str]] = {
+    'olt': {'type': 'olt', 'label': 'OLT', 'disc_type': 'OLT', 'url': '/portals/network/olt-details.html'},
+    'switch': {'type': 'switch', 'label': 'Switch', 'disc_type': 'Switch', 'url': '/portals/network/switches.html'},
+    'router': {'type': 'router', 'label': 'Router', 'disc_type': 'Router', 'url': '/portals/network/routers.html'},
+    'firewall': {'type': 'firewall', 'label': 'Firewall', 'disc_type': 'Firewall', 'url': '/portals/network/firewalls.html'},
+    'wireless': {'type': 'ap', 'label': 'Wireless', 'disc_type': 'Wireless Access Point', 'url': '/portals/network/wireless.html'},
+    'power': {'type': 'power_ups', 'label': 'Power/UPS', 'disc_type': 'Power/UPS', 'url': '/portals/network/power-ups.html'},
+    'server': {'type': 'server', 'label': 'Server', 'disc_type': 'Server', 'url': '/portals/network/servers.html'},
+}
+
+_TYPE_TO_CATEGORY_FALLBACK: Dict[str, str] = {
+    'olt': 'olt',
+    'gpon': 'olt',
+    'epon': 'olt',
+    'switch': 'switch',
+    'router': 'router',
+    'mikrotik_ccr': 'router',
+    'core_router': 'router',
+    'edge_router': 'router',
+    'bras': 'router',
+    'firewall': 'firewall',
+    'ap': 'wireless',
+    'wireless': 'wireless',
+    'wireless_ap': 'wireless',
+    'power_ups': 'power',
+    'ups': 'power',
+    'pdu': 'power',
+    'power': 'power',
+    'server': 'server',
+}
+
+
+def resolve_monitoring_portal_meta(dev: Optional[NetworkDevice]) -> Dict[str, Any]:
+    """Return exact portal link and category metadata for a linked NetworkDevice."""
+    if not dev:
+        return {
+            'monitoring_device_name': '',
+            'monitoring_device_type': '',
+            'monitoring_device_category': '',
+            'monitoring_portal_label': '',
+            'monitoring_portal_url': '',
+            'monitoring_device_deleted': False,
+        }
+    cat = (dev.device_category or '').strip().lower()
+    dtype = (dev.device_type or '').strip().lower()
+    if cat not in CATEGORY_UI_SPECS:
+        cat = _TYPE_TO_CATEGORY_FALLBACK.get(dtype, '')
+    spec = CATEGORY_UI_SPECS.get(cat)
+    return {
+        'monitoring_device_name': dev.name or dev.ip_address or f'Device #{dev.id}',
+        'monitoring_device_type': dtype,
+        'monitoring_device_category': cat,
+        'monitoring_portal_label': spec['label'] if spec else 'Uncategorized',
+        'monitoring_portal_url': spec['url'] if spec else '',
+        'monitoring_device_deleted': bool(getattr(dev, 'is_deleted', False)),
+    }
+
+
 def import_discovered_device(
     disc_id: int,
     is_monitored: bool = True,
     monitoring_interval: int = 60,
     site: Optional[str] = None,
     overwrite_existing: bool = False,
+    category_override: Optional[str] = None,
     actor: str = 'admin',
     commit: bool = True,
 ) -> Dict[str, Any]:
@@ -76,6 +135,14 @@ def import_discovered_device(
 
     mapped_type = MONITORING_DEVICE_TYPE_MAP.get(disc.device_type or 'Unknown Device', 'other')
     mapped_category = MONITORING_CATEGORY_MAP.get(disc.device_type or '', '')
+    if category_override:
+        cat_key = str(category_override).strip().lower()
+        spec = CATEGORY_UI_SPECS.get(cat_key)
+        if not spec:
+            raise ValueError(f"Invalid category '{category_override}'. Allowed: {', '.join(sorted(CATEGORY_UI_SPECS.keys()))}")
+        mapped_category = cat_key
+        mapped_type = spec['type']
+        disc.device_type = spec['disc_type']
     resolved_name = (disc.sys_name or disc.hostname or disc.ip_address)[:100]
     resolved_vendor = disc.vendor if (disc.vendor and disc.vendor != 'Unknown') else 'Generic'
     resolved_model = disc.model if (disc.model and disc.model != 'Unknown') else ''
@@ -198,6 +265,96 @@ def import_discovered_device(
         'device_name': target_dev.name,
         'ip_address': target_dev.ip_address,
     }
+
+
+def unmonitor_discovered_device(
+    disc_id: int,
+    delete_monitoring_device: bool = True,
+    actor: str = 'admin',
+    commit: bool = True,
+) -> Dict[str, Any]:
+    """Unlink a DiscoveredDevice from monitoring and optionally soft-delete the linked NetworkDevice."""
+    disc = DiscoveredDevice.query.filter_by(id=disc_id, is_deleted=False).first()
+    if not disc:
+        raise ValueError(f"DiscoveredDevice #{disc_id} not found")
+
+    now = datetime.utcnow()
+    linked_id = disc.monitoring_device_id
+    deleted_mon = False
+    if linked_id:
+        mon_dev = db.session.get(NetworkDevice, linked_id)
+        if mon_dev and delete_monitoring_device and not mon_dev.is_deleted:
+            mon_dev.is_deleted = True
+            mon_dev.is_monitored = False
+            mon_dev.deleted_at = now
+            deleted_mon = True
+
+    disc.monitoring_device_id = None
+    disc.import_status = 'IGNORED' if disc.ignored else 'NEW'
+
+    record_discovery_history(
+        'DEVICE_UNMONITORED',
+        f"Unmonitored {disc.ip_address}" + (f" (removed NetworkDevice #{linked_id})" if deleted_mon else " (unlinked only)"),
+        discovered_device_id=disc.id,
+        details={'previous_monitoring_device_id': linked_id, 'deleted_monitoring_device': deleted_mon},
+        actor=actor,
+        tenant_id=disc.tenant_id,
+        commit=False,
+    )
+    if commit:
+        db.session.commit()
+
+    return {
+        'discovered_device_id': disc.id,
+        'previous_monitoring_device_id': linked_id,
+        'deleted_monitoring_device': deleted_mon,
+        'device': disc.to_dict(),
+    }
+
+
+def reclassify_monitoring_device(
+    disc_id: int,
+    new_category: str,
+    actor: str = 'admin',
+    commit: bool = True,
+) -> Dict[str, Any]:
+    """Assign/move a discovered (and linked monitored) device to a visible portal category."""
+    disc = DiscoveredDevice.query.filter_by(id=disc_id, is_deleted=False).first()
+    if not disc:
+        raise ValueError(f"DiscoveredDevice #{disc_id} not found")
+
+    cat_key = str(new_category or '').strip().lower()
+    spec = CATEGORY_UI_SPECS.get(cat_key)
+    if not spec:
+        raise ValueError(f"Invalid category '{new_category}'. Allowed: {', '.join(sorted(CATEGORY_UI_SPECS.keys()))}")
+
+    disc.device_type = spec['disc_type']
+    meta = None
+    if disc.monitoring_device_id:
+        mon_dev = db.session.get(NetworkDevice, disc.monitoring_device_id)
+        if mon_dev:
+            mon_dev.device_category = cat_key
+            mon_dev.device_type = spec['type']
+            mon_dev.is_deleted = False
+            mon_dev.is_monitored = True
+            meta = resolve_monitoring_portal_meta(mon_dev)
+
+    record_discovery_history(
+        'DEVICE_RECLASSIFIED',
+        f"Reclassified {disc.ip_address} to {spec['label']}",
+        discovered_device_id=disc.id,
+        details={'category': cat_key, 'device_type': spec['type'], 'monitoring_device_id': disc.monitoring_device_id},
+        actor=actor,
+        tenant_id=disc.tenant_id,
+        commit=False,
+    )
+    if commit:
+        db.session.commit()
+
+    payload = disc.to_dict()
+    if meta:
+        payload.update(meta)
+    return {'device': payload, 'portal_url': spec['url'], 'portal_label': spec['label']}
 
 
 def import_discovered_devices_bulk(

@@ -90,40 +90,67 @@ th.text-center .col-filter-th-wrap,
     padding: 0;
     margin: 0;
     border-radius: 6px;
-    border: 1px solid var(--cf-border);
-    background: var(--cf-surface);
-    color: var(--cf-text-muted);
+    border: 1px solid #d5c8f2;
+    background: #f5f1ff;
+    color: #6d28d9 !important;
     font-size: 0.78rem;
     line-height: 1;
     cursor: pointer;
-    opacity: 0.92;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    opacity: 1 !important;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.col-filter-trigger svg,
+.col-filter-trigger i {
+    display: block;
+    width: 13px;
+    height: 13px;
+    color: inherit !important;
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+[data-theme="dark"] .col-filter-trigger {
+    border-color: rgba(167, 139, 250, 0.38);
+    background: rgba(139, 92, 246, 0.16);
+    color: #c4b5fd !important;
 }
 
 th:hover .col-filter-trigger,
 .col-filter-trigger:focus-visible {
-    opacity: 1;
-    color: var(--cf-text);
-    background: var(--cf-accent-soft);
+    opacity: 1 !important;
+    color: #5b21b6 !important;
+    background: #ede9fe;
+    border-color: #a78bfa;
+}
+
+[data-theme="dark"] th:hover .col-filter-trigger,
+[data-theme="dark"] .col-filter-trigger:focus-visible {
+    color: #ede9fe !important;
+    background: rgba(139, 92, 246, 0.30);
+    border-color: #a78bfa;
 }
 
 .col-filter-trigger:hover {
-    opacity: 1;
-    color: var(--cf-accent);
-    background: var(--cf-accent-soft);
-    border-color: var(--cf-accent-border);
+    opacity: 1 !important;
+    color: #ffffff !important;
+    background: #7c3aed !important;
+    border-color: #7c3aed !important;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
 }
 
 .col-filter-trigger.is-active {
-    opacity: 1;
-    color: var(--cf-accent);
-    background: var(--cf-accent-soft);
-    border-color: var(--cf-accent-border);
+    opacity: 1 !important;
+    color: #ffffff !important;
+    background: #6d28d9 !important;
+    border-color: #6d28d9 !important;
+    box-shadow: 0 2px 6px rgba(109, 40, 217, 0.32);
 }
 
 [data-theme="dark"] .col-filter-trigger.is-active {
-    color: #e9ddff;
-    background: rgba(139, 92, 246, 0.28);
+    color: #ffffff !important;
+    background: #7c3aed !important;
+    border-color: #a78bfa !important;
 }
 
 .col-filter-trigger:focus-visible {

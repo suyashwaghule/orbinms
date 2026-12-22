@@ -1272,6 +1272,15 @@
             return isFilterActive(col.type, state.filters[colKey], col) || Boolean(state.sort && state.sort.key === colKey);
         }
 
+        function funnelSvgMarkup(filled) {
+            if (filled) {
+                return '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">' +
+                    '<path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5v-2z"/></svg>';
+            }
+            return '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+                '<path d="M1.75 2h12.5v1.6L9.75 8.6v5l-3.5 1.1V8.6L1.75 3.6V2z"/></svg>';
+        }
+
         function syncTriggers() {
             const t = getTable();
             if (!t) return;
@@ -1280,8 +1289,7 @@
                 if (!btn) return;
                 const active = isColumnActive(col.key);
                 btn.classList.toggle('is-active', active);
-                const icon = btn.querySelector('i');
-                if (icon) icon.className = active ? 'bi bi-funnel-fill' : 'bi bi-funnel';
+                btn.innerHTML = funnelSvgMarkup(active);
                 btn.title = active ? 'Filter & Sort ' + col.label + ' (active)' : 'Filter & Sort ' + col.label;
             });
         }
@@ -1526,7 +1534,7 @@
                 trigger.setAttribute('aria-haspopup', 'dialog');
                 trigger.setAttribute('aria-expanded', 'false');
                 trigger.setAttribute('aria-label', 'Filter and sort ' + col.label);
-                trigger.innerHTML = '<i class="bi bi-funnel"></i>';
+                trigger.innerHTML = funnelSvgMarkup(false);
                 trigger.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();

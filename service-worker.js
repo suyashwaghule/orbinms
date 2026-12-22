@@ -3,7 +3,7 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v38';
+const CACHE_NAME = 'orbinms-v42';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
@@ -89,7 +89,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ── All Pages and Static Assets: Network-First with Cache Fallback ──
+  // ── Static Assets (CSS/JS/fonts/icons/images): Stale-While-Revalidate for instant switches ──
+  const isStaticAsset = url.pathname.startsWith('/assets/') || url.pathname.startsWith('/favicon_io/');
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) => {
+        return cache.match(event.request).then((cachedResponse) => {
+          const networkFetch = fetch(event.request)
+            .then((networkResponse) => {
+              if (networkResponse && networkResponse.status === 200) {
+                cache.put(event.request, networkResponse.clone());
+              }
+              return networkResponse;
+            })
+            .catch(() => cachedResponse);
+          return cachedResponse || networkFetch;
+        });
+      })
+    );
+    return;
+  }
+
+  // ── HTML Pages: Network-First with Cache Fallback ──
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {

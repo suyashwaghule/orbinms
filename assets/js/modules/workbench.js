@@ -652,6 +652,8 @@
         }
     };
 
-    document.addEventListener('DOMContentLoaded', () => Workbench.init());
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!global.ORBI_WORKBENCH_MANUAL_INIT) Workbench.init();
+    });
     global.OrbiWorkbench = Workbench;
 })(typeof window !== 'undefined' ? window : globalThis);

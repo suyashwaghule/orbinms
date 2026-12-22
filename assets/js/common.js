@@ -91,6 +91,11 @@ var ThemeManager = window.ThemeManager = window.ThemeManager || {
             themeToggle.setAttribute('aria-label', isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme');
             themeToggle.setAttribute('title', isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme');
         }
+        const footerThemeBtn = document.getElementById('orbiSidebarThemeBtn');
+        if (footerThemeBtn) {
+            const fIcon = footerThemeBtn.querySelector('i');
+            if (fIcon) fIcon.className = isDark ? 'bi bi-sun' : 'bi bi-moon';
+        }
 
         const lightBtn = document.getElementById('themeLightBtn');
         const darkBtn = document.getElementById('themeDarkBtn');
@@ -136,79 +141,589 @@ var ThemeManager = window.ThemeManager = window.ThemeManager || {
     }
 };
 
-// Canonical Network Portal Navigation Schema (Single Source of Truth)
+// Canonical Network Portal Navigation Schema (Option A: 6 Grouped Accordion Sections)
 var ORBINMS_NETWORK_NAV = window.ORBINMS_NETWORK_NAV = [
     {
-        section: 'Operations',
+        id: 'overview',
+        section: 'Overview',
+        icon: 'bi-grid-1x2',
+        defaultOpen: true,
         items: [
-            { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC Dashboard' },
-            { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT Management' },
-            { href: 'switches.html', icon: 'bi-hdd-stack', label: 'Switches' },
-            { href: 'routers.html', icon: 'bi-signpost-split', label: 'Routers' },
-            { href: 'firewalls.html', icon: 'bi-shield-check', label: 'Firewalls & VPN' },
-            { href: 'wireless.html', icon: 'bi-wifi', label: 'Wireless & PtP' },
-            { href: 'power-ups.html', icon: 'bi-lightning-charge', label: 'Power & UPS' },
-            { href: 'mikrotik-ccr.html', icon: 'bi-router', label: 'MikroTik CCR' },
-            { href: 'servers.html', icon: 'bi-server', label: 'Servers' },
-            { href: 'leased-lines.html', icon: 'bi-broadcast-pin', label: 'Leased Lines' },
-            { href: 'ip-management.html', icon: 'bi-diagram-3', label: 'IPAM & Subnets' },
-            { href: 'auto-discovery.html', icon: 'bi-radar', label: 'Auto Discovery' },
-            { href: 'gis-map.html', icon: 'bi-geo-alt', label: 'GIS & Fiber Map' },
-            { href: 'downtime.html', icon: 'bi-exclamation-triangle', label: 'Downtime & Logs' },
-            { href: 'alerts.html', icon: 'bi-bell', label: 'Active Alerts' }
+            { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC Dashboard', shortcut: 'G D' },
+            { href: 'alerts.html', icon: 'bi-bell', label: 'Active Alerts', badgeKey: 'alerts', shortcut: 'G A' },
+            { href: 'downtime.html', icon: 'bi-exclamation-triangle', label: 'Downtime & Logs', shortcut: 'G L' }
         ]
     },
     {
-        section: 'System & Policy',
+        id: 'access',
+        section: 'Access & FTTH',
+        icon: 'bi-hdd-network',
+        defaultOpen: true,
         items: [
-            { href: 'services.html', icon: 'bi-cpu', label: 'External Services' },
-            { href: 'notifications.html', icon: 'bi-sliders', label: 'Notification Policy' },
-            { href: 'workbench.html', icon: 'bi-tools', label: 'Ops Workbench' },
-            { href: 'mobile-app.html', icon: 'bi-phone', label: 'Mobile App' },
-            { href: 'settings.html', icon: 'bi-shield-lock', label: 'System Settings' }
+            { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT Management', badgeKey: 'offline', shortcut: 'G O' },
+            { href: 'onu-operations.html', icon: 'bi-modem', label: 'ONU Operations', shortcut: 'G U' },
+            { href: 'wireless.html', icon: 'bi-wifi', label: 'Wireless & PtP', badgeKey: 'offline' },
+            { href: 'leased-lines.html', icon: 'bi-broadcast-pin', label: 'Leased Lines', badgeKey: 'offline' }
+        ]
+    },
+    {
+        id: 'core',
+        section: 'Core & Infra',
+        icon: 'bi-hdd-stack',
+        defaultOpen: true,
+        items: [
+            { href: 'switches.html', icon: 'bi-hdd-stack', label: 'Switches', badgeKey: 'offline' },
+            { href: 'routers.html', icon: 'bi-signpost-split', label: 'Routers', badgeKey: 'offline' },
+            { href: 'mikrotik-ccr.html', icon: 'bi-router', label: 'MikroTik CCR', badgeKey: 'offline' },
+            { href: 'firewalls.html', icon: 'bi-shield-check', label: 'Firewalls & VPN', badgeKey: 'offline' },
+            { href: 'servers.html', icon: 'bi-server', label: 'Servers', badgeKey: 'offline' },
+            { href: 'power-ups.html', icon: 'bi-lightning-charge', label: 'Power & UPS', badgeKey: 'offline' }
+        ]
+    },
+    {
+        id: 'topology',
+        section: 'Topology & IP',
+        icon: 'bi-diagram-3',
+        defaultOpen: true,
+        items: [
+            { href: 'gis-map.html', icon: 'bi-geo-alt', label: 'GIS & Fiber Map', shortcut: 'G M' },
+            { href: 'auto-discovery.html', icon: 'bi-radar', label: 'Auto Discovery', badgeKey: 'discovery', shortcut: 'G I' },
+            { href: 'ip-management.html', icon: 'bi-diagram-3', label: 'IPAM & Subnets', shortcut: 'G P' }
+        ]
+    },
+    {
+        id: 'platform',
+        section: 'Platform',
+        icon: 'bi-cpu',
+        defaultOpen: false,
+        items: [
+            { href: 'services.html', icon: 'bi-cloud-check', label: 'External Services', badgeKey: 'offline' },
+            { href: 'settings.html', icon: 'bi-sliders', label: 'Settings & Ops', shortcut: 'G S' }
         ]
     }
 ];
 
-// Sidebar Management
+// Flat lookup map for breadcrumbs, pinned items, and shortcuts
+var ORBINMS_NAV_INDEX = window.ORBINMS_NAV_INDEX = (function () {
+    const map = {};
+    ORBINMS_NETWORK_NAV.forEach(sec => {
+        sec.items.forEach(it => {
+            map[it.href] = { ...it, sectionId: sec.id, section: sec.section };
+        });
+    });
+    return map;
+})();
+
+// Sidebar Management (Option A: Grouped Accordion + Pinned Favorites + Flyout + Unified Topbar)
 var SidebarManager = window.SidebarManager = window.SidebarManager || {
-    renderCanonicalNetworkSidebar(sidebar) {
+    PINNED_KEY: 'orbi_nav_pinned_v1',
+    GROUPS_KEY: 'orbi_nav_groups_v1',
+    DEFAULT_PINNED: ['dashboard.html', 'olt-details.html', 'alerts.html'],
+
+    getPinned() {
+        try {
+            const raw = localStorage.getItem(this.PINNED_KEY);
+            if (!raw) return [...this.DEFAULT_PINNED];
+            const arr = JSON.parse(raw);
+            if (!Array.isArray(arr)) return [...this.DEFAULT_PINNED];
+            return arr.filter(h => ORBINMS_NAV_INDEX[h]).slice(0, 6);
+        } catch (_) {
+            return [...this.DEFAULT_PINNED];
+        }
+    },
+
+    setPinned(arr) {
+        try {
+            localStorage.setItem(this.PINNED_KEY, JSON.stringify((arr || []).slice(0, 6)));
+        } catch (_) { }
+    },
+
+    togglePin(href) {
+        if (!ORBINMS_NAV_INDEX[href]) return;
+        const current = this.getPinned();
+        const idx = current.indexOf(href);
+        if (idx >= 0) {
+            current.splice(idx, 1);
+        } else {
+            if (current.length >= 6) current.shift();
+            current.push(href);
+        }
+        this.setPinned(current);
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            this.renderCanonicalNetworkSidebar(sidebar, true);
+            this.filterUnauthorizedLinks();
+            this.setActiveLink();
+            this.bindAccordionAndPins(sidebar);
+            if (window.OrbiNavTelemetry && window.OrbiNavTelemetry.lastData) {
+                window.OrbiNavTelemetry.apply(window.OrbiNavTelemetry.lastData);
+            }
+        }
+    },
+
+    getGroupState() {
+        try {
+            const raw = localStorage.getItem(this.GROUPS_KEY);
+            if (!raw) return {};
+            const obj = JSON.parse(raw);
+            return (obj && typeof obj === 'object') ? obj : {};
+        } catch (_) {
+            return {};
+        }
+    },
+
+    setGroupOpen(groupId, isOpen) {
+        try {
+            const st = this.getGroupState();
+            st[groupId] = Boolean(isOpen);
+            localStorage.setItem(this.GROUPS_KEY, JSON.stringify(st));
+        } catch (_) { }
+    },
+
+    getCurrentPageFile() {
+        const p = (window.location.pathname || '').toLowerCase();
+        const file = p.split('/').pop().split('?')[0];
+        return file || 'dashboard.html';
+    },
+
+    renderNavItemHtml(it, pinnedSet, isPinnedRow) {
+        const isPinned = pinnedSet.has(it.href);
+        const pinTitle = isPinned ? 'Unpin from Favorites' : 'Pin to Favorites';
+        const pinIcon = isPinned ? 'bi-pin-angle-fill' : 'bi-pin-angle';
+        const badgeSlot = it.badgeKey
+            ? `<span class="orbi-nav-badge d-none" data-nav-badge="${it.href}"></span>`
+            : '';
+        const pinBtn = `<button type="button" class="orbi-nav-pin-btn${isPinned ? ' is-pinned' : ''}" data-pin-href="${it.href}" title="${pinTitle}" aria-label="${pinTitle}"><i class="bi ${pinIcon}"></i></button>`;
+        return `
+            <li class="nav-item" data-nav-item="${it.href}">
+                <a href="${it.href}" class="nav-link${isPinnedRow ? ' orbi-nav-pinned-link' : ''}" data-nav-href="${it.href}" data-nav-label="${it.label}">
+                    <i class="bi ${it.icon}"></i>
+                    <span class="orbi-nav-label">${it.label}</span>
+                    ${badgeSlot}
+                    ${pinBtn}
+                </a>
+            </li>
+        `;
+    },
+
+    renderCanonicalNetworkSidebar(sidebar, force) {
         if (!sidebar) return;
         const path = window.location.pathname.toLowerCase();
         const portal = document.body?.getAttribute('data-portal') || '';
         if (!path.includes('/portals/network/') && portal !== 'network') return;
 
-        const sectionsHtml = ORBINMS_NETWORK_NAV.map(sec => `
-            <div class="nav-section">
-                <div class="nav-section-title">${sec.section}</div>
-                <ul class="nav flex-column">
-                    ${sec.items.map(it => `
-                        <li class="nav-item">
-                            <a href="${it.href}" class="nav-link">
-                                <i class="bi ${it.icon}"></i>
-                                <span>${it.label}</span>
-                            </a>
-                        </li>
-                    `).join('')}
-                </ul>
-            </div>
-        `).join('');
+        const currentFile = this.getCurrentPageFile();
+        const pinned = this.getPinned();
+        const pinnedSet = new Set(pinned);
+        const groupState = this.getGroupState();
+        const activeMeta = ORBINMS_NAV_INDEX[currentFile];
 
+        const sig = `v2-opt-a|${pinned.join(',')}|${JSON.stringify(groupState)}`;
+        if (!force && sidebar.dataset.orbiNavSig === sig && sidebar.querySelector('.orbi-sidebar-footer')) {
+            return;
+        }
+
+        const prevScroll = (() => {
+            const navEl = sidebar.querySelector('.sidebar-nav');
+            if (navEl && navEl.scrollTop > 0) return navEl.scrollTop;
+            try { return Number(sessionStorage.getItem('orbi_sidebar_scroll') || '0'); } catch (_) { return 0; }
+        })();
+
+        const pinnedItemsHtml = pinned.length
+            ? `
+                <div class="nav-section orbi-nav-pinned-section" data-section-id="pinned">
+                    <div class="orbi-nav-group-static-title">
+                        <i class="bi bi-pin-angle-fill me-1"></i><span>Pinned</span>
+                    </div>
+                    <ul class="nav flex-column">
+                        ${pinned.map(href => ORBINMS_NAV_INDEX[href]).filter(Boolean).map(it => this.renderNavItemHtml(it, pinnedSet, true)).join('')}
+                    </ul>
+                </div>
+            `
+            : '';
+
+        const sectionsHtml = ORBINMS_NETWORK_NAV.map(sec => {
+            const hasActive = Boolean(activeMeta && activeMeta.sectionId === sec.id);
+            const saved = Object.prototype.hasOwnProperty.call(groupState, sec.id) ? groupState[sec.id] : sec.defaultOpen;
+            const isOpen = hasActive ? true : Boolean(saved);
+            return `
+                <div class="nav-section orbi-nav-group${isOpen ? ' is-open' : ''}" data-section-id="${sec.id}">
+                    <button type="button" class="orbi-nav-group-toggle" data-group-toggle="${sec.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                        <span class="orbi-nav-group-lead">
+                            <i class="bi ${sec.icon} orbi-nav-group-icon"></i>
+                            <span class="orbi-nav-group-label">${sec.section}</span>
+                        </span>
+                        <span class="orbi-nav-group-meta">
+                            <span class="orbi-nav-group-dot d-none" data-group-dot="${sec.id}"></span>
+                            <i class="bi bi-chevron-down orbi-nav-group-chevron"></i>
+                        </span>
+                    </button>
+                    <div class="orbi-nav-group-panel">
+                        <ul class="nav flex-column orbi-nav-group-list">
+                            ${sec.items.map(it => this.renderNavItemHtml(it, pinnedSet, false)).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        sidebar.classList.add('orbi-sidebar-v2');
+        sidebar.dataset.orbiNavSig = sig;
         sidebar.innerHTML = `
             <div class="sidebar-header">
                 <a href="dashboard.html" class="sidebar-logo">
-                    <img src="/assets/images/joitex-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
-                    <span>OrbiNMS</span>
+                    <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" class="sidebar-logo-img">
+                    <span class="orbi-logo-wordmark">OrbiNMS</span>
                 </a>
-                <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar ([)" aria-label="Toggle Sidebar">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
             </div>
-            <nav class="sidebar-nav">${sectionsHtml}</nav>
+            <nav class="sidebar-nav" aria-label="Primary Navigation">
+                ${pinnedItemsHtml}
+                ${sectionsHtml}
+            </nav>
+            <div class="orbi-sidebar-footer">
+                <div class="orbi-monitor-chip" id="orbiSidebarMonitorChip" title="Background monitoring engine status">
+                    <span class="orbi-monitor-dot is-checking" id="orbiSidebarMonitorDot"></span>
+                    <span class="orbi-monitor-label" id="orbiSidebarMonitorLabel">Monitor...</span>
+                </div>
+                <div class="orbi-footer-actions">
+                    <button type="button" class="orbi-footer-btn" id="orbiSidebarSearchBtn" title="Quick Search (Ctrl+K)" aria-label="Quick Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <button type="button" class="orbi-footer-btn" id="orbiSidebarThemeBtn" title="Switch Theme" aria-label="Switch Theme">
+                        <i class="bi ${isDark ? 'bi-sun' : 'bi-moon'}"></i>
+                    </button>
+                </div>
+            </div>
         `;
-        try {
-            const savedScroll = Number(sessionStorage.getItem('orbi_sidebar_scroll') || '0');
-            const navEl = sidebar.querySelector('.sidebar-nav');
-            if (navEl && savedScroll > 0) navEl.scrollTop = savedScroll;
-        } catch (_) { }
+
+        const navEl = sidebar.querySelector('.sidebar-nav');
+        if (navEl) {
+            if (prevScroll > 0) navEl.scrollTop = prevScroll;
+            navEl.addEventListener('scroll', () => {
+                try { sessionStorage.setItem('orbi_sidebar_scroll', String(navEl.scrollTop)); } catch (_) { }
+            }, { passive: true });
+        }
+
+        const searchBtn = document.getElementById('orbiSidebarSearchBtn');
+        if (searchBtn) {
+            searchBtn.addEventListener('click', () => {
+                if (window.OrbiCommandPalette && typeof window.OrbiCommandPalette.open === 'function') {
+                    window.OrbiCommandPalette.open();
+                }
+            });
+        }
+        const footerThemeBtn = document.getElementById('orbiSidebarThemeBtn');
+        if (footerThemeBtn) {
+            footerThemeBtn.addEventListener('click', () => {
+                if (window.ThemeManager && typeof window.ThemeManager.toggle === 'function') {
+                    window.ThemeManager.toggle();
+                    const darkNow = document.documentElement.getAttribute('data-theme') === 'dark';
+                    const ico = footerThemeBtn.querySelector('i');
+                    if (ico) ico.className = darkNow ? 'bi bi-sun' : 'bi bi-moon';
+                }
+            });
+        }
+    },
+
+    bindAccordionAndPins(sidebar) {
+        if (!sidebar) return;
+        sidebar.querySelectorAll('[data-group-toggle]').forEach(btn => {
+            if (btn._orbiBound) return;
+            btn._orbiBound = true;
+            btn.addEventListener('click', (e) => {
+                if (sidebar.classList.contains('collapsed') && window.innerWidth > 1024) {
+                    e.preventDefault();
+                    this.showCollapsedFlyout(btn);
+                    return;
+                }
+                const gid = btn.getAttribute('data-group-toggle');
+                const section = btn.closest('.orbi-nav-group');
+                if (!section) return;
+                const willOpen = !section.classList.contains('is-open');
+                section.classList.toggle('is-open', willOpen);
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                this.setGroupOpen(gid, willOpen);
+            });
+        });
+
+        sidebar.querySelectorAll('.orbi-nav-pin-btn').forEach(btn => {
+            if (btn._orbiBound) return;
+            btn._orbiBound = true;
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const href = btn.getAttribute('data-pin-href');
+                this.togglePin(href);
+            });
+        });
+
+        // Close mobile drawer on nav link click
+        sidebar.querySelectorAll('.nav-link').forEach(link => {
+            if (link._orbiCloseBound) return;
+            link._orbiCloseBound = true;
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('show');
+                    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+                }
+            });
+        });
+
+        this.initCollapsedFlyout(sidebar);
+    },
+
+    ensureFlyoutEl() {
+        let el = document.getElementById('orbiSidebarFlyout');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'orbiSidebarFlyout';
+            el.className = 'orbi-sidebar-flyout';
+            el.setAttribute('role', 'menu');
+            document.body.appendChild(el);
+            el.addEventListener('mouseenter', () => {
+                clearTimeout(this._flyoutHideTimer);
+            });
+            el.addEventListener('mouseleave', () => {
+                this.scheduleHideFlyout();
+            });
+        }
+        return el;
+    },
+
+    scheduleHideFlyout() {
+        clearTimeout(this._flyoutHideTimer);
+        this._flyoutHideTimer = setTimeout(() => {
+            const el = document.getElementById('orbiSidebarFlyout');
+            if (el) el.classList.remove('is-open');
+        }, 160);
+    },
+
+    showCollapsedFlyout(anchorEl) {
+        const sidebar = document.querySelector('.sidebar');
+        if (!sidebar || !sidebar.classList.contains('collapsed') || window.innerWidth <= 1024) return;
+        const flyout = this.ensureFlyoutEl();
+        clearTimeout(this._flyoutHideTimer);
+        const rect = anchorEl.getBoundingClientRect();
+        const gid = anchorEl.getAttribute('data-group-toggle');
+        const currentFile = this.getCurrentPageFile();
+
+        if (gid) {
+            const sec = ORBINMS_NETWORK_NAV.find(s => s.id === gid);
+            if (!sec) return;
+            const visibleItems = sec.items.filter(it => {
+                const li = sidebar.querySelector(`.orbi-nav-group[data-section-id="${gid}"] .nav-item[data-nav-item="${it.href}"]`);
+                return !li || li.getAttribute('data-rbac-hidden') !== 'true';
+            });
+            if (!visibleItems.length) return;
+            const badges = (window.OrbiNavTelemetry && window.OrbiNavTelemetry.lastBadgeMap) || {};
+            flyout.classList.remove('is-tooltip');
+            flyout.innerHTML = `
+                <div class="orbi-flyout-title">${sec.section}</div>
+                <div class="orbi-flyout-list">
+                    ${visibleItems.map(it => {
+                        const active = it.href === currentFile ? ' is-active' : '';
+                        const b = badges[it.href];
+                        const bHtml = b ? `<span class="orbi-nav-badge ${b.cls}">${b.text}</span>` : '';
+                        return `<a href="${it.href}" class="orbi-flyout-link${active}"><i class="bi ${it.icon}"></i><span>${it.label}</span>${bHtml}</a>`;
+                    }).join('')}
+                </div>
+            `;
+        } else {
+            const label = anchorEl.getAttribute('data-nav-label') || anchorEl.textContent.trim();
+            flyout.classList.add('is-tooltip');
+            flyout.innerHTML = `<div class="orbi-flyout-tooltip">${label}</div>`;
+        }
+
+        flyout.style.top = `${Math.max(8, Math.min(window.innerHeight - 240, rect.top))}px`;
+        flyout.style.left = `${Math.round(rect.right + 10)}px`;
+        flyout.classList.add('is-open');
+    },
+
+    initCollapsedFlyout(sidebar) {
+        if (!sidebar || sidebar._orbiFlyoutInit) return;
+        sidebar._orbiFlyoutInit = true;
+
+        sidebar.addEventListener('mouseover', (e) => {
+            if (!sidebar.classList.contains('collapsed') || window.innerWidth <= 1024) return;
+            const groupBtn = e.target.closest('[data-group-toggle]');
+            if (groupBtn) {
+                this.showCollapsedFlyout(groupBtn);
+                return;
+            }
+            const pinnedLink = e.target.closest('.orbi-nav-pinned-link');
+            if (pinnedLink) {
+                this.showCollapsedFlyout(pinnedLink);
+            }
+        });
+        sidebar.addEventListener('mouseleave', () => {
+            this.scheduleHideFlyout();
+        });
+    },
+
+    enhanceUnifiedTopbar() {
+        const path = (window.location.pathname || '').toLowerCase();
+        if (!path.includes('/portals/network/')) return;
+        const currentFile = this.getCurrentPageFile();
+        const meta = ORBINMS_NAV_INDEX[currentFile];
+
+        const header = document.querySelector('.header');
+        if (!header) return;
+
+        // 1. Add subtle group breadcrumb chip on desktop if header has a title
+        const headerLeft = header.querySelector('.header-left');
+        if (headerLeft && meta && !headerLeft.querySelector('.orbi-header-crumb')) {
+            const h1 = headerLeft.querySelector('h1, .header-title h1, .header-title');
+            if (h1 && meta.section) {
+                const crumb = document.createElement('span');
+                crumb.className = 'orbi-header-crumb d-none d-xl-inline-flex';
+                crumb.innerHTML = `<i class="bi ${ORBINMS_NETWORK_NAV.find(s => s.id === meta.sectionId)?.icon || 'bi-grid'}"></i><span>${meta.section}</span>`;
+                h1.insertAdjacentElement('beforebegin', crumb);
+            }
+        }
+
+        // 2. Inject consistent Ctrl+K command search pill if page lacks an inline header search bar
+        const hasSearch = header.querySelector('.header-search-priority, .noc-search-wrap, .orbi-topbar-cmd-pill');
+        const headerRight = header.querySelector('.header-right');
+        if (!hasSearch && headerRight) {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'orbi-topbar-cmd-pill d-none d-md-inline-flex';
+            pill.setAttribute('aria-label', 'Search devices, IPs, ONUs, or pages');
+            pill.innerHTML = `
+                <i class="bi bi-search"></i>
+                <span class="orbi-cmd-pill-text">Search devices, IPs, ONUs, pages...</span>
+                <kbd class="orbi-cmd-pill-kbd">Ctrl K</kbd>
+            `;
+            pill.addEventListener('click', () => {
+                if (window.OrbiCommandPalette && typeof window.OrbiCommandPalette.open === 'function') {
+                    window.OrbiCommandPalette.open();
+                }
+            });
+            header.insertBefore(pill, headerRight);
+        }
+
+        // 3. Ensure Alerts bell link has a live #headerBellBadge span
+        const bellLink = header.querySelector('a[href="alerts.html"]');
+        if (bellLink) {
+            bellLink.classList.add('orbi-header-bell-link');
+            if (!bellLink.querySelector('#headerBellBadge')) {
+                const badge = document.createElement('span');
+                badge.id = 'headerBellBadge';
+                badge.className = 'orbi-header-bell-badge d-none';
+                badge.textContent = '0';
+                bellLink.appendChild(badge);
+            }
+        }
+        const nocBellLink = document.querySelector('.noc-head a[href="alerts.html"]');
+        if (nocBellLink && !nocBellLink.querySelector('#headerBellBadge')) {
+            const badge = document.createElement('span');
+            badge.id = 'headerBellBadge';
+            badge.className = 'orbi-header-bell-badge d-none';
+            badge.textContent = '0';
+            nocBellLink.appendChild(badge);
+        }
+
+        // 4. Normalize icon ordering inside .header-right: [Refresh] [Bell] [AppGrid] [Theme] [Avatar]
+        this.normalizeHeaderOrder();
+    },
+
+    normalizeHeaderOrder() {
+        const headerRight = document.querySelector('.header .header-right');
+        if (!headerRight) return;
+        const appGrid = headerRight.querySelector('#headerPortalSwitcherContainer');
+        const bell = headerRight.querySelector('a[href="alerts.html"]');
+        const theme = headerRight.querySelector('#themeToggle');
+        const avatarDrop = headerRight.querySelector('.dropdown');
+        const refresh = Array.from(headerRight.children).find(el => {
+            if (el === appGrid || el === bell || el === theme || el === avatarDrop) return false;
+            return Boolean(el.querySelector && el.querySelector('.bi-arrow-repeat, .bi-arrow-clockwise'));
+        });
+        [refresh, bell, appGrid, theme, avatarDrop].forEach(el => {
+            if (el && el.parentElement === headerRight) headerRight.appendChild(el);
+        });
+    },
+
+    initKeyboardShortcuts() {
+        if (window._orbiNavShortcutsBound) return;
+        window._orbiNavShortcutsBound = true;
+        const chordMap = {
+            d: 'dashboard.html',
+            o: 'olt-details.html',
+            u: 'onu-operations.html',
+            a: 'alerts.html',
+            l: 'downtime.html',
+            m: 'gis-map.html',
+            i: 'auto-discovery.html',
+            p: 'ip-management.html',
+            w: 'settings.html#vendors',
+            n: 'settings.html#alerts',
+            s: 'settings.html'
+        };
+        let chordActive = false;
+        let chordTimer = null;
+
+        const isTyping = (target) => {
+            if (!target) return false;
+            const tag = (target.tagName || '').toLowerCase();
+            return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
+        };
+
+        const showChordToast = (active) => {
+            let toast = document.getElementById('orbiChordHint');
+            if (!active) {
+                if (toast) toast.classList.remove('is-open');
+                return;
+            }
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'orbiChordHint';
+                toast.className = 'orbi-chord-hint';
+                toast.innerHTML = 'Go to: <kbd>D</kbd> NOC <kbd>O</kbd> OLT <kbd>U</kbd> ONU <kbd>A</kbd> Alerts <kbd>M</kbd> Map <kbd>I</kbd> Discovery <kbd>S</kbd> Settings';
+                document.body.appendChild(toast);
+            }
+            toast.classList.add('is-open');
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+            const key = (e.key || '').toLowerCase();
+            if (key === '[') {
+                const sidebar = document.querySelector('.sidebar');
+                if (sidebar && window.innerWidth > 1024) {
+                    e.preventDefault();
+                    sidebar.classList.toggle('collapsed');
+                    const collapsed = sidebar.classList.contains('collapsed');
+                    localStorage.setItem('sidebar_collapsed', collapsed);
+                    this.updateToggleIcon(collapsed);
+                }
+                return;
+            }
+            if (chordActive) {
+                chordActive = false;
+                clearTimeout(chordTimer);
+                showChordToast(false);
+                if (chordMap[key]) {
+                    e.preventDefault();
+                    const dest = chordMap[key];
+                    const path = (window.location.pathname || '').toLowerCase();
+                    window.location.href = path.includes('/portals/network/') ? dest : `/portals/network/${dest}`;
+                }
+                return;
+            }
+            if (key === 'g') {
+                chordActive = true;
+                showChordToast(true);
+                clearTimeout(chordTimer);
+                chordTimer = setTimeout(() => {
+                    chordActive = false;
+                    showChordToast(false);
+                }, 1600);
+            }
+        });
     },
 
     init() {
@@ -244,7 +759,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
             }
         }
 
-        // Load saved state
+        // Load saved collapsed state
         const isCollapsed = localStorage.getItem('sidebar_collapsed') === 'true';
         if (isCollapsed && window.innerWidth > 1024) {
             sidebar?.classList.add('collapsed');
@@ -252,42 +767,46 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
         }
 
         // Desktop toggle
-        sidebarToggle?.addEventListener('click', () => {
-            if (!sidebar) return;
-            sidebar.classList.toggle('collapsed');
-            const collapsed = sidebar.classList.contains('collapsed');
-            localStorage.setItem('sidebar_collapsed', collapsed);
-            this.updateToggleIcon(collapsed);
-        });
+        if (sidebarToggle && !sidebarToggle._orbiBound) {
+            sidebarToggle._orbiBound = true;
+            sidebarToggle.addEventListener('click', () => {
+                if (!sidebar) return;
+                sidebar.classList.toggle('collapsed');
+                const collapsed = sidebar.classList.contains('collapsed');
+                localStorage.setItem('sidebar_collapsed', collapsed);
+                this.updateToggleIcon(collapsed);
+                const flyout = document.getElementById('orbiSidebarFlyout');
+                if (flyout && !collapsed) flyout.classList.remove('is-open');
+            });
+        }
 
         // Mobile toggle
-        mobileMenuToggle?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            sidebar?.classList.toggle('show');
-            sidebarOverlay?.classList.toggle('show');
-        });
+        if (mobileMenuToggle && !mobileMenuToggle._orbiBound) {
+            mobileMenuToggle._orbiBound = true;
+            mobileMenuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sidebar?.classList.toggle('show');
+                sidebarOverlay?.classList.toggle('show');
+            });
+        }
 
         // Close on overlay click
-        sidebarOverlay?.addEventListener('click', () => {
-            sidebar?.classList.remove('show');
-            sidebarOverlay?.classList.remove('show');
-        });
-
-        // Close on nav link click (mobile)
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                if (window.innerWidth <= 1024) {
-                    sidebar?.classList.remove('show');
-                    sidebarOverlay?.classList.remove('show');
-                }
+        if (sidebarOverlay && !sidebarOverlay._orbiBound) {
+            sidebarOverlay._orbiBound = true;
+            sidebarOverlay.addEventListener('click', () => {
+                sidebar?.classList.remove('show');
+                sidebarOverlay?.classList.remove('show');
             });
-        });
+        }
 
-        // Auto-set active link and expand active group
         this.filterUnauthorizedLinks();
         this.setActiveLink();
+        this.bindAccordionAndPins(sidebar);
         this.initNavDropdowns();
+        this.enhanceUnifiedTopbar();
+        this.initKeyboardShortcuts();
         this.renderMobileBottomNav(sidebar, sidebarOverlay);
+        window.OrbiNavTelemetry && window.OrbiNavTelemetry.start();
     },
 
     renderMobileBottomNav(sidebar, sidebarOverlay) {
@@ -300,13 +819,13 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
         nav.className = 'orbi-mobile-bottom-nav';
         nav.setAttribute('aria-label', 'Mobile Quick Navigation');
         const items = [
-            { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC' },
-            { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT/ONU' },
-            { href: 'alerts.html', icon: 'bi-bell', label: 'Alerts' },
-            { href: 'auto-discovery.html', icon: 'bi-diagram-3', label: 'Topology' }
+            { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'NOC', match: ['dashboard.html', ''] },
+            { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLT/ONU', match: ['olt-details.html', 'onu-operations.html'] },
+            { href: 'alerts.html', icon: 'bi-bell', label: 'Alerts', match: ['alerts.html'] },
+            { href: 'gis-map.html', icon: 'bi-geo-alt', label: 'Map', match: ['gis-map.html'] }
         ];
         nav.innerHTML = items.map(it => {
-            const activeCls = currentFile === it.href ? ' active' : '';
+            const activeCls = it.match.includes(currentFile) ? ' active' : '';
             const badgeHtml = it.href === 'alerts.html' ? '<span class="orbi-mobile-nav-badge d-none" id="orbiMobileAlertBadge">0</span>' : '';
             return `<a class="orbi-mobile-nav-item${activeCls}" href="${it.href}"><i class="bi ${it.icon}"></i>${badgeHtml}<span>${it.label}</span></a>`;
         }).join('') + `<button type="button" class="orbi-mobile-nav-item" id="orbiMobileDrawerBtn"><i class="bi bi-list"></i><span>Menu</span></button>`;
@@ -370,13 +889,17 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 isActive = (href === 'users.html' || href === './users.html');
             } else {
                 const cleanHref = href.split('?')[0].split('/').pop();
-                const targetFile = (fileName === 'onu-operations.html') ? 'olt-details.html' : fileName;
-                isActive = (cleanHref === targetFile || (targetFile === '' && cleanHref === 'dashboard.html'));
+                isActive = (cleanHref === fileName || (fileName === '' && cleanHref === 'dashboard.html'));
             }
 
             if (isActive) {
                 link.classList.add('active');
-                // Ensure parent collapse group is expanded
+                const parentGroup = link.closest('.orbi-nav-group');
+                if (parentGroup) {
+                    parentGroup.classList.add('is-open');
+                    const tgl = parentGroup.querySelector('.orbi-nav-group-toggle');
+                    if (tgl) tgl.setAttribute('aria-expanded', 'true');
+                }
                 const parentCollapse = link.closest('.collapse');
                 if (parentCollapse) {
                     parentCollapse.classList.add('show');
@@ -393,7 +916,6 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
     },
 
     initNavDropdowns() {
-        // Sync aria-expanded and collapsed class on nav section header toggle
         document.querySelectorAll('.nav-section-header').forEach(header => {
             header.addEventListener('click', () => {
                 const targetId = header.getAttribute('data-bs-target');
@@ -410,7 +932,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                         header.classList.add('collapsed');
                         header.setAttribute('aria-expanded', 'false');
                     }
-                }, 350); // Sync after Bootstrap collapse transition completes
+                }, 350);
             });
         });
     },
@@ -419,6 +941,132 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
         const icon = document.querySelector('#sidebarToggle i');
         if (icon) {
             icon.className = isCollapsed ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
+        }
+    }
+};
+
+// Live Navigation Badge & Monitor Status Poller
+var OrbiNavTelemetry = window.OrbiNavTelemetry = window.OrbiNavTelemetry || {
+    started: false,
+    timer: null,
+    lastData: null,
+    lastBadgeMap: {},
+
+    start() {
+        if (this.started) return;
+        const p = (window.location.pathname || '').toLowerCase();
+        if (!p.includes('/portals/network/')) return;
+        this.started = true;
+        this.refresh();
+        this.timer = setInterval(() => {
+            if (!document.hidden) this.refresh();
+        }, 30000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) this.refresh();
+        });
+    },
+
+    async refresh() {
+        try {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token') || (window.auth && window.auth.token);
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch('/api/network/nav-summary', { credentials: 'include', headers });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || !data.success) return;
+            this.lastData = data;
+            this.apply(data);
+        } catch (_) { }
+    },
+
+    apply(data) {
+        const badgeMap = {};
+        const groupHasAlert = {};
+
+        // 1. Active alerts badge
+        const alerts = data.alerts || {};
+        const alertCount = Number(alerts.critical || 0) > 0 ? Number(alerts.critical) : Number(alerts.active || 0);
+        if (alertCount > 0) {
+            const cls = Number(alerts.critical || 0) > 0 ? 'is-crit' : 'is-warn';
+            badgeMap['alerts.html'] = { text: alertCount > 99 ? '99+' : String(alertCount), cls, title: `${alerts.active || 0} active alerts (${alerts.critical || 0} critical)` };
+            groupHasAlert.overview = cls;
+        }
+
+        // 2. Offline device counts per category page
+        const offlineMap = data.offline_by_page || {};
+        Object.keys(offlineMap).forEach(href => {
+            const off = Number(offlineMap[href] || 0);
+            if (off > 0) {
+                badgeMap[href] = { text: off > 99 ? '99+' : String(off), cls: 'is-warn', title: `${off} offline` };
+                const meta = ORBINMS_NAV_INDEX[href];
+                if (meta) groupHasAlert[meta.sectionId] = groupHasAlert[meta.sectionId] === 'is-crit' ? 'is-crit' : 'is-warn';
+            }
+        });
+
+        // 3. Auto-discovery pending imports
+        const pending = Number((data.discovery && data.discovery.pending) || 0);
+        if (pending > 0) {
+            badgeMap['auto-discovery.html'] = { text: pending > 99 ? '99+' : String(pending), cls: 'is-info', title: `${pending} newly discovered host(s)` };
+            if (!groupHasAlert.topology) groupHasAlert.topology = 'is-info';
+        }
+
+        this.lastBadgeMap = badgeMap;
+
+        // Paint sidebar item badges
+        document.querySelectorAll('[data-nav-badge]').forEach(el => {
+            const href = el.getAttribute('data-nav-badge');
+            const info = badgeMap[href];
+            if (info) {
+                el.className = `orbi-nav-badge ${info.cls}`;
+                el.textContent = info.text;
+                el.title = info.title || '';
+            } else {
+                el.className = 'orbi-nav-badge d-none';
+                el.textContent = '';
+            }
+        });
+
+        // Paint group header dots (visible when collapsed or group closed)
+        document.querySelectorAll('[data-group-dot]').forEach(dot => {
+            const gid = dot.getAttribute('data-group-dot');
+            const sev = groupHasAlert[gid];
+            if (sev) {
+                dot.className = `orbi-nav-group-dot ${sev}`;
+            } else {
+                dot.className = 'orbi-nav-group-dot d-none';
+            }
+        });
+
+        // Update header bell badge & mobile alert badge
+        const bellCount = Number(data.unread_notifications || 0) || Number(alerts.active || 0);
+        const headerBadge = document.getElementById('headerBellBadge');
+        if (headerBadge) {
+            if (bellCount > 0) {
+                headerBadge.textContent = bellCount > 99 ? '99+' : String(bellCount);
+                headerBadge.classList.remove('d-none');
+            } else {
+                headerBadge.textContent = '0';
+                headerBadge.classList.add('d-none');
+            }
+        }
+        const mobileBadge = document.getElementById('orbiMobileAlertBadge');
+        if (mobileBadge && !mobileBadge.dataset.notifLock) {
+            if (bellCount > 0) {
+                mobileBadge.textContent = bellCount > 99 ? '99+' : String(bellCount);
+                mobileBadge.classList.remove('d-none');
+            }
+        }
+
+        // Update sidebar footer monitor chip
+        const dotEl = document.getElementById('orbiSidebarMonitorDot');
+        const lblEl = document.getElementById('orbiSidebarMonitorLabel');
+        const chipEl = document.getElementById('orbiSidebarMonitorChip');
+        if (dotEl && lblEl && data.monitor) {
+            const st = String(data.monitor.status || 'STOPPED').toUpperCase();
+            const isUp = st === 'RUNNING' || st === 'ACTIVE' || st === 'LIVE';
+            dotEl.className = `orbi-monitor-dot ${isUp ? 'is-live' : 'is-stopped'}`;
+            lblEl.textContent = isUp ? `Monitor Live (${data.monitor.monitored_devices || 0})` : `Monitor ${st.charAt(0) + st.slice(1).toLowerCase()}`;
+            if (chipEl) chipEl.title = `Monitoring engine: ${st} (${data.monitor.monitored_devices || 0} device(s))`;
         }
     }
 };
@@ -855,9 +1503,7 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
             { key: 'ip-management.html', label: 'IPAM', name: 'IPAM & Subnets', icon: 'bi-diagram-3', color: '#9333ea', url: '/portals/network/ip-management.html' },
             { key: 'gis-map.html', label: 'GIS Map', name: 'GIS Fiber Map', icon: 'bi-geo-alt', color: '#16a34a', url: '/portals/network/gis-map.html' },
             { key: 'alerts.html', label: 'Alerts', name: 'Active Alerts', icon: 'bi-bell-fill', color: '#ef4444', url: '/portals/network/alerts.html' },
-            { key: 'workbench.html', label: 'Workbench', name: 'Ops Workbench', icon: 'bi-tools', color: '#6904ca', url: '/portals/network/workbench.html' },
-            { key: 'mobile-app.html', label: 'Mobile App', name: 'Mobile App', icon: 'bi-phone', color: '#8304f3', url: '/portals/network/mobile-app.html' },
-            { key: 'settings.html', label: 'Settings', name: 'System Settings', icon: 'bi-shield-lock', color: '#64748b', url: '/portals/network/settings.html' }
+            { key: 'settings.html', label: 'Settings & Ops', name: 'Settings & Ops', icon: 'bi-sliders', color: '#6d28d9', url: '/portals/network/settings.html' }
         ];
 
         // Resolve user's accessible pages
@@ -914,7 +1560,7 @@ var HeaderPortalSwitcher = window.HeaderPortalSwitcher = window.HeaderPortalSwit
                     ${itemsHtml}
                 </div>
                 <div class="border-top pt-2 mt-1">
-                    <a href="/portals/network/notifications.html" class="btn btn-sm btn-outline-danger w-100 py-1 d-flex align-items-center justify-content-center gap-1.5" style="font-size: 0.75rem;">
+                    <a href="/portals/network/settings.html#alerts" class="btn btn-sm btn-outline-danger w-100 py-1 d-flex align-items-center justify-content-center gap-1.5" style="font-size: 0.75rem;">
                         <i class="bi bi-sliders"></i>Notification Policy
                     </a>
                 </div>
@@ -1066,7 +1712,7 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
                     </div>
                 </div>
                 <div class="quick-fab-tray-footer">
-                    <a href="/portals/network/notifications.html" class="text-decoration-none text-primary fw-medium" style="font-size: 0.75rem;">
+                    <a href="/portals/network/settings.html#alerts" class="text-decoration-none text-primary fw-medium" style="font-size: 0.75rem;">
                         <i class="bi bi-sliders me-1"></i>Manage Notification Policies
                     </a>
                 </div>
@@ -2061,6 +2707,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ThemeManager.init();
     SidebarManager.init();
     HeaderPortalSwitcher.init();
+    if (typeof SidebarManager.normalizeHeaderOrder === 'function') SidebarManager.normalizeHeaderOrder();
     syncHeaderUserProfile();
     QuickPortalWidget.init();
     // SPARouter.init(); // Disabled: Allow clean, native HTML page transitions so scripts, modals, and DOM event listeners reload deterministically
@@ -2461,9 +3108,21 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
         const triggerDot = document.getElementById('quickFabUnreadDot');
         const trayBadge = document.getElementById('trayUnreadBadge');
 
-        // Also clean up any legacy header badges
+        // Keep top header bell badge synced with unread notifications
         const headerBadge = document.getElementById('headerBellBadge');
-        if (headerBadge) headerBadge.remove();
+        if (headerBadge) {
+            if (count > 0) {
+                headerBadge.textContent = count > 99 ? '99+' : String(count);
+                headerBadge.classList.remove('d-none');
+            } else if (window.OrbiNavTelemetry && window.OrbiNavTelemetry.lastData && Number((window.OrbiNavTelemetry.lastData.alerts || {}).active || 0) > 0) {
+                const ac = Number(window.OrbiNavTelemetry.lastData.alerts.active);
+                headerBadge.textContent = ac > 99 ? '99+' : String(ac);
+                headerBadge.classList.remove('d-none');
+            } else {
+                headerBadge.textContent = '0';
+                headerBadge.classList.add('d-none');
+            }
+        }
 
         if (fabBadge) {
             if (count > 0) {
@@ -2480,9 +3139,11 @@ var InAppNotificationCenter = window.InAppNotificationCenter = window.InAppNotif
             if (count > 0) {
                 mobileBadge.textContent = count > 99 ? '99+' : String(count);
                 mobileBadge.classList.remove('d-none');
+                mobileBadge.dataset.notifLock = '1';
             } else {
                 mobileBadge.textContent = '0';
                 mobileBadge.classList.add('d-none');
+                delete mobileBadge.dataset.notifLock;
             }
         }
 
@@ -3145,7 +3806,7 @@ if (document.readyState === 'loading') {
     }
     const s = document.createElement('script');
     s.id = 'orbiCmdPaletteScript';
-    s.src = '/assets/js/components/command-palette.js';
+    s.src = '/assets/js/components/command-palette.js?v=2.1.0';
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
 })();
@@ -3185,7 +3846,7 @@ if (document.readyState === 'loading') {
         if (window.OrbiMascot3D) {
             appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
         } else {
-            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=1.1.5', function () {
+            appendScript('orbiMascot3dScript', '/assets/js/modules/orbi-mascot-3d.js?v=2.0.0', function () {
                 appendScript('orbiAssistantScript', '/assets/js/modules/orbi-assistant.js?v=1.0.9');
             });
         }
@@ -3217,15 +3878,15 @@ if (document.readyState === 'loading') {
         const cfl = document.createElement('link');
         cfl.id = 'orbiColumnFilterCss';
         cfl.rel = 'stylesheet';
-        cfl.href = '/assets/css/column-filter.css?v=2.2.0';
+        cfl.href = '/assets/css/column-filter.css?v=2.3.0';
         head.appendChild(cfl);
     }
     const cfScripts = [
-        { id: 'orbiColumnFilterEngine', src: '/assets/js/components/column-filter.js?v=2.0.0' },
-        { id: 'orbiColumnFilterCfgFleet', src: '/assets/js/components/column-filter-configs/network-fleet.js?v=2.2.0' },
-        { id: 'orbiColumnFilterCfgOps', src: '/assets/js/components/column-filter-configs/operations.js?v=2.2.0' },
-        { id: 'orbiColumnFilterCfgAdmin', src: '/assets/js/components/column-filter-configs/admin-workbench.js?v=2.2.0' },
-        { id: 'orbiColumnFilterRegistry', src: '/assets/js/components/column-filter-registry.js?v=2.2.0' }
+        { id: 'orbiColumnFilterEngine', src: '/assets/js/components/column-filter.js?v=2.3.0' },
+        { id: 'orbiColumnFilterCfgFleet', src: '/assets/js/components/column-filter-configs/network-fleet.js?v=2.3.0' },
+        { id: 'orbiColumnFilterCfgOps', src: '/assets/js/components/column-filter-configs/operations.js?v=2.3.0' },
+        { id: 'orbiColumnFilterCfgAdmin', src: '/assets/js/components/column-filter-configs/admin-workbench.js?v=2.3.0' },
+        { id: 'orbiColumnFilterRegistry', src: '/assets/js/components/column-filter-registry.js?v=2.3.0' }
     ];
     cfScripts.forEach((def) => {
         if (document.getElementById(def.id)) return;

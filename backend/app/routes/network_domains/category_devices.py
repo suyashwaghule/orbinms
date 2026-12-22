@@ -921,3 +921,193 @@ def fleet_summary_api():
         "total_devices": len(devices),
         "categories": list(buckets.values()),
     }), 200
+
+
+@category_devices_bp.route("/nav-summary", methods=["GET"])
+@jwt_required()
+@permission_required("network:read")
+def nav_summary_api():
+    """Lightweight tenant-scoped summary counts for sidebar badges and header status."""
+    from app.models_network import LeasedLine, OLTAlarm
+
+    user = get_current_authenticated_user()
+    tenant_id = getattr(user, "tenant_id", None) if user else None
+
+    scoped_devices_q = apply_device_tenant_scope(
+        NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user
+    )
+    devices = scoped_devices_q.with_entities(
+        NetworkDevice.id,
+        NetworkDevice.device_type,
+        NetworkDevice.device_category,
+        NetworkDevice.status,
+    ).all()
+
+    page_keys = (
+        "olt-details.html",
+        "switches.html",
+        "routers.html",
+        "mikrotik-ccr.html",
+        "firewalls.html",
+        "wireless.html",
+        "power-ups.html",
+        "servers.html",
+        "leased-lines.html",
+        "services.html",
+    )
+    offline_by_page = {k: 0 for k in page_keys}
+    total_by_page = {k: 0 for k in page_keys}
+    services_total = 0
+    services_offline = 0
+    device_ids = []
+
+    def _page_for(device_type: Any, device_category: Any) -> Optional[str]:
+        dt = (device_type or "").strip().lower()
+        dc = (device_category or "").strip().lower()
+        if dt == "service":
+            return "services.html"
+        if dt == "mikrotik_ccr":
+            return "mikrotik-ccr.html"
+        if dc == "olt" or dt in ("olt", "gpon_olt", "epon_olt"):
+            return "olt-details.html"
+        if dc == "router" or dt in _CATEGORY_SPECS["routers"]["types"]:
+            return "routers.html"
+        if dc == "firewall" or dt in _CATEGORY_SPECS["firewalls"]["types"]:
+            return "firewalls.html"
+        if dc == "wireless" or dt in _CATEGORY_SPECS["wireless"]["types"]:
+            return "wireless.html"
+        if dc in ("power", "power_ups") or dt in _CATEGORY_SPECS["power-ups"]["types"]:
+            return "power-ups.html"
+        if dc in ("server", "storage") or dt in _SERVER_SPEC["types"]:
+            return "servers.html"
+        if dc == "switch" or dt in ("switch", "arista_eos"):
+            return "switches.html"
+        return None
+
+    for dev_id, dt, dc, status in devices:
+        device_ids.append(dev_id)
+        is_online = str(status or "").upper() == "ONLINE"
+        page = _page_for(dt, dc)
+        if page is None:
+            continue
+        total_by_page[page] += 1
+        if not is_online:
+            offline_by_page[page] += 1
+        if page == "services.html":
+            services_total += 1
+            if not is_online:
+                services_offline += 1
+
+    # Active alarms scoped to visible devices
+    active_alerts = 0
+    critical_alerts = 0
+    warning_alerts = 0
+    unacked_alerts = 0
+    if device_ids:
+        sev_rows = (
+            OLTAlarm.query.filter(
+                OLTAlarm.olt_id.in_(device_ids),
+                OLTAlarm.is_resolved.is_(False),
+            )
+            .with_entities(func.lower(OLTAlarm.severity), func.count(OLTAlarm.id))
+            .group_by(func.lower(OLTAlarm.severity))
+            .all()
+        )
+        for sev_val, cnt in sev_rows:
+            c = int(cnt or 0)
+            active_alerts += c
+            sn = str(sev_val or "info").lower()
+            if sn == "critical":
+                critical_alerts += c
+            elif sn in ("warning", "major", "minor"):
+                warning_alerts += c
+        unacked_alerts = (
+            OLTAlarm.query.filter(
+                OLTAlarm.olt_id.in_(device_ids),
+                OLTAlarm.is_resolved.is_(False),
+                OLTAlarm.is_acknowledged.is_(False),
+            ).count()
+        )
+
+    # Leased lines summary
+    ll_total = 0
+    ll_offline = 0
+    try:
+        ll_q = LeasedLine.query.filter_by(is_deleted=False)
+        if tenant_id is not None and hasattr(LeasedLine, "tenant_id"):
+            ll_q = ll_q.filter(or_(LeasedLine.tenant_id == tenant_id, LeasedLine.tenant_id.is_(None)))
+        ll_rows = ll_q.with_entities(LeasedLine.status).all()
+        ll_total = len(ll_rows)
+        ll_offline = sum(1 for (st,) in ll_rows if str(st or "").upper() != "ONLINE")
+        total_by_page["leased-lines.html"] = ll_total
+        offline_by_page["leased-lines.html"] = ll_offline
+    except Exception as exc:
+        logger.debug("nav_summary leased_lines skipped: %s", exc)
+
+    # Auto-discovery pending unimported count
+    disc_pending = 0
+    disc_total = 0
+    try:
+        from app.modules.auto_discovery.models import DiscoveredDevice
+
+        dq = DiscoveredDevice.query.filter_by(is_deleted=False, ignored=False)
+        if tenant_id is not None:
+            dq = dq.filter(or_(DiscoveredDevice.tenant_id == tenant_id, DiscoveredDevice.tenant_id.is_(None)))
+        disc_total = dq.count()
+        disc_pending = dq.filter(func.upper(DiscoveredDevice.import_status) == "NEW").count()
+    except Exception as exc:
+        logger.debug("nav_summary discovery skipped: %s", exc)
+
+    # Unread in-app notifications count
+    unread_notifications = 0
+    try:
+        from app.services_notification import get_in_app_unread_count
+
+        res = get_in_app_unread_count(
+            user_id=user.id if user else None,
+            user_role=(user.role or "").lower() if user else None,
+        )
+        unread_notifications = int((res or {}).get("unread_count") or 0)
+    except Exception as exc:
+        logger.debug("nav_summary unread count skipped: %s", exc)
+
+    # Background monitor service status
+    monitor_status = "STOPPED"
+    monitored_devices = 0
+    try:
+        from app.monitoring.v2.scheduler import monitoring_scheduler
+
+        st = monitoring_scheduler.get_status() or {}
+        monitor_status = str(st.get("service_status") or "STOPPED")
+        monitored_devices = int(st.get("monitored_devices") or 0)
+    except Exception:
+        monitor_status = "UNAVAILABLE"
+
+    return jsonify({
+        "success": True,
+        "alerts": {
+            "active": active_alerts,
+            "critical": critical_alerts,
+            "warning": warning_alerts,
+            "unacked": unacked_alerts,
+        },
+        "unread_notifications": unread_notifications,
+        "discovery": {
+            "pending": disc_pending,
+            "total": disc_total,
+        },
+        "leased_lines": {
+            "total": ll_total,
+            "offline": ll_offline,
+        },
+        "services": {
+            "total": services_total,
+            "offline": services_offline,
+        },
+        "offline_by_page": offline_by_page,
+        "total_by_page": total_by_page,
+        "monitor": {
+            "status": monitor_status,
+            "monitored_devices": monitored_devices,
+        },
+    }), 200

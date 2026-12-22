@@ -12,7 +12,13 @@ from app.routes.auth_utils import (
     get_current_authenticated_user,
     is_global_tenant_user,
 )
-from .device_synchronizer import import_discovered_device, import_discovered_devices_bulk
+from .device_synchronizer import (
+    import_discovered_device,
+    import_discovered_devices_bulk,
+    reclassify_monitoring_device,
+    resolve_monitoring_portal_meta,
+    unmonitor_discovered_device,
+)
 from .discovery_controller import discovery_controller, rescan_discovered_device
 from .discovery_scheduler import discovery_scheduler
 from .discovery_tasks import launch_discovery_job
@@ -304,9 +310,23 @@ def list_discovered_devices():
     total = q.count()
     items = q.offset((page - 1) * per_page).limit(per_page).all()
 
+    mon_ids = [d.monitoring_device_id for d in items if d.monitoring_device_id]
+    mon_map = {}
+    if mon_ids:
+        from app.models_network import NetworkDevice
+        for m in NetworkDevice.query.filter(NetworkDevice.id.in_(mon_ids)).all():
+            mon_map[m.id] = m
+
+    devices_payload = []
+    for d in items:
+        row = d.to_dict(include_details=False)
+        if d.monitoring_device_id:
+            row.update(resolve_monitoring_portal_meta(mon_map.get(d.monitoring_device_id)))
+        devices_payload.append(row)
+
     return jsonify({
         'success': True,
-        'devices': [d.to_dict(include_details=False) for d in items],
+        'devices': devices_payload,
         'pagination': {
             'page': page,
             'per_page': per_page,
@@ -322,6 +342,9 @@ def get_discovered_device_details(device_id):
     dev = DiscoveredDevice.query.filter_by(id=device_id, is_deleted=False).first_or_404()
     hist = DiscoveryHistory.query.filter_by(discovered_device_id=dev.id, is_deleted=False).order_by(DiscoveryHistory.created_at.desc()).limit(30).all()
     payload = dev.to_dict(include_details=True)
+    if dev.monitoring_device_id:
+        from app.models_network import NetworkDevice
+        payload.update(resolve_monitoring_portal_meta(db.session.get(NetworkDevice, dev.monitoring_device_id)))
     payload['history'] = [h.to_dict() for h in hist]
     return jsonify({'success': True, 'device': payload}), 200
 
@@ -366,12 +389,47 @@ def import_discovered_device_api(device_id):
             monitoring_interval=int(data.get('monitoring_interval', 60) or 60),
             site=data.get('site'),
             overwrite_existing=bool(data.get('overwrite_existing', False)),
+            category_override=data.get('device_category') or data.get('category'),
+            actor=_actor_name(),
+            commit=True,
+        )
+        return jsonify({'success': True, **res}), 200
+    except ValueError as ve:
+        return jsonify({'success': False, 'error': str(ve)}), 400
+
+
+@auto_discovery_bp.route('/devices/<int:device_id>/unmonitor', methods=['POST'])
+@auth_or_apikey_required('network:write')
+def unmonitor_discovered_device_api(device_id):
+    data = request.get_json(silent=True) or {}
+    delete_mon = bool(data.get('delete_monitoring_device', True))
+    try:
+        res = unmonitor_discovered_device(
+            device_id,
+            delete_monitoring_device=delete_mon,
             actor=_actor_name(),
             commit=True,
         )
         return jsonify({'success': True, **res}), 200
     except ValueError as ve:
         return jsonify({'success': False, 'error': str(ve)}), 404
+
+
+@auto_discovery_bp.route('/devices/<int:device_id>/reclassify', methods=['POST'])
+@auth_or_apikey_required('network:write')
+def reclassify_discovered_device_api(device_id):
+    data = request.get_json(silent=True) or {}
+    new_cat = data.get('device_category') or data.get('category') or ''
+    try:
+        res = reclassify_monitoring_device(
+            device_id,
+            new_category=new_cat,
+            actor=_actor_name(),
+            commit=True,
+        )
+        return jsonify({'success': True, **res}), 200
+    except ValueError as ve:
+        return jsonify({'success': False, 'error': str(ve)}), 400
 
 
 @auto_discovery_bp.route('/devices/import-bulk', methods=['POST'])

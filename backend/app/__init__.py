@@ -293,7 +293,10 @@ def create_app(config_override=None):
     @limiter.exempt
     def serve_assets(filename):
         response = send_from_directory(ASSETS_DIR, filename)
-        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+        if filename.startswith('vendor/'):
+            response.headers['Cache-Control'] = 'public, max-age=604800, immutable'
+        else:
+            response.headers['Cache-Control'] = 'public, max-age=3600, must-revalidate'
         return response
 
     @app.route('/<path:filename>')

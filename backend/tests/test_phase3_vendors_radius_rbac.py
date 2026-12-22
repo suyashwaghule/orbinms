@@ -293,4 +293,12 @@ def test_zero_touch_onu_provisioning_and_multitenant_rbac_and_search(app, client
 
     wb_resp = client.get("/portals/network/workbench.html")
     assert wb_resp.status_code == 200
-    assert b"Operations Workbench" in wb_resp.data
+    assert b"settings.html#vendors" in wb_resp.data
+
+    for legacy_url, anchor in (
+        ("/portals/network/notifications.html", b"settings.html#alerts"),
+        ("/portals/network/mobile-app.html", b"settings.html#mobile"),
+    ):
+        r = client.get(legacy_url)
+        assert r.status_code == 200
+        assert anchor in r.data

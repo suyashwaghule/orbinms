@@ -263,7 +263,7 @@ class _OltDetailPageState extends ConsumerState<OltDetailPage>
           IconButton(
             tooltip: 'Ask Orbi about this OLT',
             constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
-            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+            icon: const OrbiMascotLogo(size: 24, showBorder: true),
             onPressed: () {
               final targetName = olt?.name ?? 'OLT #${widget.oltId}';
               unawaited(

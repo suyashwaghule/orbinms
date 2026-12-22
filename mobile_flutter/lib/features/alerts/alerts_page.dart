@@ -166,11 +166,19 @@ class AlertsPage extends ConsumerWidget {
               ),
               AppButton(
                 label: 'Ask Orbi',
-                icon: Icons.auto_awesome_outlined,
+                leading: const OrbiMascotLogo(size: 18),
                 variant: AppButtonVariant.ghost,
                 onPressed: () {
                   Navigator.of(context).pop();
-                  context.go('${AppRoutes.tools}?tool=assistant');
+                  unawaited(
+                    context.push(
+                      AppRoutes.assistant,
+                      extra: OrbiLaunchArgs(
+                        initialContext: <String, Object?>{'screen': 'alerts'},
+                        initialPrompt: 'Check health of ${item.oltName}: ${item.alarmType}',
+                      ),
+                    ),
+                  );
                 },
               ),
             ],
@@ -229,7 +237,7 @@ class AlertsPage extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Ask Orbi about alerts',
                   constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
-                  icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+                  icon: const OrbiMascotLogo(size: 24, showBorder: true),
                   onPressed: () => unawaited(
                     context.push(
                       AppRoutes.assistant,

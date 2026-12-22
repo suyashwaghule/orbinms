@@ -22,6 +22,7 @@
 | Production DB | PostgreSQL (`orbinms` DB, `orbinms_user`) | Co-exists on VPS without touching `joitex_ivm`, `examhub`, `ratadgaon_gp` |
 | Dev / CI DB | SQLite (`backend/networkeye.db`) | Used for local runs and `.github/workflows/ci.yml` |
 | Reverse Proxy | Nginx (`/etc/nginx/sites-available/orbinms`) | SSL via Let's Encrypt for `orbi.shyamsundarwaghule.online` -> `127.0.0.1:5004` |
+| Web Navigation Shell | Option A grouped accordion sidebar + unified topbar (`assets/js/common.js`, `assets/css/style.css`, `assets/js/components/command-palette.js`) | 5 collapsible groups (18 links), pinned favorites, collapsed-rail flyouts, keyboard chords, live `/api/network/nav-summary` badges, and unified **Settings & Ops** hub (`settings.html` with `assets/js/modules/settings-hub.js`) merging Notifications, Workbench, Mobile App, and System Settings with redirect stubs |
 | Container Stack (Alt) | `docker-compose.yml` | `timescale/timescaledb:latest-pg16`, `redis:7-alpine`, `api`, `monitor` |
 
 ---

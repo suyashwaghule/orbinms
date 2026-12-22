@@ -146,7 +146,7 @@ class _OnuDetailPageState extends ConsumerState<OnuDetailPage> {
             IconButton(
               tooltip: 'Ask Orbi about this ONU',
               constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
-              icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+              icon: const OrbiMascotLogo(size: 24, showBorder: true),
               onPressed: () => unawaited(
                 context.push(
                   AppRoutes.assistant,
@@ -350,9 +350,23 @@ class _OnuDetailPageState extends ConsumerState<OnuDetailPage> {
                               const SizedBox(height: AppSpace.x3),
                               AppButton(
                                 label: 'Ask Orbi AI',
-                                icon: Icons.auto_awesome_outlined,
+                                leading: const OrbiMascotLogo(size: 18),
                                 variant: AppButtonVariant.ghost,
-                                onPressed: () => context.go('${AppRoutes.tools}?tool=assistant'),
+                                onPressed: () => unawaited(
+                                  context.push(
+                                    AppRoutes.assistant,
+                                    extra: OrbiLaunchArgs(
+                                      initialContext: <String, Object?>{
+                                        'screen': 'onu-operations',
+                                        'onu_id': widget.onuId,
+                                        'onu_serial': onu.serialNumber,
+                                        'olt_id': onu.oltId,
+                                        'device_id': onu.oltId,
+                                      },
+                                      initialPrompt: 'Diagnose optical signal for ${onu.serialNumber}',
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),

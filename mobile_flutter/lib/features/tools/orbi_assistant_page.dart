@@ -583,7 +583,14 @@ class _OrbiAssistantPageState extends ConsumerState<OrbiAssistantPage> {
       backgroundColor: c.bgCanvas,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text('Orbi AI Assistant'),
+        titleSpacing: 0,
+        title: const Row(
+          children: [
+            OrbiMascotLogo(size: 28, showBorder: true),
+            SizedBox(width: AppSpace.x2),
+            Text('Orbi AI Assistant'),
+          ],
+        ),
         actions: [
           if (_messages.isNotEmpty)
             IconButton(
@@ -638,7 +645,7 @@ class _OrbiAssistantPageState extends ConsumerState<OrbiAssistantPage> {
                           padding: const EdgeInsets.all(AppSpace.x6),
                           children: [
                             const SizedBox(height: AppSpace.x8),
-                            Icon(Icons.auto_awesome_outlined, size: 42, color: c.accentText),
+                            const Center(child: OrbiMascotLogo(size: 64, showBorder: true)),
                             const SizedBox(height: AppSpace.x3),
                             Text(
                               'Ask Orbi about your network',
@@ -831,8 +838,8 @@ class _ThinkingBubbleState extends State<_ThinkingBubble>
           mainAxisSize: MainAxisSize.min,
           children: [
             FadeTransition(
-              opacity: Tween<double>(begin: 0.35, end: 1.0).animate(_ctrl),
-              child: Icon(Icons.auto_awesome_rounded, size: 16, color: c.accentText),
+              opacity: Tween<double>(begin: 0.45, end: 1.0).animate(_ctrl),
+              child: const OrbiMascotLogo(size: 20),
             ),
             const SizedBox(width: AppSpace.x2),
             Text('Orbi is thinking...', style: Theme.of(context).textTheme.bodySmall),
