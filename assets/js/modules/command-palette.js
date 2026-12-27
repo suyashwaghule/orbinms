@@ -83,15 +83,39 @@
         const pages = NAV_TARGETS.filter(p => !qLow || `${p.label} ${p.group} ${p.href}`.toLowerCase().includes(qLow));
 
         let docHits = [];
+        let fleetHits = [];
         if (qLow.length >= 2) {
+            const headers = {};
             try {
-                const res = await fetch(`/api/docs/search?q=${encodeURIComponent(query)}&limit=5`);
-                const data = await res.json();
-                docHits = (data && data.results) || [];
+                if (global.auth && global.auth.token && global.auth.token !== 'null' && global.auth.token !== 'undefined') {
+                    headers['Authorization'] = `Bearer ${global.auth.token}`;
+                }
             } catch (_) { }
+            const [docRes, fleetRes] = await Promise.allSettled([
+                fetch(`/api/docs/search?q=${encodeURIComponent(query)}&limit=5`).then(r => r.ok ? r.json() : null),
+                fetch(`/api/network/global-search?q=${encodeURIComponent(query)}`, { credentials: 'include', headers }).then(r => r.ok ? r.json() : null)
+            ]);
+            if (docRes.status === 'fulfilled' && docRes.value) docHits = docRes.value.results || [];
+            if (fleetRes.status === 'fulfilled' && fleetRes.value) fleetHits = (fleetRes.value.results || []).slice(0, 6);
         }
 
         const chunks = [];
+        if (fleetHits.length) {
+            chunks.push('<div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size:0.68rem;">Devices, IPs &amp; Subscribers</div>');
+            fleetHits.forEach(f => {
+                chunks.push(`
+                    <button type="button" class="orbi-palette-row" data-pal-direct-url="${esc(f.url || '#')}">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <i class="bi bi-hdd-network text-success"></i>
+                            <div class="text-truncate">
+                                <div class="fw-semibold">${esc(f.title || '')}</div>
+                                <div class="text-muted text-truncate" style="font-size:0.74rem;">${esc(f.subtitle || '')}</div>
+                            </div>
+                        </div>
+                        <span class="badge bg-success-subtle text-success">${esc(f.kind || 'fleet')}</span>
+                    </button>`);
+            });
+        }
         if (actions.length) {
             chunks.push('<div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size:0.68rem;">Quick Actions</div>');
             actions.forEach(a => {
@@ -162,6 +186,14 @@
             });
         });
 
+        container.querySelectorAll('[data-pal-direct-url]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const url = btn.getAttribute('data-pal-direct-url');
+                closePalette();
+                if (url && url !== '#') window.location.href = url;
+            });
+        });
+
         container.querySelectorAll('[data-pal-doc-url]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const url = btn.getAttribute('data-pal-doc-url');
@@ -204,7 +236,7 @@
 
     document.addEventListener('keydown', function (e) {
         const keyLow = (e.key || '').toLowerCase();
-        const isTrigger = (e.altKey && keyLow === 'k') || ((e.ctrlKey || e.metaKey) && e.shiftKey && keyLow === 'k');
+        const isTrigger = (e.altKey && keyLow === 'k') || ((e.ctrlKey || e.metaKey) && keyLow === 'k');
         if (isTrigger) {
             e.preventDefault();
             openPalette();

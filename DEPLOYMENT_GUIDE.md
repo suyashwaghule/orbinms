@@ -38,7 +38,7 @@ What [deploy/deploy_production.sh](deploy/deploy_production.sh) executes automat
 
 > **Monitoring Driver Note (2026-12-26):** `V-SOL` (`37950`) OLT profiles in `backend/app/monitoring/v2/vendors/profiles.py` now route to `SyrotechAdapter` (matching `V1600G0` / `V2.2.3R` live GPON walk telemetry) with corrected fallback `cpu`/`mem`/`temp`/`onu_status`/`onu_tx_power` OIDs.
 
-> **Frontend Cache & Migration Note (2026-12-27):** Service worker cache bumped to `orbinms-v53` (removed Practice Sandbox Lab & 60s Tour across UI/API, 2-step Guided ISP Onboarding & `?mode=activate` deep-link activation UX, single consolidated `+ Add <Device>` -> `GuidedDeviceWizard` with `Quick Manual Form` fallback + live `openOrbiVaultManager()`, guided SNMP Walk CLI & Discovery/Telegram test helpers, minimal 3-row NOC `dashboard.html`, `orbinms-v47` skeleton UI, `ColumnFilter` v2.0.0, and `orbi-theme.css`). Ensure migrations through `d2f6b8c4e9a1` are applied via `AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade`.
+> **Frontend Cache & Migration Note (2026-12-27):** Service worker cache bumped to `orbinms-v55` (removed Practice Sandbox Lab & 60s Tour across UI/API, 2-step Guided ISP Onboarding & `?mode=activate` deep-link activation UX, single consolidated `+ Add <Device>` -> `GuidedDeviceWizard` with `Quick Manual Form` fallback + live `openOrbiVaultManager()`, guided SNMP Walk CLI & Discovery/Telegram test helpers, minimal 3-row NOC `dashboard.html`, `orbinms-v47` skeleton UI, `ColumnFilter` v2.0.0, and `orbi-theme.css`). Ensure migrations through `d2f6b8c4e9a1` are applied via `AUTO_RUN_MIGRATIONS=false DISABLE_BACKGROUND_WORKERS=true flask --app run.py db upgrade`.
 
 ---
 

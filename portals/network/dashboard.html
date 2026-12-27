@@ -610,11 +610,10 @@
                 <span class="noc-live-pill" id="nocEngineBeacon"><span class="noc-live-dot"></span><span id="nocEngineText">Live</span></span>
             </div>
 
-            <div class="noc-search-wrap">
+            <div class="noc-search-wrap" onclick="window.openOrbiQuickPalette && openOrbiQuickPalette()" style="cursor:pointer;">
                 <i class="bi bi-search"></i>
-                <input type="text" id="dashboardMacSearchInput" placeholder="Search device, IP, subscriber..." oninput="handleDashboardMacSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); triggerImmediateDashboardMacSearch();} else if(event.key==='Escape'){clearDashboardMacSearch();}" autocomplete="off" aria-label="Search network">
+                <input type="text" id="dashboardGlobalPaletteInput" placeholder="Search devices, IPs, docs, actions..." readonly style="cursor:pointer;" aria-label="Open quick search and actions">
                 <span class="noc-kbd d-none d-sm-inline">Ctrl K</span>
-                <div id="dashboardMacSearchResults" class="noc-spotlight-results"></div>
             </div>
 
             <div class="d-flex align-items-center gap-1 flex-shrink-0">
@@ -831,7 +830,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.7"></script>
+    <script src="../../assets/js/common.js?v=2.6.8"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -900,16 +899,7 @@
             document.addEventListener('keydown', (e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                     e.preventDefault();
-                    const inp = document.getElementById('dashboardMacSearchInput');
-                    if (inp) { inp.focus(); inp.select(); }
-                }
-            });
-
-            document.addEventListener('click', (e) => {
-                const res = document.getElementById('dashboardMacSearchResults');
-                const inp = document.getElementById('dashboardMacSearchInput');
-                if (res && inp && !res.contains(e.target) && !inp.contains(e.target)) {
-                    res.style.display = 'none';
+                    window.openOrbiQuickPalette && window.openOrbiQuickPalette();
                 }
             });
 
@@ -1491,72 +1481,6 @@
                     refreshDashboard();
                 }
             } catch (err) { console.error(err); }
-        }
-
-        // Spotlight Search
-        let macSearchDebounce = null;
-        function handleDashboardMacSearch(val) {
-            const q = (val || '').trim();
-            const c = document.getElementById('dashboardMacSearchResults');
-            if (!c) return;
-            if (macSearchDebounce) clearTimeout(macSearchDebounce);
-            if (!q) { c.style.display = 'none'; c.innerHTML = ''; return; }
-            c.style.display = 'block';
-            c.innerHTML = '<div class="text-center py-2 mono" style="font-size:0.72rem; color:var(--noc-ink-3);">Searching...</div>';
-            macSearchDebounce = setTimeout(() => executeDashboardMacSearch(q), 250);
-        }
-
-        function triggerImmediateDashboardMacSearch() {
-            const inp = document.getElementById('dashboardMacSearchInput');
-            if (inp && inp.value.trim()) executeDashboardMacSearch(inp.value.trim());
-        }
-
-        async function executeDashboardMacSearch(query) {
-            const c = document.getElementById('dashboardMacSearchResults');
-            if (!c) return;
-            try {
-                const headers = {};
-                if (window.auth && window.auth.token) headers['Authorization'] = `Bearer ${window.auth.token}`;
-                const res = await fetch(`/api/network/olts/search-subscriber?q=${encodeURIComponent(query)}`, { headers, credentials: 'include' });
-                if (!res.ok) { c.innerHTML = '<div class="text-danger p-2 small">Search error.</div>'; return; }
-                const data = await res.json();
-                const results = data.results || [];
-                if (!results.length) {
-                    c.innerHTML = `<div class="p-3 text-center small" style="color:var(--noc-ink-3);">No match for <strong class="mono">${escapeHtml(query)}</strong></div>`;
-                    return;
-                }
-                c.innerHTML = `
-                    <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom mono" style="font-size:0.66rem;">
-                        <span>${results.length} match${results.length > 1 ? 'es' : ''}</span>
-                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="color:var(--noc-ink-3);" onclick="clearDashboardMacSearch()">Close</button>
-                    </div>
-                    <div class="d-flex flex-column gap-1">
-                        ${results.map(r => {
-                            const rxTxt = r.rx_power_display || (r.rx_power_dbm !== null && r.rx_power_dbm !== undefined ? `${r.rx_power_dbm.toFixed(2)} dBm` : '--');
-                            const ok = (r.status || '').toUpperCase() === 'ONLINE';
-                            return `
-                            <div class="noc-spotlight-row">
-                                <div class="min-w-0">
-                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                        <span class="noc-st-pill ${ok ? '' : 'crit'}">${escapeHtml(r.status || 'ONLINE')}</span>
-                                        <strong class="text-truncate">${escapeHtml(r.customer_name || 'Hardware')}</strong>
-                                    </div>
-                                    <div class="mono" style="font-size:0.64rem; color:var(--noc-ink-3);">${escapeHtml(r.olt_name)} · ${escapeHtml(r.pon_name || `PON ${r.pon_num}`)}</div>
-                                </div>
-                                <a href="olt-details.html?id=${r.olt_id}${r.onu_id ? '&onu_id=' + r.onu_id : ''}" class="noc-view-link">${rxTxt}</a>
-                            </div>`;
-                        }).join('')}
-                    </div>`;
-            } catch (err) {
-                c.innerHTML = '<div class="text-danger p-2 small">Network error.</div>';
-            }
-        }
-
-        function clearDashboardMacSearch() {
-            const inp = document.getElementById('dashboardMacSearchInput');
-            if (inp) inp.value = '';
-            const c = document.getElementById('dashboardMacSearchResults');
-            if (c) { c.style.display = 'none'; c.innerHTML = ''; }
         }
 
         function escapeHtml(str) {
