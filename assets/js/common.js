@@ -378,13 +378,28 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
             <nav class="sidebar-nav">${sectionsHtml}</nav>
         `;
         document.getElementById('orbiCmdPaletteTrigger')?.addEventListener('click', () => {
+            const head = document.head || document.documentElement;
+            if (!document.getElementById('orbiCmdPaletteCss')) {
+                const css = document.createElement('link');
+                css.id = 'orbiCmdPaletteCss';
+                css.rel = 'stylesheet';
+                css.href = '/assets/css/command-palette.css?v=1.0.0';
+                head.appendChild(css);
+            }
             if (window.OrbiCommandPalette) {
                 window.OrbiCommandPalette.open();
             } else {
-                const s = document.getElementById('orbiCmdPaletteScript');
-                if (s) s.addEventListener('load', () => window.OrbiCommandPalette && window.OrbiCommandPalette.open(), { once: true });
+                let s = document.getElementById('orbiCmdPaletteScript');
+                if (!s) {
+                    s = document.createElement('script');
+                    s.id = 'orbiCmdPaletteScript';
+                    s.src = '/assets/js/modules/command-palette.js?v=1.0.0';
+                    head.appendChild(s);
+                }
+                s.addEventListener('load', () => window.OrbiCommandPalette && window.OrbiCommandPalette.open(), { once: true });
             }
         });
+        document.getElementById('orbiSidebarGuidedAddBtn')?.addEventListener('click', () => {
             const head = document.head || document.documentElement;
             if (!document.getElementById('orbiGuidedWizardCss')) {
                 const css = document.createElement('link');
