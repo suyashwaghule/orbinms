@@ -322,6 +322,7 @@ def create_app(config_override=None):
 
     # ── Frontend Page Routes (single port serves everything) ──────────────
     @app.route('/')
+    @app.route('/index.html')
     @limiter.exempt
     def index():
         serve_dir = ROOT_DIR if os.path.exists(os.path.join(ROOT_DIR, 'index.html')) else PORTALS_DIR
