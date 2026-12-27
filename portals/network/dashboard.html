@@ -43,7 +43,7 @@
 
     <style>
         /* ==========================================================================
-           ORBINMS NETWORK OPERATIONS CENTER — SOFT VIOLET VISUAL DASHBOARD
+           ORBINMS NETWORK OPERATIONS CENTER â€” SOFT VIOLET VISUAL DASHBOARD
            Clean KPI cards (no sparklines/graphs inside KPI cards).
            Light theme default with Obsidian Dark parity. Zero emojis, zero CDNs.
            ========================================================================== */
@@ -466,7 +466,7 @@
             align-items: stretch;
         }
 
-        /* Compact OLT — PON — ONU Micro Pipeline */
+        /* Compact OLT â€” PON â€” ONU Micro Pipeline */
         .noc-pipe-strip {
             display: grid;
             grid-template-columns: 1fr auto 1fr auto 1fr;
@@ -830,7 +830,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.8"></script>
+    <script src="../../assets/js/common.js?v=2.7.0"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -1219,7 +1219,7 @@
                     </div>
                     <div class="noc-olt-meta">
                         <span class="noc-st-pill ${cls}">${escapeHtml(pillTxt)}</span>
-                        <span class="tabnum" title="PON / ONUs">${o.total_pon_ports || 0}P · ${o.total_onus || 0}</span>
+                        <span class="tabnum" title="PON / ONUs">${o.total_pon_ports || 0}P Â· ${o.total_onus || 0}</span>
                     </div>
                 </a>`;
             }).join('');

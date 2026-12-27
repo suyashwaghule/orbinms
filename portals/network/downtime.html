@@ -116,7 +116,7 @@
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
 
 </head>
 
@@ -182,6 +182,16 @@
         </header>
 
         <main class="content">
+            <nav class="orbi-subnav" aria-label="Incident and Alert Navigation">
+                <div class="orbi-subnav-tabs">
+                    <a href="alerts.html" class="orbi-subnav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a>
+                    <a href="downtime.html" class="orbi-subnav-link active"><i class="bi bi-exclamation-triangle"></i><span>Downtime &amp; Logs</span></a>
+                    <a href="notifications.html" class="orbi-subnav-link"><i class="bi bi-sliders"></i><span>Notification Policy</span></a>
+                </div>
+                <div class="orbi-subnav-meta">
+                    <a href="/portals/docs/index.html?doc=alerts-notifications-mobile" target="_blank" rel="noopener" class="orbi-subnav-doc-link"><i class="bi bi-book"></i><span>Alerts &amp; Telegram Guide</span></a>
+                </div>
+            </nav>
 
 
             <!-- Summary Cards -->
@@ -349,7 +359,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.7.0"></script>
     <script>
         auth.protectPage(['network']);
 

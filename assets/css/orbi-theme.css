@@ -1141,3 +1141,130 @@ body[data-portal="network"] .quick-fab-trigger {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--orbi-violet-border);
 }
+
+/* ========================================
+   Contextual Module Sub-Navigation Bar
+   ======================================== */
+.orbi-subnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.35rem 0.5rem;
+    margin-bottom: 0.9rem;
+    background: var(--orbi-surface, #ffffff);
+    border: 1px solid var(--orbi-border, #e2e8f0);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.orbi-subnav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.orbi-subnav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.78rem;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--orbi-text-muted, #64748b);
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.orbi-subnav-link:hover {
+    color: var(--orbi-text, #0f172a);
+    background: var(--orbi-violet-soft, #f3eeff);
+}
+
+.orbi-subnav-link.active {
+    background: var(--orbi-violet, #7c3aed);
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.24);
+}
+
+.orbi-subnav-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--orbi-text-muted, #64748b);
+}
+
+.orbi-subnav-doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--orbi-border, #e2e8f0);
+    background: var(--orbi-surface-muted, #f8fafc);
+    color: var(--orbi-text-muted, #475569);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.orbi-subnav-doc-link:hover {
+    border-color: var(--orbi-violet, #7c3aed);
+    color: var(--orbi-violet, #7c3aed);
+    background: var(--orbi-violet-soft, #f3eeff);
+}
+
+[data-theme="dark"] .orbi-subnav {
+    background: var(--orbi-surface, #100921);
+    border-color: var(--orbi-border, #241645);
+}
+
+[data-theme="dark"] .orbi-subnav-link:hover {
+    color: #f8fafc;
+    background: rgba(124, 58, 237, 0.18);
+}
+
+[data-theme="dark"] .orbi-subnav-doc-link {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(168, 85, 247, 0.25);
+    color: #cbd5e1;
+}
+
+/* Header Quick-Search Pill Button (for pages without inline search input) */
+.orbi-header-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 32px;
+    padding: 0 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--orbi-border, #e2e8f0);
+    background: var(--orbi-surface-muted, #f8fafc);
+    color: var(--orbi-text-muted, #64748b);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.orbi-header-search-btn:hover {
+    border-color: var(--orbi-violet, #7c3aed);
+    color: var(--orbi-violet, #7c3aed);
+    background: var(--orbi-violet-soft, #f3eeff);
+}
+
+[data-theme="dark"] .orbi-header-search-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(168, 85, 247, 0.25);
+    color: #cbd5e1;
+}

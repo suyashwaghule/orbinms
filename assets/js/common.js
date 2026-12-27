@@ -365,17 +365,8 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 </a>
                 <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar"><i class="bi bi-chevron-left"></i></button>
             </div>
-            <div class="orbi-sidebar-cta-wrap">
-                <button type="button" class="btn btn-sm w-100 d-flex align-items-center justify-content-center gap-2 fw-semibold orbi-guided-add-cta" id="orbiSidebarGuidedAddBtn" title="Guided Add Device">
-                    <i class="bi bi-magic"></i>
-                    <span class="orbi-sidebar-cta-label">Guided Add Device</span>
-                </button>
-            </div>
             <nav class="sidebar-nav">${sectionsHtml}</nav>
         `;
-        document.getElementById('orbiSidebarGuidedAddBtn')?.addEventListener('click', () => {
-            window.openOrbiGuidedWizard && window.openOrbiGuidedWizard();
-        });
         try {
             const navEl = sidebar.querySelector('.sidebar-nav');
             const savedScroll = Number(sessionStorage.getItem('orbi_sidebar_scroll') || '0');
@@ -2289,6 +2280,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     ThemeManager.init();
     SidebarManager.init();
+    injectHeaderQuickSearch();
     HeaderPortalSwitcher.init();
     syncHeaderUserProfile();
     QuickPortalWidget.init();
@@ -3479,6 +3471,33 @@ window.openOrbiQuickPalette = function () {
         window.OrbiQuickPalette && window.OrbiQuickPalette.open && window.OrbiQuickPalette.open();
     }, { once: true });
 };
+
+function injectHeaderQuickSearch() {
+    try {
+        if (isOrbiEmbeddedView() || isOrbiShellHost()) return;
+        const p = ((window.location && window.location.pathname) || '').toLowerCase();
+        if (!p.includes('/portals/network/') || p.endsWith('/shell.html') || p.endsWith('/mascot-preview.html')) return;
+        const header = document.querySelector('header.header');
+        const headerRight = header ? header.querySelector('.header-right') : null;
+        if (!header || !headerRight) return;
+        if (header.querySelector('.header-search-box, .noc-search-wrap, .admin-hub-search, #hubSearchInput, #orbiHeaderQuickSearchBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'orbiHeaderQuickSearchBtn';
+        btn.className = 'orbi-header-search-btn me-1';
+        btn.title = 'Global Search (Ctrl+K)';
+        btn.setAttribute('aria-label', 'Global Search');
+        btn.innerHTML = '<i class="bi bi-search"></i><span class="d-none d-sm-inline">Search</span><kbd class="search-kbd-badge d-none d-md-inline-flex">Ctrl K</kbd>';
+        btn.addEventListener('click', function () {
+            if (window.OrbiCommandPalette && typeof window.OrbiCommandPalette.open === 'function') {
+                window.OrbiCommandPalette.open();
+            } else if (typeof window.openOrbiQuickPalette === 'function') {
+                window.openOrbiQuickPalette();
+            }
+        });
+        headerRight.insertBefore(btn, headerRight.firstChild);
+    } catch (_) { }
+}
 
 // Preload Guided Setup Wizard + Docs Drawer on all /portals/network/ pages (including ?shell=1 frames)
 (function preloadNetworkOnboardingTools() {

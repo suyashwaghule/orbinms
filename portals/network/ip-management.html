@@ -170,7 +170,7 @@
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
 
 </head>
 
@@ -1056,9 +1056,9 @@
                             <!-- Validity & Pricing Section with Presets -->
                             <div class="row g-2 mb-3">
                                 <div class="col-md-5">
-                                    <label class="form-label fw-bold">IP Amount (₹) <span class="text-muted">(Optional)</span></label>
+                                    <label class="form-label fw-bold">IP Amount (â‚¹) <span class="text-muted">(Optional)</span></label>
                                     <div class="input-group">
-                                        <span class="input-group-text fw-bold">₹</span>
+                                        <span class="input-group-text fw-bold">â‚¹</span>
                                         <input type="number" class="form-control" id="asCustAmount" placeholder="e.g. 500.00" step="0.01" min="0">
                                     </div>
                                     <small class="text-muted">Static IP charge or monthly fee.</small>
@@ -1286,7 +1286,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.7.0"></script>
     <script>
         auth.protectPage(['network']);
 
@@ -2840,7 +2840,7 @@
                     }
 
                     const amountHtml = isAssigned ?
-                        `<span class="badge bg-success-subtle text-success border border-success font-monospace fw-bold fs-6">₹${Number(ip.amount || 0).toFixed(2)}</span>` :
+                        `<span class="badge bg-success-subtle text-success border border-success font-monospace fw-bold fs-6">â‚¹${Number(ip.amount || 0).toFixed(2)}</span>` :
                         `<span class="text-muted">-</span>`;
 
                     let expiryHtml = `<span class="text-muted">-</span>`;

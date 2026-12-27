@@ -2527,7 +2527,7 @@
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
 
 </head>
 
@@ -2656,6 +2656,17 @@
 
         <!-- Main Workspace -->
         <main class="content">
+            <nav class="orbi-subnav" aria-label="OLT and FTTH Navigation">
+                <div class="orbi-subnav-tabs">
+                    <a href="olt-details.html" class="orbi-subnav-link active"><i class="bi bi-hdd-network"></i><span>OLT Fleet &amp; ONUs</span></a>
+                    <a href="auto-discovery.html" class="orbi-subnav-link"><i class="bi bi-radar"></i><span>Auto-Discovery</span></a>
+                    <a href="gis-map.html" class="orbi-subnav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a>
+                    <a href="alerts.html" class="orbi-subnav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a>
+                </div>
+                <div class="orbi-subnav-meta">
+                    <a href="/portals/docs/index.html?doc=ftth-olt-onu-operations" target="_blank" rel="noopener" class="orbi-subnav-doc-link"><i class="bi bi-book"></i><span>OLT Walk &amp; MIB Guide</span></a>
+                </div>
+            </nav>
 
             <!-- 1. OLT FLEET OVERVIEW / CATALOG VIEW (DEFAULT LANDING VIEW) -->
             <div id="oltFleetView">
@@ -6376,7 +6387,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.6"></script>
+    <script src="../../assets/js/common.js?v=2.7.0"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 

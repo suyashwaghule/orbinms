@@ -2,31 +2,6 @@
    OrbiNMS Unified 5-Step Guided Device Wizard Styles (Light & Dark Themes)
    ========================================================================== */
 
-.orbi-sidebar-cta-wrap {
-    padding: 0.5rem 0.65rem 0.25rem;
-}
-
-.orbi-guided-add-cta {
-    background: linear-gradient(135deg, #7f03e5, #6366f1);
-    border: none;
-    color: #ffffff;
-    border-radius: 10px;
-    padding: 0.48rem 0.7rem;
-    font-size: 0.8rem;
-    box-shadow: 0 3px 10px rgba(127, 3, 229, 0.22);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.orbi-guided-add-cta:hover {
-    color: #ffffff;
-    transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(127, 3, 229, 0.32);
-}
-
-.sidebar.collapsed .orbi-sidebar-cta-label {
-    display: none;
-}
-
 .orbi-wiz-steps {
     display: flex;
     gap: 0.5rem;
