@@ -856,7 +856,7 @@ function initActivationMode() {
 
     const subtitleEl = document.getElementById('authCardSubtitle');
 
-    if (!tabLogin || !tabActivate || !loginForm || !activateForm) return;
+    if (!loginForm || !activateForm) return;
 
     function bindEye(btnId, inputEl, iconId) {
         document.getElementById(btnId)?.addEventListener('click', () => {
@@ -875,10 +875,8 @@ function initActivationMode() {
         if (mode === 'activate') {
             loginForm.classList.add('d-none');
             activateForm.classList.remove('d-none');
-            tabActivate.style.background = '#7f03e5';
-            tabActivate.style.color = '#fff';
-            tabLogin.style.background = 'transparent';
-            tabLogin.style.color = 'var(--text-primary)';
+            if (tabActivate) { tabActivate.style.background = '#7f03e5'; tabActivate.style.color = '#fff'; }
+            if (tabLogin) { tabLogin.style.background = 'transparent'; tabLogin.style.color = 'var(--text-primary)'; }
             if (subtitleEl) subtitleEl.textContent = 'Activate your account with a one-time code';
             if (prefillEmail && actEmail) actEmail.value = prefillEmail;
             if (prefillCode && actCode) actCode.value = prefillCode;
@@ -886,17 +884,15 @@ function initActivationMode() {
         } else {
             activateForm.classList.add('d-none');
             loginForm.classList.remove('d-none');
-            tabLogin.style.background = '#7f03e5';
-            tabLogin.style.color = '#fff';
-            tabActivate.style.background = 'transparent';
-            tabActivate.style.color = 'var(--text-primary)';
+            if (tabLogin) { tabLogin.style.background = '#7f03e5'; tabLogin.style.color = '#fff'; }
+            if (tabActivate) { tabActivate.style.background = 'transparent'; tabActivate.style.color = 'var(--text-primary)'; }
             if (subtitleEl) subtitleEl.textContent = 'Sign in to your NOC operations account';
             setOrbiFeedback('Ready when you are.', '', 'idle');
         }
     };
 
-    tabLogin.addEventListener('click', () => window.switchAuthCardMode('login'));
-    tabActivate.addEventListener('click', () => {
+    tabLogin?.addEventListener('click', () => window.switchAuthCardMode('login'));
+    tabActivate?.addEventListener('click', () => {
         const curEmail = document.getElementById('email')?.value.trim() || '';
         window.switchAuthCardMode('activate', curEmail);
     });
