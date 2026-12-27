@@ -18,6 +18,35 @@
         return h;
     }
 
+    async function launchSandboxLab(btn) {
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Launching...';
+        }
+        try {
+            const res = await fetch('/api/network/sandbox-lab', {
+                method: 'POST',
+                credentials: 'include',
+                headers: authHeaders({ 'Content-Type': 'application/json' })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || `Failed to launch Practice Sandbox (${res.status})`);
+            if (global.Toast && global.Toast.success) {
+                global.Toast.success(data.message || 'Practice Sandbox Lab launched!');
+            }
+            window.dispatchEvent(new CustomEvent('orbi:sandbox-updated', { detail: data }));
+            window.location.reload();
+        } catch (err) {
+            if (global.Toast && global.Toast.error) global.Toast.error(err.message);
+            else alert(err.message);
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+    }
+
     async function removeSandboxLab() {
         try {
             const res = await fetch('/api/network/sandbox-lab', {
@@ -110,8 +139,18 @@
             mount.innerHTML = parts.join('');
 
             document.getElementById('btnRemoveSandboxLab')?.addEventListener('click', removeSandboxLab);
-            document.getElementById('btnOnboardTour')?.addEventListener('click', () => global.OrbiTour && global.OrbiTour.start());
-            document.getElementById('btnOnboardSandbox')?.addEventListener('click', () => global.OrbiCommandPalette && global.OrbiCommandPalette.launchSandbox());
+            document.getElementById('btnOnboardTour')?.addEventListener('click', () => {
+                if (global.OrbiTour) {
+                    global.OrbiTour.start();
+                } else {
+                    const s = document.getElementById('orbiCmdPaletteScript') || document.createElement('script');
+                    s.id = 'orbiCmdPaletteScript';
+                    s.src = '/assets/js/modules/command-palette.js?v=1.0.1';
+                    s.addEventListener('load', () => global.OrbiTour && global.OrbiTour.start(), { once: true });
+                    if (!s.parentNode) document.head.appendChild(s);
+                }
+            });
+            document.getElementById('btnOnboardSandbox')?.addEventListener('click', function () { launchSandboxLab(this); });
             document.getElementById('btnDismissOnboard')?.addEventListener('click', () => {
                 localStorage.setItem(DISMISS_KEY, '1');
                 loadOnboardingBanner();
@@ -129,7 +168,7 @@
                     } else if (stepId === 'first_device') {
                         global.GuidedDeviceWizard && global.GuidedDeviceWizard.open();
                     } else if (stepId === 'verify_telemetry') {
-                        if (!data.has_sandbox) global.OrbiCommandPalette && global.OrbiCommandPalette.launchSandbox();
+                        if (!data.has_sandbox) launchSandboxLab(btn);
                         else window.location.href = 'olt-details.html';
                     } else if (stepId === 'alerts_mobile') {
                         window.location.href = 'admin-hub.html?section=notifications';

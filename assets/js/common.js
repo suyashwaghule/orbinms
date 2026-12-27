@@ -383,20 +383,20 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 const css = document.createElement('link');
                 css.id = 'orbiCmdPaletteCss';
                 css.rel = 'stylesheet';
-                css.href = '/assets/css/command-palette.css?v=1.0.0';
+                css.href = '/assets/css/command-palette.css?v=1.0.1';
                 head.appendChild(css);
             }
-            if (window.OrbiCommandPalette) {
-                window.OrbiCommandPalette.open();
+            if (window.OrbiQuickPalette) {
+                window.OrbiQuickPalette.open();
             } else {
                 let s = document.getElementById('orbiCmdPaletteScript');
                 if (!s) {
                     s = document.createElement('script');
                     s.id = 'orbiCmdPaletteScript';
-                    s.src = '/assets/js/modules/command-palette.js?v=1.0.0';
+                    s.src = '/assets/js/modules/command-palette.js?v=1.0.1';
                     head.appendChild(s);
                 }
-                s.addEventListener('load', () => window.OrbiCommandPalette && window.OrbiCommandPalette.open(), { once: true });
+                s.addEventListener('load', () => window.OrbiQuickPalette && window.OrbiQuickPalette.open(), { once: true });
             }
         });
         document.getElementById('orbiSidebarGuidedAddBtn')?.addEventListener('click', () => {
@@ -3464,7 +3464,7 @@ if (document.readyState === 'loading') {
             head.appendChild(cCss);
         }
         appendScript('orbiDocsDrawerScript', '/assets/js/modules/docs-drawer.js?v=1.0.0');
-        appendScript('orbiCmdPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.0');
+        appendScript('orbiCmdPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.1');
         if (!document.getElementById('orbiAssistantCss')) {
             const link = document.createElement('link');
             link.id = 'orbiAssistantCss';

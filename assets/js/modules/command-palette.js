@@ -338,6 +338,13 @@
         }
     });
 
-    global.OrbiCommandPalette = { open: openPalette, close: closePalette, launchSandbox: launchSandboxFromUi };
+    const quickApi = { open: openPalette, close: closePalette, launchSandbox: launchSandboxFromUi };
+    global.OrbiQuickPalette = quickApi;
+    if (global.OrbiCommandPalette && typeof global.OrbiCommandPalette === 'object') {
+        global.OrbiCommandPalette.launchSandbox = launchSandboxFromUi;
+        global.OrbiCommandPalette.openQuick = openPalette;
+    } else {
+        global.OrbiCommandPalette = quickApi;
+    }
     global.OrbiTour = OrbiTour;
 })(window);
