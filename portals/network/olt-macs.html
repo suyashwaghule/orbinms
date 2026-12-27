@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLT MAC Forwarding Table - OrbiNMS</title>
+    <meta name="description" content="Hardware learned PON MAC forwarding table, VLAN/PON filters, live MAC refresh, and CSV export per OLT.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">OLT Management</h1>
+                <select id="oltTargetSelect" class="form-select form-select-sm fw-semibold" style="width:auto;max-width:320px;font-size:0.76rem;" aria-label="Target OLT">
+                    <option value="">Loading OLTs...</option>
+                </select>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadMacTable()" title="Reload MACs" aria-label="Reload MACs"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="oltSubnavMount"></nav>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="badge bg-primary-subtle text-primary border font-monospace" id="macCountBadge">0 MACs</span>
+                        <div id="macFilterMount"></div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <input type="search" id="macSearchInput" class="form-control form-control-sm" placeholder="Search MAC, Vendor, Subscriber, ONU..." style="width:240px;" oninput="renderMacRows()">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnRefreshMacHw" onclick="refreshMacHardware()"><i class="bi bi-arrow-clockwise me-1"></i>Poll Hardware MACs</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="exportMacCsv()"><i class="bi bi-download me-1"></i>CSV</button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th><th>VLAN</th><th>MAC Address</th><th>Vendor</th><th>Type</th>
+                                    <th>PON</th><th>ONU</th><th>GEM</th><th>Subscriber / Name</th><th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="macTbody">
+                                <tr><td colspan="10" class="text-center py-4 text-muted">Loading OLT MAC forwarding table...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span class="small text-muted" id="macPageInfo">0 entries</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <select id="macPageSize" class="form-select form-select-sm" style="width:82px;" onchange="currentPage=1;renderMacRows();">
+                            <option value="50" selected>50</option><option value="100">100</option><option value="250">250</option>
+                        </select>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary" onclick="stepMacPage(-1)">Prev</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="stepMacPage(1)">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/portal-switcher.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.1" defer></script>
+    <script src="../../assets/js/modules/filter-drawer.js?v=1.0.0" defer></script>
+    <script>
+        let currentOltId = '';
+        let macEntries = [];
+        let filteredMacs = [];
+        let currentPage = 1;
+        let currentPonFilter = 'all';
+        let currentVlanFilter = 'all';
+        let availablePons = [];
+        let availableVlans = [];
+        let macFilterDrawer = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
+            OrbiOltSubnav.render('oltSubnavMount', 'macs');
+            const sp = new URLSearchParams(window.location.search);
+            const qMac = sp.get('mac') || sp.get('search');
+            if (qMac) {
+                const inp = document.getElementById('macSearchInput');
+                if (inp) inp.value = qMac;
+            }
+            if (window.OrbiFilterDrawer) {
+                macFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'macFilterDrawer',
+                    mount: '#macFilterMount',
+                    title: 'Filter MAC Table',
+                    initialState: { pon: 'all', vlan: 'all' },
+                    groups: [
+                        {
+                            key: 'pon',
+                            label: 'PON Port',
+                            defaultValue: 'all',
+                            getOptions: () => [
+                                { value: 'all', label: 'All PONs' },
+                                ...(availablePons || []).map(p => ({ value: String(p), label: `PON ${p}` }))
+                            ]
+                        },
+                        {
+                            key: 'vlan',
+                            label: 'VLAN',
+                            defaultValue: 'all',
+                            getOptions: () => [
+                                { value: 'all', label: 'All VLANs' },
+                                ...(availableVlans || []).map(v => ({ value: String(v), label: `VLAN ${v}` }))
+                            ]
+                        }
+                    ],
+                    onChange: (st) => {
+                        currentPonFilter = st.pon || 'all';
+                        currentVlanFilter = st.vlan || 'all';
+                        loadMacTable();
+                    }
+                });
+            }
+            await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId) => {
+                currentOltId = oltId;
+                await loadMacTable();
+            });
+        });
+
+        async function loadMacTable() {
+            if (!currentOltId) return;
+            const tbody = document.getElementById('macTbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">Querying MAC forwarding table...</td></tr>';
+            const ponF = currentPonFilter || 'all';
+            const vlanF = currentVlanFilter || 'all';
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/mac-table?pon_id=${encodeURIComponent(ponF)}&vlan=${encodeURIComponent(vlanF)}`, {
+                    headers: OrbiOltSubnav.authHeaders(), credentials: 'include'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                macEntries = data.entries || [];
+                document.getElementById('macCountBadge').textContent = `${data.total_macs || macEntries.length} MACs`;
+                if (Array.isArray(data.pon_ids)) availablePons = data.pon_ids;
+                if (Array.isArray(data.vlans)) availableVlans = data.vlans;
+                if (macFilterDrawer) macFilterDrawer.syncUi();
+                currentPage = 1;
+                renderMacRows();
+            } catch (err) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">${OrbiOltSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        function stepMacPage(delta) {
+            const ps = parseInt(document.getElementById('macPageSize')?.value || '50', 10) || 50;
+            const maxPage = Math.max(1, Math.ceil(filteredMacs.length / ps));
+            currentPage = Math.min(maxPage, Math.max(1, currentPage + delta));
+            renderMacRows();
+        }
+
+        function renderMacRows() {
+            const tbody = document.getElementById('macTbody');
+            const info = document.getElementById('macPageInfo');
+            const q = (document.getElementById('macSearchInput')?.value || '').trim().toLowerCase();
+            filteredMacs = q ? macEntries.filter(m => JSON.stringify(m).toLowerCase().includes(q)) : macEntries;
+            const ps = parseInt(document.getElementById('macPageSize')?.value || '50', 10) || 50;
+            const start = (currentPage - 1) * ps;
+            const slice = filteredMacs.slice(start, start + ps);
+            if (info) info.textContent = filteredMacs.length ? `Showing ${start + 1}-${Math.min(start + ps, filteredMacs.length)} of ${filteredMacs.length} MAC entries` : '0 matching entries';
+            if (!tbody) return;
+            if (!slice.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No MAC entries found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = slice.map((m, i) => `<tr>
+                <td class="text-muted small">${start + i + 1}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.vlan || m.vlan_id || '-')}</td>
+                <td class="font-monospace fw-bold small">${OrbiOltSubnav.esc(m.mac || m.mac_address || '-')}</td>
+                <td class="small text-muted">${OrbiOltSubnav.esc(m.vendor || '-')}</td>
+                <td class="small">${OrbiOltSubnav.esc(m.type || m.mac_type || 'Dynamic')}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.pon_id || m.pon_port || '-')}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.onu_id || m.onu_index || '-')}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.gem_port || '-')}</td>
+                <td class="small">${OrbiOltSubnav.esc(m.onu_name || m.subscriber || '-')}</td>
+                <td><span class="badge bg-success-subtle text-success border" style="font-size:0.68rem;">${OrbiOltSubnav.esc(m.status || 'Learned')}</span></td>
+            </tr>`).join('');
+        }
+
+        async function refreshMacHardware() {
+            const btn = document.getElementById('btnRefreshMacHw');
+            if (btn) btn.disabled = true;
+            try {
+                await fetch(`/api/network/olts/${currentOltId}/mac-table/refresh`, { method: 'POST', headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                await loadMacTable();
+                window.Toast?.success?.('Hardware MAC forwarding table refreshed');
+            } catch (_) { window.Toast?.error?.('Hardware MAC refresh failed'); }
+            finally { if (btn) btn.disabled = false; }
+        }
+
+        function exportMacCsv() {
+            const cols = ['VLAN', 'MAC', 'Vendor', 'Type', 'PON', 'ONU', 'GEM', 'Subscriber', 'Status'];
+            const rows = filteredMacs.map(m => [m.vlan || m.vlan_id || '', m.mac || m.mac_address || '', m.vendor || '', m.type || m.mac_type || 'Dynamic', m.pon_id || m.pon_port || '', m.onu_id || m.onu_index || '', m.gem_port || '', m.onu_name || m.subscriber || '', m.status || 'Learned'].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob([cols.join(',') + '\n' + rows.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `olt_${currentOltId}_macs.csv`; a.click();
+        }
+    </script>
+</body>
+</html>

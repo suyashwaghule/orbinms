@@ -50,7 +50,7 @@
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -348,7 +348,7 @@
                                     <label class="form-label fw-semibold">Alarm on ONU offline</label>
                                     <select class="form-select form-select-sm" id="thrOnuOffline">
                                         <option value="true">Yes</option>
-                                        <option value="false">No Ã¢â‚¬â€ only signal faults (LOS / dying gasp) raise alarms</option>
+                                        <option value="false">No ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â only signal faults (LOS / dying gasp) raise alarms</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
@@ -375,7 +375,7 @@
                                     <label class="form-label fw-semibold">Notify when an alarm clears</label>
                                     <select class="form-select form-select-sm" id="thrNotifyClears">
                                         <option value="false">No</option>
-                                        <option value="true">Yes Ã¢â‚¬â€ send RESOLVED notice</option>
+                                        <option value="true">Yes ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â send RESOLVED notice</option>
                                     </select>
                                 </div>
                             </div>
@@ -409,8 +409,8 @@
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Request method</label>
                                     <select class="form-select form-select-sm" id="ssoMethod">
-                                        <option value="POST_JSON">POST Ã¢â‚¬â€ JSON body {"token": "..."}</option>
-                                        <option value="GET_QUERY">GET Ã¢â‚¬â€ Query parameter (?token=...)</option>
+                                        <option value="POST_JSON">POST ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â JSON body {"token": "..."}</option>
+                                        <option value="GET_QUERY">GET ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Query parameter (?token=...)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
@@ -423,8 +423,8 @@
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Token reuse</label>
                                     <select class="form-select form-select-sm" id="ssoTokenReuse">
-                                        <option value="reject">Reject Ã¢â‚¬â€ each token signs in once (recommended)</option>
-                                        <option value="allow">Allow Ã¢â‚¬â€ permit token reuse within TTL</option>
+                                        <option value="reject">Reject ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â each token signs in once (recommended)</option>
+                                        <option value="allow">Allow ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â permit token reuse within TTL</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
@@ -758,7 +758,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js?v=2.6.5"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
     <script>
         const AdminConsole = {
             users: [],

@@ -308,6 +308,17 @@ var ORBINMS_NETWORK_NAV = window.ORBINMS_NETWORK_NAV = [
 var ORBINMS_NETWORK_HUB_FILES = ['admin-hub.html', 'settings.html', 'notifications.html', 'workbench.html', 'mobile-app.html'];
 var ORBINMS_NAV_GROUPS_KEY = 'orbi_nav_groups_v1';
 
+function getCanonicalModuleTarget(fileName) {
+    const f = String(fileName || 'dashboard.html').toLowerCase();
+    if (['onu-operations.html', 'olt-onus.html', 'olt-macs.html', 'olt-optics.html', 'olt-tools.html'].includes(f)) return 'olt-details.html';
+    if (['ipam-subpools.html', 'ipam-lookup.html'].includes(f)) return 'ip-management.html';
+    if (['discovery-queue.html', 'discovery-scanner.html'].includes(f)) return 'auto-discovery.html';
+    if (['gis-assets.html', 'gis-diagnostics.html'].includes(f)) return 'gis-map.html';
+    if (['switch-ports.html', 'switch-macs.html'].includes(f)) return 'switches.html';
+    if (ORBINMS_NETWORK_HUB_FILES.includes(f)) return 'admin-hub.html';
+    return f || 'dashboard.html';
+}
+
 // Sidebar Management
 var SidebarManager = window.SidebarManager = window.SidebarManager || {
     getGroupState() {
@@ -378,6 +389,20 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
     },
 
     init() {
+        const path = (window.location.pathname || '').toLowerCase();
+        const isNetworkPortal = path.includes('/portals/network/');
+        if (isNetworkPortal) {
+            document.querySelectorAll('.sidebar, .sidebar-overlay, #mobileMenuToggle').forEach(el => {
+                el.style.setProperty('display', 'none', 'important');
+            });
+            document.querySelectorAll('.main-content').forEach(el => {
+                el.style.setProperty('margin-left', '0', 'important');
+                el.style.setProperty('width', '100%', 'important');
+                el.style.setProperty('max-width', '100%', 'important');
+            });
+            initOrbiAppLauncher();
+            return;
+        }
         const sidebar = document.querySelector('.sidebar');
         this.renderCanonicalNetworkSidebar(sidebar);
         const sidebarToggle = document.getElementById('sidebarToggle');
@@ -445,29 +470,13 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
             sidebarOverlay?.classList.remove('show');
         });
 
-        // Close on nav link click (mobile) + upgrade standalone network nav into persistent shell
+        // Close on nav link click (mobile)
         document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', (ev) => {
+            link.addEventListener('click', () => {
                 if (window.innerWidth <= 1024) {
                     sidebar?.classList.remove('show');
                     sidebarOverlay?.classList.remove('show');
                 }
-                if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-                if (isOrbiEmbeddedView() || isOrbiShellView() || isOrbiShellHost()) return;
-                const p = (window.location.pathname || '').toLowerCase();
-                if (!p.includes('/portals/network/')) return;
-                const href = link.getAttribute('href') || '';
-                if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-                try {
-                    const dest = new URL(href, window.location.href);
-                    if (dest.origin === window.location.origin && dest.pathname.toLowerCase().includes('/portals/network/') && dest.pathname.toLowerCase().endsWith('.html')) {
-                        const pageFile = dest.pathname.split('/').pop();
-                        if (pageFile && pageFile.toLowerCase() !== 'shell.html' && pageFile.toLowerCase() !== 'mascot-preview.html') {
-                            ev.preventDefault();
-                            window.location.href = 'shell.html?page=' + encodeURIComponent(pageFile + dest.search + dest.hash);
-                        }
-                    }
-                } catch (_) { }
             });
         });
 
@@ -560,9 +569,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 isActive = (href === 'users.html' || href === './users.html');
             } else {
                 const cleanHref = href.split('?')[0].split('/').pop().toLowerCase();
-                let targetFile = fileName;
-                if (['onu-operations.html', 'olt-onus.html', 'olt-optics.html', 'olt-tools.html'].includes(fileName)) targetFile = 'olt-details.html';
-                else if (ORBINMS_NETWORK_HUB_FILES.includes(fileName)) targetFile = 'admin-hub.html';
+                const targetFile = getCanonicalModuleTarget(fileName);
                 isActive = (cleanHref === targetFile || (targetFile === '' && cleanHref === 'dashboard.html'));
             }
 
@@ -3499,41 +3506,153 @@ function injectHeaderQuickSearch() {
     } catch (_) { }
 }
 
-// Preload Guided Setup Wizard + Docs Drawer on all /portals/network/ pages (including ?shell=1 frames)
-(function preloadNetworkOnboardingTools() {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    const p = ((window.location && window.location.pathname) || '').toLowerCase();
-    if (!p.includes('/portals/network/') || p.endsWith('/shell.html')) return;
-    const run = function () {
-        const head = document.head || document.documentElement;
-        if (!document.getElementById('orbiGuidedWizardCss')) {
-            const gCss = document.createElement('link');
-            gCss.id = 'orbiGuidedWizardCss';
-            gCss.rel = 'stylesheet';
-            gCss.href = '/assets/css/guided-wizard.css?v=1.0.2';
-            head.appendChild(gCss);
+function initOrbiAppLauncher() {
+    try {
+        if (isOrbiEmbeddedView() || isOrbiShellHost()) return;
+        const p = ((window.location && window.location.pathname) || '').toLowerCase();
+        if (!p.includes('/portals/network/') || p.endsWith('/shell.html') || p.endsWith('/mascot-preview.html')) return;
+        const header = document.querySelector('header.header, header.noc-head');
+        const headerLeft = header ? (header.querySelector('.header-left') || header.firstElementChild) : null;
+        if (!header || !headerLeft || document.getElementById('orbiAppLauncherBtn')) return;
+
+        const currentFile = (p.split('/').pop() || 'dashboard.html').toLowerCase();
+        const activeTarget = getCanonicalModuleTarget(currentFile);
+
+        const brandLink = document.createElement('a');
+        brandLink.href = 'dashboard.html';
+        brandLink.className = 'orbi-ribbon-brand';
+        brandLink.title = 'NOC Home (Dashboard)';
+        brandLink.setAttribute('aria-label', 'OrbiNMS Dashboard');
+        if (activeTarget !== 'dashboard.html') {
+            brandLink.target = '_blank';
+            brandLink.rel = 'noopener';
         }
-        if (!window.GuidedDeviceWizard && !document.getElementById('orbiGuidedWizardScript')) {
-            const s = document.createElement('script');
-            s.id = 'orbiGuidedWizardScript';
-            s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.3';
-            s.defer = true;
-            head.appendChild(s);
+        brandLink.innerHTML = '<img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" width="18" height="18">';
+
+        const triggerBtn = document.createElement('button');
+        triggerBtn.type = 'button';
+        triggerBtn.id = 'orbiAppLauncherBtn';
+        triggerBtn.className = 'orbi-apps-trigger';
+        triggerBtn.setAttribute('aria-haspopup', 'dialog');
+        triggerBtn.setAttribute('aria-expanded', 'false');
+        triggerBtn.title = 'All Apps & Modules (Alt+A)';
+        triggerBtn.innerHTML = '<i class="bi bi-grid-3x3-gap-fill"></i><span class="d-none d-sm-inline">All Apps</span>';
+
+        const sep = document.createElement('span');
+        sep.className = 'orbi-ribbon-sep';
+        sep.setAttribute('aria-hidden', 'true');
+
+        headerLeft.insertBefore(sep, headerLeft.firstChild);
+        headerLeft.insertBefore(triggerBtn, sep);
+        headerLeft.insertBefore(brandLink, triggerBtn);
+
+        let backdrop = null;
+        function ensureLaunchpadDom() {
+            if (backdrop) return backdrop;
+            backdrop = document.createElement('div');
+            backdrop.id = 'orbiAppLaunchpad';
+            backdrop.className = 'orbi-launchpad-backdrop';
+            backdrop.innerHTML = `
+                <div class="orbi-launchpad-panel" role="dialog" aria-modal="true" aria-label="OrbiNMS Applications">
+                    <div class="orbi-launchpad-head">
+                        <div class="orbi-launchpad-search-wrap">
+                            <i class="bi bi-search text-muted"></i>
+                            <input type="search" id="orbiLaunchpadFilter" placeholder="Filter OrbiNMS apps &amp; modules..." autocomplete="off">
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="orbiLaunchpadClose" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="orbi-launchpad-body" id="orbiLaunchpadBody"></div>
+                </div>`;
+            document.body.appendChild(backdrop);
+
+            const bodyEl = document.getElementById('orbiLaunchpadBody');
+            const filterEl = document.getElementById('orbiLaunchpadFilter');
+
+            function renderCards(q) {
+                const term = String(q || '').trim().toLowerCase();
+                const canCheck = typeof window.auth !== 'undefined' && typeof window.auth.canAccessPage === 'function';
+                const sectionsHtml = ORBINMS_NETWORK_NAV.map(sec => {
+                    const visibleItems = sec.items.filter(it => {
+                        if (term && !it.label.toLowerCase().includes(term) && !sec.section.toLowerCase().includes(term)) return false;
+                        if (canCheck && !it.external) {
+                            const f = (it.href || '').split('?')[0].split('/').pop();
+                            if (f.endsWith('.html') && !window.auth.canAccessPage('network', f)) return false;
+                        }
+                        return true;
+                    });
+                    if (!visibleItems.length) return '';
+                    return `<div>
+                        <div class="orbi-launchpad-group-title">${sec.section}</div>
+                        <div class="orbi-launchpad-grid">
+                            ${visibleItems.map(it => {
+                                const clean = (it.href || '').split('?')[0].split('/').pop().toLowerCase();
+                                const isAct = !it.external && clean === activeTarget;
+                                const openNewTab = it.external || !isAct;
+                                return `<a href="${it.href}" class="orbi-launchpad-card${isAct ? ' active' : ''}"${openNewTab ? ' target="_blank" rel="noopener"' : ''}>
+                                    <i class="bi ${it.icon}"></i><span>${it.label}</span>
+                                </a>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }).filter(Boolean).join('');
+                bodyEl.innerHTML = sectionsHtml || '<div class="text-center text-muted small py-3">No matching modules.</div>';
+            }
+
+            renderCards('');
+            filterEl.addEventListener('input', () => renderCards(filterEl.value));
+            filterEl.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') {
+                    const first = bodyEl.querySelector('.orbi-launchpad-card');
+                    if (first) first.click();
+                } else if (ev.key === 'Escape') {
+                    closeLaunchpad();
+                }
+            });
+            bodyEl.addEventListener('click', (ev) => {
+                const card = ev.target && ev.target.closest ? ev.target.closest('.orbi-launchpad-card') : null;
+                if (!card) return;
+                if (card.classList.contains('active')) ev.preventDefault();
+                closeLaunchpad();
+            });
+            backdrop.addEventListener('click', (ev) => {
+                if (ev.target === backdrop) closeLaunchpad();
+            });
+            document.getElementById('orbiLaunchpadClose').addEventListener('click', closeLaunchpad);
+            return backdrop;
         }
-        if (!window.OrbiDocsDrawer && !document.getElementById('orbiDocsDrawerScript')) {
-            const dd = document.createElement('script');
-            dd.id = 'orbiDocsDrawerScript';
-            dd.src = '/assets/js/modules/docs-drawer.js?v=1.0.1';
-            dd.defer = true;
-            head.appendChild(dd);
+
+        function openLaunchpad() {
+            const el = ensureLaunchpadDom();
+            el.classList.add('is-open');
+            triggerBtn.setAttribute('aria-expanded', 'true');
+            const inp = document.getElementById('orbiLaunchpadFilter');
+            if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input')); setTimeout(() => inp.focus(), 20); }
         }
-    };
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', run, { once: true });
-    } else {
-        run();
-    }
-})();
+
+        function closeLaunchpad() {
+            if (!backdrop) return;
+            backdrop.classList.remove('is-open');
+            triggerBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        triggerBtn.addEventListener('click', () => {
+            if (backdrop && backdrop.classList.contains('is-open')) closeLaunchpad();
+            else openLaunchpad();
+        });
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.altKey && ev.key.toLowerCase() === 'a') {
+                ev.preventDefault();
+                if (backdrop && backdrop.classList.contains('is-open')) closeLaunchpad();
+                else openLaunchpad();
+            } else if (ev.key === 'Escape' && backdrop && backdrop.classList.contains('is-open')) {
+                closeLaunchpad();
+            }
+        });
+    } catch (_) { }
+}
+
+// Guided Setup Wizard, Docs Drawer, Vault Manager & Command Palette lazy-load on first user trigger above.
 
 // Auto-inject global Cmd+K / Ctrl+K Command Palette across all portals
 (function loadOrbiCommandPalette() {
@@ -3563,28 +3682,6 @@ function injectHeaderQuickSearch() {
         if (started || window.OrbiAssistant || document.getElementById('orbiAssistantScript')) return;
         started = true;
         const head = document.head || document.documentElement;
-        if (!document.getElementById('orbiGuidedWizardCss')) {
-            const gCss = document.createElement('link');
-            gCss.id = 'orbiGuidedWizardCss';
-            gCss.rel = 'stylesheet';
-            gCss.href = '/assets/css/guided-wizard.css?v=1.0.2';
-            head.appendChild(gCss);
-        }
-        if (!window.OrbiDeviceGuide) {
-            appendScript('orbiDeviceGuideScript', '/assets/js/modules/device-guide.js?v=1.0.1');
-        }
-        if (!window.GuidedDeviceWizard) {
-            appendScript('orbiGuidedWizardScript', '/assets/js/modules/guided-device-wizard.js?v=1.0.3');
-        }
-        if (!document.getElementById('orbiCmdPaletteCss')) {
-            const cCss = document.createElement('link');
-            cCss.id = 'orbiCmdPaletteCss';
-            cCss.rel = 'stylesheet';
-            cCss.href = '/assets/css/command-palette.css?v=1.0.0';
-            head.appendChild(cCss);
-        }
-        appendScript('orbiDocsDrawerScript', '/assets/js/modules/docs-drawer.js?v=1.0.1');
-        appendScript('orbiActionsPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.4');
         if (!document.getElementById('orbiAssistantCss')) {
             const link = document.createElement('link');
             link.id = 'orbiAssistantCss';
@@ -3658,29 +3755,37 @@ function injectHeaderQuickSearch() {
         return;
     }
 
-    // Auto-inject Reusable In-Column Table Filter & Sort System (3-layer: CSS + Engine + Configs + Registry)
-    if (!document.getElementById('orbiColumnFilterCss')) {
-        const cfl = document.createElement('link');
-        cfl.id = 'orbiColumnFilterCss';
-        cfl.rel = 'stylesheet';
-        cfl.href = '/assets/css/column-filter.css?v=2.2.0';
-        head.appendChild(cfl);
+    // Only load legacy ColumnFilter assets when a table explicitly opts in via data-enable-column-filter="true"
+    function injectOptInColumnFilter() {
+        if (!document.querySelector('table[data-enable-column-filter="true"]')) return;
+        if (!document.getElementById('orbiColumnFilterCss')) {
+            const cfl = document.createElement('link');
+            cfl.id = 'orbiColumnFilterCss';
+            cfl.rel = 'stylesheet';
+            cfl.href = '/assets/css/column-filter.css?v=2.2.0';
+            head.appendChild(cfl);
+        }
+        const cfScripts = [
+            { id: 'orbiColumnFilterEngine', src: '/assets/js/components/column-filter.js?v=2.0.0' },
+            { id: 'orbiColumnFilterCfgFleet', src: '/assets/js/components/column-filter-configs/network-fleet.js?v=2.2.0' },
+            { id: 'orbiColumnFilterCfgOps', src: '/assets/js/components/column-filter-configs/operations.js?v=2.2.0' },
+            { id: 'orbiColumnFilterCfgAdmin', src: '/assets/js/components/column-filter-configs/admin-workbench.js?v=2.2.0' },
+            { id: 'orbiColumnFilterRegistry', src: '/assets/js/components/column-filter-registry.js?v=2.2.0' }
+        ];
+        cfScripts.forEach((def) => {
+            if (document.getElementById(def.id)) return;
+            const s = document.createElement('script');
+            s.id = def.id;
+            s.src = def.src;
+            s.async = true;
+            head.appendChild(s);
+        });
     }
-    const cfScripts = [
-        { id: 'orbiColumnFilterEngine', src: '/assets/js/components/column-filter.js?v=2.0.0' },
-        { id: 'orbiColumnFilterCfgFleet', src: '/assets/js/components/column-filter-configs/network-fleet.js?v=2.2.0' },
-        { id: 'orbiColumnFilterCfgOps', src: '/assets/js/components/column-filter-configs/operations.js?v=2.2.0' },
-        { id: 'orbiColumnFilterCfgAdmin', src: '/assets/js/components/column-filter-configs/admin-workbench.js?v=2.2.0' },
-        { id: 'orbiColumnFilterRegistry', src: '/assets/js/components/column-filter-registry.js?v=2.2.0' }
-    ];
-    cfScripts.forEach((def) => {
-        if (document.getElementById(def.id)) return;
-        const s = document.createElement('script');
-        s.id = def.id;
-        s.src = def.src;
-        s.async = false;
-        head.appendChild(s);
-    });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', injectOptInColumnFilter, { once: true });
+    } else {
+        injectOptInColumnFilter();
+    }
 })();
 
 // Smooth Cross-Page Navigation: Speculation Rules prefetch + instant active state + sidebar scroll lock + top progress bar
@@ -3758,7 +3863,7 @@ function injectHeaderQuickSearch() {
 
     // Prefetch fallback on hover/focus for non-SpeculationRules browsers
     document.addEventListener('pointerenter', (e) => {
-        const a = e.target && e.target.closest ? e.target.closest('.sidebar .sidebar-nav a.nav-link[href]') : null;
+        const a = e.target && e.target.closest ? e.target.closest('.orbi-launchpad-card[href], .sidebar .sidebar-nav a.nav-link[href]') : null;
         if (!a) return;
         const href = a.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
@@ -3768,7 +3873,7 @@ function injectHeaderQuickSearch() {
     // Instant visual feedback + persist sidebar scroll position on click
     document.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        const a = e.target && e.target.closest ? e.target.closest('.sidebar .sidebar-nav a.nav-link[href]') : null;
+        const a = e.target && e.target.closest ? e.target.closest('.orbi-launchpad-card[href], .sidebar .sidebar-nav a.nav-link[href]') : null;
         if (!a) return;
         const href = a.getAttribute('href') || '';
         if (!href || href.startsWith('#') || href.startsWith('javascript:') || a.target === '_blank') return;

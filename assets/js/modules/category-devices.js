@@ -12,6 +12,8 @@
         activeDeviceId: null,
         editModal: null,
         inspectorModal: null,
+        filters: { status: '', vendor: '', rw: false },
+        filterDrawer: null,
     };
 
     function esc(value) {
@@ -83,11 +85,20 @@
 
     function getFilteredItems() {
         const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
-        const vendor = (document.getElementById('filter-vendor')?.value || '').trim().toLowerCase();
-        const status = (document.getElementById('filter-status')?.value || '').trim().toLowerCase();
+        const vendor = String(state.filters.vendor || '').trim().toLowerCase();
+        const status = String(state.filters.status || '').trim().toLowerCase();
+        const rwOnly = Boolean(state.filters.rw);
         return state.items.filter((d) => {
             if (vendor && String(d.vendor || '').toLowerCase() !== vendor) return false;
-            if (status && String(d.status || '').toLowerCase() !== status) return false;
+            if (rwOnly && !d.write_privilege_enabled) return false;
+            if (status) {
+                const st = String(d.status || '').toLowerCase();
+                if (status === 'non_online') {
+                    if (st === 'online') return false;
+                } else if (st !== status) {
+                    return false;
+                }
+            }
             if (q) {
                 const hay = [d.name, d.ip_address, d.vendor, d.model, d.site, d.role]
                     .map((v) => String(v || '').toLowerCase())
@@ -124,7 +135,7 @@
                 <div class="noc-empty-card text-center py-5">
                     <i class="bi ${esc(state.cfg.icon || 'bi-hdd-network')} fs-1 text-secondary d-block mb-2"></i>
                     <p class="text-secondary mb-3">No ${esc(state.cfg.pluralLabel)} matched your filters.</p>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('filter-search').value=''; document.getElementById('filter-vendor').value=''; document.getElementById('filter-status').value=''; OrbiCategoryDevices.refresh();">Reset Filters</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="OrbiCategoryDevices.resetFilters();">Reset Filters</button>
                 </div>`;
             return;
         }
@@ -235,6 +246,7 @@
             const list = await OrbiApi.get(`/api/network/${state.cfg.slug}`);
             state.items = Array.isArray(list) ? list : [];
             updateKpis(state.items);
+            if (state.filterDrawer) state.filterDrawer.syncUi();
             renderList();
         } catch (err) {
             showToast(`Failed to load ${state.cfg.pluralLabel}: ${err.message}`, 'danger');
@@ -655,6 +667,17 @@
         });
     }
 
+    function resetFilters() {
+        const searchEl = document.getElementById('filter-search');
+        if (searchEl) searchEl.value = '';
+        if (state.filterDrawer) {
+            state.filterDrawer.reset(true);
+        } else {
+            state.filters = { status: '', vendor: '', rw: false };
+            renderList();
+        }
+    }
+
     function init() {
         state.cfg = global.ORBI_CATEGORY_CONFIG || null;
         if (!state.cfg) return;
@@ -663,6 +686,52 @@
         }
         state.editModal = new bootstrap.Modal(document.getElementById('catDeviceModal'));
         state.inspectorModal = new bootstrap.Modal(document.getElementById('catInspectorModal'));
+        if (global.OrbiFilterDrawer) {
+            state.filterDrawer = global.OrbiFilterDrawer.mount({
+                id: 'catFilterDrawer',
+                mount: '#catFilterMount',
+                title: `Filter ${state.cfg.singularLabel || 'Devices'}`,
+                initialState: { status: '', vendor: '', rw: false },
+                kpis: [
+                    { el: document.getElementById('kpi-total')?.closest('.noc-kpi-card'), resetAll: true, title: `Show all ${state.cfg.pluralLabel || 'devices'}` },
+                    { el: document.getElementById('kpi-online')?.closest('.noc-kpi-card'), key: 'status', value: 'online', title: 'Click to filter Online' },
+                    { el: document.getElementById('kpi-offline')?.closest('.noc-kpi-card'), key: 'status', value: 'non_online', title: 'Click to filter Offline / Degraded' },
+                    { el: document.getElementById('kpi-rw')?.closest('.noc-kpi-card'), key: 'rw', toggle: true, title: 'Click to filter RW Control Enabled' }
+                ],
+                groups: [
+                    {
+                        key: 'status',
+                        label: 'Status',
+                        options: [
+                            { value: '', label: 'All Statuses' },
+                            { value: 'online', label: 'Online' },
+                            { value: 'non_online', label: 'Offline / Degraded' },
+                            { value: 'degraded', label: 'Degraded' },
+                            { value: 'offline', label: 'Offline' }
+                        ]
+                    },
+                    {
+                        key: 'vendor',
+                        label: 'Vendor',
+                        getOptions: () => {
+                            const vendors = Array.from(new Set((state.items || []).map((d) => d.vendor).filter(Boolean))).sort();
+                            return [{ value: '', label: 'All Vendors' }, ...vendors.map((v) => ({ value: v, label: v }))];
+                        }
+                    },
+                    {
+                        key: 'rw',
+                        label: 'SNMP Write Control',
+                        chipLabel: 'RW',
+                        type: 'toggle',
+                        toggleText: 'RW Control Enabled Only'
+                    }
+                ],
+                onChange: (st) => {
+                    state.filters = { status: st.status || '', vendor: st.vendor || '', rw: Boolean(st.rw) };
+                    renderList();
+                }
+            });
+        }
         bindEvents();
         loadList();
     }
@@ -676,6 +745,8 @@
         toggleIfAdmin,
         editIfAlias,
         controlOutlet,
+        resetFilters,
+        refresh: () => loadList(false),
     };
 
     document.addEventListener('DOMContentLoaded', init);

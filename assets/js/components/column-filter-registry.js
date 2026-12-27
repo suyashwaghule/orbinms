@@ -81,27 +81,27 @@
     }
 
     function attachConfiguredTables() {
+        // Global per-column <th> filter icons disabled in favor of OrbiFilterDrawer + Clickable KPIs.
+        // Only tables explicitly opting in via data-enable-column-filter="true" will attach header filters.
         if (!global.ColumnFilter || typeof global.ColumnFilter.attachDomTable !== 'function') return;
         const pageName = currentPageName();
         const groups = Array.isArray(global.ColumnFilterConfigs) ? global.ColumnFilterConfigs : [];
 
-        // Pass 1: Explicit domain-configured tables
         groups.forEach((group) => {
             const list = (group && Array.isArray(group.tables)) ? group.tables : [];
             list.forEach((entry, idx) => {
                 if (!matchesPage(entry, pageName)) return;
+                let tableEl = entry.tableSelector ? document.querySelector(entry.tableSelector) : null;
+                if (!tableEl && entry.tbodySelector) {
+                    const tb = document.querySelector(entry.tbodySelector);
+                    if (tb) tableEl = tb.closest('table');
+                }
+                if (!tableEl || tableEl.getAttribute('data-enable-column-filter') !== 'true') return;
                 const key = (group.id || 'mod') + ':' + buildKey(entry, idx);
                 if (controllers.has(key)) return;
-
-                let tableEl = entry.tableSelector ? document.querySelector(entry.tableSelector) : null;
-                let tbodyEl = entry.tbodySelector ? document.querySelector(entry.tbodySelector) : null;
-                if (!tableEl && tbodyEl) tableEl = tbodyEl.closest('table');
-                if (!tableEl) return;
-                if (tableEl.hasAttribute('data-no-column-filter') || tableEl.classList.contains('no-column-filter')) return;
-
                 const ctrl = global.ColumnFilter.attachDomTable({
                     tableEl,
-                    tbodyEl,
+                    tbodyEl: entry.tbodySelector ? document.querySelector(entry.tbodySelector) : null,
                     tableSelector: entry.tableSelector,
                     tbodySelector: entry.tbodySelector,
                     chipsContainerId: entry.chipsContainerId,
@@ -113,11 +113,8 @@
             });
         });
 
-        // Pass 2: Catch any unconfigured or dynamically created tables (e.g. routers.js / category-devices.js Table view)
-        document.querySelectorAll('table').forEach((tableEl, idx) => {
+        document.querySelectorAll('table[data-enable-column-filter="true"]').forEach((tableEl, idx) => {
             if (tableEl._columnFilterCtrl) return;
-            if (tableEl.hasAttribute('data-no-column-filter') || tableEl.classList.contains('no-column-filter')) return;
-            if (tableEl.closest('.orbi-iso-sequence-wrap')) return;
             if (!tableEl.querySelector('thead') || !tableEl.querySelector('tbody')) return;
             const cols = autoInferColumns(tableEl);
             if (!cols.length) return;

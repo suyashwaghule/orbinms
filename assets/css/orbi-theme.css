@@ -1268,3 +1268,479 @@ body[data-portal="network"] .quick-fab-trigger {
     border-color: rgba(168, 85, 247, 0.25);
     color: #cbd5e1;
 }
+
+/* ==========================================================================
+   Concept 10: UISP / Workspace Zero-Sidebar Layout + 9-Dot App Launcher
+   ========================================================================== */
+body[data-portal="network"] {
+    --orbi-rail-w: 0px;
+    --orbi-head-h: 48px;
+}
+
+body[data-portal="network"] .sidebar,
+body[data-portal="network"] .sidebar-overlay,
+body[data-portal="network"] #mobileMenuToggle,
+body[data-portal="network"] #orbiMobileBottomNav {
+    display: none !important;
+}
+
+body[data-portal="network"] .main-content,
+body[data-portal="network"] .sidebar.collapsed ~ .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+body[data-portal="network"] .orbi-shell-progress {
+    left: 0 !important;
+}
+
+body[data-portal="network"] .content,
+body[data-portal="network"] .main-content > main,
+body[data-portal="network"] .noc-body {
+    padding: 0.85rem 1.25rem 3rem !important;
+}
+
+@media (max-width: 768px) {
+    body[data-portal="network"] .content,
+    body[data-portal="network"] .main-content > main {
+        padding: 0.65rem 0.75rem 2.5rem !important;
+    }
+}
+
+.orbi-ribbon-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--orbi-violet-soft, #f3eeff);
+    border: 1px solid var(--orbi-violet-border, rgba(124, 58, 237, 0.22));
+    flex-shrink: 0;
+    text-decoration: none !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.orbi-ribbon-brand:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.18);
+}
+
+.orbi-apps-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 30px;
+    padding: 0 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--orbi-violet-border, rgba(124, 58, 237, 0.25));
+    background: var(--orbi-violet-soft, #f3eeff);
+    color: var(--orbi-violet, #7c3aed);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.orbi-apps-trigger:hover,
+.orbi-apps-trigger[aria-expanded="true"] {
+    background: var(--orbi-violet, #7c3aed);
+    color: #ffffff;
+    border-color: var(--orbi-violet, #7c3aed);
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.26);
+}
+
+.orbi-ribbon-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--orbi-border-strong, #cbd5e1);
+    margin: 0 0.25rem;
+    flex-shrink: 0;
+}
+
+.orbi-subnav {
+    padding: 0.28rem 0.42rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Launchpad Overlay & Panel */
+.orbi-launchpad-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    background: rgba(15, 23, 42, 0.34);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 54px 14px 16px;
+}
+
+.orbi-launchpad-backdrop.is-open {
+    display: flex;
+}
+
+.orbi-launchpad-panel {
+    width: min(720px, calc(100vw - 28px));
+    max-height: calc(100vh - 76px);
+    background: var(--orbi-card, #ffffff);
+    color: var(--orbi-ink, #0f172a);
+    border: 1px solid var(--orbi-border-strong, #cbd5e1);
+    border-radius: 16px;
+    box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.orbi-launchpad-head {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--orbi-border, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    background: var(--orbi-card-alt, #f8fafc);
+}
+
+.orbi-launchpad-search-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.38rem 0.75rem;
+    border-radius: 10px;
+    background: var(--orbi-card, #ffffff);
+    border: 1px solid var(--orbi-border-strong, #cbd5e1);
+}
+
+.orbi-launchpad-search-wrap input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--orbi-ink, #0f172a);
+    font-size: 0.80rem;
+    width: 100%;
+}
+
+.orbi-launchpad-body {
+    padding: 0.85rem 0.95rem 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.orbi-launchpad-group-title {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--orbi-muted, #64748b);
+    margin-bottom: 0.45rem;
+    padding-left: 0.15rem;
+}
+
+.orbi-launchpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+}
+
+@media (max-width: 640px) {
+    .orbi-launchpad-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.orbi-launchpad-card {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.52rem 0.65rem;
+    border-radius: 10px;
+    border: 1px solid var(--orbi-border, #e2e8f0);
+    background: var(--orbi-card, #ffffff);
+    color: var(--orbi-ink, #0f172a);
+    text-decoration: none !important;
+    font-size: 0.77rem;
+    font-weight: 600;
+    transition: all 0.14s ease;
+    min-width: 0;
+}
+
+.orbi-launchpad-card:hover {
+    border-color: var(--orbi-violet, #7c3aed);
+    background: var(--orbi-violet-soft, #f3eeff);
+    color: var(--orbi-violet, #7c3aed);
+    transform: translateY(-1px);
+}
+
+.orbi-launchpad-card.active {
+    border-color: var(--orbi-violet, #7c3aed);
+    background: var(--orbi-violet, #7c3aed);
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+.orbi-launchpad-card i {
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.orbi-launchpad-card span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .orbi-launchpad-panel {
+    background: #100921;
+    border-color: #2c1c52;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .orbi-launchpad-head {
+    background: #170e2e;
+    border-color: #2c1c52;
+}
+
+[data-theme="dark"] .orbi-launchpad-search-wrap {
+    background: #0d071c;
+    border-color: #362266;
+}
+
+[data-theme="dark"] .orbi-launchpad-card {
+    background: #170e2e;
+    border-color: #2c1c52;
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .orbi-launchpad-card:hover {
+    background: rgba(124, 58, 237, 0.22);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Clickable KPI Cards + Slide-Over Right Filter Drawer
+   ========================================================================== */
+.orbi-kpi-clickable {
+    cursor: pointer !important;
+    user-select: none;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+
+.orbi-kpi-clickable:hover {
+    transform: translateY(-1px);
+    border-color: var(--orbi-violet-border, rgba(124, 58, 237, 0.35)) !important;
+}
+
+.orbi-kpi-clickable.is-filter-active {
+    border-color: var(--orbi-violet, #7c3aed) !important;
+    box-shadow: 0 0 0 2px var(--orbi-violet-soft, rgba(124, 58, 237, 0.2)) !important;
+    background: color-mix(in srgb, var(--orbi-violet-soft, #f3eeff) 55%, var(--orbi-card, #ffffff)) !important;
+}
+
+.orbi-filter-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.orbi-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    height: 30px;
+    padding: 0 0.68rem;
+    border-radius: 8px;
+    border: 1px solid var(--orbi-border-strong, #cbd5e1);
+    background: var(--orbi-card, #ffffff);
+    color: var(--orbi-ink, #0f172a);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+}
+
+.orbi-filter-trigger:hover,
+.orbi-filter-trigger.has-filters {
+    border-color: var(--orbi-violet, #7c3aed);
+    background: var(--orbi-violet-soft, #f3eeff);
+    color: var(--orbi-violet, #7c3aed);
+}
+
+.orbi-filter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--orbi-violet, #7c3aed);
+    color: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.orbi-filter-chips {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.orbi-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    background: var(--orbi-violet-soft, #f3eeff);
+    border: 1px solid var(--orbi-violet-border, rgba(124, 58, 237, 0.25));
+    color: var(--orbi-violet, #7c3aed);
+    font-size: 0.71rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.orbi-filter-chip button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+.orbi-filter-chip button:hover {
+    opacity: 1;
+}
+
+.orbi-filter-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1095;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(2px);
+    display: none;
+    justify-content: flex-end;
+}
+
+.orbi-filter-drawer-backdrop.is-open {
+    display: flex;
+}
+
+.orbi-filter-drawer {
+    width: min(330px, 92vw);
+    height: 100%;
+    background: var(--orbi-card, #ffffff);
+    color: var(--orbi-ink, #0f172a);
+    border-left: 1px solid var(--orbi-border-strong, #cbd5e1);
+    box-shadow: -12px 0 38px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+}
+
+.orbi-filter-drawer-head {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--orbi-border, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.orbi-filter-drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+}
+
+.orbi-filter-group-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--orbi-muted, #64748b);
+    margin-bottom: 0.45rem;
+}
+
+.orbi-filter-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.orbi-filter-opt-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.4rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--orbi-ink, #0f172a);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.orbi-filter-opt-btn:hover {
+    background: var(--orbi-card-alt, #f8fafc);
+}
+
+.orbi-filter-opt-btn.is-active {
+    background: var(--orbi-violet-soft, #f3eeff);
+    border-color: var(--orbi-violet-border, rgba(124, 58, 237, 0.3));
+    color: var(--orbi-violet, #7c3aed);
+    font-weight: 700;
+}
+
+.orbi-filter-drawer-foot {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--orbi-border, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+[data-theme="dark"] .orbi-filter-trigger {
+    background: #170e2e;
+    border-color: #2c1c52;
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .orbi-filter-drawer {
+    background: #100921;
+    border-color: #2c1c52;
+    color: #f8fafc;
+}
+
+[data-theme="dark"] .orbi-filter-drawer-head,
+[data-theme="dark"] .orbi-filter-drawer-foot {
+    border-color: #2c1c52;
+}
+
+[data-theme="dark"] .orbi-filter-opt-btn {
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .orbi-filter-opt-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+}

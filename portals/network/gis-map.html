@@ -979,7 +979,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -1048,6 +1048,7 @@
 
             <!-- Main Page Content Body -->
             <div class="content-wrapper p-3 p-md-4">
+                <nav id="gisSubnavMount"></nav>
                 <!-- Compact KPI Metric Deck (Rule 3 & 4 compliant) -->
                 <div class="row g-2 mb-3">
                     <div class="col-6 col-md-4 col-xl-2">
@@ -2164,7 +2165,9 @@
     <script src="/assets/vendor/leaflet/leaflet.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0"></script>
+    <script>document.addEventListener('DOMContentLoaded', function () { if (window.OrbiModuleSubnav) OrbiModuleSubnav.render('gisSubnavMount', 'gis', 'map'); });</script>
 
     <script>
         // =====================================================================
@@ -2448,7 +2451,7 @@
 
         function handleMapMouseMove(e) {
             document.getElementById('hudCursorCoords').textContent = 
-                `LAT: ${e.latlng.lat.toFixed(6)}Ã‚Â° N | LNG: ${e.latlng.lng.toFixed(6)}Ã‚Â° E`;
+                `LAT: ${e.latlng.lat.toFixed(6)}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â° N | LNG: ${e.latlng.lng.toFixed(6)}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â° E`;
         }
 
         function togglePaletteTray() {
@@ -3923,7 +3926,7 @@
                     <div class="fw-bold text-dark mb-1.5"><i class="bi bi-activity text-primary me-1"></i>Live Network Monitoring</div>
                     <div class="d-flex justify-content-between mb-1"><span>Ping Latency:</span> <strong class="text-primary">${d.last_response_time_ms ? d.last_response_time_ms + ' ms' : '--'}</strong></div>
                     <div class="d-flex justify-content-between mb-1"><span>CPU Usage:</span> <strong>${d.cpu_usage ? d.cpu_usage + '%' : '--'}</strong></div>
-                    <div class="d-flex justify-content-between mb-1"><span>Chassis Temp:</span> <strong>${d.temperature ? d.temperature + ' Ã‚Â°C' : '--'}</strong></div>
+                    <div class="d-flex justify-content-between mb-1"><span>Chassis Temp:</span> <strong>${d.temperature ? d.temperature + ' ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : '--'}</strong></div>
                     ${d.total_pon_ports ? `
                         <div class="d-flex justify-content-between mb-1"><span>PON Ports:</span> <strong>${d.total_pon_ports} Ports</strong></div>
                         <div class="d-flex justify-content-between"><span>Online Subscribers:</span> <strong class="text-success">${d.online_onus}/${d.online_onus + d.offline_onus} ONUs</strong></div>

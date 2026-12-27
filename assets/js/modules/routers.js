@@ -11,6 +11,8 @@
         activeRouterId: null,
         routerModal: null,
         inspectorModal: null,
+        filters: { status: '', vendor: '', role: '', rw: false },
+        filterDrawer: null,
     };
 
     function esc(value) {
@@ -91,14 +93,23 @@
 
     function getFilteredRouters() {
         const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
-        const vendor = (document.getElementById('filter-vendor')?.value || '').trim().toLowerCase();
-        const role = (document.getElementById('filter-role')?.value || '').trim().toLowerCase();
-        const status = (document.getElementById('filter-status')?.value || '').trim().toLowerCase();
+        const vendor = String(state.filters.vendor || '').trim().toLowerCase();
+        const role = String(state.filters.role || '').trim().toLowerCase();
+        const status = String(state.filters.status || '').trim().toLowerCase();
+        const rwOnly = Boolean(state.filters.rw);
 
         return state.routers.filter((r) => {
             if (vendor && String(r.vendor || '').toLowerCase() !== vendor) return false;
             if (role && String(r.role || '').toLowerCase() !== role) return false;
-            if (status && String(r.status || '').toLowerCase() !== status) return false;
+            if (rwOnly && !r.write_privilege_enabled) return false;
+            if (status) {
+                const st = String(r.status || '').toLowerCase();
+                if (status === 'non_online') {
+                    if (st === 'online') return false;
+                } else if (st !== status) {
+                    return false;
+                }
+            }
             if (q) {
                 const hay = [r.name, r.ip_address, r.vendor, r.model, r.site, r.location, r.os_platform]
                     .map((v) => String(v || '').toLowerCase())
@@ -133,7 +144,7 @@
                 <div class="noc-empty-card text-center py-5">
                     <i class="bi bi-router fs-1 text-secondary d-block mb-2"></i>
                     <p class="text-secondary mb-3">No routers matched your filters.</p>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('filter-search').value=''; document.getElementById('filter-vendor').value=''; document.getElementById('filter-role').value=''; document.getElementById('filter-status').value=''; OrbiRouters.refresh();">Reset Filters</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="OrbiRouters.resetFilters();">Reset Filters</button>
                 </div>`;
             return;
         }
@@ -253,6 +264,7 @@
             const list = await OrbiApi.get('/api/network/routers');
             state.routers = Array.isArray(list) ? list : [];
             updateKpis(state.routers);
+            if (state.filterDrawer) state.filterDrawer.syncUi();
             renderRouters();
         } catch (err) {
             showToast(`Failed to load routers: ${err.message}`, 'danger');
@@ -594,12 +606,77 @@
         });
     }
 
+    function resetFilters() {
+        const searchEl = document.getElementById('filter-search');
+        if (searchEl) searchEl.value = '';
+        if (state.filterDrawer) {
+            state.filterDrawer.reset(true);
+        } else {
+            state.filters = { status: '', vendor: '', role: '', rw: false };
+            renderRouters();
+        }
+    }
+
     function init() {
         if (global.auth && typeof global.auth.protectPage === 'function') {
             if (!global.auth.protectPage(['network', 'admin'])) return;
         }
         state.routerModal = new bootstrap.Modal(document.getElementById('routerModal'));
         state.inspectorModal = new bootstrap.Modal(document.getElementById('routerInspectorModal'));
+        if (global.OrbiFilterDrawer) {
+            state.filterDrawer = global.OrbiFilterDrawer.mount({
+                id: 'routerFilterDrawer',
+                mount: '#routerFilterMount',
+                title: 'Filter Routers',
+                initialState: { status: '', vendor: '', role: '', rw: false },
+                kpis: [
+                    { el: document.getElementById('kpi-total')?.closest('.noc-kpi-card'), resetAll: true, title: 'Show all routers' },
+                    { el: document.getElementById('kpi-online')?.closest('.noc-kpi-card'), key: 'status', value: 'online', title: 'Click to filter Online routers' },
+                    { el: document.getElementById('kpi-offline')?.closest('.noc-kpi-card'), key: 'status', value: 'non_online', title: 'Click to filter Offline / Degraded routers' },
+                    { el: document.getElementById('kpi-rw')?.closest('.noc-kpi-card'), key: 'rw', toggle: true, title: 'Click to filter RW-enabled routers' }
+                ],
+                groups: [
+                    {
+                        key: 'status',
+                        label: 'Status',
+                        options: [
+                            { value: '', label: 'All Statuses' },
+                            { value: 'online', label: 'Online' },
+                            { value: 'non_online', label: 'Offline / Degraded' },
+                            { value: 'degraded', label: 'Degraded' },
+                            { value: 'offline', label: 'Offline' }
+                        ]
+                    },
+                    {
+                        key: 'vendor',
+                        label: 'Vendor',
+                        getOptions: () => {
+                            const vendors = Array.from(new Set((state.routers || []).map((r) => r.vendor).filter(Boolean))).sort();
+                            return [{ value: '', label: 'All Vendors' }, ...vendors.map((v) => ({ value: v, label: v }))];
+                        }
+                    },
+                    {
+                        key: 'role',
+                        label: 'Router Role',
+                        getOptions: () => {
+                            const roles = Array.from(new Set((state.routers || []).map((r) => r.role).filter(Boolean))).sort();
+                            return [{ value: '', label: 'All Roles' }, ...roles.map((r) => ({ value: r, label: r }))];
+                        }
+                    },
+                    {
+                        key: 'rw',
+                        label: 'SNMP Write Control',
+                        chipLabel: 'RW',
+                        type: 'toggle',
+                        toggleText: 'RW Control Enabled Only'
+                    }
+                ],
+                onChange: (st) => {
+                    state.filters = { status: st.status || '', vendor: st.vendor || '', role: st.role || '', rw: Boolean(st.rw) };
+                    renderRouters();
+                }
+            });
+        }
         bindEvents();
         loadRouters();
 
@@ -618,6 +695,8 @@
         openInspector,
         toggleInterfaceAdmin,
         editInterfaceAlias,
+        resetFilters,
+        refresh: () => loadRouters(false),
     };
 
     document.addEventListener('DOMContentLoaded', init);

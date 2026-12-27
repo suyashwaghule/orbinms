@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIS Break Diagnostics &amp; KML Import/Export - OrbiNMS</title>
+    <meta name="description" content="OTDR fiber break analysis, LOS cluster fault localization, and GeoJSON/KML batch import.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">GIS &amp; Fiber Map</h1>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="scanFaults()" title="Scan Fiber Breaks" aria-label="Scan Fiber Breaks"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">NOC Engineer</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="gisSubnavMount"></nav>
+
+            <!-- 1. FIBER BREAK DIAGNOSTICS -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-scissors text-danger me-1"></i>Optical Fiber Cut &amp; Mass-LOS Analysis</h6>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="scanFaults()"><i class="bi bi-broadcast me-1"></i>Run Cut Scan</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead><tr><th>Type</th><th>OLT / PON</th><th>Impacted ONUs</th><th>Est. Break Distance</th><th>Diagnostic Detail</th></tr></thead>
+                            <tbody id="cutsTbody"><tr><td colspan="5" class="text-center py-4 text-muted">Scanning PON LOS clusters...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. BATCH IMPORT & EXPORT -->
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold"><i class="bi bi-upload text-primary me-1"></i>Batch GeoJSON Import</h6></div>
+                        <div class="card-body small">
+                            <p class="text-muted">Paste a GeoJSON FeatureCollection containing surveyed fiber LineStrings or Splitter Points to ingest into GIS inventory.</p>
+                            <textarea id="geoJsonInput" class="form-control form-control-sm font-monospace mb-2" rows="5" placeholder='{"type":"FeatureCollection","features":[]}'></textarea>
+                            <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="ingestGeoJson()">Ingest GeoJSON</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold"><i class="bi bi-download text-success me-1"></i>Export Plant Vectors</h6></div>
+                        <div class="card-body small">
+                            <p class="text-muted">Download current fiber routes and junction boxes as a portable GeoJSON bundle for CAD/QGIS field survey teams.</p>
+                            <button type="button" class="btn btn-sm btn-outline-success fw-semibold" onclick="exportGeoJson()"><i class="bi bi-filetype-json me-1"></i>Download Fiber Plant GeoJSON</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network']);
+            OrbiModuleSubnav.render('gisSubnavMount', 'gis', 'diagnostics');
+            scanFaults();
+        });
+
+        async function scanFaults() {
+            const tb = document.getElementById('cutsTbody');
+            try {
+                const res = await fetch('/api/network/gis/fiber-cut-analysis', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const incs = data.incidents || [];
+                tb.innerHTML = incs.length ? incs.map(c => `<tr>
+                    <td><span class="badge bg-danger">${OrbiModuleSubnav.esc(c.type || 'FIBER_CUT')}</span></td>
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(c.olt_name || '-')} &bull; ${OrbiModuleSubnav.esc(c.pon_name || '-')}</td>
+                    <td class="font-monospace small">${c.los_onus_count || 0} / ${c.total_onus || 0}</td>
+                    <td class="font-monospace small fw-bold">~${OrbiModuleSubnav.esc(c.estimated_cut_distance_m ?? '--')} m</td>
+                    <td class="small text-muted">${OrbiModuleSubnav.esc(c.diagnostic_message || '-')}</td>
+                </tr>`).join('') : '<tr><td colspan="5" class="text-center py-4 text-success">No active fiber severance anomalies detected across OLTs.</td></tr>';
+            } catch (err) {
+                tb.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">${OrbiModuleSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        async function ingestGeoJson() {
+            let parsed;
+            try { parsed = JSON.parse(document.getElementById('geoJsonInput').value || '{}'); }
+            catch (_) { window.Toast?.error?.('Invalid JSON'); return; }
+            const features = Array.isArray(parsed.features) ? parsed.features : [];
+            const routes = [];
+            const junctions = [];
+            features.forEach((f, idx) => {
+                const g = f.geometry || {};
+                const props = f.properties || {};
+                if (g.type === 'LineString' && Array.isArray(g.coordinates)) {
+                    routes.push({ name: props.name || `Imported Span ${idx + 1}`, path_coords: g.coordinates.map(c => [c[1], c[0]]) });
+                } else if (g.type === 'Point' && Array.isArray(g.coordinates)) {
+                    junctions.push({ name: props.name || `Imported Node ${idx + 1}`, latitude: g.coordinates[1], longitude: g.coordinates[0] });
+                }
+            });
+            const res = await fetch('/api/network/gis/batch-import', {
+                method: 'POST', headers: OrbiModuleSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include',
+                body: JSON.stringify({ routes, junctions })
+            });
+            const d = await res.json().catch(() => ({}));
+            if (res.ok) window.Toast?.success?.(`Imported ${d.routes_imported || 0} spans and ${d.junctions_imported || 0} junctions`);
+            else window.Toast?.error?.(d.error || 'Import failed');
+        }
+
+        async function exportGeoJson() {
+            const [rRes, jRes] = await Promise.all([
+                fetch('/api/network/gis/fiber-routes', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/network/gis/fiber-junctions', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' })
+            ]);
+            const routes = rRes.ok ? ((await rRes.json()).items || []) : [];
+            const junctions = jRes.ok ? ((await jRes.json()).items || []) : [];
+            const features = [];
+            junctions.forEach(j => features.push({ type: 'Feature', properties: { kind: 'junction', name: j.name, type: j.junction_type }, geometry: { type: 'Point', coordinates: [j.longitude, j.latitude] } }));
+            routes.forEach(r => {
+                if (Array.isArray(r.path_coords)) features.push({ type: 'Feature', properties: { kind: 'fiber_route', name: r.name }, geometry: { type: 'LineString', coordinates: r.path_coords.map(p => [p[1], p[0]]) } });
+            });
+            const blob = new Blob([JSON.stringify({ type: 'FeatureCollection', features }, null, 2)], { type: 'application/geo+json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orbinms_fiber_plant.geojson'; a.click();
+        }
+    </script>
+</body>
+</html>

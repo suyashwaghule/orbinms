@@ -185,7 +185,7 @@
             color: #f8fafc;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -279,8 +279,9 @@
                 </div>
             </div>
 
-            <!-- Compact Action Toolbar (Filters live in table column headers) -->
-            <div class="noc-filter-bar d-flex align-items-center justify-content-end gap-2 py-1">
+            <!-- Compact Action Toolbar (Clickable KPIs + Slide-Over Filter Drawer) -->
+            <div class="noc-filter-bar d-flex align-items-center justify-content-between gap-2 py-1 flex-wrap">
+                <div id="routerFilterMount"></div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
                         <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="view-grid-btn" title="Grid View" aria-label="Grid View">
@@ -575,9 +576,10 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <script src="../../assets/js/auth.js?v=2.6.5" defer></script>
-    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
     <script src="../../assets/js/components/api-client.js" defer></script>
     <script src="../../assets/js/components/command-palette.js" defer></script>
+    <script src="../../assets/js/modules/filter-drawer.js?v=1.0.0" defer></script>
     <script src="../../assets/js/modules/routers.js?v=2.6.1" defer></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>

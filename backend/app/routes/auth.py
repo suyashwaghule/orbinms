@@ -223,7 +223,7 @@ def activate_account():
         "access_token": access_token,
         "refresh_token": refresh_token,
         "user": user.to_dict(),
-        "redirectUrl": "/portals/network/shell.html?page=dashboard.html",
+        "redirectUrl": "/portals/network/dashboard.html",
     })
     set_access_cookies(resp, access_token)
     set_refresh_cookies(resp, refresh_token)

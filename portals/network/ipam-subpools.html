@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPAM Sub-Pools &amp; Allocations - OrbiNMS</title>
+    <meta name="description" content="Carved IP sub-pools, subnet utilization, host IP status, and quick host assignment.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">IPAM &amp; Subnets</h1>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1 me-1" data-bs-toggle="modal" data-bs-target="#newSubPoolModal" style="font-size:0.75rem;"><i class="bi bi-plus-lg"></i><span>New Sub-Pool</span></button>
+                <button type="button" class="header-action" onclick="loadAll()" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="ipamSubnavMount"></nav>
+
+            <!-- Filters Bar -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <select id="parentPoolFilter" class="form-select form-select-sm" style="width:auto;" onchange="renderSubPools()">
+                            <option value="">All Parent Pools</option>
+                        </select>
+                        <input type="search" id="subPoolSearch" class="form-control form-control-sm" placeholder="Filter sub-pool, CIDR, purpose..." style="width:240px;" oninput="renderSubPools()">
+                    </div>
+                    <span class="badge bg-light text-dark border font-monospace" id="subPoolCountBadge">0 Sub-Pools</span>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <!-- Left: Sub-Pools List -->
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white py-2">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-grid-1x2 text-primary me-1"></i>Sub-Pools</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 network-tech-table">
+                                    <thead>
+                                        <tr><th>Name</th><th>CIDR</th><th>Parent</th><th>Used / Usable</th><th>Purpose</th><th class="text-end">Actions</th></tr>
+                                    </thead>
+                                    <tbody id="subPoolsTbody"><tr><td colspan="6" class="text-center py-4 text-muted">Loading sub-pools...</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Host IP Breakdown for Selected Sub-Pool -->
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h6 class="mb-0 fw-bold" id="hostInspectorTitle">Select a Sub-Pool</h6>
+                                <div class="small text-muted" id="hostInspectorMeta">Click Inspect on any sub-pool to view host IPs.</div>
+                            </div>
+                            <select id="hostStatusFilter" class="form-select form-select-sm" style="width:auto;" onchange="renderHosts()">
+                                <option value="ALL">All</option><option value="FREE">Free</option><option value="USED">Used</option>
+                            </select>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:520px;overflow:auto;">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead><tr><th>IP Address</th><th>Status</th><th>Customer / Host</th><th class="text-end">Action</th></tr></thead>
+                                    <tbody id="hostsTbody"><tr><td colspan="4" class="text-center py-4 text-muted">No sub-pool selected.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- New Sub-Pool Modal -->
+    <div class="modal fade" id="newSubPoolModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white py-2.5">
+                    <h6 class="modal-title fw-bold mb-0"><i class="bi bi-plus-circle me-1"></i>Create Sub-Pool</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="submitNewSubPool(event)">
+                    <div class="modal-body small">
+                        <div class="mb-2"><label class="form-label fw-semibold">Parent IP Pool</label><select class="form-select form-select-sm" id="spParentId" required></select></div>
+                        <div class="mb-2"><label class="form-label fw-semibold">Sub-Pool Name</label><input type="text" class="form-control form-control-sm" id="spName" required placeholder="e.g. PPPoE-BNG1-BlockA"></div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><label class="form-label fw-semibold">Subnet CIDR</label><input type="text" class="form-control form-control-sm font-monospace" id="spCidr" required placeholder="103.10.10.0/26"></div>
+                            <div class="col-6"><label class="form-label fw-semibold">Purpose</label><select class="form-select form-select-sm" id="spPurpose"><option value="PPPoE">PPPoE</option><option value="Static Customer">Static Customer</option><option value="OLT Management">OLT Management</option><option value="Core Backhaul">Core Backhaul</option></select></div>
+                        </div>
+                        <div class="mb-0"><label class="form-label fw-semibold">Notes</label><input type="text" class="form-control form-control-sm" id="spDesc" placeholder="Optional"></div>
+                    </div>
+                    <div class="modal-footer py-2">
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary fw-semibold">Create Sub-Pool</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let pools = [];
+        let subPools = [];
+        let selectedSubPoolId = null;
+        let currentHosts = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network']);
+            OrbiModuleSubnav.render('ipamSubnavMount', 'ipam', 'subpools');
+            await loadAll();
+        });
+
+        async function loadAll() {
+            const [pRes, spRes] = await Promise.all([
+                fetch('/api/network/ipam/pools', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/network/ipam/sub-pools', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' })
+            ]);
+            pools = pRes.ok ? await pRes.json() : [];
+            subPools = spRes.ok ? await spRes.json() : [];
+            const pMap = new Map(pools.map(p => [String(p.id), p]));
+            const sel = document.getElementById('parentPoolFilter');
+            const mSel = document.getElementById('spParentId');
+            const opts = pools.map(p => `<option value="${OrbiModuleSubnav.esc(p.id)}">${OrbiModuleSubnav.esc(p.name)} (${OrbiModuleSubnav.esc(p.cidr)})</option>`).join('');
+            if (sel) sel.innerHTML = '<option value="">All Parent Pools</option>' + opts;
+            if (mSel) mSel.innerHTML = opts;
+            subPools.forEach(s => { if (!s.parent_name && pMap.has(String(s.parent_pool_id))) s.parent_name = pMap.get(String(s.parent_pool_id)).name; });
+            renderSubPools();
+            if (!selectedSubPoolId && subPools.length) inspectSubPool(subPools[0].id);
+        }
+
+        function renderSubPools() {
+            const pf = document.getElementById('parentPoolFilter')?.value || '';
+            const q = (document.getElementById('subPoolSearch')?.value || '').trim().toLowerCase();
+            const list = subPools.filter(s => {
+                if (pf && String(s.parent_pool_id) !== pf) return false;
+                if (q && !`${s.name || ''} ${s.cidr || ''} ${s.purpose || ''} ${s.parent_name || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            document.getElementById('subPoolCountBadge').textContent = `${list.length} Sub-Pools`;
+            const tb = document.getElementById('subPoolsTbody');
+            if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No sub-pools found.</td></tr>'; return; }
+            tb.innerHTML = list.map(s => {
+                const used = s.used_ips || 0;
+                const usable = s.usable_ips !== undefined ? s.usable_ips : (s.total_ips || 0);
+                const act = String(s.id) === String(selectedSubPoolId);
+                return `<tr class="${act ? 'table-primary' : ''}">
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(s.name)}</td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(s.cidr)}</td>
+                    <td class="small text-muted">${OrbiModuleSubnav.esc(s.parent_name || ('Pool #' + s.parent_pool_id))}</td>
+                    <td class="font-monospace small">${used} / ${usable}</td>
+                    <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(s.purpose || 'General')}</span></td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" onclick="inspectSubPool(${s.id})">Inspect</button>
+                        <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2 ms-1" onclick="deleteSubPool(${s.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function inspectSubPool(id) {
+            selectedSubPoolId = id;
+            renderSubPools();
+            const sp = subPools.find(x => String(x.id) === String(id));
+            document.getElementById('hostInspectorTitle').textContent = sp ? `${sp.name} (${sp.cidr})` : `Sub-Pool #${id}`;
+            const res = await fetch(`/api/network/ipam/sub-pools/${id}/ips`, { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            const d = res.ok ? await res.json() : {};
+            currentHosts = d.ips || d.hosts || (Array.isArray(d) ? d : []);
+            document.getElementById('hostInspectorMeta').textContent = `${currentHosts.length} host addresses`;
+            renderHosts();
+        }
+
+        function renderHosts() {
+            const stF = document.getElementById('hostStatusFilter')?.value || 'ALL';
+            const tb = document.getElementById('hostsTbody');
+            const list = currentHosts.filter(h => {
+                const used = Boolean(h.is_allocated || h.status === 'allocated' || h.status === 'active' || h.customer_name);
+                if (stF === 'FREE' && used) return false;
+                if (stF === 'USED' && !used) return false;
+                return true;
+            });
+            tb.innerHTML = list.length ? list.slice(0, 256).map(h => {
+                const used = Boolean(h.is_allocated || h.status === 'allocated' || h.status === 'active' || h.customer_name);
+                return `<tr>
+                    <td class="font-monospace small fw-bold">${OrbiModuleSubnav.esc(h.ip_address || h.ip)}</td>
+                    <td><span class="badge ${used ? 'bg-warning-subtle text-warning border' : 'bg-success-subtle text-success border'}">${used ? 'Used' : 'Free'}</span></td>
+                    <td class="small">${OrbiModuleSubnav.esc(h.customer_name || h.assigned_to || h.description || '-')}</td>
+                    <td class="text-end"><a href="ipam-lookup.html?ip=${encodeURIComponent(h.ip_address || h.ip)}" class="btn btn-xs btn-outline-secondary py-0 px-1.5" style="font-size:0.68rem;">Manage</a></td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="4" class="text-center py-4 text-muted">No matching host IPs.</td></tr>';
+        }
+
+        async function submitNewSubPool(ev) {
+            ev.preventDefault();
+            const res = await fetch('/api/network/ipam/sub-pools', {
+                method: 'POST',
+                headers: OrbiModuleSubnav.authHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'include',
+                body: JSON.stringify({
+                    parent_pool_id: parseInt(document.getElementById('spParentId').value, 10),
+                    name: document.getElementById('spName').value.trim(),
+                    cidr: document.getElementById('spCidr').value.trim(),
+                    purpose: document.getElementById('spPurpose').value,
+                    description: document.getElementById('spDesc').value.trim()
+                })
+            });
+            const d = await res.json();
+            if (!res.ok) { window.Toast?.error?.(d.error || 'Failed to create sub-pool'); return; }
+            bootstrap.Modal.getInstance(document.getElementById('newSubPoolModal'))?.hide();
+            window.Toast?.success?.('Sub-pool created');
+            await loadAll();
+        }
+
+        async function deleteSubPool(id) {
+            if (!confirm('Delete this sub-pool and release its carved host records?')) return;
+            const res = await fetch(`/api/network/ipam/sub-pools/${id}`, { method: 'DELETE', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            if (res.ok) { window.Toast?.success?.('Sub-pool deleted'); if (String(selectedSubPoolId) === String(id)) selectedSubPoolId = null; await loadAll(); }
+        }
+    </script>
+</body>
+</html>

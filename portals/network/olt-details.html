@@ -49,7 +49,7 @@
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
     <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -190,9 +190,9 @@
                 <span class="d-none" id="fleetHeadingSubtitle">Real-time hardware telemetry</span>
                 <span class="d-none" id="archActiveViewBadge"></span>
 
-                <!-- 4 Clean KPI Cards (Matches Dashboard â€” No Harsh Colored Bottom Bars) -->
+                <!-- 4 Clean KPI Cards (Matches Dashboard ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â No Harsh Colored Bottom Bars) -->
                 <div class="olt-fleet-hud-grid">
-                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3" id="kpiOltTotal">
                         <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                             style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;">
                             <i class="bi bi-hdd-network"></i>
@@ -200,11 +200,11 @@
                         <div class="min-w-0">
                             <div class="olt-hud-val" id="fleetTotalOlts" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div>
                             <div class="olt-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total OLTs</div>
-                            <div class="olt-hud-meta" id="fleetArchMeta" style="font-size:0.68rem;">0 GPON Â· 0 EPON</div>
+                            <div class="olt-hud-meta" id="fleetArchMeta" style="font-size:0.68rem;">0 GPON · 0 EPON</div>
                         </div>
                     </div>
 
-                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3" id="kpiOltOnline">
                         <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                             style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;">
                             <i class="bi bi-broadcast"></i>
@@ -216,7 +216,7 @@
                         </div>
                     </div>
 
-                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3">
+                    <div class="olt-hud-cell d-flex align-items-center gap-3 p-3" id="kpiOltOffline">
                         <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" id="iconAttentionBox"
                             style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;">
                             <i class="bi bi-shield-check" id="iconAttentionShield"></i>
@@ -248,42 +248,12 @@
                     <span class="d-none" id="trackAttentionBar"></span>
                 </div>
 
-                <!-- Single Unified Toolbar (No Duplicate Search Bar, Clean Left Filters + Right Primary Actions) -->
+                <!-- Single Unified Toolbar (Compact Filter Drawer Trigger + Primary Actions) -->
                 <div class="olt-fleet-toolbar d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <!-- Architecture Filter -->
-                        <ul class="nav nav-pills m-0" id="oltArchNavTabs" role="tablist">
-                            <li class="nav-item">
-                                <button class="nav-link active" id="tabArchAll" onclick="setArchFilter('ALL', this)">
-                                    <span>All</span><span class="seg-count" id="countArchAll">0</span>
-                                </button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" id="tabArchGpon" onclick="setArchFilter('GPON', this)">
-                                    <span>GPON</span><span class="seg-count" id="countArchGpon">0</span>
-                                </button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" id="tabArchEpon" onclick="setArchFilter('EPON', this)">
-                                    <span>EPON</span><span class="seg-count" id="countArchEpon">0</span>
-                                </button>
-                            </li>
-                        </ul>
-
-                        <span class="text-muted opacity-50 d-none d-md-inline">|</span>
-
-                        <!-- Status Filter -->
-                        <div class="olt-status-filter-pills" id="fleetStatusFilterGroup" role="group">
-                            <button type="button" class="olt-status-filter-pill active" id="btnFilterAll"
-                                data-status="ALL" onclick="setFleetFilter('ALL', this)">All</button>
-                            <button type="button" class="olt-status-filter-pill" data-status="ONLINE"
-                                onclick="setFleetFilter('ONLINE', this)">Online</button>
-                            <button type="button" class="olt-status-filter-pill" data-status="DEGRADED"
-                                onclick="setFleetFilter('DEGRADED', this)">Degraded</button>
-                            <button type="button" class="olt-status-filter-pill" data-status="OFFLINE"
-                                onclick="setFleetFilter('OFFLINE', this)">Offline</button>
-                        </div>
-                    </div>
+                    <div id="oltFilterMount"></div>
+                    <span class="d-none" id="countArchAll">0</span>
+                    <span class="d-none" id="countArchGpon">0</span>
+                    <span class="d-none" id="countArchEpon">0</span>
 
                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
                         <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
@@ -1390,8 +1360,8 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.1"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -1405,6 +1375,8 @@
         let fleetOnusCache = [];
 
         let currentFleetFilter = 'ALL';
+        let currentVendorFilter = '';
+        let oltFilterDrawer = null;
 
         function isValidIpv4(ip) {
             if (!ip) return false;
@@ -1554,7 +1526,7 @@
                                 document.getElementById('barMem').style.width = `${Math.min(100, Math.max(0, data.memory_usage))}%`;
                             }
                             if (document.getElementById('gaugeTemp') && data.temperature != null) {
-                                document.getElementById('gaugeTemp').textContent = `${data.temperature}Â°C`;
+                                document.getElementById('gaugeTemp').textContent = `${data.temperature}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C`;
                                 // Defect 475: Scale temperature properly on a 0-100 range
                                 document.getElementById('barTemp').style.width = `${Math.min(100, Math.max(0, data.temperature))}%`;
                             }
@@ -1648,16 +1620,7 @@
 
         let currentArchFilter = 'ALL'; // 'ALL', 'GPON', 'EPON'
 
-        function setArchFilter(arch, btn) {
-            currentArchFilter = arch;
-            document.querySelectorAll('#oltArchNavTabs .nav-link').forEach(b => b.classList.remove('active'));
-            if (btn) {
-                btn.classList.add('active');
-            } else {
-                const targetBtn = arch === 'GPON' ? document.getElementById('tabArchGpon') : (arch === 'EPON' ? document.getElementById('tabArchEpon') : document.getElementById('tabArchAll'));
-                if (targetBtn) targetBtn.classList.add('active');
-            }
-
+        function updateOltHeadingLabels(arch) {
             const badge = document.getElementById('archActiveViewBadge');
             if (badge) {
                 if (arch === 'GPON') {
@@ -1683,7 +1646,12 @@
                     if (headingSubtitleEl) headingSubtitleEl.textContent = 'Simultaneous Real-Time Telemetry & Optical Diagnostics Across All Fleet Chassis';
                 }
             }
+        }
 
+        function setArchFilter(arch, btn) {
+            currentArchFilter = arch;
+            if (oltFilterDrawer) oltFilterDrawer.set('arch', arch, false);
+            updateOltHeadingLabels(arch);
             renderFleetView(oltsList);
         }
 
@@ -1694,7 +1662,7 @@
             const t = String(tabName || 'overview').toLowerCase();
             const q = currentOltId ? ('?id=' + encodeURIComponent(currentOltId)) : '';
             if (t === 'pons' || t === 'onus') { window.location.href = 'olt-onus.html' + q; return; }
-            if (t === 'mactable') { window.location.href = 'olt-onus.html' + q + (q ? '&mode=mac' : '?mode=mac'); return; }
+            if (t === 'mactable') { window.location.href = 'olt-macs.html' + q; return; }
             if (t === 'sfps' || t === 'interfaces') { window.location.href = 'olt-optics.html' + q; return; }
             if (t === 'alarms') { window.location.href = 'olt-tools.html' + q + '#alarmsSection'; return; }
         }
@@ -1903,7 +1871,7 @@
             if (elSysMemBar) elSysMemBar.style.width = `${memVal || 0}%`;
 
             const elSysTemp = document.getElementById('sysResTemp');
-            if (elSysTemp) elSysTemp.textContent = tempVal != null ? `${tempVal}Â°C` : (isOnline ? '--Â°C' : 'N/A');
+            if (elSysTemp) elSysTemp.textContent = tempVal != null ? `${tempVal}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : (isOnline ? '--ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : 'N/A');
             const elSysTempSub = document.getElementById('sysResTempSub');
             if (elSysTempSub) elSysTempSub.textContent = tempVal != null ? 'Normal range' : 'No sensor data';
         }
@@ -2362,17 +2330,15 @@
                 const queryArch = (urlParams.get('arch') || '').toUpperCase();
                 if (queryArch === 'GPON' && currentArchFilter !== 'GPON') {
                     currentArchFilter = 'GPON';
-                    document.querySelectorAll('#oltArchNavTabs .nav-link').forEach(b => b.classList.remove('active'));
-                    document.getElementById('tabArchGpon')?.classList.add('active');
+                    if (oltFilterDrawer) oltFilterDrawer.set('arch', 'GPON', false);
                 } else if (queryArch === 'EPON' && currentArchFilter !== 'EPON') {
                     currentArchFilter = 'EPON';
-                    document.querySelectorAll('#oltArchNavTabs .nav-link').forEach(b => b.classList.remove('active'));
-                    document.getElementById('tabArchEpon')?.classList.add('active');
+                    if (oltFilterDrawer) oltFilterDrawer.set('arch', 'EPON', false);
                 }
 
                 // Render Fleet Overview
                 renderFleetView(oltsList);
-                loadFleetOnusCache();
+                if (!fleetOnusCache.length) setTimeout(loadFleetOnusCache, 2000);
 
                 // Check URL parameter for direct deep link
                 const queryId = urlParams.get('id');
@@ -2489,9 +2455,9 @@
             }
 
             const metaArch = document.getElementById('fleetArchMeta');
-            if (metaArch) metaArch.textContent = `${gponCount} GPON Â· ${eponCount} EPON`;
+            if (metaArch) metaArch.textContent = `${gponCount} GPON ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${eponCount} EPON`;
             const metaOnline = document.getElementById('fleetOnlineMeta');
-            if (metaOnline) metaOnline.textContent = `${online} Active Â· ${offline} Down`;
+            if (metaOnline) metaOnline.textContent = `${online} Active ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${offline} Down`;
             const metaOffline = document.getElementById('fleetOfflineMeta');
             if (metaOffline) metaOffline.textContent = offline > 0 ? `${offline} nodes require triage` : 'Zero degraded chassis';
 
@@ -2738,6 +2704,7 @@
             let filtered = oltsList.filter(o => {
                 if (currentArchFilter === 'GPON' && isEponDevice(o)) return false;
                 if (currentArchFilter === 'EPON' && !isEponDevice(o)) return false;
+                if (currentVendorFilter && (!o.vendor || String(o.vendor).toLowerCase() !== currentVendorFilter.toLowerCase())) return false;
 
                 const matchQuery = !query ||
                     (o.name && o.name.toLowerCase().includes(query)) ||
@@ -2784,7 +2751,7 @@
                             <i class="bi bi-search text-muted fs-1 d-block mb-2"></i>
                             <h5 class="text-dark fw-bold mb-1">No OLTs matched your filter</h5>
                             <p class="text-muted small">Try searching with a different keyword or resetting architecture / status filters.</p>
-                            <button class="btn btn-outline-secondary btn-sm" onclick="clearSubscriberSearch('subscriberGlobalSearch', 'subscriberSearchResults'); setFleetFilter('ALL', document.getElementById('btnFilterAll')); setArchFilter('ALL', document.getElementById('tabArchAll'))">Reset Filters</button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="clearSubscriberSearch('subscriberGlobalSearch', 'subscriberSearchResults'); resetOltFleetFilters();">Reset Filters</button>
                         </div>`;
                     tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No OLT devices matched your filter.</td></tr>`;
                 }
@@ -3104,7 +3071,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    alert(`Ping Response for OLT #${oltId}:\nâ€¢ Status: ${data.status}\nâ€¢ Latency: ${data.latency_ms} ms\nâ€¢ Packet Loss: ${data.packet_loss}%`);
+                    alert(`Ping Response for OLT #${oltId}:\nÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Status: ${data.status}\nÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Latency: ${data.latency_ms} ms\nÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Packet Loss: ${data.packet_loss}%`);
                 } else {
                     alert(`Ping Failed: ${data.message || 'Host unreachable'}`);
                 }
@@ -3117,9 +3084,16 @@
 
         function setFleetFilter(status, btn) {
             currentFleetFilter = status;
-            document.querySelectorAll('#oltFleetView .btn-group button').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
+            if (oltFilterDrawer) oltFilterDrawer.set('status', status, false);
             filterFleetGrid();
+        }
+
+        function resetOltFleetFilters() {
+            currentFleetFilter = 'ALL';
+            currentArchFilter = 'ALL';
+            currentVendorFilter = '';
+            if (oltFilterDrawer) oltFilterDrawer.reset(true);
+            else renderFleetView(oltsList);
         }
 
         function showOltFleetView(pushUrl = true) {
@@ -3380,7 +3354,7 @@
 
                 // Temperature: genuine ground truth or neutral placeholder
                 const elGaugeTemp = document.getElementById('gaugeTemp');
-                if (elGaugeTemp) elGaugeTemp.textContent = tempVal != null ? `${tempVal}Â°C` : (isOnline ? '--Â°C' : '--');
+                if (elGaugeTemp) elGaugeTemp.textContent = tempVal != null ? `${tempVal}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : (isOnline ? '--ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : '--');
                 const elBarTemp = document.getElementById('barTemp');
                 if (elBarTemp) elBarTemp.style.width = tempVal != null ? `${Math.min(100, tempVal * 1.2)}%` : '0%';
                 const elGaugeLatency = document.getElementById('gaugeLatency');
@@ -3426,7 +3400,7 @@
                 const elDevRunTime = document.getElementById('devBasicRunTime');
                 if (elDevRunTime) elDevRunTime.textContent = isOnline ? (runningTimeStr || (olt.uptime_formatted && olt.uptime_formatted !== '0s' ? olt.uptime_formatted : '-')) : '-';
                 const elDevTemp = document.getElementById('devBasicTemp');
-                if (elDevTemp) elDevTemp.textContent = tempVal != null ? `${tempVal} Â°C` : '-';
+                if (elDevTemp) elDevTemp.textContent = tempVal != null ? `${tempVal} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-';
                 const elDevCpu = document.getElementById('devBasicCpu');
                 if (elDevCpu) elDevCpu.textContent = cpuVal != null ? `CPU: ${cpuVal}%` : 'CPU: -';
                 const elDevMem = document.getElementById('devBasicMem');
@@ -3868,7 +3842,7 @@
 
                     const elTemp = document.getElementById('gaugeTemp');
                     const elBarTemp = document.getElementById('barTemp');
-                    if (elTemp) elTemp.textContent = temp !== null ? `${temp}Â°C` : (isOnline ? '--Â°C' : '--');
+                    if (elTemp) elTemp.textContent = temp !== null ? `${temp}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : (isOnline ? '--ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : '--');
                     if (elBarTemp) elBarTemp.style.width = temp !== null ? `${Math.min(100, temp * 1.2)}%` : '0%';
 
                     const elLat = document.getElementById('gaugeLatency');
@@ -4538,7 +4512,7 @@
             if (summaryEl) {
                 summaryEl.textContent = total === 0
                     ? 'Showing 0 of 0 ONUs'
-                    : `Showing ${startIdx + 1}â€“${endIdx} of ${total} ONUs`;
+                    : `Showing ${startIdx + 1}ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ${endIdx} of ${total} ONUs`;
             }
             if (!controlsEl) return;
 
@@ -4564,7 +4538,7 @@
                     <i class="bi bi-chevron-left"></i>
                 </button>
                 ${pages.map(p => p === '...'
-                ? '<span class="px-1 text-muted">â€¦</span>'
+                ? '<span class="px-1 text-muted">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦</span>'
                 : `<button type="button" class="onu-page-btn ${p === cur ? 'active' : ''}" onclick="goToOnuPage(${p})">${p}</button>`
             ).join('')}
                 <button type="button" class="onu-page-btn" ${cur >= totalPages ? 'disabled' : ''} onclick="goToOnuPage(${cur + 1})" title="Next page">
@@ -6028,7 +6002,7 @@
                 const modalVlan = onu.primary_vlan || onu.vlan_id || '-';
                 setElText('onuHwVlan', modalVlan !== '-' ? `VLAN ${modalVlan}` : '-');
 
-                setElText('onuHwTemp', (onu.temperature !== null && onu.temperature !== undefined) ? `${onu.temperature}Â°C` : '-');
+                setElText('onuHwTemp', (onu.temperature !== null && onu.temperature !== undefined) ? `${onu.temperature}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-');
                 setElText('onuHwVolt', (onu.voltage !== null && onu.voltage !== undefined) ? `${onu.voltage} V` : '-');
                 setElText('onuHwBias', (onu.bias_current !== null && onu.bias_current !== undefined) ? `${onu.bias_current} mA` : '-');
 
@@ -6188,7 +6162,7 @@
                     <tr>
                         <td>${formatDateTime(e.created_at)}</td>
                         <td><span class="badge bg-${e.event_type === 'los' ? 'danger' : 'secondary'} text-uppercase">${e.event_type}</span></td>
-                        <td><code>${e.status_from || '-'} â†’ ${e.status_to || '-'}</code></td>
+                        <td><code>${e.status_from || '-'} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${e.status_to || '-'}</code></td>
                         <td>${e.reason}</td>
                         <td><strong>${e.duration_seconds ? e.duration_seconds + 's' : '-'}</strong></td>
                     </tr>
@@ -6468,8 +6442,8 @@
         }
 
         function focusMacTableTab() {
-            const q = currentOltId ? ('?id=' + encodeURIComponent(currentOltId) + '&mode=mac') : '?mode=mac';
-            window.location.href = 'olt-onus.html' + q;
+            const q = currentOltId ? ('?id=' + encodeURIComponent(currentOltId)) : '';
+            window.location.href = 'olt-macs.html' + q;
         }
 
         async function loadAlarms() {
@@ -6990,7 +6964,7 @@
 
         async function viewSubscriberInMacTable(oltId, macAddr) {
             clearSubscriberSearch();
-            window.location.href = 'olt-onus.html?id=' + encodeURIComponent(oltId) + '&mode=mac&mac=' + encodeURIComponent(macAddr || '');
+            window.location.href = 'olt-macs.html?id=' + encodeURIComponent(oltId) + '&mac=' + encodeURIComponent(macAddr || '');
         }
 
         // -------------------------------------------------------------
@@ -7766,7 +7740,7 @@
             if (tier === 'verified') {
                 return '<span class="support-tier-badge support-tier-verified" title="Verified on live hardware"><i class="bi bi-patch-check-fill"></i>Verified</span>';
             }
-            return '<span class="support-tier-badge support-tier-beta" title="Beta MIB profile â€” submit one-time SNMP walk to verify"><i class="bi bi-lightning-charge"></i>Beta</span>';
+            return '<span class="support-tier-badge support-tier-beta" title="Beta MIB profile ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â submit one-time SNMP walk to verify"><i class="bi bi-lightning-charge"></i>Beta</span>';
         }
 
         async function loadOltVendorOptions() {
@@ -8353,7 +8327,7 @@
                     } else if (tempNum >= 55) {
                         tempClass = 'text-warning fw-semibold';
                     }
-                    tempBadge = `<span class="font-mono-num ${tempClass}">${tempNum.toFixed(1)}Â°C</span>`;
+                    tempBadge = `<span class="font-mono-num ${tempClass}">${tempNum.toFixed(1)}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C</span>`;
                 }
 
                 // Voltage & Bias styling
@@ -8470,7 +8444,7 @@
                 const wavelenDisplay = s.wavelength || '1310nm';
                 const txPow = (s.tx_power_dbm !== null && s.tx_power_dbm !== undefined) ? `${s.tx_power_dbm} dBm` : '-';
                 const rxPow = (s.rx_power_dbm !== null && s.rx_power_dbm !== undefined) ? s.rx_power_dbm : null;
-                const temp = (s.temperature_c !== null && s.temperature_c !== undefined) ? `${s.temperature_c}Â°C` : '-';
+                const temp = (s.temperature_c !== null && s.temperature_c !== undefined) ? `${s.temperature_c}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-';
                 const volt = (s.voltage_v !== null && s.voltage_v !== undefined) ? `${s.voltage_v} V` : '-';
                 const bias = (s.bias_current_ma !== null && s.bias_current_ma !== undefined) ? `${s.bias_current_ma} mA` : '-';
 
@@ -8905,7 +8879,7 @@
                 }
                 if (diag.temperature !== null && diag.temperature !== undefined) {
                     const tEl = document.getElementById('onuHwTemp');
-                    if (tEl) tEl.textContent = `${diag.temperature}Â°C`;
+                    if (tEl) tEl.textContent = `${diag.temperature}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C`;
                 }
                 if (diag.voltage !== null && diag.voltage !== undefined) {
                     const vEl = document.getElementById('onuHwVolt');
@@ -8935,6 +8909,63 @@
         }
     </script>
     <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.1.1"></script>
+    <script src="/assets/js/modules/filter-drawer.js?v=1.0.0"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.OrbiFilterDrawer && !oltFilterDrawer) {
+                oltFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'oltFilterDrawer',
+                    mount: '#oltFilterMount',
+                    title: 'Filter OLT Fleet',
+                    initialState: { status: currentFleetFilter || 'ALL', arch: currentArchFilter || 'ALL', vendor: currentVendorFilter || '' },
+                    kpis: [
+                        { el: '#kpiOltTotal', resetAll: true, title: 'Show all OLTs' },
+                        { el: '#kpiOltOnline', key: 'status', value: 'ONLINE', defaultValue: 'ALL', title: 'Click to filter Online OLTs' },
+                        { el: '#kpiOltOffline', key: 'status', value: 'OFFLINE', defaultValue: 'ALL', title: 'Click to filter Offline / Attention OLTs' }
+                    ],
+                    groups: [
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            defaultValue: 'ALL',
+                            options: [
+                                { value: 'ALL', label: 'All Statuses' },
+                                { value: 'ONLINE', label: 'Online' },
+                                { value: 'DEGRADED', label: 'Degraded / Maint' },
+                                { value: 'OFFLINE', label: 'Offline' }
+                            ]
+                        },
+                        {
+                            key: 'arch',
+                            label: 'Architecture',
+                            defaultValue: 'ALL',
+                            options: [
+                                { value: 'ALL', label: 'All Architectures' },
+                                { value: 'GPON', label: 'GPON' },
+                                { value: 'EPON', label: 'EPON' }
+                            ]
+                        },
+                        {
+                            key: 'vendor',
+                            label: 'Vendor',
+                            getOptions: () => {
+                                const vendors = Array.from(new Set((oltsList || []).map(o => o.vendor).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Vendors' }, ...vendors.map(v => ({ value: v, label: v }))];
+                            }
+                        }
+                    ],
+                    onChange: (st, changed) => {
+                        currentFleetFilter = st.status || 'ALL';
+                        currentArchFilter = st.arch || 'ALL';
+                        currentVendorFilter = st.vendor || '';
+                        updateOltHeadingLabels(currentArchFilter);
+                        if (changed === 'arch' || changed === '*') renderFleetView(oltsList);
+                        else filterFleetGrid();
+                    }
+                });
+            }
+        });
+    </script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discovered Devices Queue - OrbiNMS</title>
+    <meta name="description" content="Review pending, ignored, and monitored devices found via network auto-discovery scans.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Auto Discovery</h1>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadDevices()" title="Refresh Queue" aria-label="Refresh Queue"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="discoverySubnavMount"></nav>
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <input type="search" id="qSearch" class="form-control form-control-sm" placeholder="Hostname, IP, MAC, Vendor..." style="width:220px;" oninput="currentPage=1;loadDevices()">
+                        <select id="qImport" class="form-select form-select-sm" style="width:auto;" onchange="currentPage=1;loadDevices()">
+                            <option value="">All Import States</option>
+                            <option value="unimported">Pending / New</option>
+                            <option value="imported">Monitored</option>
+                        </select>
+                        <select id="qAvail" class="form-select form-select-sm" style="width:auto;" onchange="currentPage=1;loadDevices()">
+                            <option value="">All Reachability</option>
+                            <option value="ONLINE">Online</option>
+                            <option value="OFFLINE">Offline</option>
+                        </select>
+                        <div class="form-check form-switch mb-0 ms-1">
+                            <input class="form-check-input" type="checkbox" id="qShowIgnored" onchange="currentPage=1;loadDevices()">
+                            <label class="form-check-label small" for="qShowIgnored">Show Ignored</label>
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-dark border font-monospace" id="qTotalBadge">0 Devices</span>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead>
+                                <tr>
+                                    <th>Hostname</th><th>IP Address</th><th>MAC</th><th>Vendor / Model</th><th>Type</th>
+                                    <th>SNMP</th><th>Reachability</th><th>Discovered</th><th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queueTbody"><tr><td colspan="9" class="text-center py-4 text-muted">Loading discovered queue...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white py-2 d-flex justify-content-between align-items-center">
+                    <span class="small text-muted" id="qPageMeta">Page 1</span>
+                    <div class="btn-group btn-group-sm" id="qPager"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let currentPage = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network']);
+            OrbiModuleSubnav.render('discoverySubnavMount', 'discovery', 'queue');
+            loadDevices();
+        });
+
+        async function loadDevices() {
+            const tb = document.getElementById('queueTbody');
+            const params = new URLSearchParams({
+                page: String(currentPage),
+                per_page: '25',
+                q: document.getElementById('qSearch')?.value || '',
+                import_status: document.getElementById('qImport')?.value || '',
+                availability: document.getElementById('qAvail')?.value || '',
+                include_ignored: document.getElementById('qShowIgnored')?.checked ? 'true' : 'false'
+            });
+            const r = await fetch(`/api/auto-discovery/devices?${params}`, { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok || !j.success) { tb.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-danger">Failed to load discovered queue.</td></tr>'; return; }
+            const devs = j.devices || [];
+            const pg = j.pagination || { page: 1, pages: 1, total: devs.length };
+            document.getElementById('qTotalBadge').textContent = `${pg.total} Devices`;
+            document.getElementById('qPageMeta').textContent = `Page ${pg.page} of ${pg.pages} (${pg.total} total)`;
+            document.getElementById('qPager').innerHTML = `
+                <button type="button" class="btn btn-outline-secondary" ${pg.page <= 1 ? 'disabled' : ''} onclick="currentPage--;loadDevices()">Prev</button>
+                <button type="button" class="btn btn-outline-secondary" ${pg.page >= pg.pages ? 'disabled' : ''} onclick="currentPage++;loadDevices()">Next</button>`;
+
+            if (!devs.length) { tb.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No discovered devices match filters.</td></tr>'; return; }
+            tb.innerHTML = devs.map(d => {
+                const actionBtn = d.monitoring_device_id
+                    ? `<button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="unmonitor(${d.id})">Unmonitor</button>`
+                    : `<button type="button" class="btn btn-xs btn-success py-0 px-2" onclick="adopt(${d.id})"><i class="bi bi-plus-circle me-1"></i>Monitor</button>`;
+                const ignBtn = d.ignored
+                    ? `<button type="button" class="btn btn-xs btn-outline-warning py-0 px-2 ms-1" onclick="toggleIgn(${d.id}, false)">Restore</button>`
+                    : `<button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 ms-1" onclick="toggleIgn(${d.id}, true)">Ignore</button>`;
+                return `<tr>
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(d.hostname || '-')}</td>
+                    <td class="font-monospace small fw-bold">${OrbiModuleSubnav.esc(d.ip_address)}</td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(d.mac_address || '-')}</td>
+                    <td class="small">${OrbiModuleSubnav.esc(d.vendor || 'Unknown')} <span class="text-muted">${OrbiModuleSubnav.esc(d.model || '')}</span></td>
+                    <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(d.device_type || '-')}</span></td>
+                    <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(d.snmp_status || '-')}</span></td>
+                    <td><span class="badge ${d.availability === 'ONLINE' ? 'bg-success-subtle text-success border' : 'bg-danger-subtle text-danger border'}">${OrbiModuleSubnav.esc(d.availability || '-')}</span></td>
+                    <td class="small text-muted">${d.last_discovered_at ? new Date(d.last_discovered_at).toLocaleString() : '-'}</td>
+                    <td class="text-end text-nowrap">${actionBtn}${ignBtn}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function adopt(id) {
+            const r = await fetch(`/api/auto-discovery/devices/${id}/import`, { method: 'POST', headers: OrbiModuleSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify({}) });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok) { window.Toast?.success?.('Added to active monitoring'); loadDevices(); } else window.Toast?.error?.(d.error || 'Import failed');
+        }
+        async function unmonitor(id) {
+            const r = await fetch(`/api/auto-discovery/devices/${id}/unmonitor`, { method: 'POST', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            if (r.ok) { window.Toast?.info?.('Removed from monitoring'); loadDevices(); }
+        }
+        async function toggleIgn(id, ign) {
+            const r = await fetch(`/api/auto-discovery/devices/${id}/${ign ? 'ignore' : 'restore'}`, { method: 'POST', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            if (r.ok) loadDevices();
+        }
+    </script>
+</body>
+</html>

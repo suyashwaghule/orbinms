@@ -304,7 +304,7 @@
             color: #e2e8f0;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -383,15 +383,15 @@
             </div>
 
             <div class="noc-hud-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:0.85rem;margin-bottom:0.9rem;">
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiCcrAll">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;"><i class="bi bi-router"></i></span>
                     <div><div class="noc-hud-value" id="statTotalCCRs" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total MikroTik CCRs</div></div>
                 </div>
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiCcrOnline">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;"><i class="bi bi-check2-circle"></i></span>
                     <div><div class="noc-hud-value" id="statOnlineCCRs" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Online / Reachable</div></div>
                 </div>
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiCcrOffline">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;"><i class="bi bi-exclamation-triangle"></i></span>
                     <div><div class="noc-hud-value" id="statOfflineCCRs" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Offline / Degraded</div></div>
                 </div>
@@ -401,7 +401,8 @@
                 </div>
             </div>
 
-            <div class="network-filter-toolbar d-flex align-items-center justify-content-end gap-2 py-1">
+            <div class="network-filter-toolbar d-flex align-items-center justify-content-between gap-2 py-1 flex-wrap">
+                <div id="ccrFilterMount"></div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
                         <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="btnCCRGrid" onclick="setCCRView('grid')" title="Grid View" aria-label="Grid View"><i class="bi bi-grid-fill" style="font-size:0.72rem;"></i></button>
@@ -566,10 +567,12 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
     <script>
         let allCCRs = [];
         let currentCCRView = localStorage.getItem('ccr_view') || 'grid';
+        let ccrFilterState = { status: '', model: '', role: '' };
+        let ccrFilterDrawer = null;
 
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -592,11 +595,57 @@
                 document.getElementById('userName').textContent = user.username || 'Network Admin';
             }
 
+            if (window.OrbiFilterDrawer) {
+                ccrFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'ccrFilterDrawer',
+                    mount: '#ccrFilterMount',
+                    title: 'Filter MikroTik CCRs',
+                    initialState: { status: '', model: '', role: '' },
+                    kpis: [
+                        { el: '#kpiCcrAll', resetAll: true, title: 'Show all MikroTik CCRs' },
+                        { el: '#kpiCcrOnline', key: 'status', value: 'ONLINE', title: 'Click to filter Online CCRs' },
+                        { el: '#kpiCcrOffline', key: 'status', value: 'NON_ONLINE', title: 'Click to filter Offline / Degraded CCRs' }
+                    ],
+                    groups: [
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            options: [
+                                { value: '', label: 'All Statuses' },
+                                { value: 'ONLINE', label: 'Online' },
+                                { value: 'NON_ONLINE', label: 'Offline / Degraded' },
+                                { value: 'MAINTENANCE', label: 'Maintenance' }
+                            ]
+                        },
+                        {
+                            key: 'model',
+                            label: 'Model',
+                            getOptions: () => {
+                                const models = Array.from(new Set((allCCRs || []).map(c => c.model).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Models' }, ...models.map(m => ({ value: m, label: m }))];
+                            }
+                        },
+                        {
+                            key: 'role',
+                            label: 'Router Role',
+                            getOptions: () => {
+                                const roles = Array.from(new Set((allCCRs || []).map(c => c.role).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Roles' }, ...roles.map(r => ({ value: r, label: r }))];
+                            }
+                        }
+                    ],
+                    onChange: (st) => {
+                        ccrFilterState = { status: st.status || '', model: st.model || '', role: st.role || '' };
+                        filterCCRs();
+                    }
+                });
+            }
+
             setCCRView(currentCCRView);
             await loadMikrotikCCRs();
 
-            // Automatic live ICMP status: trigger immediate check on load and every 15 seconds
-            triggerAutoPingCCRs(true);
+            // Automatic live ICMP status: defer initial sweep so first paint finishes immediately, then refresh every 15s
+            setTimeout(() => triggerAutoPingCCRs(true), 4500);
             if (!autoPingCcrInterval) {
                 autoPingCcrInterval = setInterval(() => {
                     triggerAutoPingCCRs(true);
@@ -639,6 +688,7 @@
                 if (!res.ok) throw new Error('Failed to load MikroTik CCR devices');
                 allCCRs = await res.json();
                 updateCCRStats(allCCRs);
+                if (ccrFilterDrawer) ccrFilterDrawer.syncUi();
                 filterCCRs();
             } catch (err) {
                 console.error(err);
@@ -676,9 +726,10 @@
         }
 
         function filterOnlyOfflineCCRs() {
-            const statusSelect = document.getElementById('ccrStatusFilter');
-            if (statusSelect) {
-                statusSelect.value = 'OFFLINE';
+            if (ccrFilterDrawer) {
+                ccrFilterDrawer.set('status', 'NON_ONLINE', true);
+            } else {
+                ccrFilterState.status = 'NON_ONLINE';
                 filterCCRs();
             }
         }
@@ -706,14 +757,17 @@
 
         function filterCCRs() {
             const query = (document.getElementById('ccrSearchInput')?.value || '').trim().toLowerCase();
-            const modelFilter = document.getElementById('ccrModelFilter')?.value;
-            const roleFilter = document.getElementById('ccrRoleFilter')?.value;
-            const statusFilter = document.getElementById('ccrStatusFilter')?.value;
+            const modelFilter = ccrFilterState.model || '';
+            const roleFilter = ccrFilterState.role || '';
+            const statusFilter = ccrFilterState.status || '';
 
             let filtered = allCCRs.filter(c => {
                 const matchModel = !modelFilter || (c.model && c.model.toLowerCase().includes(modelFilter.toLowerCase()));
                 const matchRole = !roleFilter || (c.role && c.role.toLowerCase().includes(roleFilter.toLowerCase()));
-                const matchStatus = !statusFilter || (c.status && c.status.toUpperCase() === statusFilter.toUpperCase());
+                const stUp = (c.status || '').toUpperCase();
+                const matchStatus = !statusFilter
+                    ? true
+                    : (statusFilter === 'NON_ONLINE' ? stUp !== 'ONLINE' : stUp === statusFilter.toUpperCase());
                 const matchQuery = !query ||
                     (c.name && c.name.toLowerCase().includes(query)) ||
                     (c.ip_address && c.ip_address.toLowerCase().includes(query)) ||
@@ -731,10 +785,12 @@
 
         function resetCCRFilters() {
             if (document.getElementById('ccrSearchInput')) document.getElementById('ccrSearchInput').value = '';
-            if (document.getElementById('ccrModelFilter')) document.getElementById('ccrModelFilter').value = '';
-            if (document.getElementById('ccrRoleFilter')) document.getElementById('ccrRoleFilter').value = '';
-            if (document.getElementById('ccrStatusFilter')) document.getElementById('ccrStatusFilter').value = '';
-            filterCCRs();
+            if (ccrFilterDrawer) {
+                ccrFilterDrawer.reset(true);
+            } else {
+                ccrFilterState = { status: '', model: '', role: '' };
+                filterCCRs();
+            }
         }
 
         function escapeHtml(str) {
@@ -1221,6 +1277,7 @@
             }
         }
     </script>
+    <script src="/assets/js/modules/filter-drawer.js?v=1.0.0"></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 

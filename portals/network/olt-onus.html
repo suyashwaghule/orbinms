@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 </head>
 <body data-portal="network">
     <div class="sidebar-overlay"></div>
@@ -74,9 +74,6 @@
                         <button type="button" class="btn btn-primary fw-semibold" id="btnModeOnu" onclick="switchMode('onu')">
                             <i class="bi bi-hdd-stack me-1"></i>Connected ONUs <span class="badge bg-white text-primary ms-1" id="tabOnuCount">0</span>
                         </button>
-                        <button type="button" class="btn btn-outline-secondary fw-semibold" id="btnModeMac" onclick="switchMode('mac')">
-                            <i class="bi bi-diagram-3 me-1"></i>MAC Forwarding Table <span class="badge bg-secondary-subtle text-dark ms-1" id="tabMacCount">0</span>
-                        </button>
                         <button type="button" class="btn btn-outline-secondary fw-semibold" id="btnModeAutofind" onclick="switchMode('autofind')">
                             <i class="bi bi-inbox me-1"></i>Auto-Find Queue <span class="badge bg-danger text-white ms-1 d-none" id="tabAfCount">0</span>
                         </button>
@@ -89,17 +86,7 @@
             <section id="panelOnu">
                 <div class="card border-0 shadow-sm mb-3">
                     <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-dark" data-onu-st="ALL" onclick="setOnuStatus('ALL', this)">All</button>
-                                <button type="button" class="btn btn-outline-secondary" data-onu-st="ONLINE" onclick="setOnuStatus('ONLINE', this)">Online</button>
-                                <button type="button" class="btn btn-outline-secondary" data-onu-st="OFFLINE" onclick="setOnuStatus('OFFLINE', this)">Offline</button>
-                                <button type="button" class="btn btn-outline-secondary" data-onu-st="LOS" onclick="setOnuStatus('LOS', this)">LOS</button>
-                            </div>
-                            <select class="form-select form-select-sm" id="filterOnuPon" style="width:auto;" onchange="applyOnuFilters(true)">
-                                <option value="">All PON Ports</option>
-                            </select>
-                        </div>
+                        <div id="onuFilterMount"></div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <input type="search" class="form-control form-control-sm" id="searchOnuInput" placeholder="Search ONU ID, Name, Serial, MAC..." style="width:240px;" oninput="applyOnuFilters(true)">
                             <button type="button" class="btn btn-sm btn-outline-success" onclick="exportOnusCsv()"><i class="bi bi-download me-1"></i>CSV</button>
@@ -270,12 +257,16 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js" defer></script>
-    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.1" defer></script>
+    <script src="../../assets/js/modules/filter-drawer.js?v=1.0.0" defer></script>
     <script>
         let currentOltId = '';
         let currentMode = 'onu';
         let currentStatus = 'ALL';
+        let currentPonFilter = '';
+        let onlyWeakRx = false;
+        let onuFilterDrawer = null;
         let currentPage = 1;
         let allPons = [];
         let allOnus = [];
@@ -288,19 +279,67 @@
 
             const sp = new URLSearchParams(window.location.search);
             const qMode = (sp.get('mode') || '').toLowerCase();
-            if (qMode === 'mac' || qMode === 'autofind') currentMode = qMode;
+            if (qMode === 'mac') {
+                window.location.replace('olt-macs.html' + window.location.search);
+                return;
+            }
+            if (qMode === 'autofind') currentMode = qMode;
+
+            const qPon = sp.get('pon') || '';
+            if (qPon) currentPonFilter = qPon;
+
+            if (window.OrbiFilterDrawer) {
+                onuFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'onuFilterDrawer',
+                    mount: '#onuFilterMount',
+                    title: 'Filter Connected ONUs',
+                    initialState: { status: currentStatus, pon: currentPonFilter, weakRx: onlyWeakRx },
+                    groups: [
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            defaultValue: 'ALL',
+                            options: [
+                                { value: 'ALL', label: 'All Statuses' },
+                                { value: 'ONLINE', label: 'Online' },
+                                { value: 'OFFLINE', label: 'Offline' },
+                                { value: 'LOS', label: 'LOS (Loss of Signal)' }
+                            ]
+                        },
+                        {
+                            key: 'pon',
+                            label: 'PON Port',
+                            getOptions: () => [
+                                { value: '', label: 'All PON Ports' },
+                                ...(allPons || []).map(p => ({
+                                    value: String(p.port_id || p.id),
+                                    label: `${p.name} (${Math.min(p.registered_onus || 0, p.online_onus || 0)}/${p.registered_onus || 0})`
+                                }))
+                            ]
+                        },
+                        {
+                            key: 'weakRx',
+                            label: 'Optical Signal',
+                            chipLabel: 'Signal',
+                            type: 'toggle',
+                            toggleText: 'Weak Rx <= -27 dBm'
+                        }
+                    ],
+                    onChange: (st) => {
+                        currentStatus = st.status || 'ALL';
+                        currentPonFilter = st.pon || '';
+                        onlyWeakRx = Boolean(st.weakRx);
+                        applyOnuFilters(true);
+                    }
+                });
+            }
 
             await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId) => {
                 currentOltId = oltId;
                 await loadAllForOlt();
             });
 
-            const qPon = sp.get('pon');
-            if (qPon) {
-                const ponSel = document.getElementById('filterOnuPon');
-                if (ponSel) ponSel.value = qPon;
-                applyOnuFilters(true);
-            }
+            if (qPon) applyOnuFilters(true);
             const qMac = sp.get('mac') || sp.get('search');
             if (qMac) {
                 if (currentMode === 'mac') {
@@ -347,18 +386,13 @@
         }
 
         async function loadPons() {
-            const sel = document.getElementById('filterOnuPon');
             const chips = document.getElementById('ponQuickChips');
             try {
                 const res = await fetch(`/api/network/olts/${currentOltId}/pons`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
                 if (!res.ok) return;
                 const data = await res.json();
                 allPons = (data.ports || []).sort((a, b) => Number(a.port_id || 0) - Number(b.port_id || 0));
-                if (sel) {
-                    const prev = sel.value;
-                    sel.innerHTML = '<option value="">All PON Ports</option>' + allPons.map(p => `<option value="${OrbiOltSubnav.esc(p.port_id || p.id)}">${OrbiOltSubnav.esc(p.name)} (${Math.min(p.registered_onus || 0, p.online_onus || 0)}/${p.registered_onus || 0})</option>`).join('');
-                    if (prev) sel.value = prev;
-                }
+                if (onuFilterDrawer) onuFilterDrawer.syncUi();
                 if (chips) {
                     chips.innerHTML = allPons.slice(0, 8).map(p => {
                         const up = p.oper_status === 'up';
@@ -371,11 +405,11 @@
         }
 
         function pickPonChip(ponVal) {
-            const sel = document.getElementById('filterOnuPon');
-            if (!sel) return;
-            sel.value = sel.value === String(ponVal) ? '' : String(ponVal);
+            const next = currentPonFilter === String(ponVal) ? '' : String(ponVal);
+            currentPonFilter = next;
+            if (onuFilterDrawer) onuFilterDrawer.set('pon', next, true);
+            else applyOnuFilters(true);
             switchMode('onu', false);
-            applyOnuFilters(true);
         }
 
         async function loadOnus() {
@@ -394,17 +428,15 @@
             }
         }
 
-        function setOnuStatus(st, btn) {
+        function setOnuStatus(st) {
             currentStatus = st;
-            document.querySelectorAll('[data-onu-st]').forEach(b => {
-                b.className = b === btn ? 'btn btn-dark' : 'btn btn-outline-secondary';
-            });
-            applyOnuFilters(true);
+            if (onuFilterDrawer) onuFilterDrawer.set('status', st, true);
+            else applyOnuFilters(true);
         }
 
         function applyOnuFilters(resetPage = false) {
             if (resetPage) currentPage = 1;
-            const ponVal = document.getElementById('filterOnuPon')?.value || '';
+            const ponVal = currentPonFilter || '';
             const q = (document.getElementById('searchOnuInput')?.value || '').trim().toLowerCase();
             filteredOnus = allOnus.filter(o => {
                 const st = String(o.status || '').toUpperCase();
@@ -412,6 +444,7 @@
                 if (currentStatus === 'OFFLINE' && st === 'ONLINE') return false;
                 if (currentStatus === 'LOS' && !st.includes('LOS')) return false;
                 if (ponVal && String(o.pon_num || o.pon_index || o.pon_port_id || '') !== ponVal) return false;
+                if (onlyWeakRx && !(o.rx_power_dbm != null && Number(o.rx_power_dbm) <= -27)) return false;
                 if (q) {
                     const hay = `${o.onu_id || ''} ${o.descriptions || ''} ${o.customer_name || ''} ${o.name || ''} ${o.serial_number || ''} ${o.mac_address || ''} ${o.model || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;

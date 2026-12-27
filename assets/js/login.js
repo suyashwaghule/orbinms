@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const curRole = ((auth.currentUser && auth.currentUser.role) || '').toLowerCase().trim();
         const dest = curRole === 'super_admin'
             ? 'portals/command-center/index.html'
-            : 'portals/network/shell.html?page=dashboard.html';
+            : 'portals/network/dashboard.html';
         window.location.href = (typeof getNavigationPath === 'function')
             ? getNavigationPath(dest)
             : dest;
@@ -953,7 +953,7 @@ function initActivationMode() {
             btnActSubmit.classList.add('btn-success-state');
             btnActText.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Activated &bull; Redirecting...';
             setTimeout(() => {
-                window.location.href = res.redirectUrl || getNavigationPath('portals/network/shell.html?page=dashboard.html');
+                window.location.href = res.redirectUrl || getNavigationPath('portals/network/dashboard.html');
             }, 450);
         } else {
             showActErr(res.message || 'Activation failed. Check code and email.');

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discovery Scanner &amp; Profiles - OrbiNMS</title>
+    <meta name="description" content="Launch subnet discovery scans, manage saved SNMP credential profiles, authorized CIDRs, and scan history.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Auto Discovery</h1>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadAll()" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="discoverySubnavMount"></nav>
+
+            <!-- 1. LAUNCH SCANNER -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-radar text-primary me-1"></i>Launch Subnet Discovery Scan</h6>
+                    <button type="button" class="btn btn-xs btn-outline-secondary" onclick="window.openOrbiVaultManager && openOrbiVaultManager()"><i class="bi bi-safe me-1"></i>Credential Vault</button>
+                </div>
+                <form class="card-body row g-2 align-items-end small" onsubmit="startScan(event)">
+                    <div class="col-md-3"><label class="form-label mb-1">Scan Name</label><input type="text" class="form-control form-control-sm" id="scanName" value="Core Access Scan" required></div>
+                    <div class="col-md-3"><label class="form-label mb-1">Target CIDRs / Ranges</label><input type="text" class="form-control form-control-sm font-monospace" id="scanTargets" placeholder="192.168.10.0/24" required></div>
+                    <div class="col-md-2"><label class="form-label mb-1">Credential Profile</label><select class="form-select form-select-sm" id="scanCredSelect"><option value="">Inline Community</option></select></div>
+                    <div class="col-md-2"><label class="form-label mb-1">Inline Community</label><input type="text" class="form-control form-control-sm font-monospace" id="scanCommunity" placeholder="public"></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold"><i class="bi bi-play-fill me-1"></i>Start Scan</button></div>
+                </form>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <!-- 2. SNMP PROFILES -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold"><i class="bi bi-key text-primary me-1"></i>SNMP Discovery Profiles</h6></div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead><tr><th>Name</th><th>Version</th><th>Port</th><th class="text-end">Delete</th></tr></thead>
+                                <tbody id="credsTbody"><tr><td colspan="4" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. AUTHORIZED SUBNET SCOPES -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold"><i class="bi bi-diagram-2 text-primary me-1"></i>Authorized Subnet Scopes</h6></div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead><tr><th>CIDR</th><th>Source</th><th>Status</th><th class="text-end">Delete</th></tr></thead>
+                                <tbody id="subnetsTbody"><tr><td colspan="4" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. RECENT JOBS & HISTORY -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold"><i class="bi bi-clock-history text-primary me-1"></i>Recent Discovery Jobs</h6></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead><tr><th>Job Name</th><th>Targets</th><th>Status</th><th>Found</th><th>Started</th><th class="text-end">Controls</th></tr></thead>
+                            <tbody id="jobsTbody"><tr><td colspan="6" class="text-center py-4 text-muted">Loading jobs...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network']);
+            OrbiModuleSubnav.render('discoverySubnavMount', 'discovery', 'scanner');
+            loadAll();
+        });
+
+        async function loadAll() {
+            const [cRes, sRes, jRes] = await Promise.all([
+                fetch('/api/auto-discovery/credentials', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/auto-discovery/subnets', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/auto-discovery/jobs?limit=20', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' })
+            ]);
+            const cData = await cRes.json().catch(() => ({}));
+            const sData = await sRes.json().catch(() => ({}));
+            const jData = await jRes.json().catch(() => ({}));
+
+            const creds = cData.credentials || [];
+            document.getElementById('scanCredSelect').innerHTML = '<option value="">Inline Community</option>' + creds.map(c => `<option value="${OrbiModuleSubnav.esc(c.id)}">${OrbiModuleSubnav.esc(c.name)} (${OrbiModuleSubnav.esc(c.snmp_version)})</option>`).join('');
+            document.getElementById('credsTbody').innerHTML = creds.length ? creds.map(c => `<tr>
+                <td class="fw-semibold small">${OrbiModuleSubnav.esc(c.name)}</td>
+                <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(c.snmp_version)}</span></td>
+                <td class="font-monospace small">${OrbiModuleSubnav.esc(c.snmp_port)}</td>
+                <td class="text-end"><button type="button" class="btn btn-xs btn-outline-danger py-0 px-1.5" onclick="delCred(${c.id})"><i class="bi bi-trash"></i></button></td>
+            </tr>`).join('') : '<tr><td colspan="4" class="text-center py-3 text-muted">No saved profiles</td></tr>';
+
+            const subs = sData.subnets || [];
+            document.getElementById('subnetsTbody').innerHTML = subs.length ? subs.map(s => `<tr>
+                <td class="font-monospace small fw-semibold">${OrbiModuleSubnav.esc(s.cidr)}</td>
+                <td class="small">${OrbiModuleSubnav.esc(s.source)}</td>
+                <td><span class="badge ${s.is_authorized ? 'bg-success-subtle text-success border' : 'bg-warning-subtle text-warning border'}">${s.is_authorized ? 'Authorized' : 'Pending'}</span></td>
+                <td class="text-end"><button type="button" class="btn btn-xs btn-outline-danger py-0 px-1.5" onclick="delSubnet(${s.id})"><i class="bi bi-trash"></i></button></td>
+            </tr>`).join('') : '<tr><td colspan="4" class="text-center py-3 text-muted">No subnets registered</td></tr>';
+
+            const jobs = jData.jobs || [];
+            document.getElementById('jobsTbody').innerHTML = jobs.length ? jobs.map(j => {
+                const active = ['PENDING', 'RUNNING', 'PAUSED'].includes(j.status);
+                return `<tr>
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(j.name)}</td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(j.targets || j.target_cidr || '-')}</td>
+                    <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(j.status)}</span></td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(j.discovered_count ?? j.hosts_alive ?? 0)}</td>
+                    <td class="small text-muted">${j.started_at ? new Date(j.started_at).toLocaleString() : '-'}</td>
+                    <td class="text-end">${active ? `<button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="jobCtrl(${j.id}, 'cancel')">Cancel</button>` : '-'}</td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="6" class="text-center py-4 text-muted">No scans executed yet.</td></tr>';
+        }
+
+        async function startScan(ev) {
+            ev.preventDefault();
+            const r = await fetch('/api/auto-discovery/start', {
+                method: 'POST',
+                headers: OrbiModuleSubnav.authHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'include',
+                body: JSON.stringify({
+                    name: document.getElementById('scanName').value.trim(),
+                    targets: document.getElementById('scanTargets').value.trim(),
+                    credential_id: document.getElementById('scanCredSelect').value || null,
+                    community: document.getElementById('scanCommunity').value.trim() || null,
+                    scan_methods: ['icmp', 'snmp']
+                })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok) { window.Toast?.success?.('Discovery scan queued'); loadAll(); } else window.Toast?.error?.(d.error || 'Failed to start scan');
+        }
+        async function delCred(id) { await fetch(`/api/auto-discovery/credentials/${id}`, { method: 'DELETE', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }); loadAll(); }
+        async function delSubnet(id) { await fetch(`/api/auto-discovery/subnets/${id}`, { method: 'DELETE', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }); loadAll(); }
+        async function jobCtrl(id, act) { await fetch(`/api/auto-discovery/jobs/${id}/${act}`, { method: 'POST', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }); loadAll(); }
+    </script>
+</body>
+</html>

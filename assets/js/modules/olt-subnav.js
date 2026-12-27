@@ -14,7 +14,8 @@
 
     const OLT_TABS = [
         { key: 'fleet', href: 'olt-details.html', icon: 'bi-hdd-network', label: 'Fleet & Overview' },
-        { key: 'onus', href: 'olt-onus.html', icon: 'bi-people', label: 'ONUs & MACs' },
+        { key: 'onus', href: 'olt-onus.html', icon: 'bi-people', label: 'ONUs' },
+        { key: 'macs', href: 'olt-macs.html', icon: 'bi-diagram-3', label: 'MACs' },
         { key: 'optics', href: 'olt-optics.html', icon: 'bi-activity', label: 'PON, Optics & Uplinks' },
         { key: 'write', href: 'onu-operations.html', icon: 'bi-sliders', label: 'ONU Write Center' },
         { key: 'tools', href: 'olt-tools.html', icon: 'bi-tools', label: 'Alarms & OLT Tools' }

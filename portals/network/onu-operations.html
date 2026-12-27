@@ -349,7 +349,7 @@
             border-bottom-color: #334155;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -2068,8 +2068,8 @@
     <!-- Custom Application JS -->
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.1" defer></script>
 
     <script>
         // State Management
@@ -2137,7 +2137,7 @@
                     }
 
                     select.innerHTML = allOlts.map(o => `
-                        <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) â€” ${escapeHtml(o.vendor || 'SyROtech')}</option>
+                        <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${escapeHtml(o.vendor || 'SyROtech')}</option>
                     `).join('');
 
                     // Check URL parameter ?olt_id= or ?id= (fallback to OrbiOltSubnav active OLT)
@@ -2195,7 +2195,7 @@
                         const onuTag = o.onu_id || `${prefix}${pNum}:${o.onu_index}`;
                         const sn = o.serial_number || o.info || '-';
                         const desc = o.descriptions || o.customer_name || o.name || onuTag;
-                        return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} â€” ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
+                        return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
                     }).join('');
 
                     // Check URL parameter ?onu_id=
@@ -2593,7 +2593,7 @@
                                 <span class="text-muted">Security: <span class="font-monospace text-secondary">${escapeHtml(auth)}</span></span>
                                 <span class="d-inline-flex align-items-center">
                                     <span class="text-muted me-1">Key:</span>
-                                    <code class="font-monospace fw-bold" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                                    <code class="font-monospace fw-bold" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
                                     <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(passVal)}', this)" title="Show/Hide WPA Passphrase">
                                         <i class="bi bi-eye"></i>
                                     </button>
@@ -2636,7 +2636,7 @@
                         <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                         <td>
                             <span class="d-inline-flex align-items-center">
-                                <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                                <code class="font-monospace small" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
                                 <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide PPPoE Password">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -2864,7 +2864,7 @@
             if (oltRxEl) oltRxEl.textContent = (meta.olt_rx_power_dbm !== null && meta.olt_rx_power_dbm !== undefined) ? `${parseFloat(meta.olt_rx_power_dbm).toFixed(2)} dBm` : '-';
 
             const tempEl = document.getElementById('deepTemp');
-            if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} Â°C` : '-';
+            if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-';
 
             const voltEl = document.getElementById('deepVoltage');
             if (voltEl) voltEl.textContent = (meta.voltage !== null && meta.voltage !== undefined) ? `${parseFloat(meta.voltage).toFixed(2)} V` : '-';
@@ -2901,7 +2901,7 @@
                                 <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                                 <td>
                                     <span class="d-inline-flex align-items-center">
-                                        <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                                        <code class="font-monospace small" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
                                         <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Password">
                                             <i class="bi bi-eye"></i>
                                         </button>
@@ -2959,7 +2959,7 @@
                                 <td><span class="font-monospace small text-muted">${escapeHtml(auth)}</span></td>
                                 <td>
                                     <span class="d-inline-flex align-items-center">
-                                        <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                                        <code class="font-monospace small" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
                                         <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Passphrase">
                                             <i class="bi bi-eye"></i>
                                         </button>
@@ -3062,7 +3062,7 @@
         function toggleDeepSecret(elementId, realSecret, btnElement) {
             const el = document.getElementById(elementId);
             if (!el) return;
-            const isMasked = el.textContent.trim() === 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
+            const isMasked = el.textContent.trim() === 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢';
             if (isMasked) {
                 el.textContent = realSecret || '(None)';
                 el.classList.add('text-danger', 'fw-bold');
@@ -3071,7 +3071,7 @@
                     btnElement.title = 'Hide Passphrase';
                 }
             } else {
-                el.textContent = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
+                el.textContent = 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢';
                 el.classList.remove('text-danger', 'fw-bold');
                 if (btnElement) {
                     btnElement.innerHTML = '<i class="bi bi-eye"></i>';

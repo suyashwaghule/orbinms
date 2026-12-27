@@ -98,9 +98,12 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
         { id: 'dashboard', file: 'dashboard.html', readKey: 'network:dashboard:read', writeKey: 'network:dashboard:write' },
         { id: 'olt_details', file: 'olt-details.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write', extraKey: 'network:reboot_onu' },
         { id: 'olt_onus', file: 'olt-onus.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write', extraKey: 'network:reboot_onu' },
+        { id: 'olt_macs', file: 'olt-macs.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write' },
         { id: 'olt_optics', file: 'olt-optics.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write' },
         { id: 'olt_tools', file: 'olt-tools.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write' },
         { id: 'switches', file: 'switches.html', readKey: 'network:switches:read', writeKey: 'network:switches:write' },
+        { id: 'switch_ports', file: 'switch-ports.html', readKey: 'network:switches:read', writeKey: 'network:switches:write' },
+        { id: 'switch_macs', file: 'switch-macs.html', readKey: 'network:switches:read', writeKey: 'network:switches:write' },
         { id: 'routers', file: 'routers.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'firewalls', file: 'firewalls.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'wireless', file: 'wireless.html', readKey: 'network:read', writeKey: 'network:write' },
@@ -109,8 +112,14 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
         { id: 'servers', file: 'servers.html', readKey: 'network:servers:read', writeKey: 'network:servers:write' },
         { id: 'leased_lines', file: 'leased-lines.html', readKey: 'network:leased_lines:read', writeKey: 'network:leased_lines:write' },
         { id: 'ip_management', file: 'ip-management.html', readKey: 'network:ip_management:read', writeKey: 'network:ip_management:write' },
+        { id: 'ipam_subpools', file: 'ipam-subpools.html', readKey: 'network:ip_management:read', writeKey: 'network:ip_management:write' },
+        { id: 'ipam_lookup', file: 'ipam-lookup.html', readKey: 'network:ip_management:read', writeKey: 'network:ip_management:write' },
         { id: 'auto_discovery', file: 'auto-discovery.html', readKey: 'network:read', writeKey: 'network:write' },
+        { id: 'discovery_queue', file: 'discovery-queue.html', readKey: 'network:read', writeKey: 'network:write' },
+        { id: 'discovery_scanner', file: 'discovery-scanner.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'gis_map', file: 'gis-map.html', readKey: 'network:gis_map:read', writeKey: 'network:gis_map:write' },
+        { id: 'gis_assets', file: 'gis-assets.html', readKey: 'network:gis_map:read', writeKey: 'network:gis_map:write' },
+        { id: 'gis_diagnostics', file: 'gis-diagnostics.html', readKey: 'network:gis_map:read', writeKey: 'network:gis_map:write' },
         { id: 'downtime', file: 'downtime.html', readKey: 'network:downtime:read', writeKey: 'network:downtime:write' },
         { id: 'services', file: 'services.html', readKey: 'network:services:read', writeKey: 'network:services:write' },
         { id: 'alerts', file: 'alerts.html', readKey: 'network:alerts:read', writeKey: 'network:alerts:write' },
@@ -302,7 +311,7 @@ window.Auth = class Auth {
                 if (data.refresh_token) {
                     await this._persistRefreshToken(data.refresh_token);
                 }
-                const redirectUrl = getNavigationPath(data.redirectUrl || 'portals/network/shell.html?page=dashboard.html');
+                const redirectUrl = getNavigationPath(data.redirectUrl || 'portals/network/dashboard.html');
                 return { success: true, user, redirectUrl };
             } catch (error) {
                 console.error('Account activation error:', error);

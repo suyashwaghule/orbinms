@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.5">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 </head>
 
 <body data-portal="network" data-shell-host="true" class="orbi-shell-body">
@@ -79,7 +79,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js?v=2.6.5"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
     <script>
         (function () {
             'use strict';
@@ -94,7 +94,7 @@
                 if (progressBar) progressBar.classList.add('is-loading');
                 if (shellSkeleton) shellSkeleton.classList.remove('is-hidden');
                 if (skelFailSafe) clearTimeout(skelFailSafe);
-                skelFailSafe = setTimeout(hideShellLoading, 4500);
+                skelFailSafe = setTimeout(hideShellLoading, 650);
             }
 
             function hideShellLoading() {
@@ -163,8 +163,16 @@
 
             function highlightSidebar(fileName) {
                 var targetLower = String(fileName || 'dashboard.html').toLowerCase();
-                if (['onu-operations.html', 'olt-onus.html', 'olt-optics.html', 'olt-tools.html'].indexOf(targetLower) !== -1) {
+                if (['onu-operations.html', 'olt-onus.html', 'olt-macs.html', 'olt-optics.html', 'olt-tools.html'].indexOf(targetLower) !== -1) {
                     targetLower = 'olt-details.html';
+                } else if (['ipam-subpools.html', 'ipam-lookup.html'].indexOf(targetLower) !== -1) {
+                    targetLower = 'ip-management.html';
+                } else if (['discovery-queue.html', 'discovery-scanner.html'].indexOf(targetLower) !== -1) {
+                    targetLower = 'auto-discovery.html';
+                } else if (['gis-assets.html', 'gis-diagnostics.html'].indexOf(targetLower) !== -1) {
+                    targetLower = 'gis-map.html';
+                } else if (['switch-ports.html', 'switch-macs.html'].indexOf(targetLower) !== -1) {
+                    targetLower = 'switches.html';
                 }
                 if (['settings.html', 'notifications.html', 'workbench.html', 'mobile-app.html'].indexOf(targetLower) !== -1) {
                     targetLower = 'admin-hub.html';

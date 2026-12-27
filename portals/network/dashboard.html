@@ -43,7 +43,7 @@
 
     <style>
         /* ==========================================================================
-           ORBINMS NETWORK OPERATIONS CENTER Ã¢â‚¬â€ SOFT VIOLET VISUAL DASHBOARD
+           ORBINMS NETWORK OPERATIONS CENTER ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â SOFT VIOLET VISUAL DASHBOARD
            Clean KPI cards (no sparklines/graphs inside KPI cards).
            Light theme default with Obsidian Dark parity. Zero emojis, zero CDNs.
            ========================================================================== */
@@ -336,11 +336,14 @@
         }
         .noc-view-link:hover { opacity: 0.8; }
 
-        /* ROW 1: 4 MINIMAL KPI TILES */
+        /* ROW 1: 6 MINIMAL KPI TILES ON FULL-WIDTH VIEWPORT */
         .noc-kpi-row {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 0.85rem;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        @media (max-width: 1320px) {
+            .noc-kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         .noc-kpi {
             background: var(--noc-card);
@@ -466,7 +469,7 @@
             align-items: stretch;
         }
 
-        /* Compact OLT Ã¢â‚¬â€ PON Ã¢â‚¬â€ ONU Micro Pipeline */
+        /* Compact OLT ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â PON ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ONU Micro Pipeline */
         .noc-pipe-strip {
             display: grid;
             grid-template-columns: 1fr auto 1fr auto 1fr;
@@ -563,9 +566,72 @@
         .spin-animation { animation: nocSpin 0.8s linear infinite; }
         @keyframes nocSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+        /* ROW 4: FULL-WIDTH HARDWARE WATCHLIST + WAN / IPAM PANEL */
+        .noc-detail-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+            gap: 0.85rem;
+            align-items: stretch;
+        }
+        .noc-watch-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.74rem;
+        }
+        .noc-watch-table th {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--noc-ink-3);
+            font-weight: 700;
+            padding: 0.38rem 0.45rem;
+            border-bottom: 1px solid var(--noc-border);
+            white-space: nowrap;
+        }
+        .noc-watch-table td {
+            padding: 0.46rem 0.45rem;
+            border-bottom: 1px solid var(--noc-border);
+            color: var(--noc-ink);
+            vertical-align: middle;
+        }
+        .noc-watch-table tbody tr:last-child td { border-bottom: none; }
+        .noc-watch-table tbody tr {
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+        .noc-watch-table tbody tr:hover { background: var(--noc-card-alt); }
+        .noc-ipam-bar {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--noc-card-alt);
+            border: 1px solid var(--noc-border);
+            overflow: hidden;
+            margin: 0.45rem 0;
+        }
+        .noc-ipam-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            transition: width 0.35s ease;
+        }
+        .noc-opt-band {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+        .noc-opt-cell {
+            padding: 0.42rem 0.5rem;
+            border-radius: 10px;
+            background: var(--noc-card-alt);
+            border: 1px solid var(--noc-border);
+            text-align: center;
+        }
+        .noc-opt-cell strong { display: block; font-size: 0.88rem; font-weight: 800; line-height: 1.1; }
+        .noc-opt-cell span { display: block; font-size: 0.62rem; color: var(--noc-ink-3); font-weight: 600; margin-top: 2px; }
+
         /* Responsive */
         @media (max-width: 1240px) {
-            .noc-primary-row { grid-template-columns: minmax(0, 1fr); }
+            .noc-primary-row, .noc-detail-row { grid-template-columns: minmax(0, 1fr); }
             .noc-ops-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .noc-ops-row > .noc-card:last-child { grid-column: 1 / -1; }
         }
@@ -577,28 +643,13 @@
         @media (max-width: 768px) {
             .noc-head { height: auto; min-height: 52px; padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
             .noc-search-wrap { order: 3; flex: 1 0 100%; max-width: 100%; }
-            .noc-body { padding: 0.7rem 0.75rem 5rem; }
+            .noc-body { padding: 0.7rem 0.75rem 3rem; }
             .noc-donut-row { flex-direction: column; gap: 0.65rem; }
         }
     </style>
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 </head>
 <body data-portal="network">
-    <div class="sidebar-overlay"></div>
-
-    <!-- Slim Collapsible Navigation Rail -->
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <a href="dashboard.html" class="sidebar-logo">
-                <img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" class="sidebar-logo-img" width="26" height="26">
-                <span>OrbiNMS</span>
-            </a>
-            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar" aria-label="Toggle Sidebar">
-                <i class="bi bi-chevron-left"></i>
-            </button>
-        </div>
-        <nav class="sidebar-nav"></nav>
-    </aside>
-
     <!-- Main Dashboard Shell -->
     <div class="main-content">
         <header class="noc-head">
@@ -642,9 +693,9 @@
             <!-- Compact Onboarding Pill Strip -->
             <div id="orbiOnboardingMount"></div>
 
-            <!-- ROW 1: 4 Minimal KPI Tiles -->
+            <!-- ROW 1: 6 Minimal KPI Tiles Utilizing Full-Width Canvas -->
             <section class="noc-kpi-row" aria-label="Key Network Metrics">
-                <a href="auto-discovery.html" class="noc-kpi">
+                <a href="auto-discovery.html" target="_blank" rel="noopener" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-layers"></i></span>
                         <div>
@@ -655,7 +706,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiDevicesPct">--%</span>
                 </a>
 
-                <a href="onu-operations.html" class="noc-kpi">
+                <a href="onu-operations.html" target="_blank" rel="noopener" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-people"></i></span>
                         <div>
@@ -666,7 +717,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiSubsPct">--%</span>
                 </a>
 
-                <a href="olt-details.html" class="noc-kpi">
+                <a href="olt-details.html" target="_blank" rel="noopener" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-activity"></i></span>
                         <div>
@@ -677,7 +728,29 @@
                     <span class="noc-kpi-badge tabnum" id="kpiOptPct">--</span>
                 </a>
 
-                <a href="alerts.html" class="noc-kpi" id="kpiAlarmCard">
+                <a href="ip-management.html" target="_blank" rel="noopener" class="noc-kpi">
+                    <div class="noc-kpi-left">
+                        <span class="noc-kpi-ico"><i class="bi bi-diagram-3"></i></span>
+                        <div>
+                            <div class="noc-kpi-val tabnum" id="kpiIpamVal">--</div>
+                            <div class="noc-kpi-lbl">IPAM Used</div>
+                        </div>
+                    </div>
+                    <span class="noc-kpi-badge tabnum" id="kpiIpamPct">--%</span>
+                </a>
+
+                <a href="leased-lines.html" target="_blank" rel="noopener" class="noc-kpi">
+                    <div class="noc-kpi-left">
+                        <span class="noc-kpi-ico"><i class="bi bi-broadcast-pin"></i></span>
+                        <div>
+                            <div class="noc-kpi-val tabnum" id="kpiLinksVal">--</div>
+                            <div class="noc-kpi-lbl">Leased Links</div>
+                        </div>
+                    </div>
+                    <span class="noc-kpi-badge tabnum" id="kpiLinksBadge">--</span>
+                </a>
+
+                <a href="alerts.html" target="_blank" rel="noopener" class="noc-kpi" id="kpiAlarmCard">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico is-ok" id="kpiAlarmIco"><i class="bi bi-shield-check" id="kpiAlarmGlyph"></i></span>
                         <div>
@@ -693,10 +766,12 @@
             <section class="noc-primary-row">
                 <div class="noc-card">
                     <div class="noc-card-head" style="margin-bottom:0.35rem;">
-                        <div class="d-flex align-items-baseline gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
                             <h2 class="noc-card-title">Telemetry 24h</h2>
                             <strong class="tabnum" style="font-size:1.15rem;" id="chartTotalVal">--</strong>
                             <span style="font-size:0.68rem; color:var(--noc-ink-3);" id="chartSubLbl">events</span>
+                            <span class="noc-kpi-badge crit tabnum d-none" id="sevPillCrit">0 P1</span>
+                            <span class="noc-kpi-badge warn tabnum d-none" id="sevPillWarn">0 Warn</span>
                         </div>
                         <div class="noc-seg" id="alertSeriesTabs" role="group" aria-label="Alert series">
                             <button type="button" class="noc-seg-btn active" data-series="counts">All</button>
@@ -711,7 +786,10 @@
 
                 <div class="noc-card">
                     <div class="noc-card-head">
-                        <h2 class="noc-card-title">Fleet Health</h2>
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="noc-card-title">Fleet Health</h2>
+                            <span class="mono tabnum" style="font-size:0.66rem; color:var(--noc-ink-3);" id="fleetLatencyLbl">-- ms avg</span>
+                        </div>
                         <span style="font-size:0.68rem; color:var(--noc-ink-3);" id="lastSyncTime">Syncing</span>
                     </div>
                     <div class="noc-health-split">
@@ -743,22 +821,22 @@
                 <div class="noc-card">
                     <div class="noc-card-head">
                         <h2 class="noc-card-title">OLT &amp; Access</h2>
-                        <a href="olt-details.html" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
+                        <a href="olt-details.html" target="_blank" rel="noopener" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="noc-pipe-strip">
-                        <a href="olt-details.html" class="noc-pipe-node">
+                        <a href="olt-details.html" target="_blank" rel="noopener" class="noc-pipe-node">
                             <span class="noc-pipe-dot" id="dotFlowOlt"></span>
                             <span class="text-muted">OLT</span>
                             <strong class="tabnum" id="flowOltCount">--</strong>
                         </a>
                         <i class="bi bi-chevron-right noc-pipe-arrow"></i>
-                        <a href="olt-details.html" class="noc-pipe-node">
+                        <a href="olt-details.html" target="_blank" rel="noopener" class="noc-pipe-node">
                             <span class="noc-pipe-dot" id="dotFlowPon"></span>
                             <span class="text-muted">PON</span>
                             <strong class="tabnum" id="flowPonCount">--</strong>
                         </a>
                         <i class="bi bi-chevron-right noc-pipe-arrow"></i>
-                        <a href="onu-operations.html" class="noc-pipe-node">
+                        <a href="onu-operations.html" target="_blank" rel="noopener" class="noc-pipe-node">
                             <span class="noc-pipe-dot" id="dotFlowOnu"></span>
                             <span class="text-muted">ONU</span>
                             <strong class="tabnum" id="flowOnuCount">--</strong>
@@ -815,7 +893,7 @@
                             <button type="button" class="noc-seg-btn active" data-feed="alarms">Alarms <span class="tabnum" id="alarmsHeadCount">(0)</span></button>
                             <button type="button" class="noc-seg-btn" data-feed="events">Events</button>
                         </div>
-                        <a href="alerts.html" class="noc-view-link" id="feedViewAll">All <i class="bi bi-arrow-right"></i></a>
+                        <a href="alerts.html" target="_blank" rel="noopener" class="noc-view-link" id="feedViewAll">All <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="noc-alarms-stack" id="activeAlarmsStack">
                         <div class="orbi-skel orbi-skel-line" style="height:42px; border-radius:10px;"></div>
@@ -824,13 +902,92 @@
                     <div class="noc-feed-list d-none" id="recentEventsStrip"></div>
                 </div>
             </section>
+
+            <!-- ROW 4: Full-Width Infrastructure Watchlist & WAN / IPAM Snapshot -->
+            <section class="noc-detail-row" aria-label="Infrastructure Telemetry and Capacity">
+                <div class="noc-card">
+                    <div class="noc-card-head">
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="noc-card-title">Hardware Telemetry Watchlist</h2>
+                            <span style="font-size:0.68rem; color:var(--noc-ink-3);" id="watchSummaryLbl">Live nodes</span>
+                        </div>
+                        <div class="noc-seg" id="watchFilterTabs" role="group" aria-label="Watchlist filter">
+                            <button type="button" class="noc-seg-btn active" data-wmode="all">All</button>
+                            <button type="button" class="noc-seg-btn" data-wmode="attention">Attention</button>
+                            <button type="button" class="noc-seg-btn" data-wmode="load">High Load</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="noc-watch-table">
+                            <thead>
+                                <tr>
+                                    <th>Node</th>
+                                    <th>Type</th>
+                                    <th class="text-end">CPU</th>
+                                    <th class="text-end">RAM</th>
+                                    <th class="text-end">Temp</th>
+                                    <th class="text-end">Ping</th>
+                                    <th class="text-end">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hardwareWatchBody">
+                                <tr><td colspan="7" class="text-center py-3 text-muted">Loading telemetry...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="noc-card justify-content-between gap-3">
+                    <div>
+                        <div class="noc-card-head" style="margin-bottom:0.35rem;">
+                            <h2 class="noc-card-title">IPAM &amp; Optical Power Tiers</h2>
+                            <a href="ip-management.html" target="_blank" rel="noopener" class="noc-view-link">IPAM <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-baseline" style="font-size:0.74rem;">
+                            <span style="color:var(--noc-ink-2); font-weight:600;">Allocated IPv4 Space</span>
+                            <span class="mono tabnum fw-bold" id="ipamDetailTxt">0 / 0 IPs (0%)</span>
+                        </div>
+                        <div class="noc-ipam-bar">
+                            <div class="noc-ipam-fill" id="ipamFillBar" style="width:0%;"></div>
+                        </div>
+                        <div class="noc-opt-band mt-2">
+                            <div class="noc-opt-cell">
+                                <strong class="tabnum" style="color:var(--noc-ok);" id="optBandOpt">0</strong>
+                                <span>Optimal</span>
+                            </div>
+                            <div class="noc-opt-cell">
+                                <strong class="tabnum" style="color:var(--noc-warn);" id="optBandMarg">0</strong>
+                                <span>Warn (-24..-27)</span>
+                            </div>
+                            <div class="noc-opt-cell">
+                                <strong class="tabnum" style="color:var(--noc-crit);" id="optBandCrit">0</strong>
+                                <span>Crit (&lt;-27)</span>
+                            </div>
+                            <div class="noc-opt-cell">
+                                <strong class="tabnum" style="color:var(--noc-ink-3);" id="optBandNoddm">0</strong>
+                                <span>No DDM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="noc-card-head" style="margin-bottom:0.4rem;">
+                            <h2 class="noc-card-title">WAN / Leased Circuits</h2>
+                            <a href="leased-lines.html" target="_blank" rel="noopener" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                        <div class="noc-olt-list" id="leasedLinesWidget">
+                            <div class="py-2 text-center" style="font-size:0.74rem; color:var(--noc-ink-3);">Loading circuits...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -842,6 +999,8 @@
         let alertSeriesData = { labels: [], counts: [], critical: [], warning: [] };
         let selectedAlertSeries = 'counts';
         let selectedDonutMode = 'onu';
+        let selectedWatchMode = 'all';
+        let lastAnalytics = {};
         let alertChartInstance = null;
         let healthChartInstance = null;
         let donutChartInstance = null;
@@ -893,6 +1052,14 @@
                         aEl?.classList.remove('d-none');
                         if (link) link.setAttribute('href', 'alerts.html');
                     }
+                });
+            });
+
+            document.querySelectorAll('#watchFilterTabs [data-wmode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedWatchMode = btn.getAttribute('data-wmode') || 'all';
+                    document.querySelectorAll('#watchFilterTabs [data-wmode]').forEach(b => b.classList.toggle('active', b === btn));
+                    renderHardwareWatchlist();
                 });
             });
 
@@ -957,6 +1124,8 @@
                     '#kpiDevicesVal', '#kpiDevicesPct',
                     '#kpiSubsVal', '#kpiSubsPct',
                     '#kpiOptVal', '#kpiOptPct',
+                    '#kpiIpamVal', '#kpiIpamPct',
+                    '#kpiLinksVal', '#kpiLinksBadge',
                     '#kpiAlarmVal', '#kpiAlarmBadge',
                     '#gaugePct', '#donutTotal', '#chartTotalVal'
                 ], active);
@@ -999,8 +1168,9 @@
                 if (leasedRes.status === 'fulfilled' && leasedRes.value) loadedLeased = leasedRes.value.items || [];
                 if (alarmsRes.status === 'fulfilled' && alarmsRes.value) rawAlarms = Array.isArray(alarmsRes.value) ? alarmsRes.value : (alarmsRes.value.items || []);
                 if (evtRes.status === 'fulfilled' && evtRes.value) rawEvents = evtRes.value.items || [];
-                if (anaRes.status === 'fulfilled' && anaRes.value && anaRes.value.alert_spikes_24h) {
-                    alertSeriesData = anaRes.value.alert_spikes_24h;
+                if (anaRes.status === 'fulfilled' && anaRes.value) {
+                    lastAnalytics = anaRes.value;
+                    if (anaRes.value.alert_spikes_24h) alertSeriesData = anaRes.value.alert_spikes_24h;
                 }
 
                 // Engine live pill
@@ -1020,6 +1190,8 @@
                 renderAlertChart();
                 renderAlarms(s);
                 renderRecentEvents();
+                renderHardwareWatchlist();
+                renderIpamAndWan(s);
 
                 const syncEl = document.getElementById('lastSyncTime');
                 if (syncEl) syncEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1060,6 +1232,22 @@
             oPctEl.className = 'noc-kpi-badge tabnum ' + (Number(optPct) >= 80 ? '' : (Number(optPct) >= 55 ? 'warn' : 'crit'));
 
             const almCnt = s.active_alarms !== undefined ? s.active_alarms : rawAlarms.length;
+            const totIps = s.total_ips || 0;
+            const usedIps = s.used_ips || 0;
+            const ipamPct = totIps ? Math.round((usedIps / totIps) * 100) : 0;
+            document.getElementById('kpiIpamVal').textContent = usedIps.toLocaleString();
+            const ipEl = document.getElementById('kpiIpamPct');
+            ipEl.textContent = totIps ? `${ipamPct}% used` : '--';
+            ipEl.className = 'noc-kpi-badge tabnum ' + (ipamPct >= 90 ? 'crit' : (ipamPct >= 75 ? 'warn' : ''));
+
+            const totLinks = loadedLeased.length || (s.total_leased_lines || 0);
+            const upLinks = loadedLeased.filter(l => isOnline((l.status || '').toUpperCase())).length;
+            document.getElementById('kpiLinksVal').textContent = `${upLinks}/${totLinks}`;
+            const lnkEl = document.getElementById('kpiLinksBadge');
+            const lnkPct = totLinks ? Math.round((upLinks / totLinks) * 100) : 100;
+            lnkEl.textContent = totLinks ? `${lnkPct}% up` : 'None';
+            lnkEl.className = 'noc-kpi-badge tabnum ' + (!totLinks ? '' : (lnkPct === 100 ? '' : (lnkPct >= 60 ? 'warn' : 'crit')));
+
             const card = document.getElementById('kpiAlarmCard');
             const ico = document.getElementById('kpiAlarmIco');
             const glyph = document.getElementById('kpiAlarmGlyph');
@@ -1104,6 +1292,19 @@
             document.getElementById('gsOnline').textContent = upDev;
             document.getElementById('gsOffline').textContent = offDev;
             document.getElementById('gsLos').textContent = losOnu;
+
+            const latVals = loadedDevices
+                .map(d => Number(d.last_response_time_ms))
+                .filter(v => Number.isFinite(v) && v > 0);
+            const avgLatEl = document.getElementById('fleetLatencyLbl');
+            if (avgLatEl) {
+                if (latVals.length) {
+                    const avgLat = latVals.reduce((a, b) => a + b, 0) / latVals.length;
+                    avgLatEl.textContent = `${avgLat.toFixed(1)} ms avg`;
+                } else {
+                    avgLatEl.textContent = 'ICMP N/A';
+                }
+            }
 
             const canvas = document.getElementById('healthRingChart');
             if (canvas && typeof Chart !== 'undefined') {
@@ -1181,7 +1382,7 @@
                 const pct = g.total ? Math.round((g.up / g.total) * 100) : 0;
                 const fillCls = g.up === 0 ? 'crit' : (g.up < g.total ? 'warn' : '');
                 rows.push(`
-                    <a href="${href}" class="noc-fbar-row">
+                    <a href="${href}" target="_blank" rel="noopener" class="noc-fbar-row">
                         <span class="text-truncate">${lbl}</span>
                         <div class="noc-fbar-track"><div class="noc-fbar-fill ${fillCls}" style="width:${pct}%"></div></div>
                         <span class="tabnum">${g.up}/${g.total}</span>
@@ -1206,20 +1407,21 @@
                 return;
             }
 
-            box.innerHTML = olts.slice(0, 4).map(o => {
+            box.innerHTML = olts.slice(0, 6).map(o => {
                 const st = (o.status || 'UNKNOWN').toUpperCase();
                 const ok = isOnline(st);
                 const cls = ok ? '' : (st === 'DEGRADED' ? 'warn' : 'crit');
                 const pillTxt = ok ? 'Online' : (st.charAt(0) + st.slice(1).toLowerCase().replace(/_/g, ' '));
+                const cpuStr = o.cpu_usage != null ? ` · ${Math.round(o.cpu_usage)}% CPU` : '';
                 return `
-                <a href="olt-details.html?id=${o.id}" class="noc-olt-row">
+                <a href="olt-details.html?id=${o.id}" target="_blank" rel="noopener" class="noc-olt-row">
                     <div class="d-flex align-items-center gap-2 min-w-0">
                         <i class="bi bi-hdd-network" style="color:var(--noc-ink-3); font-size:0.86rem;"></i>
                         <span class="noc-olt-name" title="${escapeHtml(o.name)}">${escapeHtml(o.name)}</span>
                     </div>
                     <div class="noc-olt-meta">
                         <span class="noc-st-pill ${cls}">${escapeHtml(pillTxt)}</span>
-                        <span class="tabnum" title="PON / ONUs">${o.total_pon_ports || 0}P Ã‚Â· ${o.total_onus || 0}</span>
+                        <span class="tabnum" title="PON / ONUs / CPU">${o.total_pon_ports || 0}P · ${o.online_onus || 0}/${o.total_onus || 0}${cpuStr}</span>
                     </div>
                 </a>`;
             }).join('');
@@ -1303,6 +1505,20 @@
             const sEl = document.getElementById('chartSubLbl');
             if (tEl) tEl.textContent = total.toLocaleString();
             if (sEl) sEl.textContent = key === 'counts' ? 'events' : key;
+
+            const sevs = (lastAnalytics && lastAnalytics.severity_counts) || {};
+            const pCrit = document.getElementById('sevPillCrit');
+            const pWarn = document.getElementById('sevPillWarn');
+            const cNum = Number(sevs.critical || 0);
+            const wNum = Number(sevs.major || 0) + Number(sevs.warning || 0);
+            if (pCrit) {
+                pCrit.textContent = `${cNum} P1`;
+                pCrit.classList.toggle('d-none', cNum === 0);
+            }
+            if (pWarn) {
+                pWarn.textContent = `${wNum} Warn`;
+                pWarn.classList.toggle('d-none', wNum === 0);
+            }
 
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             const ctx = canvas.getContext('2d');
@@ -1404,7 +1620,7 @@
                 return;
             }
 
-            stack.innerHTML = rawAlarms.slice(0, 4).map(a => {
+            stack.innerHTML = rawAlarms.slice(0, 6).map(a => {
                 const isCrit = (a.severity || '').toLowerCase() === 'critical';
                 return `
                 <div class="noc-alarm-tile ${isCrit ? '' : 'warn'}">
@@ -1481,6 +1697,121 @@
                     refreshDashboard();
                 }
             } catch (err) { console.error(err); }
+        }
+
+        function resolveDeviceRoute(d) {
+            const cat = normalizeCat(d.device_type, d.device_category);
+            if (cat === 'OLT') return `olt-details.html?id=${encodeURIComponent(d.id)}`;
+            if (cat === 'SWITCH') return 'switches.html';
+            if (cat === 'ROUTER') {
+                const v = (d.vendor || '').toLowerCase();
+                return (v.includes('mikrotik') || (d.device_type || '').toLowerCase().includes('ccr'))
+                    ? 'mikrotik-ccr.html'
+                    : `routers.html?inspect=${encodeURIComponent(d.id)}`;
+            }
+            if (cat === 'FIREWALL') return 'firewalls.html';
+            if (cat === 'WIRELESS') return 'wireless.html';
+            if (cat === 'POWER') return 'power-ups.html';
+            if (cat === 'SERVER') return 'servers.html';
+            if (cat === 'SERVICE') return 'services.html';
+            return 'auto-discovery.html';
+        }
+
+        function renderHardwareWatchlist() {
+            const body = document.getElementById('hardwareWatchBody');
+            const lbl = document.getElementById('watchSummaryLbl');
+            if (!body) return;
+
+            let list = (loadedDevices || []).slice();
+            if (selectedWatchMode === 'attention') {
+                list = list.filter(d => !isOnline((d.status || '').toUpperCase()) || (d.active_alarms_count || 0) > 0);
+            } else if (selectedWatchMode === 'load') {
+                list = list.filter(d => (Number(d.cpu_usage) || 0) >= 60 || (Number(d.memory_usage) || 0) >= 75 || (Number(d.temperature) || 0) >= 60);
+            }
+
+            list.sort((a, b) => {
+                const aDown = isOnline((a.status || '').toUpperCase()) ? 0 : 1;
+                const bDown = isOnline((b.status || '').toUpperCase()) ? 0 : 1;
+                if (aDown !== bDown) return bDown - aDown;
+                const scoreA = (Number(a.cpu_usage) || 0) + (Number(a.memory_usage) || 0) * 0.5 + (Number(a.temperature) || 0);
+                const scoreB = (Number(b.cpu_usage) || 0) + (Number(b.memory_usage) || 0) * 0.5 + (Number(b.temperature) || 0);
+                return scoreB - scoreA;
+            });
+
+            if (lbl) lbl.textContent = `${list.length} of ${(loadedDevices || []).length} nodes`;
+
+            if (!list.length) {
+                body.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${loadedDevices.length ? 'No matching nodes in this view.' : 'No infrastructure devices added yet.'}</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = list.slice(0, 7).map(d => {
+                const st = (d.status || 'UNKNOWN').toUpperCase();
+                const ok = isOnline(st);
+                const cls = ok ? '' : (st === 'DEGRADED' || st === 'MAINTENANCE' ? 'warn' : 'crit');
+                const cat = normalizeCat(d.device_type, d.device_category);
+                const cpu = d.cpu_usage != null ? `${Math.round(d.cpu_usage)}%` : '-';
+                const mem = d.memory_usage != null ? `${Math.round(d.memory_usage)}%` : '-';
+                const temp = d.temperature != null ? `${Math.round(d.temperature)}C` : '-';
+                const ping = d.last_response_time_ms != null ? `${Number(d.last_response_time_ms).toFixed(1)} ms` : '-';
+                const route = resolveDeviceRoute(d);
+                return `<tr onclick="window.open('${route}', '_blank', 'noopener')">
+                    <td>
+                        <div class="fw-semibold text-truncate" style="max-width:190px;">${escapeHtml(d.name)}</div>
+                        <div class="mono text-muted" style="font-size:0.66rem;">${escapeHtml(d.ip_address || '-')}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border" style="font-size:0.64rem;">${escapeHtml(cat)}</span></td>
+                    <td class="text-end mono tabnum">${cpu}</td>
+                    <td class="text-end mono tabnum">${mem}</td>
+                    <td class="text-end mono tabnum">${temp}</td>
+                    <td class="text-end mono tabnum">${ping}</td>
+                    <td class="text-end"><span class="noc-st-pill ${cls}">${escapeHtml(ok ? 'Online' : st.replace(/_/g, ' '))}</span></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderIpamAndWan(s) {
+            const totIps = s.total_ips || 0;
+            const usedIps = s.used_ips || 0;
+            const ipamPct = totIps ? Math.min(100, Math.round((usedIps / totIps) * 100)) : 0;
+            const ipTxt = document.getElementById('ipamDetailTxt');
+            const ipBar = document.getElementById('ipamFillBar');
+            if (ipTxt) ipTxt.textContent = `${usedIps.toLocaleString()} / ${totIps.toLocaleString()} IPs (${ipamPct}%)`;
+            if (ipBar) ipBar.style.width = `${ipamPct}%`;
+
+            const opt = (lastAnalytics && lastAnalytics.optical_fleet) || {};
+            const sOpt = s.optical_health || {};
+            if (document.getElementById('optBandOpt')) document.getElementById('optBandOpt').textContent = (opt.optimal ?? sOpt.normal ?? 0).toLocaleString();
+            if (document.getElementById('optBandMarg')) document.getElementById('optBandMarg').textContent = (opt.marginal ?? sOpt.warning ?? 0).toLocaleString();
+            if (document.getElementById('optBandCrit')) document.getElementById('optBandCrit').textContent = (opt.critical ?? sOpt.critical ?? 0).toLocaleString();
+            if (document.getElementById('optBandNoddm')) document.getElementById('optBandNoddm').textContent = (opt.noddm ?? 0).toLocaleString();
+
+            const wanBox = document.getElementById('leasedLinesWidget');
+            if (!wanBox) return;
+            if (!loadedLeased.length) {
+                wanBox.innerHTML = `<div class="py-2 text-center" style="font-size:0.74rem; color:var(--noc-ink-3);">No leased WAN circuits configured.</div>`;
+                return;
+            }
+            wanBox.innerHTML = loadedLeased.slice(0, 4).map(l => {
+                const st = (l.status || 'UNKNOWN').toUpperCase();
+                const ok = isOnline(st);
+                const cls = ok ? '' : (st === 'DEGRADED' ? 'warn' : 'crit');
+                const bwTxt = (l.rx_rate_mbps || l.tx_rate_mbps)
+                    ? `${Number(l.rx_rate_mbps || 0).toFixed(1)}/${Number(l.tx_rate_mbps || 0).toFixed(1)}M`
+                    : `${l.bandwidth_mbps || 0}M`;
+                const lat = l.latency_ms ? `${Number(l.latency_ms).toFixed(1)}ms` : '-';
+                return `<a href="leased-lines.html" target="_blank" rel="noopener" class="noc-olt-row">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <i class="bi bi-broadcast-pin" style="color:var(--noc-ink-3); font-size:0.84rem;"></i>
+                        <span class="noc-olt-name" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</span>
+                        <span class="text-muted text-truncate" style="font-size:0.66rem;">${escapeHtml(l.provider || '')}</span>
+                    </div>
+                    <div class="noc-olt-meta">
+                        <span class="mono tabnum">${bwTxt} · ${lat}</span>
+                        <span class="noc-st-pill ${cls}">${escapeHtml(ok ? 'Up' : st)}</span>
+                    </div>
+                </a>`;
+            }).join('');
         }
 
         function escapeHtml(str) {

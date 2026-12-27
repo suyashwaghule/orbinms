@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIS Splitters &amp; Plant Assets - OrbiNMS</title>
+    <meta name="description" content="Passive optical splitters, junction boxes, fiber span inventory, and GPS mapped nodes.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">GIS &amp; Fiber Map</h1>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadAssets()" title="Refresh Plant Assets" aria-label="Refresh"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">NOC Engineer</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="gisSubnavMount"></nav>
+
+            <!-- Search & Perspective Toggle -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-primary" id="btnTabJunctions" onclick="setAssetTab('junctions')">Splitters &amp; Junctions (<span id="cntJunctions">0</span>)</button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnTabRoutes" onclick="setAssetTab('routes')">Fiber Spans (<span id="cntRoutes">0</span>)</button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnTabNodes" onclick="setAssetTab('nodes')">GPS Hardware Nodes (<span id="cntNodes">0</span>)</button>
+                    </div>
+                    <input type="search" id="assetSearch" class="form-control form-control-sm" placeholder="Filter name, code, coords, type..." style="width:260px;" oninput="renderAssetTable()">
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead id="assetsThead"></thead>
+                            <tbody id="assetsTbody"><tr><td colspan="6" class="text-center py-4 text-muted">Loading fiber plant inventory...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let junctions = [];
+        let routes = [];
+        let devices = [];
+        let activeTab = 'junctions';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network']);
+            OrbiModuleSubnav.render('gisSubnavMount', 'gis', 'assets');
+            loadAssets();
+        });
+
+        async function loadAssets() {
+            const [jRes, rRes, dRes] = await Promise.all([
+                fetch('/api/network/gis/fiber-junctions', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/network/gis/fiber-routes', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/network/gis/devices?include_onus=false', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' })
+            ]);
+            junctions = jRes.ok ? ((await jRes.json()).items || []) : [];
+            routes = rRes.ok ? ((await rRes.json()).items || []) : [];
+            devices = dRes.ok ? ((await dRes.json()).devices || []) : [];
+            document.getElementById('cntJunctions').textContent = String(junctions.length);
+            document.getElementById('cntRoutes').textContent = String(routes.length);
+            document.getElementById('cntNodes').textContent = String(devices.length);
+            renderAssetTable();
+        }
+
+        function setAssetTab(t) {
+            activeTab = t;
+            document.getElementById('btnTabJunctions').className = t === 'junctions' ? 'btn btn-primary' : 'btn btn-outline-secondary';
+            document.getElementById('btnTabRoutes').className = t === 'routes' ? 'btn btn-primary' : 'btn btn-outline-secondary';
+            document.getElementById('btnTabNodes').className = t === 'nodes' ? 'btn btn-primary' : 'btn btn-outline-secondary';
+            renderAssetTable();
+        }
+
+        function renderAssetTable() {
+            const q = (document.getElementById('assetSearch')?.value || '').trim().toLowerCase();
+            const th = document.getElementById('assetsThead');
+            const tb = document.getElementById('assetsTbody');
+            if (activeTab === 'junctions') {
+                th.innerHTML = '<tr><th>Code</th><th>Name</th><th>Type</th><th>Ports Used</th><th>Coordinates</th><th class="text-end">Action</th></tr>';
+                const rows = junctions.filter(j => !q || JSON.stringify(j).toLowerCase().includes(q));
+                tb.innerHTML = rows.length ? rows.map(j => `<tr>
+                    <td class="font-monospace small fw-bold">${OrbiModuleSubnav.esc(j.junction_code || '-')}</td>
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(j.name || '-')}</td>
+                    <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(j.junction_type || 'Splitter')}</span></td>
+                    <td class="font-monospace small">${j.used_ports || 0} / ${j.capacity_ports || 0}</td>
+                    <td class="font-monospace small text-muted">${Number(j.latitude || 0).toFixed(5)}, ${Number(j.longitude || 0).toFixed(5)}</td>
+                    <td class="text-end"><button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="deleteJunction(${j.id})">Delete</button></td>
+                </tr>`).join('') : '<tr><td colspan="6" class="text-center py-4 text-muted">No splitters or junctions recorded.</td></tr>';
+            } else if (activeTab === 'routes') {
+                th.innerHTML = '<tr><th>Span Name</th><th>Cable / Cores</th><th>Length (m)</th><th>Health</th><th>Action</th></tr>';
+                const rows = routes.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+                tb.innerHTML = rows.length ? rows.map(r => `<tr>
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(r.name || ('Span #' + r.id))}</td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(r.cable_type || r.core_count || '-')}</td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(r.length_meters ?? r.distance_m ?? '-')}</td>
+                    <td><span class="badge ${r.status === 'cut' || r.is_cut ? 'bg-danger' : 'bg-success-subtle text-success border'}">${OrbiModuleSubnav.esc(r.status || 'healthy')}</span></td>
+                    <td><a href="gis-map.html" class="btn btn-xs btn-outline-primary py-0 px-2">View on Map</a></td>
+                </tr>`).join('') : '<tr><td colspan="5" class="text-center py-4 text-muted">No fiber cable spans mapped.</td></tr>';
+            } else {
+                th.innerHTML = '<tr><th>Device Name</th><th>IP Address</th><th>Type</th><th>Status</th><th>GPS Placement</th></tr>';
+                const rows = devices.filter(d => !q || JSON.stringify(d).toLowerCase().includes(q));
+                tb.innerHTML = rows.length ? rows.map(d => {
+                    const hasGps = d.latitude != null && d.longitude != null;
+                    return `<tr>
+                        <td class="fw-semibold small">${OrbiModuleSubnav.esc(d.name)}</td>
+                        <td class="font-monospace small">${OrbiModuleSubnav.esc(d.ip_address || '-')}</td>
+                        <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(d.device_type || '-')}</span></td>
+                        <td><span class="badge ${String(d.status || '').toUpperCase() === 'ONLINE' ? 'bg-success-subtle text-success border' : 'bg-danger-subtle text-danger border'}">${OrbiModuleSubnav.esc(d.status || 'UNKNOWN')}</span></td>
+                        <td class="font-monospace small">${hasGps ? `${Number(d.latitude).toFixed(5)}, ${Number(d.longitude).toFixed(5)}` : '<span class="text-muted">Unplaced</span>'}</td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="5" class="text-center py-4 text-muted">No GIS nodes found.</td></tr>';
+            }
+        }
+
+        async function deleteJunction(id) {
+            if (!confirm('Remove this splitter / junction from GIS inventory?')) return;
+            const res = await fetch(`/api/network/gis/fiber-junctions/${id}`, { method: 'DELETE', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            if (res.ok) { window.Toast?.success?.('Junction deleted'); loadAssets(); }
+        }
+    </script>
+</body>
+</html>

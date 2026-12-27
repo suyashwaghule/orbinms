@@ -181,7 +181,11 @@
                 } else if (id === 'act-docs') {
                     window.open('/portals/docs/index.html', '_blank', 'noopener');
                 } else if (id === 'act-vault') {
-                    global.OrbiDocsDrawer && global.OrbiDocsDrawer.open('credential_vault');
+                    if (typeof global.openOrbiDocsDrawer === 'function') {
+                        global.openOrbiDocsDrawer('credential_vault');
+                    } else if (global.OrbiDocsDrawer) {
+                        global.OrbiDocsDrawer.open('credential_vault');
+                    }
                 }
             });
         });
@@ -190,7 +194,7 @@
             btn.addEventListener('click', () => {
                 const url = btn.getAttribute('data-pal-direct-url');
                 closePalette();
-                if (url && url !== '#') window.location.href = url;
+                if (url && url !== '#') window.open(url, '_blank', 'noopener');
             });
         });
 
@@ -206,13 +210,10 @@
             btn.addEventListener('click', () => {
                 const href = btn.getAttribute('data-pal-href');
                 closePalette();
-                if (window.parent && window.parent !== window) {
-                    try {
-                        window.parent.postMessage({ type: 'orbi-shell-navigate', url: href }, window.location.origin);
-                        return;
-                    } catch (_) { }
-                }
-                window.location.href = `/portals/network/${href}`;
+                const targetUrl = `/portals/network/${href}`;
+                const curFile = (window.location.pathname || '').split('/').pop().toLowerCase();
+                if (String(href || '').split('?')[0].toLowerCase() === curFile && !String(href || '').includes('?')) return;
+                window.open(targetUrl, '_blank', 'noopener');
             });
         });
     }

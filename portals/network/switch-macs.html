@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Switch MAC Table &amp; Diagnostics - OrbiNMS</title>
+    <meta name="description" content="Hardware learned MAC FDB forwarding table and CPU/Memory/Temperature switch diagnostics.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">Switches</h1>
+                <select id="switchSelect" class="form-select form-select-sm fw-semibold" style="width:auto;max-width:320px;font-size:0.76rem;" aria-label="Target Switch">
+                    <option value="">Loading switches...</option>
+                </select>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadMacsAndHealth()" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="switchesSubnavMount"></nav>
+
+            <!-- Hardware Health KPI Strip -->
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-2.5"><div class="text-muted small">Status</div><div class="fw-bold font-monospace" id="swStatus">--</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-2.5"><div class="text-muted small">CPU Load</div><div class="fw-bold font-monospace" id="swCpu">--</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-2.5"><div class="text-muted small">Memory Usage</div><div class="fw-bold font-monospace" id="swMem">--</div></div></div>
+                <div class="col-6 col-md-3"><div class="card border-0 shadow-sm p-2.5"><div class="text-muted small">Temperature</div><div class="fw-bold font-monospace" id="swTemp">--</div></div></div>
+            </div>
+
+            <!-- Learned MAC FDB Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-diagram-3 text-primary me-1"></i>Learned MAC Forwarding Database (FDB)</h6>
+                        <span class="badge bg-light text-dark border font-monospace" id="swMacCount">0 MACs</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="search" id="swMacSearch" class="form-control form-control-sm" placeholder="Filter MAC, VLAN, Port..." style="width:230px;" oninput="renderMacs()">
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="exportCsv()"><i class="bi bi-download me-1"></i>CSV</button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead><tr><th>MAC Address</th><th>VLAN</th><th>Port</th><th>ifIndex</th><th>Status</th></tr></thead>
+                            <tbody id="swMacTbody"><tr><td colspan="5" class="text-center py-4 text-muted">Loading hardware MAC FDB...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let switchId = '';
+        let switchObj = null;
+        let macsCache = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
+            OrbiModuleSubnav.render('switchesSubnavMount', 'switches', 'macs');
+            await OrbiModuleSubnav.initSwitchSelector('switchSelect', async (id, obj) => {
+                switchId = id;
+                switchObj = obj;
+                await loadMacsAndHealth();
+            });
+        });
+
+        async function loadMacsAndHealth() {
+            if (!switchId) return;
+            const sw = switchObj || {};
+            const up = String(sw.status || '').toUpperCase() === 'ONLINE';
+            document.getElementById('swStatus').textContent = sw.status || '--';
+            document.getElementById('swCpu').textContent = up && sw.cpu_usage != null ? `${sw.cpu_usage}%` : '--';
+            document.getElementById('swMem').textContent = up && sw.memory_usage != null ? `${sw.memory_usage}%` : '--';
+            document.getElementById('swTemp').textContent = up && sw.temperature != null ? `${sw.temperature} C` : '--';
+
+            const tb = document.getElementById('swMacTbody');
+            try {
+                const res = await fetch(`/api/network/switches/${switchId}/mac-table`, { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+                const d = await res.json();
+                macsCache = d.mac_entries || [];
+                document.getElementById('swMacCount').textContent = `${macsCache.length} MACs`;
+                renderMacs();
+            } catch (_) {
+                tb.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Failed to query switch MAC table.</td></tr>';
+            }
+        }
+
+        function renderMacs() {
+            const q = (document.getElementById('swMacSearch')?.value || '').trim().toLowerCase();
+            const list = q ? macsCache.filter(m => JSON.stringify(m).toLowerCase().includes(q)) : macsCache;
+            const tb = document.getElementById('swMacTbody');
+            tb.innerHTML = list.length ? list.slice(0, 300).map(m => `<tr>
+                <td class="font-monospace fw-bold small">${OrbiModuleSubnav.esc(m.mac_address)}</td>
+                <td><span class="badge bg-primary-subtle text-primary font-monospace">VLAN ${OrbiModuleSubnav.esc(m.vlan_id || 1)}</span></td>
+                <td class="fw-semibold small">${OrbiModuleSubnav.esc(m.port_name || ('Port ' + (m.bridge_port || m.if_index || '')))}</td>
+                <td class="text-muted small">#${OrbiModuleSubnav.esc(m.if_index || m.bridge_port || '-')}</td>
+                <td><span class="badge bg-light text-dark border">${OrbiModuleSubnav.esc(m.status || 'Dynamic')}</span></td>
+            </tr>`).join('') : '<tr><td colspan="5" class="text-center py-4 text-muted">No learned MAC entries found.</td></tr>';
+        }
+
+        function exportCsv() {
+            const rows = macsCache.map(m => [m.mac_address || '', m.vlan_id || 1, m.port_name || '', m.if_index || '', m.status || 'Dynamic'].map(v => `"${v}"`).join(','));
+            const blob = new Blob(['MAC,VLAN,Port,ifIndex,Status\n' + rows.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `switch_${switchId}_macs.csv`; a.click();
+        }
+    </script>
+</body>
+</html>

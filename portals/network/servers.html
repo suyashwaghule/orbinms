@@ -295,7 +295,7 @@
             border-left: 4px solid #ef4444;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -377,15 +377,15 @@
             </div>
 
             <div class="noc-hud-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:0.85rem;margin-bottom:0.9rem;">
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiServerAll">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;"><i class="bi bi-server"></i></span>
                     <div><div class="noc-hud-value" id="statTotalServers" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total Servers</div></div>
                 </div>
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiServerOnline">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;"><i class="bi bi-check2-circle"></i></span>
                     <div><div class="noc-hud-value" id="statOnlineServers" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Active Online</div></div>
                 </div>
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiServerOffline">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;"><i class="bi bi-exclamation-octagon"></i></span>
                     <div><div class="noc-hud-value" id="statOfflineServers" style="font-size:1.45rem;font-weight:800;line-height:1.1;">0</div><div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Offline / Down</div></div>
                 </div>
@@ -395,7 +395,8 @@
                 </div>
             </div>
 
-            <div class="network-filter-toolbar d-flex align-items-center justify-content-end gap-2 py-1">
+            <div class="network-filter-toolbar d-flex align-items-center justify-content-between gap-2 py-1 flex-wrap">
+                <div id="serverFilterMount"></div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
                         <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="btnServerGrid" onclick="setServerView('grid')" title="Grid View" aria-label="Grid View"><i class="bi bi-grid-fill" style="font-size:0.72rem;"></i></button>
@@ -553,7 +554,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -574,6 +575,8 @@
 
         let allServers = [];
         let currentServerView = localStorage.getItem('servers_view') || 'grid';
+        let serverFilterState = { status: '', role: '', os: '' };
+        let serverFilterDrawer = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (typeof auth !== 'undefined' && typeof auth.protectPage === 'function') {
@@ -583,11 +586,56 @@
             if (user && document.getElementById('userName')) {
                 document.getElementById('userName').textContent = user.name || 'Network Admin';
             }
+            if (window.OrbiFilterDrawer) {
+                serverFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'serverFilterDrawer',
+                    mount: '#serverFilterMount',
+                    title: 'Filter Servers',
+                    initialState: { status: '', role: '', os: '' },
+                    kpis: [
+                        { el: '#kpiServerAll', resetAll: true, title: 'Show all servers' },
+                        { el: '#kpiServerOnline', key: 'status', value: 'ONLINE', title: 'Click to filter Online servers' },
+                        { el: '#kpiServerOffline', key: 'status', value: 'NON_ONLINE', title: 'Click to filter Offline servers' }
+                    ],
+                    groups: [
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            options: [
+                                { value: '', label: 'All Statuses' },
+                                { value: 'ONLINE', label: 'Online' },
+                                { value: 'NON_ONLINE', label: 'Offline / Down' },
+                                { value: 'MAINTENANCE', label: 'Maintenance' }
+                            ]
+                        },
+                        {
+                            key: 'role',
+                            label: 'Server Role',
+                            getOptions: () => {
+                                const roles = Array.from(new Set((allServers || []).map(s => s.role).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Roles' }, ...roles.map(r => ({ value: r, label: r }))];
+                            }
+                        },
+                        {
+                            key: 'os',
+                            label: 'OS Platform',
+                            getOptions: () => {
+                                const osList = Array.from(new Set((allServers || []).map(s => s.os_platform).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Platforms' }, ...osList.map(o => ({ value: o, label: o }))];
+                            }
+                        }
+                    ],
+                    onChange: (st) => {
+                        serverFilterState = { status: st.status || '', role: st.role || '', os: st.os || '' };
+                        filterServers();
+                    }
+                });
+            }
             await loadServers();
             setServerView(currentServerView);
 
-            // Automatic live ICMP status: trigger immediate check on load and every 15 seconds
-            triggerAutoPingServers(true);
+            // Automatic live ICMP status: defer initial sweep so first paint finishes immediately, then refresh every 15s
+            setTimeout(() => triggerAutoPingServers(true), 4500);
             if (!autoPingSrvInterval) {
                 autoPingSrvInterval = setInterval(() => {
                     triggerAutoPingServers(true);
@@ -648,6 +696,7 @@
                 if (res.ok) {
                     allServers = await res.json();
                     updateServerStats(allServers);
+                    if (serverFilterDrawer) serverFilterDrawer.syncUi();
                     filterServers();
                 } else if (!silent) {
                     Toast.error('Failed to load servers');
@@ -710,14 +759,28 @@
             }
         }
 
+        function filterOnlyOfflineServers() {
+            if (serverFilterDrawer) {
+                serverFilterDrawer.set('status', 'NON_ONLINE', true);
+            } else {
+                serverFilterState.status = 'NON_ONLINE';
+                filterServers();
+            }
+        }
+
         function filterServers() {
             const query = (document.getElementById('serverSearchInput')?.value || '').trim().toLowerCase();
-            const roleFilter = document.getElementById('serverRoleFilter')?.value;
-            const statusFilter = document.getElementById('serverStatusFilter')?.value;
+            const roleFilter = serverFilterState.role || '';
+            const statusFilter = serverFilterState.status || '';
+            const osFilter = serverFilterState.os || '';
 
             let filtered = allServers.filter(s => {
                 const matchRole = !roleFilter || (s.role && s.role.toLowerCase().includes(roleFilter.toLowerCase()));
-                const matchStatus = !statusFilter || (s.status && s.status.toUpperCase() === statusFilter.toUpperCase());
+                const matchOs = !osFilter || (s.os_platform && s.os_platform.toLowerCase().includes(osFilter.toLowerCase()));
+                const stUp = (s.status || '').toUpperCase();
+                const matchStatus = !statusFilter
+                    ? true
+                    : (statusFilter === 'NON_ONLINE' ? stUp !== 'ONLINE' : stUp === statusFilter.toUpperCase());
                 const matchQuery = !query ||
                     (s.name && s.name.toLowerCase().includes(query)) ||
                     (s.ip_address && s.ip_address.toLowerCase().includes(query)) ||
@@ -726,7 +789,7 @@
                     (s.location && s.location.toLowerCase().includes(query)) ||
                     (s.site && s.site.toLowerCase().includes(query));
 
-                return matchRole && matchStatus && matchQuery;
+                return matchRole && matchOs && matchStatus && matchQuery;
             });
 
             renderServers(filtered);
@@ -734,9 +797,12 @@
 
         function resetServerFilters() {
             if (document.getElementById('serverSearchInput')) document.getElementById('serverSearchInput').value = '';
-            if (document.getElementById('serverRoleFilter')) document.getElementById('serverRoleFilter').value = '';
-            if (document.getElementById('serverStatusFilter')) document.getElementById('serverStatusFilter').value = '';
-            filterServers();
+            if (serverFilterDrawer) {
+                serverFilterDrawer.reset(true);
+            } else {
+                serverFilterState = { status: '', role: '', os: '' };
+                filterServers();
+            }
         }
 
         function renderServers(list) {
@@ -1260,6 +1326,7 @@
             </div>
         </div>
     </div>
+    <script src="/assets/js/modules/filter-drawer.js?v=1.0.0"></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
 </body>
 </html>

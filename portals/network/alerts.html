@@ -95,7 +95,7 @@
         }
     </style>
     <script src="/assets/vendor/socketio/socket.io.min.js" defer></script>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -165,7 +165,7 @@
 
             <div class="row g-3 mb-4">
                 <div class="col-md-4">
-                    <div class="card h-100 border bg-white shadow-sm">
+                    <div class="card h-100 border bg-white shadow-sm" id="kpiAlertCritical">
                         <div class="card-body p-3 d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-xs fw-bold text-uppercase text-muted mb-1">Critical Anomalies</div>
@@ -181,7 +181,7 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 border bg-white shadow-sm">
+                    <div class="card h-100 border bg-white shadow-sm" id="kpiAlertMajor">
                         <div class="card-body p-3 d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-xs fw-bold text-uppercase text-muted mb-1">Major Incidents</div>
@@ -197,7 +197,7 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 border bg-white shadow-sm">
+                    <div class="card h-100 border bg-white shadow-sm" id="kpiAlertMinor">
                         <div class="card-body p-3 d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="text-xs fw-bold text-uppercase text-muted mb-1">Minor Telemetry Alerts</div>
@@ -215,8 +215,9 @@
             </div>
 
             <div class="card">
-                <div class="card-header bg-white py-3">
+                <div class="card-header bg-white py-2.5 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="mb-0">Current Alert List</h5>
+                    <div id="alertFilterMount"></div>
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush" id="alertsList">
@@ -233,13 +234,52 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/modules/filter-drawer.js?v=1.0.0"></script>
     <script>
         auth.protectPage(['network']);
 
         let socket = null;
+        let allActiveAlerts = [];
+        let alertFilterState = { severity: '', q: '' };
+        let alertFilterDrawer = null;
 
         document.addEventListener('DOMContentLoaded', () => {
+            if (window.OrbiFilterDrawer) {
+                alertFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'alertFilterDrawer',
+                    mount: '#alertFilterMount',
+                    title: 'Filter Active Alerts',
+                    initialState: { severity: '', q: '' },
+                    kpis: [
+                        { el: '#kpiAlertCritical', key: 'severity', value: 'critical', title: 'Click to filter P1 Critical anomalies' },
+                        { el: '#kpiAlertMajor', key: 'severity', value: 'major', title: 'Click to filter P2 Major incidents' },
+                        { el: '#kpiAlertMinor', key: 'severity', value: 'minor', title: 'Click to filter P3 Minor alerts' }
+                    ],
+                    groups: [
+                        {
+                            key: 'severity',
+                            label: 'Severity',
+                            options: [
+                                { value: '', label: 'All Severities' },
+                                { value: 'critical', label: 'P1 Critical' },
+                                { value: 'major', label: 'P2 Major' },
+                                { value: 'minor', label: 'P3 Minor' }
+                            ]
+                        },
+                        {
+                            key: 'q',
+                            label: 'Search Alerts',
+                            type: 'search',
+                            placeholder: 'Device name, title, incident #...'
+                        }
+                    ],
+                    onChange: (st) => {
+                        alertFilterState = { severity: st.severity || '', q: st.q || '' };
+                        renderAlertsList();
+                    }
+                });
+            }
             const user = auth.getCurrentUser();
             if (user) {
                 document.getElementById('userName').textContent = user.name;
@@ -298,6 +338,7 @@
 
                 // Filter for active only
                 const active = incidents.filter(i => i.status !== 'resolved');
+                allActiveAlerts = active;
 
                 const critical = active.filter(i => i.severity === 'critical').length;
                 const major = active.filter(i => i.severity === 'major').length;
@@ -307,56 +348,7 @@
                 document.getElementById('majorCount').textContent = major;
                 document.getElementById('minorCount').textContent = minor;
 
-                const list = document.getElementById('alertsList');
-                if (active.length === 0) {
-                    list.innerHTML = `
-                        <div class="text-center p-5 bg-white rounded border border-slate-200">
-                            <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
-                            <h5 class="fw-bold text-slate-900">No Active Network Incidents</h5>
-                            <p class="text-muted mb-0">All core routers, OLT fleets, and PON subscriber lines are operating within normal thresholds.</p>
-                        </div>
-                    `;
-                } else {
-                    list.innerHTML = active.map(i => {
-                        const sev = (i.severity || 'minor').toLowerCase();
-                        let pillClass = 'status-pill-neutral';
-                        if (sev === 'critical' || sev === 'p1') pillClass = 'status-pill-danger';
-                        else if (sev === 'major') pillClass = 'status-pill-warning';
-
-                        const isMassPower = i.incident_type === 'MASS_POWER_OUTAGE' || (i.title && i.title.toLowerCase().includes('mass power'));
-                        const cardBorder = isMassPower ? 'border-danger border-2' : 'border-slate-200';
-                        const extraBadge = isMassPower ? '<span class="badge bg-danger text-white"><i class="bi bi-lightning-fill me-1"></i>MASS POWER OUTAGE</span>' : '';
-
-                        return `
-                        <div class="card border ${cardBorder} shadow-sm mb-3 p-3 bg-white">
-                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                <div>
-                                    <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
-                                        <span class="status-pill ${pillClass}">
-                                            <span class="status-dot"></span>${sev.toUpperCase()}
-                                        </span>
-                                        ${extraBadge}
-                                        <h6 class="mb-0 fw-bold text-slate-900">${i.title}</h6>
-                                        <span class="text-xs text-muted font-monospace">${i.incident_number || ''}</span>
-                                    </div>
-                                    <p class="mb-2 text-slate-600 small">${i.description}</p>
-                                    <div class="small text-muted d-flex align-items-center gap-3">
-                                        <span><i class="bi bi-hdd-network me-1"></i><strong>${i.device_name || 'Core Network'}</strong></span>
-                                        <span><i class="bi bi-people me-1"></i>Affected: <strong class="text-slate-900">${i.affected_count || 0}</strong></span>
-                                        <span><i class="bi bi-clock me-1"></i>Started: ${formatDateTime(i.started_at)}</span>
-                                    </div>
-                                </div>
-                                <div class="text-end">
-                                    <button class="btn btn-sm btn-outline-corporate px-3" onclick="resolveAlert(${i.id})">
-                                        <i class="bi bi-check2-circle me-1 text-success"></i>Mark Resolved
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    }).join('');
-                }
-
+                renderAlertsList();
             } catch (e) {
                 console.error(e);
                 const list = document.getElementById('alertsList');
@@ -365,6 +357,80 @@
                 if (window.OrbiSkeleton) {
                     OrbiSkeleton.setKpiLoading(['#criticalCount', '#majorCount', '#minorCount'], false);
                 }
+            }
+        }
+
+        function renderAlertsList() {
+            const list = document.getElementById('alertsList');
+            if (!list) return;
+            const sevFilter = (alertFilterState.severity || '').toLowerCase();
+            const q = (alertFilterState.q || '').trim().toLowerCase();
+            const filtered = allActiveAlerts.filter(i => {
+                const sev = (i.severity || 'minor').toLowerCase();
+                if (sevFilter && sev !== sevFilter) return false;
+                if (q) {
+                    const hay = `${i.title || ''} ${i.description || ''} ${i.device_name || ''} ${i.incident_number || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (allActiveAlerts.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center p-5 bg-white rounded border border-slate-200">
+                        <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
+                        <h5 class="fw-bold text-slate-900">No Active Network Incidents</h5>
+                        <p class="text-muted mb-0">All core routers, OLT fleets, and PON subscriber lines are operating within normal thresholds.</p>
+                    </div>
+                `;
+            } else if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center p-5 bg-white rounded border border-slate-200">
+                        <i class="bi bi-search fs-1 text-muted mb-2 d-block"></i>
+                        <h5 class="fw-bold text-slate-900">No Matching Incidents</h5>
+                        <p class="text-muted small mb-3">Adjust severity or keyword filter to see other active incidents.</p>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="if(alertFilterDrawer) alertFilterDrawer.reset(true);">Reset Filters</button>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = filtered.map(i => {
+                    const sev = (i.severity || 'minor').toLowerCase();
+                    let pillClass = 'status-pill-neutral';
+                    if (sev === 'critical' || sev === 'p1') pillClass = 'status-pill-danger';
+                    else if (sev === 'major') pillClass = 'status-pill-warning';
+
+                    const isMassPower = i.incident_type === 'MASS_POWER_OUTAGE' || (i.title && i.title.toLowerCase().includes('mass power'));
+                    const cardBorder = isMassPower ? 'border-danger border-2' : 'border-slate-200';
+                    const extraBadge = isMassPower ? '<span class="badge bg-danger text-white"><i class="bi bi-lightning-fill me-1"></i>MASS POWER OUTAGE</span>' : '';
+
+                    return `
+                    <div class="card border ${cardBorder} shadow-sm mb-3 p-3 bg-white">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
+                                    <span class="status-pill ${pillClass}">
+                                        <span class="status-dot"></span>${sev.toUpperCase()}
+                                    </span>
+                                    ${extraBadge}
+                                    <h6 class="mb-0 fw-bold text-slate-900">${i.title}</h6>
+                                    <span class="text-xs text-muted font-monospace">${i.incident_number || ''}</span>
+                                </div>
+                                <p class="mb-2 text-slate-600 small">${i.description}</p>
+                                <div class="small text-muted d-flex align-items-center gap-3">
+                                    <span><i class="bi bi-hdd-network me-1"></i><strong>${i.device_name || 'Core Network'}</strong></span>
+                                    <span><i class="bi bi-people me-1"></i>Affected: <strong class="text-slate-900">${i.affected_count || 0}</strong></span>
+                                    <span><i class="bi bi-clock me-1"></i>Started: ${formatDateTime(i.started_at)}</span>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button class="btn btn-sm btn-outline-corporate px-3" onclick="resolveAlert(${i.id})">
+                                    <i class="bi bi-check2-circle me-1 text-success"></i>Mark Resolved
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                }).join('');
             }
         }
 

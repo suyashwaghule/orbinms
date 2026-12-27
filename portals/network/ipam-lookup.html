@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPAM Subscriber &amp; Host Lookup - OrbiNMS</title>
+    <meta name="description" content="Lookup IP assignments, subscriber bindings, available IPs, and execute quick allocations or releases.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">IPAM &amp; Subnets</h1>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadData()" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="ipamSubnavMount"></nav>
+
+            <!-- Quick Allocate Card -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-plus-circle text-primary me-1"></i>Quick IP Allocation &amp; Conflict Check</h6>
+                </div>
+                <form class="card-body row g-2 align-items-end small" onsubmit="allocateIp(event)">
+                    <div class="col-md-3"><label class="form-label mb-1">Pool</label><select class="form-select form-select-sm" id="allocPoolId" required></select></div>
+                    <div class="col-md-2"><label class="form-label mb-1">IP Address</label><input type="text" class="form-control form-control-sm font-monospace" id="allocIpAddr" required placeholder="103.x.x.x"></div>
+                    <div class="col-md-3"><label class="form-label mb-1">Subscriber / Host Name</label><input type="text" class="form-control form-control-sm" id="allocCustomer" required placeholder="Customer or NAS"></div>
+                    <div class="col-md-2"><label class="form-label mb-1">NAS / Gateway</label><input type="text" class="form-control form-control-sm font-monospace" id="allocNas" placeholder="Optional"></div>
+                    <div class="col-md-2 d-flex gap-1"><button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold">Allocate</button></div>
+                </form>
+            </div>
+
+            <!-- Lookup Search & Tabs -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-primary" id="btnViewAlloc" onclick="setMode('alloc')">Allocated IPs (<span id="allocCount">0</span>)</button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnViewAvail" onclick="setMode('avail')">Available Free IPs (<span id="availCount">0</span>)</button>
+                    </div>
+                    <input type="search" id="lookupSearch" class="form-control form-control-sm" placeholder="Lookup IP, subscriber, NAS, pool..." style="width:270px;" oninput="renderTable()">
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 network-tech-table">
+                            <thead id="lookupThead"></thead>
+                            <tbody id="lookupTbody"><tr><td colspan="6" class="text-center py-4 text-muted">Loading IP records...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let pools = [];
+        let allocations = [];
+        let availableIps = [];
+        let mode = 'alloc';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network']);
+            OrbiModuleSubnav.render('ipamSubnavMount', 'ipam', 'lookup');
+            const sp = new URLSearchParams(window.location.search);
+            const qIp = sp.get('ip');
+            if (qIp) {
+                document.getElementById('lookupSearch').value = qIp;
+                document.getElementById('allocIpAddr').value = qIp;
+            }
+            await loadData();
+        });
+
+        async function loadData() {
+            const [pRes, alRes, avRes] = await Promise.all([
+                fetch('/api/network/ipam/pools', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/network/ipam/allocations', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' }),
+                fetch('/api/network/ipam/available-ips?limit=5000', { headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' })
+            ]);
+            pools = pRes.ok ? await pRes.json() : [];
+            allocations = alRes.ok ? await alRes.json() : [];
+            availableIps = avRes.ok ? await avRes.json() : [];
+            document.getElementById('allocPoolId').innerHTML = pools.map(p => `<option value="${OrbiModuleSubnav.esc(p.id)}">${OrbiModuleSubnav.esc(p.name)} (${OrbiModuleSubnav.esc(p.cidr)})</option>`).join('');
+            document.getElementById('allocCount').textContent = String(allocations.length);
+            document.getElementById('availCount').textContent = String(availableIps.length);
+            renderTable();
+        }
+
+        function setMode(next) {
+            mode = next;
+            document.getElementById('btnViewAlloc').className = next === 'alloc' ? 'btn btn-primary' : 'btn btn-outline-secondary';
+            document.getElementById('btnViewAvail').className = next === 'avail' ? 'btn btn-primary' : 'btn btn-outline-secondary';
+            renderTable();
+        }
+
+        function renderTable() {
+            const q = (document.getElementById('lookupSearch')?.value || '').trim().toLowerCase();
+            const th = document.getElementById('lookupThead');
+            const tb = document.getElementById('lookupTbody');
+            if (mode === 'alloc') {
+                th.innerHTML = '<tr><th>IP Address</th><th>Pool</th><th>Subscriber</th><th>NAS</th><th>Assigned</th><th class="text-end">Action</th></tr>';
+                const rows = allocations.filter(a => !q || JSON.stringify(a).toLowerCase().includes(q));
+                tb.innerHTML = rows.length ? rows.slice(0, 200).map(a => `<tr>
+                    <td class="font-monospace fw-bold small">${OrbiModuleSubnav.esc(a.ip_address)}</td>
+                    <td class="small">${OrbiModuleSubnav.esc(a.pool_name || ('Pool ' + a.pool_id))}</td>
+                    <td class="fw-semibold small">${OrbiModuleSubnav.esc(a.customer_name || '-')}</td>
+                    <td class="font-monospace small">${OrbiModuleSubnav.esc(a.nas_address || '-')}</td>
+                    <td class="small text-muted">${OrbiModuleSubnav.esc((a.assigned_at || '').slice(0, 10) || '-')}</td>
+                    <td class="text-end"><button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="releaseIp(${a.id}, '${OrbiModuleSubnav.esc(a.ip_address)}')">Release</button></td>
+                </tr>`).join('') : '<tr><td colspan="6" class="text-center py-4 text-muted">No matching allocated IPs.</td></tr>';
+            } else {
+                th.innerHTML = '<tr><th>Available IP</th><th>Pool</th><th>CIDR</th><th class="text-end">Quick Use</th></tr>';
+                const rows = availableIps.filter(a => !q || JSON.stringify(a).toLowerCase().includes(q));
+                tb.innerHTML = rows.length ? rows.slice(0, 200).map(a => `<tr>
+                    <td class="font-monospace fw-bold small text-success">${OrbiModuleSubnav.esc(a.ip_address || a.ip)}</td>
+                    <td class="small">${OrbiModuleSubnav.esc(a.pool_name || ('Pool ' + a.pool_id))}</td>
+                    <td class="font-monospace small text-muted">${OrbiModuleSubnav.esc(a.cidr || '-')}</td>
+                    <td class="text-end"><button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" onclick="pickFree('${OrbiModuleSubnav.esc(a.pool_id || '')}', '${OrbiModuleSubnav.esc(a.ip_address || a.ip)}')">Fill Form</button></td>
+                </tr>`).join('') : '<tr><td colspan="4" class="text-center py-4 text-muted">No matching available IPs.</td></tr>';
+            }
+        }
+
+        function pickFree(poolId, ip) {
+            if (poolId) document.getElementById('allocPoolId').value = String(poolId);
+            document.getElementById('allocIpAddr').value = ip;
+        }
+
+        async function allocateIp(ev) {
+            ev.preventDefault();
+            const res = await fetch('/api/network/ipam/allocations', {
+                method: 'POST',
+                headers: OrbiModuleSubnav.authHeaders({ 'Content-Type': 'application/json' }),
+                credentials: 'include',
+                body: JSON.stringify({
+                    pool_id: parseInt(document.getElementById('allocPoolId').value, 10),
+                    ip_address: document.getElementById('allocIpAddr').value.trim(),
+                    customer_name: document.getElementById('allocCustomer').value.trim(),
+                    nas_address: document.getElementById('allocNas').value.trim()
+                })
+            });
+            const d = await res.json();
+            if (!res.ok) { window.Toast?.error?.(d.error || 'Allocation failed'); return; }
+            window.Toast?.success?.('IP allocated');
+            await loadData();
+        }
+
+        async function releaseIp(id, ip) {
+            if (!confirm(`Release allocated IP ${ip}?`)) return;
+            const res = await fetch(`/api/network/ipam/allocations/${id}`, { method: 'DELETE', headers: OrbiModuleSubnav.authHeaders(), credentials: 'include' });
+            if (res.ok) { window.Toast?.success?.(`Released ${ip}`); await loadData(); }
+        }
+    </script>
+</body>
+</html>

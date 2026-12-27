@@ -398,7 +398,7 @@
             border-bottom-color: #a855f7 !important;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
 
 </head>
 
@@ -489,6 +489,7 @@
         </header>
 
         <main class="content">
+            <nav id="switchesSubnavMount"></nav>
             <!-- Real-Time Switch Down Alert Banner -->
             <div id="switchesDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2">
@@ -504,7 +505,7 @@
 
             <!-- 4 Clean KPI Cards (Matches Dashboard & OLT Management) -->
             <div class="noc-hud-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin-bottom: 0.9rem;">
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiSwitchAll">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                         style="width:44px;height:44px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.2rem;">
                         <i class="bi bi-hdd-stack"></i>
@@ -514,7 +515,7 @@
                         <div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Total Switches</div>
                     </div>
                 </div>
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiSwitchOnline">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                         style="width:44px;height:44px;background:var(--orbi-ok-soft,#e6f9f0);color:var(--orbi-ok,#059669);font-size:1.2rem;">
                         <i class="bi bi-check2-circle"></i>
@@ -524,7 +525,7 @@
                         <div class="noc-hud-label" style="font-size:0.72rem;text-transform:none;letter-spacing:0;">Online Switches</div>
                     </div>
                 </div>
-                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3">
+                <div class="noc-hud-cell d-flex align-items-center justify-content-start gap-3 p-3" id="kpiSwitchOffline">
                     <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                         style="width:44px;height:44px;background:var(--orbi-crit-soft,#fdecef);color:var(--orbi-crit,#dc2626);font-size:1.2rem;">
                         <i class="bi bi-exclamation-triangle"></i>
@@ -546,8 +547,9 @@
                 </div>
             </div>
 
-            <!-- Compact Action Toolbar (Filters live in table column headers) -->
-            <div class="network-filter-toolbar d-flex align-items-center justify-content-end gap-2 py-1">
+            <!-- Compact Action Toolbar (Clickable KPIs + Slide-Over Filter Drawer) -->
+            <div class="network-filter-toolbar d-flex align-items-center justify-content-between gap-2 py-1 flex-wrap">
+                <div id="switchFilterMount"></div>
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
                         <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="btnSwitchGrid" onclick="setSwitchView('grid')" title="Grid View" aria-label="Grid View">
@@ -1060,7 +1062,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.1"></script>
+    <script src="../../assets/js/common.js?v=2.7.4"></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -1081,6 +1083,8 @@
 
         let allSwitches = [];
         let currentSwitchView = localStorage.getItem('switches_view') || 'grid';
+        let switchFilterState = { status: '', vendor: '', role: '' };
+        let switchFilterDrawer = null;
 
         function wireIpPortAutoSplit(ipInput, snmpPortInput) {
             if (!ipInput) return;
@@ -1104,6 +1108,7 @@
             if (typeof auth !== 'undefined' && typeof auth.protectPage === 'function') {
                 auth.protectPage(['network', 'admin']);
             }
+            if (window.OrbiModuleSubnav) OrbiModuleSubnav.render('switchesSubnavMount', 'switches', 'fleet');
             const user = (typeof auth !== 'undefined' && typeof auth.getCurrentUser === 'function') ? auth.getCurrentUser() : null;
             if (user && document.getElementById('userName')) {
                 document.getElementById('userName').textContent = user.name || 'Network Admin';
@@ -1117,11 +1122,57 @@
                 }
             });
 
+            if (window.OrbiFilterDrawer) {
+                switchFilterDrawer = OrbiFilterDrawer.mount({
+                    id: 'switchFilterDrawer',
+                    mount: '#switchFilterMount',
+                    title: 'Filter Switches',
+                    initialState: { status: '', vendor: '', role: '' },
+                    kpis: [
+                        { el: '#kpiSwitchAll', resetAll: true, title: 'Show all switches' },
+                        { el: '#kpiSwitchOnline', key: 'status', value: 'ONLINE', title: 'Click to filter Online switches' },
+                        { el: '#kpiSwitchOffline', key: 'status', value: 'NON_ONLINE', title: 'Click to filter Offline / Degraded switches' }
+                    ],
+                    groups: [
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            options: [
+                                { value: '', label: 'All Statuses' },
+                                { value: 'ONLINE', label: 'Online' },
+                                { value: 'NON_ONLINE', label: 'Offline / Degraded' },
+                                { value: 'MAINTENANCE', label: 'Maintenance' }
+                            ]
+                        },
+                        {
+                            key: 'vendor',
+                            label: 'Vendor',
+                            getOptions: () => {
+                                const vendors = Array.from(new Set((allSwitches || []).map(s => s.vendor).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Vendors' }, ...vendors.map(v => ({ value: v, label: v }))];
+                            }
+                        },
+                        {
+                            key: 'role',
+                            label: 'Switch Role',
+                            getOptions: () => {
+                                const roles = Array.from(new Set((allSwitches || []).map(s => s.role).filter(Boolean))).sort();
+                                return [{ value: '', label: 'All Roles' }, ...roles.map(r => ({ value: r, label: r }))];
+                            }
+                        }
+                    ],
+                    onChange: (st) => {
+                        switchFilterState = { status: st.status || '', vendor: st.vendor || '', role: st.role || '' };
+                        filterSwitches();
+                    }
+                });
+            }
+
             await loadSwitches();
             setSwitchView(currentSwitchView);
 
-            // Automatic live ICMP status: trigger immediate parallel check on load and every 15 seconds
-            triggerAutoPingSwitches(true);
+            // Automatic live ICMP status: defer initial sweep so first paint finishes immediately, then refresh every 15s
+            setTimeout(() => triggerAutoPingSwitches(true), 4500);
             if (!autoPingInterval) {
                 autoPingInterval = setInterval(() => {
                     triggerAutoPingSwitches(true);
@@ -1182,6 +1233,7 @@
                 if (res.ok) {
                     allSwitches = await res.json();
                     updateSwitchStats(allSwitches);
+                    if (switchFilterDrawer) switchFilterDrawer.syncUi();
                     filterSwitches();
                 } else if (!silent) {
                     Toast.error('Failed to load switches');
@@ -1220,9 +1272,10 @@
         }
 
         function filterOnlyOfflineSwitches() {
-            const statusSelect = document.getElementById('switchStatusFilter');
-            if (statusSelect) {
-                statusSelect.value = 'OFFLINE';
+            if (switchFilterDrawer) {
+                switchFilterDrawer.set('status', 'NON_ONLINE', true);
+            } else {
+                switchFilterState.status = 'NON_ONLINE';
                 filterSwitches();
             }
         }
@@ -1250,14 +1303,17 @@
 
         function filterSwitches() {
             const query = (document.getElementById('switchSearchInput')?.value || '').trim().toLowerCase();
-            const vendorFilter = document.getElementById('switchVendorFilter')?.value;
-            const roleFilter = document.getElementById('switchRoleFilter')?.value;
-            const statusFilter = document.getElementById('switchStatusFilter')?.value;
+            const vendorFilter = switchFilterState.vendor || '';
+            const roleFilter = switchFilterState.role || '';
+            const statusFilter = switchFilterState.status || '';
 
             let filtered = allSwitches.filter(s => {
                 const matchVendor = !vendorFilter || (s.vendor && s.vendor.toLowerCase() === vendorFilter.toLowerCase());
                 const matchRole = !roleFilter || (s.role && s.role.toLowerCase() === roleFilter.toLowerCase());
-                const matchStatus = !statusFilter || (s.status && s.status.toUpperCase() === statusFilter.toUpperCase());
+                const stUp = (s.status || '').toUpperCase();
+                const matchStatus = !statusFilter
+                    ? true
+                    : (statusFilter === 'NON_ONLINE' ? stUp !== 'ONLINE' : stUp === statusFilter.toUpperCase());
                 const matchQuery = !query ||
                     (s.name && s.name.toLowerCase().includes(query)) ||
                     (s.ip_address && s.ip_address.toLowerCase().includes(query)) ||
@@ -1274,10 +1330,12 @@
 
         function resetSwitchFilters() {
             if (document.getElementById('switchSearchInput')) document.getElementById('switchSearchInput').value = '';
-            if (document.getElementById('switchVendorFilter')) document.getElementById('switchVendorFilter').value = '';
-            if (document.getElementById('switchRoleFilter')) document.getElementById('switchRoleFilter').value = '';
-            if (document.getElementById('switchStatusFilter')) document.getElementById('switchStatusFilter').value = '';
-            filterSwitches();
+            if (switchFilterDrawer) {
+                switchFilterDrawer.reset(true);
+            } else {
+                switchFilterState = { status: '', vendor: '', role: '' };
+                filterSwitches();
+            }
         }
 
         function renderSwitches(list) {
@@ -1331,7 +1389,7 @@
 
                     const cpuVal = (isOnline && s.cpu_usage !== null && s.cpu_usage !== undefined) ? `${s.cpu_usage}%` : '--';
                     const memVal = (isOnline && s.memory_usage !== null && s.memory_usage !== undefined) ? `${s.memory_usage}%` : '--';
-                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}Ã‚Â°C` : '--';
+                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '--';
 
                     const cpuColor = (isOnline && s.cpu_usage !== null && s.cpu_usage > 80) ? 'text-danger' : ((isOnline && s.cpu_usage > 60) ? 'text-warning' : 'text-dark');
                     const memColor = (isOnline && s.memory_usage !== null && s.memory_usage > 80) ? 'text-danger' : ((isOnline && s.memory_usage > 60) ? 'text-warning' : 'text-dark');
@@ -1451,7 +1509,7 @@
 
                     const cpuVal = (isOnline && s.cpu_usage !== null && s.cpu_usage !== undefined) ? `${s.cpu_usage}%` : '--';
                     const memVal = (isOnline && s.memory_usage !== null && s.memory_usage !== undefined) ? `${s.memory_usage}%` : '--';
-                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}Ã‚Â°C` : '--';
+                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '--';
 
                     return `
                     <tr>
@@ -1589,7 +1647,7 @@
                 const data = await res.json();
                 if (res.ok) {
                     Toast.success(`Ping Complete: ${data.online} Online, ${data.offline} Offline (Total: ${data.total})`);
-            await loadSwitches();
+                    await loadSwitches();
                 } else {
                     Toast.error(data.error || 'Failed to ping all switches');
                 }
@@ -1714,7 +1772,7 @@
                     }
                     Toast.success(id ? 'Switch updated' : 'Switch added successfully');
                     bootstrap.Modal.getInstance(document.getElementById('switchModal'))?.hide();
-            await loadSwitches();
+                    await loadSwitches();
                 } else {
                     Toast.error(data.error || 'Failed to save switch');
                 }
@@ -1737,7 +1795,7 @@
                     const data = await res.json();
                     if (res.ok) {
                         Toast.success('Switch deleted successfully');
-            await loadSwitches();
+                        await loadSwitches();
                     } else {
                         Toast.error(data.error || 'Failed to delete switch');
                     }
@@ -1800,10 +1858,11 @@
 
         async function openSwitchInterfacesModal(switchId, switchName) {
             activeSwitchForModal = { id: switchId, name: switchName };
+            if (window.OrbiModuleSubnav) OrbiModuleSubnav.setActiveSwitchId(switchId);
             const sw = allSwitches.find(s => s.id === switchId);
-            const statusLabel = sw ? ` Ã¢â‚¬Â¢ Status: ${sw.status || 'UNKNOWN'}` : '';
-            const ipLabel = sw ? ` Ã¢â‚¬Â¢ IP: ${sw.ip_address || ''}` : '';
-            const vendorLabel = sw ? ` Ã¢â‚¬Â¢ ${sw.vendor || 'Switch'} ${sw.model || ''}` : '';
+            const statusLabel = sw ? ` ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Status: ${sw.status || 'UNKNOWN'}` : '';
+            const ipLabel = sw ? ` ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ IP: ${sw.ip_address || ''}` : '';
+            const vendorLabel = sw ? ` ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ ${sw.vendor || 'Switch'} ${sw.model || ''}` : '';
             document.getElementById('modalSwitchSubtitle').textContent = `Target Switch: ${switchName} (ID #${switchId})${ipLabel}${vendorLabel}${statusLabel}`;
             
             // Default to Ports tab
@@ -1879,7 +1938,7 @@
                 }
             }
             if (document.getElementById('healthTempVal')) {
-                document.getElementById('healthTempVal').textContent = temp !== null ? `${temp}Ã‚Â°C` : '--';
+                document.getElementById('healthTempVal').textContent = temp !== null ? `${temp}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '--';
                 const tempBar = document.getElementById('healthTempBar');
                 if (tempBar) {
                     tempBar.style.width = `${Math.min(100, Math.max(0, (temp || 0) * 100 / 90))}%`;
@@ -1907,7 +1966,7 @@
             const model = sw.model || '';
             const titleEl = document.getElementById('faceplateTitle');
             const badgeEl = document.getElementById('faceplateModelBadge');
-            if (titleEl) titleEl.textContent = `${vendor} ${model} Ã¢â‚¬Â¢ ${ports.length} Port Rack Matrix${isOnline ? '' : ' (DEVICE OFFLINE)'}`;
+            if (titleEl) titleEl.textContent = `${vendor} ${model} ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ ${ports.length} Port Rack Matrix${isOnline ? '' : ' (DEVICE OFFLINE)'}`;
             if (badgeEl) badgeEl.textContent = `${vendor.toUpperCase()}`;
 
             if (!ports.length) {
@@ -2073,7 +2132,7 @@
                     if (macTab && macTab.classList.contains('active')) {
                         await loadSwitchMacTable();
                     }
-            await loadSwitches();
+                    await loadSwitches();
                 } else {
                     Toast.error(data.error || 'Failed to poll switch');
                 }
@@ -2385,6 +2444,8 @@
             }
         }
     </script>
+    <script src="/assets/js/modules/filter-drawer.js?v=1.0.0"></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0"></script>
+    <script src="../../assets/js/modules/module-subnav.js?v=1.0.0"></script>
 </body>
 </html>
