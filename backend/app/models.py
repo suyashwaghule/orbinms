@@ -757,7 +757,7 @@ class OnboardingFrictionEvent(BaseModel):
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
-    event_type = db.Column(db.String(48), nullable=False, index=True)  # preflight_probe|device_created|wizard_step|docs_helpful|sandbox_created|tour_completed
+    event_type = db.Column(db.String(48), nullable=False, index=True)  # preflight_probe|device_created|wizard_step|docs_helpful|docs_opened
     step_name = db.Column(db.String(64), nullable=True)
     device_type = db.Column(db.String(48), nullable=True, index=True)
     vendor = db.Column(db.String(64), nullable=True, index=True)

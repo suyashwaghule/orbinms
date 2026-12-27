@@ -333,9 +333,6 @@ class Scheduler:
                 for dev in devices:
                     if getattr(dev, 'tenant_id', None) in suspended_tenants:
                         continue
-                    caps = getattr(dev, 'capabilities', None)
-                    if isinstance(caps, dict) and caps.get('is_sandbox'):
-                        continue
                     d_id = dev.id
                     d_type = (dev.device_type or '').lower()
                     is_olt = d_type in ('olt', 'epon_olt', 'gpon_olt')

@@ -186,13 +186,6 @@ def _execute_guarded_rw_set(
             "audit_id": audit.id,
         }), 200
 
-    if isinstance(getattr(dev, "capabilities", None), dict) and dev.capabilities.get("is_sandbox"):
-        _audit("blocked", old_val=old_val, err_msg="Sandbox devices require dry_run=true")
-        return jsonify({
-            "success": False,
-            "error": "Practice Sandbox devices are simulated labs. Toggle Dry-Run Mode to practice interface writes safely.",
-        }), 403
-
     ok, set_res, err_msg = client.set(
         dev.ip_address,
         community=rw_comm,

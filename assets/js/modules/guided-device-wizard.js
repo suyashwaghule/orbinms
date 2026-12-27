@@ -167,7 +167,9 @@
         vendorProfiles: [],
         credentialProfiles: [],
         probeResult: null,
-        saveResult: null
+        saveResult: null,
+        onManualFallback: null,
+        manualLabel: 'Quick Manual Form'
     };
 
     function esc(v) {
@@ -388,11 +390,20 @@
         });
 
         footEl.innerHTML = `
-            <small class="text-muted">Tip: Choose <strong>Auto-Detect by IP</strong> if you only know the IP and SNMP community.</small>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                ${typeof state.onManualFallback === 'function' ? `<button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="wizManualFallbackBtn"><i class="bi bi-ui-checks me-1"></i>${esc(state.manualLabel || 'Quick Manual Form')}</button>` : '<small class="text-muted">Choose <strong>Auto-Detect</strong> if unsure of brand.</small>'}
+            </div>
             <div class="d-flex gap-2">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary btn-sm px-3" id="wizNext1">Next: Choose Brand <i class="bi bi-arrow-right ms-1"></i></button>
             </div>`;
+        document.getElementById('wizManualFallbackBtn')?.addEventListener('click', () => {
+            const modalEl = document.getElementById('orbiGuidedDeviceModal');
+            if (modalEl && typeof global.bootstrap !== 'undefined' && global.bootstrap.Modal) {
+                global.bootstrap.Modal.getInstance(modalEl)?.hide();
+            }
+            if (typeof state.onManualFallback === 'function') state.onManualFallback();
+        });
         document.getElementById('wizNext1')?.addEventListener('click', () => {
             state.step = state.deviceType === 'auto' ? 3 : 2;
             renderCurrentStep();
@@ -995,6 +1006,8 @@
         state.profileName = '';
         state.probeResult = null;
         state.saveResult = null;
+        state.onManualFallback = typeof options.onManualFallback === 'function' ? options.onManualFallback : null;
+        state.manualLabel = options.manualLabel || 'Quick Manual Form';
 
         if (state.deviceType === 'mikrotik_ccr') state.vendor = 'MikroTik';
         else if (state.deviceType === 'gpon_olt') { state.vendor = 'SyROtech'; state.oltArch = 'gpon_olt'; }
@@ -1017,5 +1030,109 @@
         }
     }
 
-    global.GuidedDeviceWizard = { open, state };
+    async function openVaultManager() {
+        ensureModal();
+        if (!document.getElementById('orbiVaultManagerModal')) {
+            const w = document.createElement('div');
+            w.innerHTML = `
+                <div class="modal fade" id="orbiVaultManagerModal" tabindex="-1" aria-hidden="true" style="z-index:1092;">
+                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="orbi-wiz-icon"><i class="bi bi-safe"></i></span>
+                                    <div>
+                                        <h6 class="modal-title fw-bold mb-0">Credential Vault Profiles</h6>
+                                        <small class="text-muted">Save encrypted SNMP &amp; SSH credentials once, reuse across all devices.</small>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="alert alert-danger d-none py-2 small mb-2" id="vaultErrBox"></div>
+                                <form id="vaultCreateForm" class="p-3 rounded-3 border bg-body-tertiary mb-3">
+                                    <div class="fw-semibold small mb-2">New Credential Profile</div>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="vmName" required placeholder="Profile name (e.g. Core POP v2c)"></div>
+                                        <div class="col-md-3">
+                                            <select class="form-select form-select-sm" id="vmVer">
+                                                <option value="v2c">SNMPv2c</option>
+                                                <option value="v1">SNMPv1</option>
+                                                <option value="v3">SNMPv3</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="vmRo" placeholder="RO Community (public)"></div>
+                                        <div class="col-md-2"><input type="password" class="form-control form-control-sm" id="vmRw" placeholder="RW (opt)"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted" style="font-size:0.72rem;">Secrets are encrypted at rest and never returned in plaintext.</span>
+                                        <button type="submit" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-lg me-1"></i>Save Profile</button>
+                                    </div>
+                                </form>
+                                <div id="vaultListWrap" class="small text-muted">Loading saved profiles...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            document.body.appendChild(w.firstElementChild);
+            document.getElementById('vaultCreateForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errEl = document.getElementById('vaultErrBox');
+                if (errEl) errEl.classList.add('d-none');
+                try {
+                    await apiJson('/api/network/credential-profiles', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            name: document.getElementById('vmName').value.trim(),
+                            snmp_version: document.getElementById('vmVer').value,
+                            community: document.getElementById('vmRo').value.trim() || 'public',
+                            rw_community: document.getElementById('vmRw').value.trim() || ''
+                        })
+                    });
+                    e.target.reset();
+                    await refreshVaultList();
+                    try { window.dispatchEvent(new CustomEvent('orbi:guided-device-created')); } catch (_) { }
+                } catch (err) {
+                    if (errEl) { errEl.textContent = err.message; errEl.classList.remove('d-none'); }
+                }
+            });
+        }
+        async function refreshVaultList() {
+            const box = document.getElementById('vaultListWrap');
+            if (!box) return;
+            try {
+                const res = await apiJson('/api/network/credential-profiles');
+                const items = (res && res.profiles) || [];
+                state.credentialProfiles = items;
+                box.innerHTML = items.length ? `
+                    <div class="list-group list-group-flush border rounded-3">
+                        ${items.map(p => `
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <div>
+                                    <div class="fw-semibold">${esc(p.name)}</div>
+                                    <div class="text-muted" style="font-size:0.73rem;">${esc((p.snmp_version || 'v2c').toUpperCase())}${p.has_rw_community ? ' &bull; RW Stored' : ''}${p.has_ssh_password ? ' &bull; SSH Stored' : ''}</div>
+                                </div>
+                                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" data-vault-del="${esc(p.id)}" title="Delete profile"><i class="bi bi-trash"></i></button>
+                            </div>
+                        `).join('')}
+                    </div>` : '<div class="p-3 text-center border rounded-3 text-muted">No profiles saved yet. Create one above.</div>';
+                box.querySelectorAll('[data-vault-del]').forEach(b => {
+                    b.addEventListener('click', async () => {
+                        await apiJson(`/api/network/credential-profiles/${b.getAttribute('data-vault-del')}`, { method: 'DELETE' });
+                        await refreshVaultList();
+                        try { window.dispatchEvent(new CustomEvent('orbi:guided-device-created')); } catch (_) { }
+                    });
+                });
+            } catch (err) {
+                box.innerHTML = `<div class="text-danger">${esc(err.message)}</div>`;
+            }
+        }
+        const mEl = document.getElementById('orbiVaultManagerModal');
+        if (mEl && typeof global.bootstrap !== 'undefined' && global.bootstrap.Modal) {
+            global.bootstrap.Modal.getOrCreateInstance(mEl).show();
+        }
+        await refreshVaultList();
+    }
+
+    global.GuidedDeviceWizard = { open, openVaultManager, state };
 })(window);

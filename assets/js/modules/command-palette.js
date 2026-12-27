@@ -1,13 +1,11 @@
 /**
- * OrbiNMS Global Command Palette (Ctrl+K / Alt+K) & 60-Second Interactive Spotlight Tour (Phase 7)
+ * OrbiNMS Global Command Palette (Ctrl+K / Alt+K)
  */
 (function (global) {
     'use strict';
 
     const QUICK_ACTIONS = [
         { id: 'act-guided', label: 'Guided Add Device (5-Step Wizard)', desc: 'Add OLT, Switch, Router, Firewall, Server, or UPS with live test', icon: 'bi-magic', badge: 'Wizard' },
-        { id: 'act-sandbox', label: 'Launch Practice Sandbox Lab', desc: 'Load simulated V1600G0 OLT & CCR without touching live gear', icon: 'bi-cone-striped', badge: 'Practice' },
-        { id: 'act-tour', label: 'Take 60-Second Interactive Tour', desc: 'Highlight key workflows on this screen', icon: 'bi-compass', badge: 'Tour' },
         { id: 'act-docs', label: 'Open Documentation Center', desc: 'Full searchable setup guides, ports & vendor CLI recipes', icon: 'bi-book', badge: 'Docs', href: '/portals/docs/index.html', external: true },
         { id: 'act-vault', label: 'Learn About Credential Vault', desc: 'Save reusable encrypted SNMP/SSH profiles', icon: 'bi-safe', badge: 'Help', helpTopic: 'credential_vault' }
     ];
@@ -74,26 +72,6 @@
             clearTimeout(timer);
             timer = setTimeout(() => renderPalette(inp.value.trim()), 140);
         });
-    }
-
-    async function launchSandboxFromUi() {
-        try {
-            const headers = { 'Content-Type': 'application/json' };
-            if (typeof auth !== 'undefined' && auth.token) headers['Authorization'] = `Bearer ${auth.token}`;
-            const res = await fetch('/api/network/sandbox-lab', { method: 'POST', credentials: 'include', headers });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || 'Failed to launch Practice Sandbox');
-            if (global.Toast && global.Toast.success) global.Toast.success(data.message || 'Practice Sandbox launched!');
-            window.dispatchEvent(new CustomEvent('orbi:sandbox-updated', { detail: data }));
-            if (window.location.pathname.toLowerCase().includes('dashboard.html')) {
-                window.location.reload();
-            } else {
-                window.location.href = '/portals/network/olt-details.html';
-            }
-        } catch (err) {
-            if (global.Toast && global.Toast.error) global.Toast.error(err.message);
-            else alert(err.message);
-        }
     }
 
     async function renderPalette(query) {
@@ -176,10 +154,6 @@
                     } else if (global.GuidedDeviceWizard) {
                         global.GuidedDeviceWizard.open();
                     }
-                } else if (id === 'act-sandbox') {
-                    launchSandboxFromUi();
-                } else if (id === 'act-tour') {
-                    OrbiTour.start();
                 } else if (id === 'act-docs') {
                     window.open('/portals/docs/index.html', '_blank', 'noopener');
                 } else if (id === 'act-vault') {
@@ -228,111 +202,6 @@
         }
     }
 
-    // ------------------------------------------------------------------
-    // Lightweight 60-Second Interactive Spotlight Tour
-    // ------------------------------------------------------------------
-    const OrbiTour = {
-        steps: [
-            {
-                selector: '#orbiSidebarGuidedAddBtn',
-                title: '1. Guided Add Device Wizard',
-                body: 'Start here whenever adding an OLT, Router, Switch, Firewall, or Server. Pick your goal, run a live preflight test, and view vendor CLI setup side-by-side.'
-            },
-            {
-                selector: '.sidebar-nav',
-                title: '2. Organized Workspace Navigation',
-                body: 'Browse Overview alerts, Infrastructure categories, Auto-Discovery/IPAM tools, and the full Documentation Center at the bottom.'
-            },
-            {
-                selector: '.noc-kpi-row, .noc-filter-bar, .network-filter-toolbar',
-                title: '3. Live Fleet Status & Filters',
-                body: 'Track online health, optical thresholds, and Verified vs Beta vendor badges across your fleet.'
-            },
-            {
-                selector: '#orbiCmdPaletteTrigger, #orbiOnboardingMount',
-                title: '4. Quick Search & Practice Sandbox',
-                body: 'Press Alt+K (or use Quick Search) anytime to jump to guides or launch the Practice Sandbox Lab safely.'
-            }
-        ],
-        idx: 0,
-        activeEl: null,
-
-        clear() {
-            if (this.activeEl) {
-                this.activeEl.classList.remove('orbi-tour-highlight');
-                this.activeEl = null;
-            }
-            document.getElementById('orbiTourPopover')?.remove();
-        },
-
-        showStep(i) {
-            this.clear();
-            const available = this.steps.filter(s => document.querySelector(s.selector));
-            if (!available.length || i >= available.length) {
-                this.finish();
-                return;
-            }
-            this.idx = i;
-            const st = available[i];
-            const target = document.querySelector(st.selector);
-            if (!target) {
-                this.showStep(i + 1);
-                return;
-            }
-            this.activeEl = target;
-            target.classList.add('orbi-tour-highlight');
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-            const rect = target.getBoundingClientRect();
-            const pop = document.createElement('div');
-            pop.id = 'orbiTourPopover';
-            pop.className = 'orbi-tour-popover';
-            const topPos = Math.min(window.innerHeight - 210, Math.max(16, rect.bottom + 12));
-            const leftPos = Math.min(window.innerWidth - 360, Math.max(16, rect.left));
-            pop.style.top = `${topPos}px`;
-            pop.style.left = `${leftPos}px`;
-
-            pop.innerHTML = `
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="badge bg-primary-subtle text-primary">${i + 1} of ${available.length}</span>
-                    <button type="button" class="btn-close btn-sm" id="orbiTourSkipBtn" aria-label="Close"></button>
-                </div>
-                <h6 class="fw-bold mb-1">${esc(st.title)}</h6>
-                <p class="small text-muted mb-3">${esc(st.body)}</p>
-                <div class="d-flex justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="orbiTourEndBtn">Skip Tour</button>
-                    <button type="button" class="btn btn-primary btn-sm" id="orbiTourNextBtn">${i + 1 === available.length ? 'Finish Tour' : 'Next Tip'}</button>
-                </div>`;
-            document.body.appendChild(pop);
-
-            document.getElementById('orbiTourSkipBtn')?.addEventListener('click', () => this.clear());
-            document.getElementById('orbiTourEndBtn')?.addEventListener('click', () => this.clear());
-            document.getElementById('orbiTourNextBtn')?.addEventListener('click', () => this.showStep(i + 1));
-        },
-
-        start() {
-            ensurePaletteCss();
-            this.showStep(0);
-        },
-
-        finish() {
-            this.clear();
-            try {
-                const headers = { 'Content-Type': 'application/json' };
-                if (typeof auth !== 'undefined' && auth.token) headers['Authorization'] = `Bearer ${auth.token}`;
-                fetch('/api/network/onboarding-telemetry', {
-                    method: 'POST',
-                    credentials: 'include',
-                    headers,
-                    body: JSON.stringify({ event_type: 'tour_completed', step_name: 'spotlight_60s', outcome: 'success' })
-                });
-            } catch (_) { }
-            if (global.Toast && global.Toast.success) {
-                global.Toast.success('60-Second Tour complete! Press Alt+K anytime for Quick Actions & Docs.');
-            }
-        }
-    };
-
     document.addEventListener('keydown', function (e) {
         const keyLow = (e.key || '').toLowerCase();
         const isTrigger = (e.altKey && keyLow === 'k') || ((e.ctrlKey || e.metaKey) && e.shiftKey && keyLow === 'k');
@@ -342,13 +211,11 @@
         }
     });
 
-    const quickApi = { open: openPalette, close: closePalette, launchSandbox: launchSandboxFromUi };
+    const quickApi = { open: openPalette, close: closePalette };
     global.OrbiQuickPalette = quickApi;
     if (global.OrbiCommandPalette && typeof global.OrbiCommandPalette === 'object') {
-        global.OrbiCommandPalette.launchSandbox = launchSandboxFromUi;
         global.OrbiCommandPalette.openQuick = openPalette;
     } else {
         global.OrbiCommandPalette = quickApi;
     }
-    global.OrbiTour = OrbiTour;
 })(window);

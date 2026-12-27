@@ -605,7 +605,15 @@
     }
 
     function bindEvents() {
-        document.getElementById('btn-add-device')?.addEventListener('click', openCreateModal);
+        document.getElementById('btn-add-device')?.addEventListener('click', () => {
+            const p = (window.location.pathname || '').toLowerCase();
+            const wizCat = p.includes('firewall') ? 'firewall' : (p.includes('wireless') ? 'wireless' : (p.includes('power') ? 'power_ups' : 'switch'));
+            if (typeof window.openOrbiGuidedWizard === 'function') {
+                window.openOrbiGuidedWizard({ preselectCategory: wizCat, onManualFallback: openCreateModal });
+            } else {
+                openCreateModal();
+            }
+        });
         document.getElementById('btn-save-device')?.addEventListener('click', saveOne);
         document.getElementById('btn-ping-all')?.addEventListener('click', pingAll);
         document.getElementById('btn-inspector-poll')?.addEventListener('click', () => {

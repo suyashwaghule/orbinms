@@ -548,7 +548,13 @@
     }
 
     function bindEvents() {
-        document.getElementById('btn-add-router')?.addEventListener('click', openCreateModal);
+        document.getElementById('btn-add-router')?.addEventListener('click', () => {
+            if (typeof window.openOrbiGuidedWizard === 'function') {
+                window.openOrbiGuidedWizard({ preselectCategory: 'router', onManualFallback: openCreateModal });
+            } else {
+                openCreateModal();
+            }
+        });
         document.getElementById('btn-save-router')?.addEventListener('click', saveRouter);
         document.getElementById('btn-ping-all')?.addEventListener('click', pingAll);
         document.getElementById('btn-inspector-poll')?.addEventListener('click', () => {

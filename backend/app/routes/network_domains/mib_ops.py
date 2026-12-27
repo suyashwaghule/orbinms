@@ -373,13 +373,6 @@ def device_snmp_write(device_id: int):
             "audit_id": audit_row.id,
         }), 200
 
-    if isinstance(getattr(dev, "capabilities", None), dict) and dev.capabilities.get("is_sandbox"):
-        _record_audit("blocked", old_val=old_val, mib_sym=mib_symbol, vtype=effective_type, err_msg="Sandbox devices require dry_run=true")
-        return jsonify({
-            "success": False,
-            "error": "Practice Sandbox devices are simulated labs. Toggle Dry-Run Mode to practice SNMP SET safely without live packets.",
-        }), 403
-
     try:
         ok, set_res, err_msg = client.set(
             dev.ip_address,

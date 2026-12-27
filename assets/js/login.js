@@ -854,30 +854,43 @@ function initActivationMode() {
     const btnActText = document.getElementById('btnActivateText');
     const loginCard = document.getElementById('loginCard');
 
+    const subtitleEl = document.getElementById('authCardSubtitle');
+
     if (!tabLogin || !tabActivate || !loginForm || !activateForm) return;
 
-    window.switchAuthCardMode = function (mode, prefillEmail) {
+    function bindEye(btnId, inputEl, iconId) {
+        document.getElementById(btnId)?.addEventListener('click', () => {
+            if (!inputEl) return;
+            const show = inputEl.type === 'password';
+            inputEl.type = show ? 'text' : 'password';
+            const ico = document.getElementById(iconId);
+            if (ico) ico.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    }
+    bindEye('toggleActPassword', actPassword, 'actEyeIcon1');
+    bindEye('toggleActConfirmPassword', actConfirm, 'actEyeIcon2');
+
+    window.switchAuthCardMode = function (mode, prefillEmail, prefillCode) {
         if (errorAlert) errorAlert.classList.add('d-none');
         if (mode === 'activate') {
             loginForm.classList.add('d-none');
             activateForm.classList.remove('d-none');
             tabActivate.style.background = '#7f03e5';
             tabActivate.style.color = '#fff';
-            tabActivate.classList.remove('text-secondary');
             tabLogin.style.background = 'transparent';
-            tabLogin.style.color = '';
-            tabLogin.classList.add('text-secondary');
+            tabLogin.style.color = 'var(--text-primary)';
+            if (subtitleEl) subtitleEl.textContent = 'Activate your account with a one-time code';
             if (prefillEmail && actEmail) actEmail.value = prefillEmail;
+            if (prefillCode && actCode) actCode.value = prefillCode;
             setOrbiFeedback('Enter your one-time activation code to set a password.', 'privacy', 'idle');
         } else {
             activateForm.classList.add('d-none');
             loginForm.classList.remove('d-none');
             tabLogin.style.background = '#7f03e5';
             tabLogin.style.color = '#fff';
-            tabLogin.classList.remove('text-secondary');
             tabActivate.style.background = 'transparent';
-            tabActivate.style.color = '';
-            tabActivate.classList.add('text-secondary');
+            tabActivate.style.color = 'var(--text-primary)';
+            if (subtitleEl) subtitleEl.textContent = 'Sign in to your NOC operations account';
             setOrbiFeedback('Ready when you are.', '', 'idle');
         }
     };
@@ -887,6 +900,18 @@ function initActivationMode() {
         const curEmail = document.getElementById('email')?.value.trim() || '';
         window.switchAuthCardMode('activate', curEmail);
     });
+    document.getElementById('btnSwitchActivateHelper')?.addEventListener('click', () => {
+        const curEmail = document.getElementById('email')?.value.trim() || '';
+        window.switchAuthCardMode('activate', curEmail);
+    });
+    document.getElementById('btnBackToSignIn')?.addEventListener('click', () => window.switchAuthCardMode('login'));
+
+    try {
+        const sp = new URLSearchParams(window.location.search || '');
+        if ((sp.get('mode') || '').toLowerCase() === 'activate' || sp.get('code')) {
+            window.switchAuthCardMode('activate', sp.get('email') || '', sp.get('code') || '');
+        }
+    } catch (_) { }
 
     activateForm.addEventListener('submit', async function (e) {
         e.preventDefault();

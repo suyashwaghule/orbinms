@@ -544,7 +544,6 @@ class NetworkDevice(BaseModel):
             'support_tier': support_info['support_tier'],
             'support_label': support_info['support_label'],
             'walk_submitted': walk_submitted,
-            'is_sandbox': bool(caps.get('is_sandbox', False)),
             'serial_number': getattr(self, 'serial_number', '') or (self.capabilities or {}).get('serial_number') or '',
             'hardware_version': self.hardware_version,
             'firmware_version': self.firmware_version,

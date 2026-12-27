@@ -1,6 +1,5 @@
 """Guided Device Setup Wizard, Smart Preflight Diagnostics & Reusable Credential Profile APIs."""
 
-import hashlib
 import logging
 import socket
 from datetime import datetime, timedelta
@@ -18,8 +17,6 @@ from app.models_network import (
     OLTAuditLog,
     OLTCredential,
     OLTNotificationRule,
-    OLTOnu,
-    OLTPonPort,
     OltSnmpWalkSubmission,
 )
 from app.modules.auto_discovery.models import DiscoveryCredential
@@ -767,8 +764,6 @@ def get_onboarding_status():
     """Phase 1 tenant-scoped checklist state for the Getting Started dashboard card."""
     user = get_current_authenticated_user()
     devs = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user).all()
-    real_devs = [d for d in devs if not (isinstance(d.capabilities, dict) and d.capabilities.get("is_sandbox"))]
-    sandbox_devs = [d for d in devs if isinstance(d.capabilities, dict) and d.capabilities.get("is_sandbox")]
 
     caller_tid = _caller_tenant(user)
     prof_q = DiscoveryCredential.query.filter_by(is_deleted=False)
@@ -779,8 +774,8 @@ def get_onboarding_status():
     has_alerts_cfg = bool(getattr(user, "telegram_chat_id", None))
     if not has_alerts_cfg:
         try:
-            if real_devs:
-                olt_ids = [d.id for d in real_devs]
+            if devs:
+                olt_ids = [d.id for d in devs]
                 has_alerts_cfg = OLTNotificationRule.query.filter(
                     OLTNotificationRule.olt_id.in_(olt_ids),
                     OLTNotificationRule.is_deleted == False,
@@ -799,27 +794,28 @@ def get_onboarding_status():
     except Exception:
         walk_count = 0
 
+    has_online = any((d.status or "").upper() == "ONLINE" for d in devs)
     steps = [
         {
             "id": "vault_or_ports",
             "title": "Prepare Firewall Ports & Credential Vault",
             "description": "Allow UDP/161 & ICMP on equipment ACLs and save a reusable SNMP Credential Profile.",
-            "completed": vault_count > 0 or len(real_devs) > 0,
+            "completed": vault_count > 0 or len(devs) > 0,
             "action_label": "Open Vault Setup" if vault_count == 0 else f"{vault_count} Profile(s) Saved",
         },
         {
             "id": "first_device",
             "title": "Add Your First Device (or Run Auto-Discovery)",
             "description": "Use the 5-step Guided Wizard to test live SNMP connectivity and start polling.",
-            "completed": len(real_devs) > 0,
-            "action_label": "Launch Guided Wizard" if not real_devs else f"{len(real_devs)} Device(s) Active",
+            "completed": len(devs) > 0,
+            "action_label": "Launch Guided Wizard" if not devs else f"{len(devs)} Device(s) Active",
         },
         {
             "id": "verify_telemetry",
-            "title": "Verify Reachable Status or Try Practice Sandbox",
-            "description": "Confirm a live device turns ONLINE or explore simulated PON/ONU telemetry safely.",
-            "completed": any((d.status or "").upper() == "ONLINE" for d in real_devs) or len(sandbox_devs) > 0 or walk_count > 0,
-            "action_label": "Telemetry Verified" if any((d.status or "").upper() == "ONLINE" for d in real_devs) else "Launch Practice Sandbox",
+            "title": "Verify Live Device Reachability",
+            "description": "Confirm a monitored device is ONLINE and collecting telemetry.",
+            "completed": has_online or walk_count > 0,
+            "action_label": "Telemetry Verified" if has_online else "Inspect Devices",
         },
         {
             "id": "alerts_mobile",
@@ -835,10 +831,8 @@ def get_onboarding_status():
         "completed_count": done_cnt,
         "total_steps": len(steps),
         "progress_pct": int(round((done_cnt / len(steps)) * 100)),
-        "has_real_devices": len(real_devs) > 0,
-        "real_device_count": len(real_devs),
-        "has_sandbox": len(sandbox_devs) > 0,
-        "sandbox_device_count": len(sandbox_devs),
+        "has_real_devices": len(devs) > 0,
+        "real_device_count": len(devs),
         "steps": steps,
     }), 200
 
@@ -847,10 +841,10 @@ def get_onboarding_status():
 @jwt_required()
 @permission_required("network:read")
 def record_onboarding_telemetry():
-    """Record anonymized wizard step drop-offs, guided tour completions, and UI friction hints."""
+    """Record anonymized wizard step drop-offs and UI documentation telemetry."""
     data = request.get_json(silent=True) or {}
     ev_type = str(data.get("event_type") or "").strip().lower()[:48]
-    if ev_type not in ("wizard_step", "tour_completed", "sandbox_created", "docs_opened"):
+    if ev_type not in ("wizard_step", "docs_opened"):
         return jsonify({"success": False, "error": "Invalid event_type"}), 400
 
     ev = OnboardingFrictionEvent(
@@ -865,189 +859,3 @@ def record_onboarding_telemetry():
     db.session.add(ev)
     db.session.commit()
     return jsonify({"success": True, "id": ev.id}), 201
-
-
-def _pick_sandbox_ip(base_octet: int, seed_str: str) -> str:
-    h = int(hashlib.sha256((seed_str or "global").encode("utf-8")).hexdigest()[:4], 16)
-    host_num = (h % 200) + 10
-    candidate = f"198.51.{base_octet}.{host_num}"
-    while NetworkDevice.query.filter_by(ip_address=candidate, is_deleted=False).first() is not None:
-        host_num = (host_num % 240) + 10
-        candidate = f"198.51.{base_octet}.{host_num}"
-    return candidate
-
-
-@guided_setup_bp.route("/sandbox-lab", methods=["POST"])
-@jwt_required()
-@permission_required("network:write")
-def launch_sandbox_lab():
-    """Phase 9: Create a safe simulated Practice Sandbox Lab (OLT + 4 PONs + 6 ONUs + MikroTik CCR)."""
-    user = get_current_authenticated_user()
-    tenant_id = _caller_tenant(user)
-    existing_devs = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user).all()
-    existing_sandbox = [d for d in existing_devs if isinstance(d.capabilities, dict) and d.capabilities.get("is_sandbox")]
-    if existing_sandbox:
-        return jsonify({
-            "success": True,
-            "already_active": True,
-            "devices": [d.to_dict(include_sensitive=False) for d in existing_sandbox],
-            "message": "Practice Sandbox Lab is already active for your workspace.",
-        }), 200
-
-    now = datetime.utcnow()
-    seed_key = tenant_id or f"user_{getattr(user, 'id', 0)}"
-    olt_ip = _pick_sandbox_ip(100, seed_key + "_olt")
-    ccr_ip = _pick_sandbox_ip(101, seed_key + "_ccr")
-
-    sandbox_olt = NetworkDevice(
-        name="Sandbox-V1600G0-OLT",
-        ip_address=olt_ip,
-        device_type="gpon_olt",
-        device_category="olt",
-        vendor="V-SOL",
-        model="V1600G0 (Practice Lab)",
-        role="GPON OLT Chassis (Sandbox)",
-        management_port=8080,
-        snmp_port=161,
-        snmp_version="v2c",
-        snmp_community="sandbox_ro",
-        snmp_rw_community="sandbox_rw",
-        write_privilege_enabled=True,
-        location="Practice Lab POP",
-        site="Sandbox Lab",
-        tenant_id=tenant_id,
-        is_monitored=True,
-        status="ONLINE",
-        cpu_usage=19.4,
-        memory_usage=42.0,
-        temperature=41.5,
-        total_pon_ports=4,
-        total_onus=6,
-        online_onus=4,
-        offline_onus=1,
-        los_onus=1,
-        uptime_seconds=864000,
-        last_response_time_ms=1.8,
-        last_polled_at=now,
-        tags="SANDBOX,PRACTICE",
-        capabilities={"is_sandbox": True, "sys_object_id": "1.3.6.1.4.1.37950.1.1.5.10.14.1", "walk_submitted": True},
-        description="Simulated Practice Sandbox OLT (safe simulated telemetry — no real hardware traffic).",
-    )
-    sandbox_ccr = NetworkDevice(
-        name="Sandbox-Core-CCR2004",
-        ip_address=ccr_ip,
-        device_type="mikrotik_ccr",
-        device_category="router",
-        vendor="MikroTik",
-        model="CCR2004-16G-2S+ (Practice Lab)",
-        role="Core BGP Router (Sandbox)",
-        os_platform="RouterOS v7.16",
-        management_port=8291,
-        snmp_port=161,
-        snmp_version="v2c",
-        snmp_community="sandbox_ro",
-        write_privilege_enabled=True,
-        location="Practice Lab POP",
-        site="Sandbox Lab",
-        tenant_id=tenant_id,
-        is_monitored=True,
-        status="ONLINE",
-        cpu_usage=14.2,
-        memory_usage=31.0,
-        temperature=38.0,
-        uptime_seconds=1296000,
-        last_response_time_ms=1.2,
-        last_polled_at=now,
-        tags="SANDBOX,PRACTICE",
-        capabilities={"is_sandbox": True, "sys_object_id": "1.3.6.1.4.1.14988.1"},
-        description="Simulated Practice Sandbox Router for safe Dry-Run and walkthrough training.",
-    )
-    db.session.add_all([sandbox_olt, sandbox_ccr])
-    db.session.flush()
-
-    pon_rows = []
-    for p_idx in range(1, 5):
-        pon = OLTPonPort(
-            olt_id=sandbox_olt.id,
-            slot_id=0,
-            port_id=p_idx,
-            name=f"GPON 0/1/{p_idx}",
-            admin_status="up",
-            oper_status="up",
-            capacity=128,
-            registered_onus=2 if p_idx <= 2 else 1,
-            online_onus=1 if p_idx == 2 else (2 if p_idx == 1 else 1),
-            offline_onus=1 if p_idx == 2 else 0,
-            los_count=1 if p_idx == 2 else 0,
-            tx_power_dbm=4.2,
-            rx_power_dbm=-19.8,
-            temperature_c=42.0,
-            bias_current_ma=21.5,
-        )
-        db.session.add(pon)
-        pon_rows.append(pon)
-    db.session.flush()
-
-    sample_onus = [
-        (0, 1, "VSOL00010001", "Sandbox Sub - Green Signal", "ONLINE", None, -18.4, 2.1, 410),
-        (0, 2, "VSOL00010002", "Sandbox Sub - Marginal Fiber", "ONLINE", None, -25.8, 2.2, 1820),
-        (1, 1, "VSOL00020001", "Sandbox Sub - Weak Rx Warning", "ONLINE", None, -28.4, 2.0, 2940),
-        (1, 2, "VSOL00020002", "Sandbox Sub - Fiber Cut (LOS)", "LOS", "LOS", None, None, 1340),
-        (2, 1, "VSOL00030001", "Sandbox Sub - Power Off", "DYING_GASP", "Dying Gasp", None, None, 680),
-        (3, 1, "VSOL00040001", "Sandbox Sub - Optimal", "ONLINE", None, -16.9, 2.3, 250),
-    ]
-    for p_idx, onu_idx, serial, cname, st, reason, rx_p, tx_p, dist_m in sample_onus:
-        db.session.add(OLTOnu(
-            olt_id=sandbox_olt.id,
-            pon_port_id=pon_rows[p_idx].id,
-            onu_index=onu_idx,
-            serial_number=serial,
-            vendor_id="VSOL",
-            name=f"GPON0/{p_idx + 1}:{onu_idx}",
-            customer_name=cname,
-            status=st,
-            offline_reason=reason,
-            rx_power_dbm=rx_p,
-            tx_power_dbm=tx_p,
-            distance_m=dist_m,
-            last_optical_sample_at=now,
-        ))
-
-    db.session.add(OnboardingFrictionEvent(
-        event_type="sandbox_created",
-        step_name="practice_lab",
-        device_type="gpon_olt",
-        vendor="V-SOL",
-        outcome="success",
-    ))
-    db.session.commit()
-
-    return jsonify({
-        "success": True,
-        "already_active": False,
-        "devices": [sandbox_olt.to_dict(include_sensitive=False), sandbox_ccr.to_dict(include_sensitive=False)],
-        "message": "Practice Sandbox Lab launched with a simulated V1600G0 OLT, 4 PON ports, 6 ONUs, and a MikroTik CCR.",
-    }), 201
-
-
-@guided_setup_bp.route("/sandbox-lab", methods=["DELETE"])
-@jwt_required()
-@permission_required("network:write")
-def clear_sandbox_lab():
-    """Remove all Practice Sandbox devices from the caller's tenant workspace."""
-    from app.models_network import DeviceWriteAuditLog
-
-    user = get_current_authenticated_user()
-    devs = apply_device_tenant_scope(NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user).all()
-    sandbox_devs = [d for d in devs if isinstance(d.capabilities, dict) and d.capabilities.get("is_sandbox")]
-    removed = 0
-    for dev in sandbox_devs:
-        DeviceWriteAuditLog.query.filter_by(device_id=dev.id).delete(synchronize_session=False)
-        OLTAuditLog.query.filter_by(olt_id=dev.id).delete(synchronize_session=False)
-        OLTOnu.query.filter_by(olt_id=dev.id).delete(synchronize_session=False)
-        OLTPonPort.query.filter_by(olt_id=dev.id).delete(synchronize_session=False)
-        OLTCredential.query.filter_by(olt_id=dev.id).delete(synchronize_session=False)
-        db.session.delete(dev)
-        removed += 1
-    db.session.commit()
-    return jsonify({"success": True, "removed_count": removed}), 200

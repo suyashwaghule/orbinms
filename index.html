@@ -291,20 +291,20 @@
                             <h2 class="brand-title">
                                 <span class="orbi-typo-sans">Orbi</span><span class="orbi-typo-serif-grad">NMS</span>
                             </h2>
-                            <p class="brand-subtitle">
+                            <p class="brand-subtitle" id="authCardSubtitle">
                                 Sign in to your NOC operations account
                             </p>
                         </div>
 
                         <!-- Form Body -->
                         <div class="card-form-body">
-                            <div class="d-flex gap-1 p-1 rounded-3 mb-3 border" style="background: rgba(127,3,229,0.06);">
+                            <div class="d-flex gap-1 p-1 rounded-3 mb-3 border" style="background: rgba(127,3,229,0.08); border-color: rgba(127,3,229,0.22)!important;">
                                 <button type="button" class="btn btn-sm flex-fill fw-semibold rounded-2" id="tabModeLogin"
                                     style="background:#7f03e5;color:#fff;border:none;">
                                     <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
                                 </button>
-                                <button type="button" class="btn btn-sm flex-fill fw-semibold rounded-2 text-secondary" id="tabModeActivate"
-                                    style="background:transparent;border:none;">
+                                <button type="button" class="btn btn-sm flex-fill fw-semibold rounded-2" id="tabModeActivate"
+                                    style="background:transparent;border:none;color:var(--text-primary);">
                                     <i class="bi bi-key-fill me-1"></i>Activate Account
                                 </button>
                             </div>
@@ -363,6 +363,11 @@
                                         <i class="bi bi-arrow-right ms-2"></i>
                                     </span>
                                 </button>
+                                <div class="text-center mt-2">
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnSwitchActivateHelper" style="font-size:0.78rem; color:#7f03e5; font-weight:600;">
+                                        New user? Activate account with 1-time code &rarr;
+                                    </button>
+                                </div>
                             </form>
 
                             <!-- First-Time Activation Form (One-Time Activation Code + Initial Password) -->
@@ -389,6 +394,9 @@
                                         <span class="input-icon"><i class="bi bi-shield-lock"></i></span>
                                         <input type="password" class="styled-input" id="actPassword" value=""
                                             placeholder="Set your login password" autocomplete="new-password" required>
+                                        <button type="button" class="btn-toggle-eye" id="toggleActPassword" title="Show/Hide Password">
+                                            <i class="bi bi-eye" id="actEyeIcon1"></i>
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -397,6 +405,9 @@
                                         <span class="input-icon"><i class="bi bi-check2-circle"></i></span>
                                         <input type="password" class="styled-input" id="actConfirmPassword" value=""
                                             placeholder="Repeat your password" autocomplete="new-password" required>
+                                        <button type="button" class="btn-toggle-eye" id="toggleActConfirmPassword" title="Show/Hide Password">
+                                            <i class="bi bi-eye" id="actEyeIcon2"></i>
+                                        </button>
                                     </div>
                                 </div>
                                 <button type="submit" class="btn-animated-primary" id="btnActivateSubmit">
@@ -405,6 +416,11 @@
                                         <i class="bi bi-unlock-fill ms-2"></i>
                                     </span>
                                 </button>
+                                <div class="text-center mt-2">
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnBackToSignIn" style="font-size:0.78rem; color:var(--text-secondary); font-weight:600;">
+                                        &larr; Already activated? Sign In
+                                    </button>
+                                </div>
                             </form>
                         </div>
 
@@ -524,26 +540,19 @@
                         aria-label="Close"></button>
                 </div>
                 <div class="modal-body py-3">
-                    <p class="small text-secondary mb-2" style="font-size: 0.75rem;">
-                        Enter your registered operator email to receive a recovery link.
+                    <p class="small text-secondary mb-2" style="font-size: 0.78rem;">
+                        OrbiNMS resets passwords using a secure <strong>one-time activation code</strong> issued by your Company Admin (in Settings) or Super Admin (in Command Center).
                     </p>
-                    <div class="form-group mb-2">
-                        <div class="interactive-input-wrap">
-                            <span class="input-icon"><i class="bi bi-envelope"></i></span>
-                            <input type="email" class="styled-input" id="recoveryEmail" value=""
-                                placeholder="operator@orbinms.com">
-                        </div>
-                    </div>
-                    <div class="alert alert-success d-none mb-0 small py-1 px-2" id="recoveryAlert"
-                        style="font-size: 0.72rem;">
-                        <i class="bi bi-check-circle-fill me-1"></i>Recovery link sent to your email.
-                    </div>
+                    <p class="small text-muted mb-0" style="font-size: 0.74rem;">
+                        Once you receive a reset code, open <strong>Activate Account</strong> to set a new password immediately.
+                    </p>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-secondary btn-sm px-3 rounded" data-bs-dismiss="modal"
-                        style="font-size: 0.76rem;">Cancel</button>
-                    <button type="button" class="btn btn-primary btn-sm px-3 rounded" onclick="handleSendReset()"
-                        style="font-size: 0.76rem; background: #7f03e5; border-color: #7f03e5;">Send Link</button>
+                        style="font-size: 0.76rem;">Close</button>
+                    <button type="button" class="btn btn-primary btn-sm px-3 rounded" data-bs-dismiss="modal"
+                        onclick="window.switchAuthCardMode && window.switchAuthCardMode('activate')"
+                        style="font-size: 0.76rem; background: #7f03e5; border-color: #7f03e5;">Go to Activate Account</button>
                 </div>
             </div>
         </div>
@@ -555,9 +564,9 @@
     <script src="/assets/js/three.min.js"></script>
     <script src="/assets/js/modules/orbi-mascot-3d.js?v=1.1.7"></script>
     <!-- Authentication Core -->
-    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/auth.js?v=20261227_v1"></script>
     <!-- Login Controller -->
-    <script src="/assets/js/login.js?v=20261215_orbi_v11"></script>
+    <script src="/assets/js/login.js?v=20261227_orbi_v12"></script>
 </body>
 
 </html>

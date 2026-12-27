@@ -557,10 +557,7 @@
                             <i class="bi bi-list-ul" style="font-size:0.72rem;"></i>
                         </button>
                     </div>
-                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.openOrbiGuidedWizard && openOrbiGuidedWizard('switch')" style="font-size:0.74rem;" title="Guided Switch Setup">
-                        <i class="bi bi-magic"></i><span>Guided Setup</span>
-                    </button>
-                    <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="openAddSwitchModal()" style="font-size:0.75rem;">
+                    <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.openOrbiGuidedWizard ? openOrbiGuidedWizard({ preselectCategory: 'switch', onManualFallback: openAddSwitchModal }) : openAddSwitchModal()" style="font-size:0.75rem;">
                         <i class="bi bi-plus-lg"></i><span>Add Switch</span>
                     </button>
                 </div>

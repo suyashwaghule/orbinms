@@ -39,7 +39,7 @@
 
     async function apiFetch(url, opts = {}) {
         const headers = new Headers(opts.headers || {});
-        if (auth.token && !headers.has('Authorization')) {
+        if (auth.token && auth.token !== 'null' && auth.token !== 'undefined' && !headers.has('Authorization')) {
             headers.set('Authorization', `Bearer ${auth.token}`);
         }
         if (opts.body && !headers.has('Content-Type')) {
@@ -98,25 +98,41 @@
         `).join('');
 
         const companies = state.overview.companies || [];
-        ovBody.innerHTML = companies.length ? companies.map(c => `
+        const attentionCompanies = companies.filter(c => !c.subscription_active || c.status === 'trial').slice(0, 6);
+        const listCompanies = attentionCompanies.length ? attentionCompanies : companies.slice(0, 6);
+        ovBody.innerHTML = listCompanies.length ? listCompanies.map(c => `
             <tr>
-                <td class="fw-semibold">${esc(c.company_name)}</td>
-                <td class="cc-mono text-muted">${esc(c.tenant_id)}</td>
+                <td>
+                    <div class="fw-semibold">${esc(c.company_name)}</div>
+                    <div class="cc-mono text-muted" style="font-size:0.7rem;">${esc(c.tenant_id)}</div>
+                </td>
                 <td><span class="badge bg-primary-subtle text-primary text-uppercase">${esc(c.plan)}</span></td>
                 <td>${statusBadge(c.status)}</td>
-                <td>${esc(c.olt_count)} / ${esc(c.max_olts)}</td>
-                <td>${esc(c.user_count)} / ${esc(c.max_users)}</td>
-                <td><span class="badge bg-body-secondary text-body">${esc(c.walk_count)}</span></td>
                 <td class="text-muted">${c.expires_at ? esc(c.expires_at.split('T')[0]) : 'No expiry'}</td>
                 <td class="text-end">
                     ${c.subscription_active
-                        ? `<button class="btn btn-outline-danger btn-sm" onclick="window.__ccSubAction('${esc(c.tenant_id)}','suspend')">Suspend</button>`
+                        ? `<button class="btn btn-outline-primary btn-sm" onclick="window.__ccSubAction('${esc(c.tenant_id)}','renew')">+30d</button>`
                         : `<button class="btn btn-outline-success btn-sm" onclick="window.__ccSubAction('${esc(c.tenant_id)}','activate')">Activate</button>`
                     }
-                    <button class="btn btn-outline-primary btn-sm ms-1" onclick="window.__ccSubAction('${esc(c.tenant_id)}','renew')">+30d</button>
                 </td>
             </tr>
-        `).join('') : '<tr><td colspan="9" class="text-center text-muted py-4">No ISP companies registered yet.</td></tr>';
+        `).join('') : '<tr><td colspan="5" class="text-center text-muted py-4">No ISP companies registered yet.</td></tr>';
+
+        const pendingEl = document.getElementById('ccOverviewPendingUsers');
+        if (pendingEl) {
+            const pending = (state.users || []).filter(u => u.needs_activation);
+            pendingEl.innerHTML = pending.length ? pending.slice(0, 5).map(u => `
+                <div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom">
+                    <div class="min-w-0">
+                        <div class="fw-semibold text-truncate">${esc(u.name)}</div>
+                        <div class="text-muted text-truncate" style="font-size:0.74rem;">${esc(u.email)} &bull; ${esc(u.company_name)}</div>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm flex-shrink-0" onclick="window.__ccIssueCode(${u.id}, true)">
+                        <i class="bi bi-key me-1"></i>Reissue
+                    </button>
+                </div>
+            `).join('') : '<div class="py-3 text-center text-muted">All registered users are activated.</div>';
+        }
     }
 
     function renderCompanies() {
@@ -184,8 +200,8 @@
                 </td>
                 <td>${codeStateBadge(u.latest_activation_code)}</td>
                 <td class="text-end text-nowrap">
-                    <button class="btn btn-outline-primary btn-sm" onclick="window.__ccIssueCode(${u.id})">
-                        <i class="bi bi-key me-1"></i>New Code
+                    <button class="btn btn-outline-primary btn-sm" onclick="window.__ccIssueCode(${u.id}, ${Boolean(u.needs_activation)})">
+                        <i class="bi bi-key me-1"></i>${u.needs_activation ? 'Reissue Code' : 'Reset &amp; Code'}
                     </button>
                     <button class="btn btn-outline-${u.is_active ? 'danger' : 'success'} btn-sm ms-1" onclick="window.__ccToggleUser(${u.id}, ${!u.is_active})">
                         ${u.is_active ? 'Disable' : 'Enable'}
@@ -265,10 +281,9 @@
 
         el.innerHTML = `
             <div class="row g-2 mb-3">
-                <div class="col-6 col-md-3"><div class="p-2 border rounded-3"><div class="text-muted small">Preflight Probes</div><div class="fw-bold fs-5">${esc(s.total_preflight_probes || 0)}</div><div class="small text-success">${esc(s.preflight_success_count || 0)} passed / ${esc(s.preflight_error_count || 0)} failed</div></div></div>
-                <div class="col-6 col-md-3"><div class="p-2 border rounded-3"><div class="text-muted small">Guided Devices Saved</div><div class="fw-bold fs-5">${esc(s.guided_devices_created || 0)}</div></div></div>
-                <div class="col-6 col-md-3"><div class="p-2 border rounded-3"><div class="text-muted small">Practice Sandbox Labs</div><div class="fw-bold fs-5">${esc(s.sandbox_launches || 0)}</div></div></div>
-                <div class="col-6 col-md-3"><div class="p-2 border rounded-3"><div class="text-muted small">60s Tours Completed</div><div class="fw-bold fs-5">${esc(s.tour_completions || 0)}</div></div></div>
+                <div class="col-6 col-md-4"><div class="p-2 border rounded-3"><div class="text-muted small">Preflight Probes</div><div class="fw-bold fs-5">${esc(s.total_preflight_probes || 0)}</div><div class="small text-success">${esc(s.preflight_success_count || 0)} passed / ${esc(s.preflight_error_count || 0)} failed</div></div></div>
+                <div class="col-6 col-md-4"><div class="p-2 border rounded-3"><div class="text-muted small">Guided Devices Saved</div><div class="fw-bold fs-5">${esc(s.guided_devices_created || 0)}</div></div></div>
+                <div class="col-12 col-md-4"><div class="p-2 border rounded-3"><div class="text-muted small">Docs Feedback Votes</div><div class="fw-bold fs-5">${esc(docsVotes.reduce((a, d) => a + (d.helpful_yes || 0) + (d.helpful_no || 0), 0))}</div></div></div>
             </div>
             <div class="row g-3 small">
                 <div class="col-md-6">
@@ -327,7 +342,11 @@
     function openRevealModal(email, companyId, code) {
         document.getElementById('revealUserMeta').textContent = `${email} (${companyId || 'ISP Tenant'})`;
         document.getElementById('revealCodeValue').textContent = code;
-        state.lastRevealText = `OrbiNMS Account Activation\nEmail: ${email}\nOne-Time Activation Code: ${code}\nSteps: Open OrbiNMS Sign-In -> click "Activate Account" -> enter your email, code, and choose a new password.`;
+        const directUrl = `${window.location.origin}/?mode=activate&email=${encodeURIComponent(email)}&code=${encodeURIComponent(code)}`;
+        const urlEl = document.getElementById('revealDirectUrl');
+        if (urlEl) urlEl.value = directUrl;
+        state.lastRevealUrl = directUrl;
+        state.lastRevealText = `OrbiNMS Account Activation\nEmail: ${email}\nOne-Time Activation Code: ${code}\nDirect Activation Link: ${directUrl}\nOr open OrbiNMS Sign-In -> click "Activate Account" -> enter your email, code, and set a new password.`;
         new bootstrap.Modal(document.getElementById('modalCodeReveal')).show();
     }
 
@@ -344,7 +363,11 @@
         }
     };
 
-    window.__ccIssueCode = async function (userId) {
+    window.__ccIssueCode = async function (userId, isPending) {
+        if (!isPending) {
+            const ok = window.confirm('This user is already active. Issuing a new activation code will reset their current password and require reactivation. Continue?');
+            if (!ok) return;
+        }
         try {
             const res = await apiFetch(`/api/command-center/users/${userId}/activation-code`, {
                 method: 'POST',
@@ -390,7 +413,9 @@
     window.__ccDownloadWalk = async function (subId) {
         try {
             const headers = new Headers();
-            if (auth.token) headers.set('Authorization', `Bearer ${auth.token}`);
+            if (auth.token && auth.token !== 'null' && auth.token !== 'undefined') {
+                headers.set('Authorization', `Bearer ${auth.token}`);
+            }
             const res = await fetch(`/api/command-center/snmp-walks/${subId}/download`, { credentials: 'include', headers });
             if (!res.ok) throw new Error(`Download failed (${res.status})`);
             const blob = await res.blob();
@@ -433,13 +458,156 @@
             syncThemeIcon();
         });
 
+        const PLAN_QUOTAS = {
+            starter: { olts: 5, users: 5 },
+            growth: { olts: 25, users: 15 },
+            enterprise: { olts: 100, users: 50 }
+        };
+        function bindPlanPreset(planId, oltsId, usersId, statusId, daysId) {
+            document.getElementById(planId)?.addEventListener('change', (e) => {
+                const q = PLAN_QUOTAS[e.target.value];
+                if (!q) return;
+                const o = document.getElementById(oltsId);
+                const u = document.getElementById(usersId);
+                if (o) o.value = q.olts;
+                if (u) u.value = q.users;
+            });
+            document.getElementById(statusId)?.addEventListener('change', (e) => {
+                const d = document.getElementById(daysId);
+                if (!d) return;
+                if (e.target.value === 'trial') d.value = 14;
+                else if (e.target.value === 'active') d.value = 365;
+            });
+        }
+        bindPlanPreset('coPlan', 'coMaxOlts', 'coMaxUsers', 'coStatus', 'coDays');
+        bindPlanPreset('obCoPlan', 'obCoMaxOlts', 'obCoMaxUsers', 'obCoStatus', 'obCoDays');
+
+        document.getElementById('obCoName')?.addEventListener('input', (e) => {
+            const slugEl = document.getElementById('obCoTenantId');
+            if (!slugEl || slugEl.dataset.touched === '1') return;
+            const slug = String(e.target.value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+            slugEl.value = slug;
+        });
+        document.getElementById('obCoTenantId')?.addEventListener('input', function () {
+            this.dataset.touched = this.value.trim() ? '1' : '';
+        });
+
+        function setOnboardStep(stepNum) {
+            const s1 = document.getElementById('obStep1Pane');
+            const s2 = document.getElementById('obStep2Pane');
+            const backBtn = document.getElementById('obBackBtn');
+            const nextBtn = document.getElementById('obNextBtn');
+            const subBtn = document.getElementById('obSubmitBtn');
+            const sub = document.getElementById('obStepSubtitle');
+            const errEl = document.getElementById('obErrorBox');
+            if (errEl) { errEl.classList.add('d-none'); errEl.textContent = ''; }
+            if (stepNum === 2) {
+                s1?.classList.add('d-none');
+                s2?.classList.remove('d-none');
+                backBtn?.classList.remove('d-none');
+                nextBtn?.classList.add('d-none');
+                subBtn?.classList.remove('d-none');
+                if (sub) sub.textContent = 'Step 2 of 2: Create First Admin User & Activation Code';
+                const cname = document.getElementById('obCoName')?.value.trim() || '-';
+                const plan = document.getElementById('obCoPlan')?.value || 'growth';
+                document.getElementById('obCompanyPreviewLabel').textContent = `${cname} (${plan.toUpperCase()})`;
+                const coMail = document.getElementById('obCoEmail')?.value.trim() || '';
+                const uMail = document.getElementById('obUserEmail');
+                if (uMail && !uMail.value && coMail) uMail.value = coMail;
+            } else {
+                s2?.classList.add('d-none');
+                s1?.classList.remove('d-none');
+                backBtn?.classList.add('d-none');
+                nextBtn?.classList.remove('d-none');
+                subBtn?.classList.add('d-none');
+                if (sub) sub.textContent = 'Step 1 of 2: Company Profile & Plan Quotas';
+            }
+        }
+
+        document.getElementById('btnStartGuidedOnboard')?.addEventListener('click', () => {
+            document.getElementById('formOnboardIsp')?.reset();
+            const slugEl = document.getElementById('obCoTenantId');
+            if (slugEl) slugEl.dataset.touched = '';
+            setOnboardStep(1);
+            new bootstrap.Modal(document.getElementById('modalOnboardIsp')).show();
+        });
+        document.getElementById('btnGoCompaniesTab')?.addEventListener('click', () => {
+            document.querySelector('#ccTabs [data-bs-target="#paneCompanies"]')?.click();
+        });
+        document.getElementById('btnOverviewViewAllCo')?.addEventListener('click', () => {
+            document.querySelector('#ccTabs [data-bs-target="#paneCompanies"]')?.click();
+        });
+        document.getElementById('btnOverviewViewAllUsers')?.addEventListener('click', () => {
+            document.querySelector('#ccTabs [data-bs-target="#paneUsers"]')?.click();
+        });
+        document.getElementById('obNextBtn')?.addEventListener('click', () => {
+            const cname = document.getElementById('obCoName')?.value.trim();
+            if (!cname) {
+                const errEl = document.getElementById('obErrorBox');
+                if (errEl) { errEl.textContent = 'Enter a Company / ISP Name first.'; errEl.classList.remove('d-none'); }
+                return;
+            }
+            setOnboardStep(2);
+        });
+        document.getElementById('obBackBtn')?.addEventListener('click', () => setOnboardStep(1));
+
+        document.getElementById('formOnboardIsp')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const errEl = document.getElementById('obErrorBox');
+            if (errEl) errEl.classList.add('d-none');
+            const uName = document.getElementById('obUserName').value.trim();
+            const uEmail = document.getElementById('obUserEmail').value.trim();
+            if (!uName || !uEmail) {
+                if (errEl) { errEl.textContent = 'Admin Name and Email are required.'; errEl.classList.remove('d-none'); }
+                return;
+            }
+            try {
+                const coPayload = {
+                    company_name: document.getElementById('obCoName').value.trim(),
+                    tenant_id: document.getElementById('obCoTenantId').value.trim(),
+                    contact_email: document.getElementById('obCoEmail').value.trim(),
+                    plan: document.getElementById('obCoPlan').value,
+                    status: document.getElementById('obCoStatus').value,
+                    valid_days: parseInt(document.getElementById('obCoDays').value || '365', 10),
+                    max_olts: parseInt(document.getElementById('obCoMaxOlts').value || '25', 10),
+                    max_users: parseInt(document.getElementById('obCoMaxUsers').value || '15', 10)
+                };
+                const coRes = await apiFetch('/api/command-center/companies', { method: 'POST', body: JSON.stringify(coPayload) });
+                const tid = (coRes && coRes.company && coRes.company.tenant_id) || coPayload.tenant_id;
+                const uRes = await apiFetch('/api/command-center/users', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        tenant_id: tid,
+                        name: uName,
+                        email: uEmail,
+                        role: document.getElementById('obUserRole').value,
+                        expires_hours: parseInt(document.getElementById('obCodeHours').value || '72', 10)
+                    })
+                });
+                bootstrap.Modal.getInstance(document.getElementById('modalOnboardIsp'))?.hide();
+                e.target.reset();
+                showBanner(`Onboarded '${coPayload.company_name}' and created admin '${uEmail}'.`, 'success');
+                if (uRes && uRes.activation_code) {
+                    openRevealModal(uRes.user.email, uRes.user.tenant_id, uRes.activation_code);
+                }
+                await loadAll();
+            } catch (err) {
+                if (errEl) { errEl.textContent = err.message; errEl.classList.remove('d-none'); }
+            }
+        });
+
         document.getElementById('ccRefreshBtn')?.addEventListener('click', loadAll);
         document.getElementById('ccLogoutBtn')?.addEventListener('click', () => auth.logout());
-        document.getElementById('btnQuickAddCompany')?.addEventListener('click', () => {
-            new bootstrap.Modal(document.getElementById('modalCompany')).show();
-        });
         document.getElementById('btnPreviewDownload')?.addEventListener('click', () => {
             if (state.activeWalkSubId) window.__ccDownloadWalk(state.activeWalkSubId);
+        });
+        document.getElementById('btnCopyDirectUrl')?.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(state.lastRevealUrl || '');
+                showBanner('Direct activation link copied.', 'success');
+            } catch (_) {
+                showBanner('Copy failed; copy link from box.', 'warning');
+            }
         });
         document.getElementById('btnCopyRevealCode')?.addEventListener('click', async () => {
             try {

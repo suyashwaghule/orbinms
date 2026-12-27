@@ -661,7 +661,7 @@ def list_command_center_audit_logs():
 @jwt_required()
 @super_admin_required()
 def get_friction_analytics():
-    """Phase 10: Anonymized aggregate preflight failures, wizard funnel, sandbox adoption & docs helpfulness."""
+    """Anonymized aggregate preflight failures, wizard funnel & docs helpfulness."""
     events = OnboardingFrictionEvent.query.filter_by(is_deleted=False).order_by(OnboardingFrictionEvent.created_at.desc()).limit(2000).all()
 
     total_probes = 0
@@ -670,8 +670,6 @@ def get_friction_analytics():
     diag_counts = {}
     vendor_diag_counts = {}
     guided_created = 0
-    sandbox_launches = 0
-    tour_completions = 0
     docs_votes = {}
 
     for ev in events:
@@ -688,10 +686,6 @@ def get_friction_analytics():
                 vendor_diag_counts[key] = vendor_diag_counts.get(key, 0) + 1
         elif ev.event_type == "device_created":
             guided_created += 1
-        elif ev.event_type == "sandbox_created":
-            sandbox_launches += 1
-        elif ev.event_type == "tour_completed":
-            tour_completions += 1
         elif ev.event_type == "docs_helpful" and ev.doc_slug:
             entry = docs_votes.setdefault(ev.doc_slug, {"yes": 0, "no": 0})
             if ev.helpful:
@@ -721,8 +715,6 @@ def get_friction_analytics():
             "preflight_success_count": probe_success,
             "preflight_error_count": probe_errors,
             "guided_devices_created": guided_created,
-            "sandbox_launches": sandbox_launches,
-            "tour_completions": tour_completions,
         },
         "diagnosis_breakdown": diag_counts,
         "top_vendor_friction": top_friction,

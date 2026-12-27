@@ -370,8 +370,8 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                     <i class="bi bi-magic"></i>
                     <span class="orbi-sidebar-cta-label">Guided Add Device</span>
                 </button>
-                <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-1 d-flex align-items-center justify-content-between px-2 py-1 orbi-sidebar-cta-label" id="orbiCmdPaletteTrigger" style="font-size:0.74rem;border-radius:8px;" title="Quick Search, Docs &amp; Tour (Alt+K)">
-                    <span><i class="bi bi-search me-1"></i>Quick Actions &amp; Tour</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-1 d-flex align-items-center justify-content-between px-2 py-1 orbi-sidebar-cta-label" id="orbiCmdPaletteTrigger" style="font-size:0.74rem;border-radius:8px;" title="Quick Search &amp; Docs (Alt+K)">
+                    <span><i class="bi bi-search me-1"></i>Quick Actions &amp; Docs</span>
                     <kbd style="font-size:0.65rem;">Alt+K</kbd>
                 </button>
             </div>
@@ -383,7 +383,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 const css = document.createElement('link');
                 css.id = 'orbiCmdPaletteCss';
                 css.rel = 'stylesheet';
-                css.href = '/assets/css/command-palette.css?v=1.0.1';
+                css.href = '/assets/css/command-palette.css?v=1.0.2';
                 head.appendChild(css);
             }
             if (window.OrbiQuickPalette) {
@@ -393,7 +393,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
                 if (!s) {
                     s = document.createElement('script');
                     s.id = 'orbiCmdPaletteScript';
-                    s.src = '/assets/js/modules/command-palette.js?v=1.0.1';
+                    s.src = '/assets/js/modules/command-palette.js?v=1.0.3';
                     head.appendChild(s);
                 }
                 s.addEventListener('load', () => window.OrbiQuickPalette && window.OrbiQuickPalette.open(), { once: true });
@@ -1228,9 +1228,10 @@ var QuickPortalWidget = window.QuickPortalWidget = window.QuickPortalWidget || {
         if (isOrbiEmbeddedView() || isOrbiShellView()) return;
         if (document.getElementById('quickPortalWidget')) return;
 
-        // Skip on login, public landing, or auth screens
+        // Skip on login, public landing, or single-portal network workspace (sidebar & topbar already host bells/nav/logout)
         const path = window.location.pathname.toLowerCase();
         if (
+            path.includes('/portals/network/') ||
             path.endsWith('/index.html') ||
             path === '/' ||
             path === '' ||
@@ -3424,7 +3425,7 @@ window.openOrbiGuidedWizard = function (preselectOrOpts) {
     if (!s) {
         s = document.createElement('script');
         s.id = 'orbiGuidedWizardScript';
-        s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.2';
+        s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.3';
         head.appendChild(s);
     }
     s.addEventListener('load', function () {
@@ -3438,6 +3439,46 @@ window.openOrbiGuidedWizard = function (preselectOrOpts) {
         if (typeof Toast !== 'undefined') {
             Toast.error('Unable to load Guided Setup wizard assets.');
         }
+    }, { once: true });
+};
+
+window.openOrbiVaultManager = function () {
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('orbiGuidedWizardCss')) {
+        const css = document.createElement('link');
+        css.id = 'orbiGuidedWizardCss';
+        css.rel = 'stylesheet';
+        css.href = '/assets/css/guided-wizard.css?v=1.0.2';
+        head.appendChild(css);
+    }
+    if (window.GuidedDeviceWizard && typeof window.GuidedDeviceWizard.openVaultManager === 'function') {
+        return window.GuidedDeviceWizard.openVaultManager();
+    }
+    let s = document.getElementById('orbiGuidedWizardScript');
+    if (!s) {
+        s = document.createElement('script');
+        s.id = 'orbiGuidedWizardScript';
+        s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.3';
+        head.appendChild(s);
+    }
+    s.addEventListener('load', function () {
+        window.GuidedDeviceWizard && window.GuidedDeviceWizard.openVaultManager && window.GuidedDeviceWizard.openVaultManager();
+    }, { once: true });
+};
+
+window.openOrbiDocsDrawer = function (topicKey) {
+    if (window.OrbiDocsDrawer && typeof window.OrbiDocsDrawer.open === 'function') {
+        return window.OrbiDocsDrawer.open(topicKey);
+    }
+    let dd = document.getElementById('orbiDocsDrawerScript');
+    if (!dd) {
+        dd = document.createElement('script');
+        dd.id = 'orbiDocsDrawerScript';
+        dd.src = '/assets/js/modules/docs-drawer.js?v=1.0.1';
+        (document.head || document.documentElement).appendChild(dd);
+    }
+    dd.addEventListener('load', function () {
+        window.OrbiDocsDrawer && window.OrbiDocsDrawer.open && window.OrbiDocsDrawer.open(topicKey);
     }, { once: true });
 };
 
@@ -3458,7 +3499,7 @@ window.openOrbiGuidedWizard = function (preselectOrOpts) {
         if (!window.GuidedDeviceWizard && !document.getElementById('orbiGuidedWizardScript')) {
             const s = document.createElement('script');
             s.id = 'orbiGuidedWizardScript';
-            s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.2';
+            s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.3';
             s.defer = true;
             head.appendChild(s);
         }
@@ -3516,7 +3557,7 @@ window.openOrbiGuidedWizard = function (preselectOrOpts) {
             appendScript('orbiDeviceGuideScript', '/assets/js/modules/device-guide.js?v=1.0.1');
         }
         if (!window.GuidedDeviceWizard) {
-            appendScript('orbiGuidedWizardScript', '/assets/js/modules/guided-device-wizard.js?v=1.0.2');
+            appendScript('orbiGuidedWizardScript', '/assets/js/modules/guided-device-wizard.js?v=1.0.3');
         }
         if (!document.getElementById('orbiCmdPaletteCss')) {
             const cCss = document.createElement('link');
@@ -3526,7 +3567,7 @@ window.openOrbiGuidedWizard = function (preselectOrOpts) {
             head.appendChild(cCss);
         }
         appendScript('orbiDocsDrawerScript', '/assets/js/modules/docs-drawer.js?v=1.0.1');
-        appendScript('orbiActionsPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.2');
+        appendScript('orbiActionsPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.3');
         if (!document.getElementById('orbiAssistantCss')) {
             const link = document.createElement('link');
             link.id = 'orbiAssistantCss';
