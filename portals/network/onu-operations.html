@@ -29,11 +29,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ONU Management - OrbiNMS</title>
     <meta name="description" content="OrbiNMS optical network unit (ONU) fleet operations, optical power monitoring, and remote actions.">
-    <script>
-        // Dedicated ONU operations unified directly into OLT Diagnostics
-        const redirectParams = window.location.search || '';
-        window.location.replace('olt-details.html' + redirectParams);
-    </script>
     <!-- OrbiNMS Favicon -->
     <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png">
@@ -447,17 +442,7 @@
 
             <!-- Main Page Content Body -->
             <div class="content-wrapper p-3 p-md-4">
-                <nav class="orbi-subnav" aria-label="OLT and FTTH Navigation">
-                    <div class="orbi-subnav-tabs">
-                        <a href="olt-details.html" class="orbi-subnav-link"><i class="bi bi-hdd-network"></i><span>OLT Fleet &amp; ONUs</span></a>
-                        <a href="auto-discovery.html" class="orbi-subnav-link"><i class="bi bi-radar"></i><span>Auto-Discovery</span></a>
-                        <a href="gis-map.html" class="orbi-subnav-link"><i class="bi bi-geo-alt"></i><span>GIS &amp; Fiber Map</span></a>
-                        <a href="alerts.html" class="orbi-subnav-link"><i class="bi bi-bell"></i><span>Active Alerts</span></a>
-                    </div>
-                    <div class="orbi-subnav-meta">
-                        <a href="/portals/docs/index.html?doc=ftth-olt-onu-operations" target="_blank" rel="noopener" class="orbi-subnav-doc-link"><i class="bi bi-book"></i><span>OLT Walk &amp; MIB Guide</span></a>
-                    </div>
-                </nav>
+                <nav id="oltSubnavMount"></nav>
                 <!-- Top Master Target Context Deck -->
                 <div class="target-context-deck">
                     <div
@@ -2083,7 +2068,8 @@
     <!-- Custom Application JS -->
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.0" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0" defer></script>
 
     <script>
         // State Management
@@ -2106,6 +2092,7 @@
             }
 
             // Theme toggle is handled globally by ThemeManager in common.js
+            if (window.OrbiOltSubnav) OrbiOltSubnav.render('oltSubnavMount', 'write');
 
             await loadOlts();
 
@@ -2150,17 +2137,18 @@
                     }
 
                     select.innerHTML = allOlts.map(o => `
-                        <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) — ${escapeHtml(o.vendor || 'SyROtech')}</option>
+                        <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) â€” ${escapeHtml(o.vendor || 'SyROtech')}</option>
                     `).join('');
 
-                    // Check URL parameter ?olt_id= or ?id=
+                    // Check URL parameter ?olt_id= or ?id= (fallback to OrbiOltSubnav active OLT)
                     const urlParams = new URLSearchParams(window.location.search);
-                    const qOltId = urlParams.get('olt_id') || urlParams.get('id');
+                    const qOltId = urlParams.get('olt_id') || urlParams.get('id') || (window.OrbiOltSubnav ? OrbiOltSubnav.getRequestedOltId() : '');
                     if (qOltId && allOlts.some(o => String(o.id) === String(qOltId))) {
                         select.value = qOltId;
                     }
 
                     currentOltId = select.value;
+                    if (window.OrbiOltSubnav && currentOltId) OrbiOltSubnav.setActiveOltId(currentOltId);
                     await onOltChange();
                 } else {
                     select.innerHTML = '<option value="">Failed to load OLT list</option>';
@@ -2178,6 +2166,7 @@
 
             currentOltId = selectOlt.value;
             if (!currentOltId) return;
+            if (window.OrbiOltSubnav) OrbiOltSubnav.setActiveOltId(currentOltId);
 
             selectOnu.innerHTML = '<option value="">Loading ONUs for this OLT...</option>';
 
@@ -2206,7 +2195,7 @@
                         const onuTag = o.onu_id || `${prefix}${pNum}:${o.onu_index}`;
                         const sn = o.serial_number || o.info || '-';
                         const desc = o.descriptions || o.customer_name || o.name || onuTag;
-                        return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} — ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
+                        return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} â€” ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
                     }).join('');
 
                     // Check URL parameter ?onu_id=
@@ -2604,7 +2593,7 @@
                                 <span class="text-muted">Security: <span class="font-monospace text-secondary">${escapeHtml(auth)}</span></span>
                                 <span class="d-inline-flex align-items-center">
                                     <span class="text-muted me-1">Key:</span>
-                                    <code class="font-monospace fw-bold" id="${passId}">••••••••</code>
+                                    <code class="font-monospace fw-bold" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                                     <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(passVal)}', this)" title="Show/Hide WPA Passphrase">
                                         <i class="bi bi-eye"></i>
                                     </button>
@@ -2647,7 +2636,7 @@
                         <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                         <td>
                             <span class="d-inline-flex align-items-center">
-                                <code class="font-monospace small" id="${passId}">••••••••</code>
+                                <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                                 <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide PPPoE Password">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -2875,7 +2864,7 @@
             if (oltRxEl) oltRxEl.textContent = (meta.olt_rx_power_dbm !== null && meta.olt_rx_power_dbm !== undefined) ? `${parseFloat(meta.olt_rx_power_dbm).toFixed(2)} dBm` : '-';
 
             const tempEl = document.getElementById('deepTemp');
-            if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} °C` : '-';
+            if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} Â°C` : '-';
 
             const voltEl = document.getElementById('deepVoltage');
             if (voltEl) voltEl.textContent = (meta.voltage !== null && meta.voltage !== undefined) ? `${parseFloat(meta.voltage).toFixed(2)} V` : '-';
@@ -2912,7 +2901,7 @@
                                 <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                                 <td>
                                     <span class="d-inline-flex align-items-center">
-                                        <code class="font-monospace small" id="${passId}">••••••••</code>
+                                        <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                                         <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Password">
                                             <i class="bi bi-eye"></i>
                                         </button>
@@ -2970,7 +2959,7 @@
                                 <td><span class="font-monospace small text-muted">${escapeHtml(auth)}</span></td>
                                 <td>
                                     <span class="d-inline-flex align-items-center">
-                                        <code class="font-monospace small" id="${passId}">••••••••</code>
+                                        <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                                         <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Passphrase">
                                             <i class="bi bi-eye"></i>
                                         </button>
@@ -3073,7 +3062,7 @@
         function toggleDeepSecret(elementId, realSecret, btnElement) {
             const el = document.getElementById(elementId);
             if (!el) return;
-            const isMasked = el.textContent.trim() === '••••••••';
+            const isMasked = el.textContent.trim() === 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
             if (isMasked) {
                 el.textContent = realSecret || '(None)';
                 el.classList.add('text-danger', 'fw-bold');
@@ -3082,7 +3071,7 @@
                     btnElement.title = 'Hide Passphrase';
                 }
             } else {
-                el.textContent = '••••••••';
+                el.textContent = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
                 el.classList.remove('text-danger', 'fw-bold');
                 if (btnElement) {
                     btnElement.innerHTML = '<i class="bi bi-eye"></i>';

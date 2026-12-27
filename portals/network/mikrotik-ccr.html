@@ -377,17 +377,6 @@
         </header>
 
         <main class="content">
-            <nav class="orbi-subnav" aria-label="Core Routing Navigation">
-                <div class="orbi-subnav-tabs">
-                    <a href="routers.html" class="orbi-subnav-link"><i class="bi bi-signpost-split"></i><span>Multi-Vendor Routers</span></a>
-                    <a href="mikrotik-ccr.html" class="orbi-subnav-link active"><i class="bi bi-router"></i><span>MikroTik CCR</span></a>
-                    <a href="firewalls.html" class="orbi-subnav-link"><i class="bi bi-shield-check"></i><span>Firewalls &amp; VPN</span></a>
-                    <a href="leased-lines.html" class="orbi-subnav-link"><i class="bi bi-broadcast-pin"></i><span>Leased Lines</span></a>
-                </div>
-                <div class="orbi-subnav-meta">
-                    <a href="/portals/docs/index.html?doc=vendor-setup-guides" target="_blank" rel="noopener" class="orbi-subnav-doc-link"><i class="bi bi-book"></i><span>MikroTik &amp; Router Guide</span></a>
-                </div>
-            </nav>
             <div id="ccrDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i><div><strong>Router Alert:</strong> <span id="ccrDownCountText">1 MikroTik CCR router is currently DOWN / OFFLINE</span>!</div></div>
                 <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineCCRs()"><i class="bi bi-funnel me-1"></i>View Down Routers</button>
@@ -577,7 +566,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.0"></script>
+    <script src="../../assets/js/common.js?v=2.7.1"></script>
     <script>
         let allCCRs = [];
         let currentCCRView = localStorage.getItem('ccr_view') || 'grid';

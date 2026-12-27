@@ -79,7 +79,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js?v=2.6.5"></script>
-    <script src="../../assets/js/common.js?v=2.7.0"></script>
+    <script src="../../assets/js/common.js?v=2.7.1"></script>
     <script>
         (function () {
             'use strict';
@@ -163,7 +163,9 @@
 
             function highlightSidebar(fileName) {
                 var targetLower = String(fileName || 'dashboard.html').toLowerCase();
-                if (targetLower === 'onu-operations.html') targetLower = 'olt-details.html';
+                if (['onu-operations.html', 'olt-onus.html', 'olt-optics.html', 'olt-tools.html'].indexOf(targetLower) !== -1) {
+                    targetLower = 'olt-details.html';
+                }
                 if (['settings.html', 'notifications.html', 'workbench.html', 'mobile-app.html'].indexOf(targetLower) !== -1) {
                     targetLower = 'admin-hub.html';
                 }

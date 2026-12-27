@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLT ONUs, Autofind &amp; MACs - OrbiNMS</title>
+    <meta name="description" content="Connected ONUs directory, unconfigured autofind authorization, and learned MAC forwarding table per OLT.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">OLT Management</h1>
+                <select id="oltTargetSelect" class="form-select form-select-sm fw-semibold" style="width:auto;max-width:320px;font-size:0.76rem;" aria-label="Target OLT">
+                    <option value="">Loading OLTs...</option>
+                </select>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" id="btnRefreshActive" onclick="refreshCurrentMode()" title="Refresh Data" aria-label="Refresh Data"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="oltSubnavMount"></nav>
+
+            <!-- Mode Selector & PON Strip -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Perspective">
+                        <button type="button" class="btn btn-primary fw-semibold" id="btnModeOnu" onclick="switchMode('onu')">
+                            <i class="bi bi-hdd-stack me-1"></i>Connected ONUs <span class="badge bg-white text-primary ms-1" id="tabOnuCount">0</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary fw-semibold" id="btnModeMac" onclick="switchMode('mac')">
+                            <i class="bi bi-diagram-3 me-1"></i>MAC Forwarding Table <span class="badge bg-secondary-subtle text-dark ms-1" id="tabMacCount">0</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary fw-semibold" id="btnModeAutofind" onclick="switchMode('autofind')">
+                            <i class="bi bi-inbox me-1"></i>Auto-Find Queue <span class="badge bg-danger text-white ms-1 d-none" id="tabAfCount">0</span>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap" id="ponQuickChips"></div>
+                </div>
+            </div>
+
+            <!-- 1. CONNECTED ONUS DIRECTORY -->
+            <section id="panelOnu">
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-dark" data-onu-st="ALL" onclick="setOnuStatus('ALL', this)">All</button>
+                                <button type="button" class="btn btn-outline-secondary" data-onu-st="ONLINE" onclick="setOnuStatus('ONLINE', this)">Online</button>
+                                <button type="button" class="btn btn-outline-secondary" data-onu-st="OFFLINE" onclick="setOnuStatus('OFFLINE', this)">Offline</button>
+                                <button type="button" class="btn btn-outline-secondary" data-onu-st="LOS" onclick="setOnuStatus('LOS', this)">LOS</button>
+                            </div>
+                            <select class="form-select form-select-sm" id="filterOnuPon" style="width:auto;" onchange="applyOnuFilters(true)">
+                                <option value="">All PON Ports</option>
+                            </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <input type="search" class="form-control form-control-sm" id="searchOnuInput" placeholder="Search ONU ID, Name, Serial, MAC..." style="width:240px;" oninput="applyOnuFilters(true)">
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="exportOnusCsv()"><i class="bi bi-download me-1"></i>CSV</button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 network-tech-table">
+                                <thead>
+                                    <tr>
+                                        <th>ONU ID</th>
+                                        <th>Status</th>
+                                        <th>Subscriber / Description</th>
+                                        <th>PON</th>
+                                        <th>Serial / MAC</th>
+                                        <th>Model</th>
+                                        <th class="text-end">Rx (dBm)</th>
+                                        <th class="text-end">Tx (dBm)</th>
+                                        <th class="text-end">Traffic (Down / Up)</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="onusTbody">
+                                    <tr><td colspan="10" class="text-center py-4 text-muted">Loading ONUs...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+                        <span class="small text-muted" id="onuPageInfo">0 ONUs</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <select id="onuPageSize" class="form-select form-select-sm" style="width:82px;" onchange="applyOnuFilters(true)">
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="250">250</option>
+                            </select>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary" onclick="stepOnuPage(-1)">Prev</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="stepOnuPage(1)">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MAC FORWARDING TABLE -->
+            <section id="panelMac" class="d-none">
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <select id="macPonFilter" class="form-select form-select-sm" style="width:auto;" onchange="loadMacTable()"><option value="all">All PONs</option></select>
+                            <select id="macVlanFilter" class="form-select form-select-sm" style="width:auto;" onchange="loadMacTable()"><option value="all">All VLANs</option></select>
+                            <input type="search" id="macSearchInput" class="form-control form-control-sm" placeholder="Filter MAC, Subscriber, ONU..." style="width:230px;" oninput="renderMacRows()">
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnRefreshMacHw" onclick="refreshMacHardware()"><i class="bi bi-arrow-clockwise me-1"></i>Poll MACs from OLT</button>
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="exportMacCsv()"><i class="bi bi-download me-1"></i>CSV</button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 network-tech-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>VLAN</th>
+                                        <th>MAC Address</th>
+                                        <th>Vendor</th>
+                                        <th>PON</th>
+                                        <th>ONU</th>
+                                        <th>GEM</th>
+                                        <th>Subscriber / Port</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="macTbody">
+                                    <tr><td colspan="9" class="text-center py-4 text-muted">Open this tab to query MAC entries.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. AUTO-FIND UNCONFIGURED ONUS -->
+            <section id="panelAutofind" class="d-none">
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h6 class="mb-0 fw-bold">Unprovisioned Auto-Find ONUs</h6>
+                            <div class="small text-muted">Detected optical terminals waiting authorization on PON ports.</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="loadAutofind(true)"><i class="bi bi-radar me-1"></i>Scan PON Ports</button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0 network-tech-table">
+                                <thead>
+                                    <tr>
+                                        <th>PON Port</th>
+                                        <th>Serial / MAC</th>
+                                        <th>LOID</th>
+                                        <th>Model</th>
+                                        <th>State</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="autofindTbody">
+                                    <tr><td colspan="6" class="text-center py-4 text-muted">Click Scan PON Ports to check unconfigured ONUs.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Auto-Find Authorize Modal -->
+    <div class="modal fade" id="authOnuModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white py-2.5">
+                    <h6 class="modal-title fw-bold mb-0"><i class="bi bi-plus-circle me-1"></i>Authorize Auto-Find ONU</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">PON Port</label>
+                            <input type="text" class="form-control form-control-sm font-monospace" id="authPortDisplay" readonly>
+                            <input type="hidden" id="authPonNum" value="1">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">ONU Index (1-128)</label>
+                            <input type="number" class="form-control form-control-sm font-monospace" id="authOnuIdx" min="1" max="128" placeholder="Auto">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Serial / MAC</label>
+                        <input type="text" class="form-control form-control-sm font-monospace fw-bold" id="authSerial" readonly>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Auth Mode</label>
+                            <select class="form-select form-select-sm" id="authMode">
+                                <option value="sn" selected>Serial Number</option>
+                                <option value="loid">LOID</option>
+                                <option value="password">Password</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Service Profile</label>
+                            <input type="text" class="form-control form-control-sm font-monospace" id="authProfile" value="default">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a href="olt-tools.html#ssh" id="authSshFallbackLink" class="btn btn-sm btn-outline-primary"><i class="bi bi-terminal me-1"></i>Provision via SSH</a>
+                    <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnAuthorizeSubmit" onclick="submitAuthorize()"><i class="bi bi-check-circle me-1"></i>Authorize</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/portal-switcher.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let currentOltId = '';
+        let currentMode = 'onu';
+        let currentStatus = 'ALL';
+        let currentPage = 1;
+        let allPons = [];
+        let allOnus = [];
+        let filteredOnus = [];
+        let macEntries = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
+            OrbiOltSubnav.render('oltSubnavMount', 'onus');
+
+            const sp = new URLSearchParams(window.location.search);
+            const qMode = (sp.get('mode') || '').toLowerCase();
+            if (qMode === 'mac' || qMode === 'autofind') currentMode = qMode;
+
+            await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId) => {
+                currentOltId = oltId;
+                await loadAllForOlt();
+            });
+
+            const qPon = sp.get('pon');
+            if (qPon) {
+                const ponSel = document.getElementById('filterOnuPon');
+                if (ponSel) ponSel.value = qPon;
+                applyOnuFilters(true);
+            }
+            const qMac = sp.get('mac') || sp.get('search');
+            if (qMac) {
+                if (currentMode === 'mac') {
+                    const mInp = document.getElementById('macSearchInput');
+                    if (mInp) mInp.value = qMac;
+                } else {
+                    const sInp = document.getElementById('searchOnuInput');
+                    if (sInp) sInp.value = qMac;
+                    applyOnuFilters(true);
+                }
+            }
+            switchMode(currentMode, false);
+        });
+
+        async function loadAllForOlt() {
+            if (!currentOltId) return;
+            await Promise.all([loadPons(), loadOnus()]);
+            loadAutofind(false);
+            if (currentMode === 'mac') await loadMacTable();
+        }
+
+        function switchMode(mode, shouldFetch = true) {
+            currentMode = mode;
+            document.getElementById('panelOnu').classList.toggle('d-none', mode !== 'onu');
+            document.getElementById('panelMac').classList.toggle('d-none', mode !== 'mac');
+            document.getElementById('panelAutofind').classList.toggle('d-none', mode !== 'autofind');
+            const setBtn = (id, act) => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                b.classList.toggle('btn-primary', act);
+                b.classList.toggle('btn-outline-secondary', !act);
+            };
+            setBtn('btnModeOnu', mode === 'onu');
+            setBtn('btnModeMac', mode === 'mac');
+            setBtn('btnModeAutofind', mode === 'autofind');
+            if (shouldFetch && mode === 'mac' && !macEntries.length) loadMacTable();
+            if (shouldFetch && mode === 'autofind') loadAutofind(false);
+        }
+
+        async function refreshCurrentMode() {
+            if (currentMode === 'mac') await loadMacTable();
+            else if (currentMode === 'autofind') await loadAutofind(true);
+            else await loadAllForOlt();
+        }
+
+        async function loadPons() {
+            const sel = document.getElementById('filterOnuPon');
+            const chips = document.getElementById('ponQuickChips');
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/pons`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) return;
+                const data = await res.json();
+                allPons = (data.ports || []).sort((a, b) => Number(a.port_id || 0) - Number(b.port_id || 0));
+                if (sel) {
+                    const prev = sel.value;
+                    sel.innerHTML = '<option value="">All PON Ports</option>' + allPons.map(p => `<option value="${OrbiOltSubnav.esc(p.port_id || p.id)}">${OrbiOltSubnav.esc(p.name)} (${Math.min(p.registered_onus || 0, p.online_onus || 0)}/${p.registered_onus || 0})</option>`).join('');
+                    if (prev) sel.value = prev;
+                }
+                if (chips) {
+                    chips.innerHTML = allPons.slice(0, 8).map(p => {
+                        const up = p.oper_status === 'up';
+                        return `<button type="button" class="btn btn-xs btn-outline-secondary font-monospace py-0 px-2" style="font-size:0.70rem;" onclick="pickPonChip('${OrbiOltSubnav.esc(p.port_id || p.id)}')">
+                            <span class="d-inline-block rounded-circle me-1" style="width:6px;height:6px;background:${up ? '#10b981' : '#ef4444'};"></span>${OrbiOltSubnav.esc(p.name)}
+                        </button>`;
+                    }).join('');
+                }
+            } catch (_) { }
+        }
+
+        function pickPonChip(ponVal) {
+            const sel = document.getElementById('filterOnuPon');
+            if (!sel) return;
+            sel.value = sel.value === String(ponVal) ? '' : String(ponVal);
+            switchMode('onu', false);
+            applyOnuFilters(true);
+        }
+
+        async function loadOnus() {
+            const tbody = document.getElementById('onusTbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">Loading ONUs...</td></tr>';
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/onus`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                allOnus = data.items || data.onus || data.data || (Array.isArray(data) ? data : []);
+                const onlineCnt = allOnus.filter(o => String(o.status || '').toUpperCase() === 'ONLINE').length;
+                document.getElementById('tabOnuCount').textContent = `${onlineCnt}/${allOnus.length}`;
+                applyOnuFilters(true);
+            } catch (err) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">${OrbiOltSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        function setOnuStatus(st, btn) {
+            currentStatus = st;
+            document.querySelectorAll('[data-onu-st]').forEach(b => {
+                b.className = b === btn ? 'btn btn-dark' : 'btn btn-outline-secondary';
+            });
+            applyOnuFilters(true);
+        }
+
+        function applyOnuFilters(resetPage = false) {
+            if (resetPage) currentPage = 1;
+            const ponVal = document.getElementById('filterOnuPon')?.value || '';
+            const q = (document.getElementById('searchOnuInput')?.value || '').trim().toLowerCase();
+            filteredOnus = allOnus.filter(o => {
+                const st = String(o.status || '').toUpperCase();
+                if (currentStatus === 'ONLINE' && st !== 'ONLINE') return false;
+                if (currentStatus === 'OFFLINE' && st === 'ONLINE') return false;
+                if (currentStatus === 'LOS' && !st.includes('LOS')) return false;
+                if (ponVal && String(o.pon_num || o.pon_index || o.pon_port_id || '') !== ponVal) return false;
+                if (q) {
+                    const hay = `${o.onu_id || ''} ${o.descriptions || ''} ${o.customer_name || ''} ${o.name || ''} ${o.serial_number || ''} ${o.mac_address || ''} ${o.model || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+            renderOnuPage();
+        }
+
+        function stepOnuPage(delta) {
+            const pageSize = parseInt(document.getElementById('onuPageSize')?.value || '25', 10) || 25;
+            const maxPage = Math.max(1, Math.ceil(filteredOnus.length / pageSize));
+            currentPage = Math.min(maxPage, Math.max(1, currentPage + delta));
+            renderOnuPage();
+        }
+
+        function renderOnuPage() {
+            const tbody = document.getElementById('onusTbody');
+            const info = document.getElementById('onuPageInfo');
+            const pageSize = parseInt(document.getElementById('onuPageSize')?.value || '25', 10) || 25;
+            const total = filteredOnus.length;
+            const start = (currentPage - 1) * pageSize;
+            const slice = filteredOnus.slice(start, start + pageSize);
+            if (info) info.textContent = total ? `Showing ${start + 1}-${Math.min(start + pageSize, total)} of ${total} ONUs` : '0 matching ONUs';
+            if (!tbody) return;
+            if (!slice.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No ONUs matched current filters.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = slice.map(o => {
+                const st = String(o.status || 'UNKNOWN').toUpperCase();
+                const isUp = st === 'ONLINE';
+                const badgeCls = isUp ? 'bg-success-subtle text-success border-success' : (st.includes('LOS') ? 'bg-warning-subtle text-warning border-warning' : 'bg-danger-subtle text-danger border-danger');
+                const onuTag = o.onu_id || `PON0/${o.pon_num || o.pon_index || 1}:${o.onu_index || o.id}`;
+                const subName = o.descriptions || o.customer_name || o.name || '-';
+                const rx = o.rx_power_dbm != null ? Number(o.rx_power_dbm).toFixed(2) : '--';
+                const tx = o.tx_power_dbm != null ? Number(o.tx_power_dbm).toFixed(2) : '--';
+                const rxCls = o.rx_power_dbm != null && Number(o.rx_power_dbm) < -27 ? 'text-danger fw-bold' : 'text-dark';
+                const dn = OrbiOltSubnav.formatRateMbps(o.rx_rate_mbps || o.down_mbps || 0);
+                const up = OrbiOltSubnav.formatRateMbps(o.tx_rate_mbps || o.up_mbps || 0);
+                const writeUrl = `onu-operations.html?id=${encodeURIComponent(currentOltId)}&onu_id=${encodeURIComponent(o.id || o.onu_index)}`;
+                return `<tr>
+                    <td class="font-monospace fw-bold small">${OrbiOltSubnav.esc(onuTag)}</td>
+                    <td><span class="badge border ${badgeCls}" style="font-size:0.68rem;">${OrbiOltSubnav.esc(st)}</span></td>
+                    <td class="small fw-medium">${OrbiOltSubnav.esc(subName)}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(o.pon_port_name || ('PON ' + (o.pon_num || o.pon_index || '-')))}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(o.serial_number || o.mac_address || '-')}</td>
+                    <td class="small text-muted">${OrbiOltSubnav.esc(o.model || '-')}</td>
+                    <td class="text-end font-monospace small ${rxCls}">${OrbiOltSubnav.esc(rx)}</td>
+                    <td class="text-end font-monospace small text-muted">${OrbiOltSubnav.esc(tx)}</td>
+                    <td class="text-end font-monospace small">${OrbiOltSubnav.esc(dn)} / ${OrbiOltSubnav.esc(up)}</td>
+                    <td class="text-end">
+                        <a href="${writeUrl}" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size:0.70rem;"><i class="bi bi-sliders me-1"></i>Write Config</a>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function exportOnusCsv() {
+            const cols = ['ONU ID', 'Status', 'Subscriber', 'PON', 'Serial', 'MAC', 'Model', 'Rx dBm', 'Tx dBm'];
+            const rows = filteredOnus.map(o => [
+                o.onu_id || '', o.status || '', (o.descriptions || o.customer_name || o.name || '').replace(/"/g, '""'),
+                o.pon_port_name || o.pon_num || '', o.serial_number || '', o.mac_address || '', o.model || '',
+                o.rx_power_dbm ?? '', o.tx_power_dbm ?? ''
+            ].map(v => `"${v}"`).join(','));
+            const blob = new Blob([cols.join(',') + '\n' + rows.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `olt_${currentOltId}_onus.csv`;
+            a.click();
+        }
+
+        async function loadMacTable() {
+            if (!currentOltId) return;
+            const tbody = document.getElementById('macTbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">Loading MAC table...</td></tr>';
+            const ponF = document.getElementById('macPonFilter')?.value || 'all';
+            const vlanF = document.getElementById('macVlanFilter')?.value || 'all';
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/mac-table?pon_id=${encodeURIComponent(ponF)}&vlan=${encodeURIComponent(vlanF)}`, {
+                    headers: OrbiOltSubnav.authHeaders(), credentials: 'include'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                macEntries = data.entries || [];
+                document.getElementById('tabMacCount').textContent = String(data.total_macs || macEntries.length);
+                const ponSel = document.getElementById('macPonFilter');
+                if (ponSel && Array.isArray(data.pon_ids)) {
+                    ponSel.innerHTML = '<option value="all">All PONs</option>' + data.pon_ids.map(p => `<option value="${OrbiOltSubnav.esc(p)}">PON ${OrbiOltSubnav.esc(p)}</option>`).join('');
+                    ponSel.value = ponF;
+                }
+                const vlanSel = document.getElementById('macVlanFilter');
+                if (vlanSel && Array.isArray(data.vlans)) {
+                    vlanSel.innerHTML = '<option value="all">All VLANs</option>' + data.vlans.map(v => `<option value="${OrbiOltSubnav.esc(v)}">VLAN ${OrbiOltSubnav.esc(v)}</option>`).join('');
+                    vlanSel.value = vlanF;
+                }
+                renderMacRows();
+            } catch (err) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger">${OrbiOltSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        function renderMacRows() {
+            const tbody = document.getElementById('macTbody');
+            if (!tbody) return;
+            const q = (document.getElementById('macSearchInput')?.value || '').trim().toLowerCase();
+            const list = q ? macEntries.filter(m => JSON.stringify(m).toLowerCase().includes(q)) : macEntries;
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No MAC entries found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.slice(0, 250).map((m, i) => `<tr>
+                <td class="text-muted small">${i + 1}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.vlan || m.vlan_id || '-')}</td>
+                <td class="font-monospace fw-bold small">${OrbiOltSubnav.esc(m.mac || m.mac_address || '-')}</td>
+                <td class="small text-muted">${OrbiOltSubnav.esc(m.vendor || '-')}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.pon_id || m.pon_port || '-')}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.onu_id || m.onu_index || '-')}</td>
+                <td class="font-monospace small">${OrbiOltSubnav.esc(m.gem_port || '-')}</td>
+                <td class="small">${OrbiOltSubnav.esc(m.onu_name || m.subscriber || '-')}</td>
+                <td><span class="badge bg-success-subtle text-success border" style="font-size:0.68rem;">${OrbiOltSubnav.esc(m.status || 'Learned')}</span></td>
+            </tr>`).join('');
+        }
+
+        async function refreshMacHardware() {
+            const btn = document.getElementById('btnRefreshMacHw');
+            if (btn) btn.disabled = true;
+            try {
+                await fetch(`/api/network/olts/${currentOltId}/mac-table/refresh`, { method: 'POST', headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                await loadMacTable();
+                window.Toast?.success?.('MAC forwarding table refreshed');
+            } catch (_) { window.Toast?.error?.('MAC refresh failed'); }
+            finally { if (btn) btn.disabled = false; }
+        }
+
+        function exportMacCsv() {
+            const cols = ['VLAN', 'MAC', 'Vendor', 'PON', 'ONU', 'GEM', 'Subscriber', 'Status'];
+            const rows = macEntries.map(m => [m.vlan || m.vlan_id || '', m.mac || m.mac_address || '', m.vendor || '', m.pon_id || m.pon_port || '', m.onu_id || m.onu_index || '', m.gem_port || '', m.onu_name || m.subscriber || '', m.status || 'Learned'].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob([cols.join(',') + '\n' + rows.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `olt_${currentOltId}_mac_table.csv`;
+            a.click();
+        }
+
+        async function loadAutofind(notify) {
+            if (!currentOltId) return;
+            const tbody = document.getElementById('autofindTbody');
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/autofind-onus`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const items = data.autofind_onus || [];
+                const badge = document.getElementById('tabAfCount');
+                if (badge) {
+                    badge.textContent = String(items.length);
+                    badge.classList.toggle('d-none', items.length === 0);
+                }
+                if (notify) window.Toast?.success?.(`Auto-Find scan found ${items.length} device(s)`);
+                if (!tbody) return;
+                if (!items.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No unconfigured ONUs waiting in auto-find queue.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = items.map(it => {
+                    const pn = it.pon_port_num || 1;
+                    const pName = it.pon_name || `PON0/${pn}`;
+                    const sn = it.serial_number || it.mac_address || '-';
+                    return `<tr>
+                        <td class="font-monospace fw-semibold small">${OrbiOltSubnav.esc(pName)}</td>
+                        <td class="font-monospace fw-bold small">${OrbiOltSubnav.esc(sn)}</td>
+                        <td class="font-monospace small">${OrbiOltSubnav.esc(it.loid || '-')}</td>
+                        <td class="small">${OrbiOltSubnav.esc(it.model || 'ONU Terminal')}</td>
+                        <td><span class="badge bg-warning-subtle text-warning border">${OrbiOltSubnav.esc(it.state || 'Unregistered')}</span></td>
+                        <td class="text-end"><button type="button" class="btn btn-xs btn-primary py-0 px-2" onclick="openAuthModal('${OrbiOltSubnav.esc(sn)}', '${OrbiOltSubnav.esc(pName)}', ${pn})">Authorize</button></td>
+                    </tr>`;
+                }).join('');
+            } catch (err) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${OrbiOltSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        function openAuthModal(sn, portName, ponNum) {
+            document.getElementById('authPortDisplay').value = portName;
+            document.getElementById('authPonNum').value = String(ponNum || 1);
+            document.getElementById('authSerial').value = sn;
+            document.getElementById('authOnuIdx').value = '';
+            document.getElementById('authSshFallbackLink').href = `olt-tools.html?id=${encodeURIComponent(currentOltId)}#ssh`;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('authOnuModal')).show();
+        }
+
+        async function submitAuthorize() {
+            const btn = document.getElementById('btnAuthorizeSubmit');
+            if (btn) btn.disabled = true;
+            const payload = {
+                pon_port_num: parseInt(document.getElementById('authPonNum').value || '1', 10),
+                onu_index: document.getElementById('authOnuIdx').value ? parseInt(document.getElementById('authOnuIdx').value, 10) : null,
+                serial_number: document.getElementById('authSerial').value.trim(),
+                auth_mode: document.getElementById('authMode').value,
+                profile: document.getElementById('authProfile').value.trim() || 'default'
+            };
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/onus/authorize`, {
+                    method: 'POST',
+                    headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }),
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(d.error || d.message || 'Authorization failed');
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('authOnuModal')).hide();
+                window.Toast?.success?.(d.message || 'ONU authorized');
+                await loadAllForOlt();
+            } catch (err) {
+                window.Toast?.error?.(err.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

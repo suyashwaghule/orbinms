@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLT PON Optics, SFPs &amp; Uplinks - OrbiNMS</title>
+    <meta name="description" content="PON SFP DDM optical diagnostics, Per-PON traffic charts, uplink transceivers, interfaces, and LLDP neighbors.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+    <script src="/assets/vendor/chartjs/chart.min.js" defer></script>
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">OLT Management</h1>
+                <select id="oltTargetSelect" class="form-select form-select-sm fw-semibold" style="width:auto;max-width:320px;font-size:0.76rem;" aria-label="Target OLT">
+                    <option value="">Loading OLTs...</option>
+                </select>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadAllOptics(true)" title="Poll Optics &amp; Interfaces" aria-label="Poll Optics"><i class="bi bi-arrow-repeat" id="iconRefreshOptics"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="oltSubnavMount"></nav>
+
+            <!-- Optics Scope Switcher Toolbar -->
+            <div class="optics-hud-toolbar mb-3">
+                <div class="optics-scope-switcher">
+                    <button class="optics-scope-btn active" data-scope="all" onclick="setOpticsScope('all', this)"><i class="bi bi-grid-fill"></i>All Telemetry</button>
+                    <button class="optics-scope-btn" data-scope="pon" onclick="setOpticsScope('pon', this)"><i class="bi bi-hdd-network"></i>PON Access &amp; DDM</button>
+                    <button class="optics-scope-btn" data-scope="uplink" onclick="setOpticsScope('uplink', this)"><i class="bi bi-broadcast-pin"></i>Uplinks &amp; Interfaces</button>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="optics-summary-chip"><i class="bi bi-hdd-network text-primary"></i><span><strong id="hudSfpCount">0</strong> PON SFPs</span></span>
+                    <span class="optics-summary-chip"><i class="bi bi-broadcast-pin text-info"></i><span><strong id="hudUplinkCount">0</strong> Uplinks</span></span>
+                    <span class="optics-summary-chip" id="lldpSummaryChip"><i class="bi bi-diagram-2 text-success"></i><span>LLDP: Checking...</span></span>
+                </div>
+                <button class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1" onclick="loadAllOptics(true)"><i class="bi bi-arrow-clockwise"></i><span>Poll Optics</span></button>
+            </div>
+
+            <!-- 1. PON SFP DDM -->
+            <div class="optics-hud-card mb-3 scope-pon">
+                <div class="optics-hud-header">
+                    <div class="d-flex align-items-center gap-2"><div class="optics-icon-badge pon-ddm"><i class="bi bi-hdd-network"></i></div><h6 class="fw-bold mb-0">PON SFP DDM Transceivers</h6></div>
+                    <span class="badge bg-light text-dark border font-monospace" id="sfpCountBadge">0 SFPs</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle network-tech-table">
+                            <thead>
+                                <tr>
+                                    <th>Port</th><th>Vendor</th><th>Part No</th><th>Serial</th><th>Wavelength</th>
+                                    <th>Tx (dBm)</th><th>Temp (&deg;C)</th><th>Voltage (V)</th><th>Bias (mA)</th><th class="text-end">Active ONUs</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sfpTransceiverTbody"><tr><td colspan="10" class="text-center py-4 text-muted">Loading SFP DDM diagnostics...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PER-PON CHARTS -->
+            <div class="optics-hud-card mb-3 scope-pon" id="card-pon-perf-charts">
+                <div class="optics-hud-header flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2"><div class="optics-icon-badge pon-perf"><i class="bi bi-graph-up-arrow"></i></div><h6 class="fw-bold mb-0">Per-PON Speed &amp; Utilization History</h6></div>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <select class="form-select form-select-sm" id="ponChartPortSelect" style="width:190px;" onchange="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { ponIndex: this.value })">
+                            <option value="all">All PON Ports (Aggregate)</option>
+                        </select>
+                        <div class="btn-group btn-group-sm" id="ponPerfTimeframeGroup" role="group">
+                            <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '1h' })">1H</button>
+                            <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '6h' })">6H</button>
+                            <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '24h' })">24H</button>
+                            <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadPonPerfCharts(currentOltId, { timeframe: '7d' })">7D</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-3">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.7rem;">Down / Up Speed</div><div class="fw-bold font-monospace small" id="ponKpiLiveSpeed">0.00 / 0.00 Mbps</div></div></div>
+                        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.7rem;">Utilization</div><div class="fw-bold font-monospace small" id="ponKpiUtil">0.0% / 0.0%</div></div></div>
+                        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.7rem;">Window Data Volume</div><div class="fw-bold font-monospace small" id="ponKpiTotalData">0.00 GB</div></div></div>
+                        <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.7rem;">Errors</div><div class="fw-bold font-monospace small" id="ponKpiErrors">CRC 0 | Drops 0 | Col 0</div></div></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-12"><div class="border rounded p-2"><div style="height:220px;"><canvas id="ponSpeedUtilChart"></canvas></div></div></div>
+                        <div class="col-lg-6"><div class="border rounded p-2"><div style="height:210px;"><canvas id="ponUsageMixChart"></canvas></div></div></div>
+                        <div class="col-lg-6"><div class="border rounded p-2"><div style="height:210px;"><canvas id="ponErrorHealthChart"></canvas></div></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PON PORT TRAFFIC -->
+            <div class="optics-hud-card mb-3 scope-pon">
+                <div class="optics-hud-header">
+                    <div class="d-flex align-items-center gap-2"><div class="optics-icon-badge pon-perf"><i class="bi bi-speedometer2"></i></div><h6 class="fw-bold mb-0">PON Port Traffic Counters</h6></div>
+                    <span class="badge bg-light text-dark border font-monospace" id="ponPerfCountBadge">0 Ports</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle network-tech-table">
+                            <thead><tr><th>PON Port</th><th>Speed</th><th>Tx Rate</th><th>Rx Rate</th><th>Tx Pkts</th><th>Rx Pkts</th><th>Tx Drops</th><th>Rx Drops</th></tr></thead>
+                            <tbody id="ponPortPerfTbody"><tr><td colspan="8" class="text-center py-4 text-muted">Loading PON traffic...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. UPLINK SFP+ & TRAFFIC -->
+            <div class="optics-hud-card mb-3 scope-uplink">
+                <div class="optics-hud-header">
+                    <div class="d-flex align-items-center gap-2"><div class="optics-icon-badge uplink-ddm"><i class="bi bi-broadcast-pin"></i></div><h6 class="fw-bold mb-0">Uplink SFP+ DDM &amp; Traffic</h6></div>
+                    <span class="badge bg-light text-dark border font-monospace" id="uplinkCountBadge">0 Uplinks</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle network-tech-table">
+                            <thead><tr><th>Uplink</th><th>Vendor</th><th>Serial</th><th>Wavelength</th><th>Tx (dBm)</th><th>Rx (dBm)</th><th>Temp</th><th>Voltage</th><th>Bias</th><th>Status</th></tr></thead>
+                            <tbody id="uplinkSfpTbody"><tr><td colspan="10" class="text-center py-4 text-muted">Loading uplink SFPs...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PHYSICAL INTERFACES & LLDP -->
+            <div class="optics-hud-card mb-3 scope-uplink">
+                <div class="optics-hud-header">
+                    <div class="d-flex align-items-center gap-2"><div class="optics-icon-badge uplink-perf"><i class="bi bi-ethernet"></i></div><h6 class="fw-bold mb-0">Chassis Interfaces &amp; Uplinks</h6></div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle network-tech-table">
+                            <thead><tr><th>Interface</th><th>Type</th><th>Speed</th><th>Status</th><th>Rx Rate</th><th>Tx Rate</th><th>Errors</th></tr></thead>
+                            <tbody id="interfacesTbody"><tr><td colspan="7" class="text-center py-4 text-muted">Loading chassis interfaces...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/portal-switcher.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
+    <script src="../../assets/js/modules/olt-telemetry-charts.js?v=1.1.1" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let currentOltId = '';
+        let currentOlt = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
+            OrbiOltSubnav.render('oltSubnavMount', 'optics');
+            await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId, oltObj) => {
+                currentOltId = oltId;
+                currentOlt = oltObj;
+                await loadAllOptics(false);
+            });
+        });
+
+        function setOpticsScope(scope, btn) {
+            document.querySelectorAll('.optics-scope-btn').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.scope-pon').forEach(el => el.classList.toggle('d-none', scope === 'uplink'));
+            document.querySelectorAll('.scope-uplink').forEach(el => el.classList.toggle('d-none', scope === 'pon'));
+        }
+
+        async function loadAllOptics(notify) {
+            if (!currentOltId) return;
+            await Promise.all([loadSfps(notify), loadInterfaces(), loadLldp()]);
+        }
+
+        async function loadSfps(notify) {
+            const tbodySfp = document.getElementById('sfpTransceiverTbody');
+            const tbodyPerf = document.getElementById('ponPortPerfTbody');
+            const tbodyUp = document.getElementById('uplinkSfpTbody');
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/sfp-transceivers`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                const sfps = json.sfp_transceivers || [];
+                const perfs = json.pon_performance || [];
+                const ups = json.uplink_sfps || [];
+
+                document.getElementById('hudSfpCount').textContent = String(sfps.length);
+                document.getElementById('sfpCountBadge').textContent = `${sfps.length} SFPs`;
+                document.getElementById('ponPerfCountBadge').textContent = `${perfs.length} Ports`;
+                document.getElementById('hudUplinkCount').textContent = String(ups.length);
+                document.getElementById('uplinkCountBadge').textContent = `${ups.length} Uplinks`;
+
+                tbodySfp.innerHTML = sfps.length ? sfps.map(s => {
+                    const port = s.name || (s.pon_index != null ? `PON0/${s.pon_index}` : '-');
+                    const tx = s.tx_power_dbm != null ? `${Number(s.tx_power_dbm).toFixed(2)} dBm` : '-';
+                    const tmp = s.temperature_c != null ? `${Number(s.temperature_c).toFixed(1)} C` : '-';
+                    const v = s.voltage_v != null ? `${Number(s.voltage_v).toFixed(2)} V` : '-';
+                    const b = s.bias_current_ma != null ? `${Number(s.bias_current_ma).toFixed(1)} mA` : '-';
+                    return `<tr>
+                        <td><span class="badge bg-light text-dark border font-monospace">${OrbiOltSubnav.esc(port)}</span></td>
+                        <td class="fw-semibold">${OrbiOltSubnav.esc(s.vendor_name || s.vendor || '-')}</td>
+                        <td class="font-monospace small text-muted">${OrbiOltSubnav.esc(s.part_number || s.model || '-')}</td>
+                        <td class="font-monospace small">${OrbiOltSubnav.esc(s.serial_number || s.sn || '-')}</td>
+                        <td class="font-monospace small">${OrbiOltSubnav.esc(s.wavelength || '1490nm')}</td>
+                        <td class="font-monospace fw-bold">${OrbiOltSubnav.esc(tx)}</td>
+                        <td class="font-monospace small">${OrbiOltSubnav.esc(tmp)}</td>
+                        <td class="font-monospace small">${OrbiOltSubnav.esc(v)}</td>
+                        <td class="font-monospace small">${OrbiOltSubnav.esc(b)}</td>
+                        <td class="text-end font-monospace fw-bold">${OrbiOltSubnav.esc(s.active_onus ?? '-')}</td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="10" class="text-center py-4 text-muted">No PON SFP DDM telemetry returned.</td></tr>';
+
+                tbodyPerf.innerHTML = perfs.length ? perfs.map(p => `<tr>
+                    <td class="font-monospace fw-bold">${OrbiOltSubnav.esc(p.name || ('PON ' + (p.pon_index ?? p.port_id ?? '-')))}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.speed || '-')}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.tx_rate_display || OrbiOltSubnav.formatRateMbps(p.tx_mbps || 0))}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.rx_rate_display || OrbiOltSubnav.formatRateMbps(p.rx_mbps || 0))}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.tx_packets ?? '-')}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.rx_packets ?? '-')}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.tx_drops ?? 0)}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(p.rx_drops ?? 0)}</td>
+                </tr>`).join('') : '<tr><td colspan="8" class="text-center py-4 text-muted">No PON port counters available.</td></tr>';
+
+                tbodyUp.innerHTML = ups.length ? ups.map(u => `<tr>
+                    <td class="font-monospace fw-bold">${OrbiOltSubnav.esc(u.name || u.port || '-')}</td>
+                    <td>${OrbiOltSubnav.esc(u.vendor_name || u.vendor || '-')}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(u.serial_number || u.sn || '-')}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.esc(u.wavelength || '-')}</td>
+                    <td class="font-monospace small">${u.tx_power_dbm != null ? Number(u.tx_power_dbm).toFixed(2) : '-'}</td>
+                    <td class="font-monospace small">${u.rx_power_dbm != null ? Number(u.rx_power_dbm).toFixed(2) : '-'}</td>
+                    <td class="font-monospace small">${u.temperature_c != null ? Number(u.temperature_c).toFixed(1) : '-'}</td>
+                    <td class="font-monospace small">${u.voltage_v != null ? Number(u.voltage_v).toFixed(2) : '-'}</td>
+                    <td class="font-monospace small">${u.bias_current_ma != null ? Number(u.bias_current_ma).toFixed(1) : '-'}</td>
+                    <td><span class="badge bg-light text-dark border">${OrbiOltSubnav.esc(u.status || 'UP')}</span></td>
+                </tr>`).join('') : '<tr><td colspan="10" class="text-center py-4 text-muted">No Uplink SFP+ modules detected.</td></tr>';
+
+                if (window.OrbiOltCharts) {
+                    window.OrbiOltCharts.setTokenProvider(() => window.auth && window.auth.token);
+                    window.OrbiOltCharts.loadPonPerfCharts(currentOltId);
+                }
+                if (notify) window.Toast?.success?.('Optics telemetry refreshed');
+            } catch (err) {
+                tbodySfp.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">${OrbiOltSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        async function loadInterfaces() {
+            const tbody = document.getElementById('interfacesTbody');
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/interfaces`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const ifaces = data.interfaces || [];
+                tbody.innerHTML = ifaces.length ? ifaces.map(i => `<tr>
+                    <td><strong>${OrbiOltSubnav.esc(i.name || '--')}</strong></td>
+                    <td class="small text-muted">${OrbiOltSubnav.esc(i.if_type || '--')}</td>
+                    <td class="font-monospace small">${i.speed_mbps != null ? i.speed_mbps + ' Mbps' : OrbiOltSubnav.esc(i.speed || '--')}</td>
+                    <td><span class="badge bg-${String(i.oper_status || '').toLowerCase() === 'up' ? 'success' : 'danger'}">${OrbiOltSubnav.esc(i.oper_status || 'unknown')}</span></td>
+                    <td class="font-monospace small">${i.rx_bytes_sec != null ? (i.rx_bytes_sec / 1000000).toFixed(2) + ' MB/s' : '--'}</td>
+                    <td class="font-monospace small">${i.tx_bytes_sec != null ? (i.tx_bytes_sec / 1000000).toFixed(2) + ' MB/s' : '--'}</td>
+                    <td class="font-monospace small">${(i.rx_errors != null && i.tx_errors != null) ? (i.rx_errors + i.tx_errors) : '--'}</td>
+                </tr>`).join('') : '<tr><td colspan="7" class="text-center py-4 text-muted">No chassis interfaces discovered yet.</td></tr>';
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${OrbiOltSubnav.esc(err.message)}</td></tr>`;
+            }
+        }
+
+        async function loadLldp() {
+            const chip = document.getElementById('lldpSummaryChip');
+            if (!chip) return;
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/lldp-neighbors`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) return;
+                const d = await res.json();
+                const ns = d.lldp_neighbors || [];
+                chip.innerHTML = ns.length
+                    ? `<i class="bi bi-diagram-2 text-success"></i><span>LLDP: <strong>${OrbiOltSubnav.esc(ns[0].system_name || 'Core')}</strong> (${OrbiOltSubnav.esc(ns[0].port_id || '-')})</span>`
+                    : '<i class="bi bi-diagram-2 text-muted"></i><span>LLDP: No uplink neighbor</span>';
+            } catch (_) { }
+        }
+    </script>
+</body>
+</html>

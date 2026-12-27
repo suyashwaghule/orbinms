@@ -97,6 +97,9 @@ window.SYSTEM_PORTAL_PAGES = window.SYSTEM_PORTAL_PAGES || {
     network: [
         { id: 'dashboard', file: 'dashboard.html', readKey: 'network:dashboard:read', writeKey: 'network:dashboard:write' },
         { id: 'olt_details', file: 'olt-details.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write', extraKey: 'network:reboot_onu' },
+        { id: 'olt_onus', file: 'olt-onus.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write', extraKey: 'network:reboot_onu' },
+        { id: 'olt_optics', file: 'olt-optics.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write' },
+        { id: 'olt_tools', file: 'olt-tools.html', readKey: 'network:olt_details:read', writeKey: 'network:olt_details:write' },
         { id: 'switches', file: 'switches.html', readKey: 'network:switches:read', writeKey: 'network:switches:write' },
         { id: 'routers', file: 'routers.html', readKey: 'network:read', writeKey: 'network:write' },
         { id: 'firewalls', file: 'firewalls.html', readKey: 'network:read', writeKey: 'network:write' },

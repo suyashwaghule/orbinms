@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                if (!localStorage.getItem('orbinms_light_default_v1')) {
+                    localStorage.setItem('orbinms_light_default_v1', '1');
+                    localStorage.setItem('joitex_theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.classList.add('orbi-theme-preload');
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#8304f3">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OLT Alarms, Walk &amp; Provisioning Tools - OrbiNMS</title>
+    <meta name="description" content="Per-OLT alarms, downtime logs, one-time SNMP walk submission, SNMP RW controls, and SSH CLI provisioning.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.5">
+</head>
+<body data-portal="network">
+    <div class="sidebar-overlay"></div>
+    <aside class="sidebar"></aside>
+
+    <div class="main-content">
+        <header class="header d-flex align-items-center justify-content-between gap-3">
+            <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
+                <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
+                <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">OLT Management</h1>
+                <select id="oltTargetSelect" class="form-select form-select-sm fw-semibold" style="width:auto;max-width:320px;font-size:0.76rem;" aria-label="Target OLT">
+                    <option value="">Loading OLTs...</option>
+                </select>
+            </div>
+            <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="header-action" onclick="loadAllTools()" title="Refresh All" aria-label="Refresh All"><i class="bi bi-arrow-repeat"></i></button>
+                <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts"><i class="bi bi-bell"></i></a>
+                <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
+                <div class="dropdown ms-1">
+                    <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
+                    <span class="d-none" id="userName">Network Admin</span>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-1">
+                        <li><button type="button" class="dropdown-item text-danger" onclick="if(typeof handleAppLogout==='function'){handleAppLogout(event);}else if(typeof auth!=='undefined'&&auth.logout){auth.logout();}else{window.location.replace('/index.html?logout=true');}" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Logout</button></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <nav id="oltSubnavMount"></nav>
+
+            <!-- Section Jump Bar -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a href="#alarmsSection" class="btn btn-sm btn-outline-secondary"><i class="bi bi-bell me-1"></i>Alarms &amp; Downtime</a>
+                <a href="#walk" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-arrow-up me-1"></i>One-Time SNMP Walk</a>
+                <a href="#rw" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-lock me-1"></i>SNMP RW Controls</a>
+                <a href="#ssh" class="btn btn-sm btn-outline-secondary"><i class="bi bi-terminal me-1"></i>SSH CLI Provisioning</a>
+            </div>
+
+            <!-- 1. ALARMS & DOWNTIME -->
+            <section id="alarmsSection" class="row g-3 mb-3">
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-bell text-warning me-1"></i>Active OLT Alarms</h6>
+                            <span class="badge bg-light text-dark border font-monospace" id="oltAlarmsCountBadge">0 alarms</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:320px;overflow:auto;">
+                                <table class="table table-hover align-middle mb-0 network-tech-table">
+                                    <thead><tr><th>Code</th><th>Severity</th><th>Message</th><th>Raised</th><th class="text-end">Action</th></tr></thead>
+                                    <tbody id="oltAlarmsTbody"><tr><td colspan="5" class="text-center py-4 text-muted">Loading alarms...</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history text-danger me-1"></i>OLT Downtime Timeline</h6>
+                            <span class="badge bg-light text-dark border font-monospace" id="oltDowntimeCountBadge">0</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height:320px;overflow:auto;">
+                                <table class="table table-hover align-middle mb-0 network-tech-table">
+                                    <thead><tr><th>Status</th><th>Started</th><th>Duration</th><th>Cause</th></tr></thead>
+                                    <tbody id="oltDowntimeTbody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading timeline...</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. ONE-TIME SNMP WALK -->
+            <section id="walk" class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up text-primary me-1"></i>One-Time OLT SNMP Walk Submission</h6>
+                        <div class="small text-muted">Submit read-only MIB walk once per OLT to verify vendor OIDs and promote Beta models.</div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-success d-none" id="btnDownloadWalk" onclick="downloadWalk()"><i class="bi bi-download me-1"></i>Download Submitted .txt</button>
+                </div>
+                <div class="card-body">
+                    <div id="walkAlreadyBox" class="alert alert-success d-none mb-0">
+                        <strong>SNMP Walk Submitted (1x Limit Reached):</strong> <span id="walkMetaText">--</span>
+                    </div>
+                    <div id="walkFormBox">
+                        <div class="p-2 rounded border bg-body-tertiary small mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>CLI Helper Command</strong>
+                                <button type="button" class="btn btn-xs btn-outline-secondary" onclick="copyWalkCli()">Copy</button>
+                            </div>
+                            <code id="walkCliPreview" class="user-select-all">snmpwalk -v2c -c &lt;RO_COMMUNITY&gt; -On -Cc -t 3 -r 2 &lt;OLT_IP&gt; 1.3.6.1.4.1 &gt; olt_walk.txt</code>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="walkIspName" placeholder="ISP / Organization (Optional)"></div>
+                            <div class="col-md-5"><input type="file" class="form-control form-control-sm" id="walkFileInput" accept=".txt,.log,.walk" onchange="loadWalkFile(this)"></div>
+                            <div class="col-md-3 d-flex justify-content-end align-items-center"><span class="badge bg-secondary-subtle text-secondary font-monospace" id="walkCountPill">0 OIDs</span></div>
+                        </div>
+                        <textarea class="form-control form-control-sm font-monospace mb-2" id="walkTextInput" rows="4" oninput="updateWalkCount()" placeholder="Paste .1.3.6.1... walk output here"></textarea>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-primary" onclick="submitWalk('live')"><i class="bi bi-broadcast me-1"></i>Auto-Capture Live Walk (Once)</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="submitWalk('upload')"><i class="bi bi-cloud-upload me-1"></i>Submit Pasted / Uploaded Walk</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. GUARDED SNMP RW CONTROLS -->
+            <section id="rw" class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-shield-lock text-warning me-1"></i>Guarded OLT SNMP Read-Write Controls</h6>
+                </div>
+                <div class="card-body small">
+                    <div class="row g-2 mb-3 p-2 border rounded bg-light-subtle align-items-end">
+                        <div class="col-md-5"><label class="form-label mb-1">Encrypted RW Community</label><input type="password" class="form-control form-control-sm" id="oltRwCommunity" placeholder="Leave blank to keep existing"></div>
+                        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="oltRwEnabled"><label class="form-check-label" for="oltRwEnabled">Enable Write Privilege</label></div></div>
+                        <div class="col-md-3 text-end"><button type="button" class="btn btn-sm btn-outline-primary" onclick="saveRwCreds()">Save Creds</button></div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-4"><select class="form-select form-select-sm" id="oltRwIdField"><option value="sysName">sysName</option><option value="sysLocation">sysLocation</option><option value="sysContact">sysContact</option></select></div>
+                        <div class="col-md-5"><input class="form-control form-control-sm" id="oltRwIdValue" placeholder="OLT-CORE-01"></div>
+                        <div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-warning" onclick="applyIdentityRw(true)">Dry-Run</button><button type="button" class="btn btn-sm btn-danger" onclick="applyIdentityRw(false)">Apply</button></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><input type="number" class="form-control form-control-sm" id="oltRwIfIdx" placeholder="PON / Uplink ifIndex (e.g. 1)"></div>
+                        <div class="col-md-5"><select class="form-select form-select-sm" id="oltRwIfAdmin"><option value="up">up (1)</option><option value="down">down (2)</option></select></div>
+                        <div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-warning" onclick="applyPortRw(true)">Dry-Run</button><button type="button" class="btn btn-sm btn-danger" onclick="applyPortRw(false)">Apply</button></div>
+                    </div>
+                    <pre class="p-2 bg-dark text-light rounded mb-2" id="oltRwOut" style="min-height:60px;max-height:130px;overflow:auto;">Ready.</pre>
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Time</th><th>Operation</th><th>Change</th><th>Status</th></tr></thead>
+                        <tbody id="oltRwAuditBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. OLT SSH CLI PROVISIONING -->
+            <section id="ssh" class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-terminal text-primary me-1"></i>OLT SSH CLI Provisioning</h6>
+                        <span class="badge bg-primary-subtle text-primary border font-monospace" id="oltSshDialectBadge">Detecting...</span>
+                        <span class="badge bg-secondary-subtle text-secondary border" id="oltSshCredStatus">Checking...</span>
+                    </div>
+                </div>
+                <div class="card-body small">
+                    <div class="row g-2 mb-3 p-2 border rounded bg-light-subtle align-items-end">
+                        <div class="col-md-2"><label class="form-label mb-1">SSH Port</label><input type="number" class="form-control form-control-sm font-monospace" id="oltSshPort" value="22"></div>
+                        <div class="col-md-2"><label class="form-label mb-1">Username</label><input type="text" class="form-control form-control-sm font-monospace" id="oltSshUsername" value="admin"></div>
+                        <div class="col-md-3"><label class="form-label mb-1">Password</label><input type="password" class="form-control form-control-sm" id="oltSshPassword" placeholder="Keep existing"></div>
+                        <div class="col-md-3"><div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" id="oltSshWritePrivilege"><label class="form-check-label" for="oltSshWritePrivilege">Write Privilege</label></div></div>
+                        <div class="col-md-2 d-flex gap-1 justify-content-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="saveSshCreds()">Save</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="runSsh(false, 'test_connection')">Test</button>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-4">
+                            <select class="form-select form-select-sm" id="oltSshAction">
+                                <option value="onu_authorize">Authorize ONU on OLT</option>
+                                <option value="vlan_setup">Create VLAN &amp; Uplink Trunk</option>
+                                <option value="onu_deprovision">De-provision ONU</option>
+                                <option value="show_autofind">Query Auto-Find ONUs</option>
+                                <option value="save_config">Save Running Config to Flash</option>
+                                <option value="custom_cli">Custom CLI Sequence</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2"><input type="number" class="form-control form-control-sm font-monospace" id="oltSshPonPort" value="1" placeholder="PON Port"></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm font-monospace" id="oltSshSerial" placeholder="Serial HWTC..."></div>
+                        <div class="col-md-3 d-flex justify-content-end gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-warning" onclick="runSsh(true)">Dry-Run CLI</button>
+                            <button type="button" class="btn btn-sm btn-primary" onclick="runSsh(false)">Execute</button>
+                        </div>
+                    </div>
+                    <textarea class="form-control form-control-sm font-monospace mb-2" id="oltSshCustomCommands" rows="2" placeholder="Optional custom CLI commands (used when Action = Custom CLI Sequence)"></textarea>
+                    <pre class="p-2 bg-dark text-light rounded mb-2" id="oltSshOutputPre" style="min-height:70px;max-height:160px;overflow:auto;">Ready. Click Dry-Run CLI to preview commands.</pre>
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Time</th><th>Operation</th><th>Commands</th><th>Status</th></tr></thead>
+                        <tbody id="oltSshAuditBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../../assets/js/auth.js" defer></script>
+    <script src="../../assets/js/portal-switcher.js" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.1" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.0" defer></script>
+    <script>
+        let currentOltId = '';
+        let currentOlt = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
+            OrbiOltSubnav.render('oltSubnavMount', 'tools');
+            await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId, oltObj) => {
+                currentOltId = oltId;
+                currentOlt = oltObj;
+                await loadAllTools();
+            });
+        });
+
+        async function loadAllTools() {
+            if (!currentOltId) return;
+            await Promise.all([loadAlarms(), loadDowntime(), loadWalkStatus(), loadRwAudit(), loadSshMeta()]);
+        }
+
+        async function loadAlarms() {
+            const tb = document.getElementById('oltAlarmsTbody');
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/alarms`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) return;
+                const alarms = await res.json();
+                document.getElementById('oltAlarmsCountBadge').textContent = `${alarms.length} alarms`;
+                tb.innerHTML = alarms.length ? alarms.map(a => `<tr>
+                    <td><code class="small">${OrbiOltSubnav.esc(a.alarm_code || a.alarm_type || 'SYS_ALARM')}</code></td>
+                    <td><span class="badge bg-${String(a.severity || '').toLowerCase() === 'critical' ? 'danger' : 'warning text-dark'} text-uppercase">${OrbiOltSubnav.esc(a.severity || 'INFO')}</span></td>
+                    <td class="small">${OrbiOltSubnav.esc(a.message || '-')}</td>
+                    <td class="font-monospace small text-muted">${OrbiOltSubnav.formatDateTime(a.created_at || a.raised_at)}</td>
+                    <td class="text-end"><button type="button" class="btn btn-xs btn-outline-success py-0 px-2" onclick="ackAlarm(${a.id})">Ack</button></td>
+                </tr>`).join('') : '<tr><td colspan="5" class="text-center py-4 text-muted">No active alarms for this OLT.</td></tr>';
+            } catch (_) { }
+        }
+
+        async function ackAlarm(id) {
+            try {
+                const res = await fetch(`/api/network/alarms/${id}/ack`, { method: 'POST', headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (res.ok) { window.Toast?.success?.('Alarm acknowledged'); await loadAlarms(); }
+            } catch (_) { }
+        }
+
+        async function loadDowntime() {
+            const tb = document.getElementById('oltDowntimeTbody');
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/downtime-history`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const recs = data.history || data.records || (Array.isArray(data) ? data : []);
+                document.getElementById('oltDowntimeCountBadge').textContent = `${recs.length}`;
+                tb.innerHTML = recs.length ? recs.map(r => `<tr>
+                    <td><span class="badge bg-${r.restored_at || r.ended_at ? 'secondary' : 'danger'}">${r.restored_at || r.ended_at ? 'Resolved' : 'Down'}</span></td>
+                    <td class="font-monospace small">${OrbiOltSubnav.formatDateTime(r.started_at)}</td>
+                    <td class="font-monospace small">${OrbiOltSubnav.fmtDuration(r.duration_seconds)}</td>
+                    <td class="small text-muted">${OrbiOltSubnav.esc(r.cause || r.reason || '-')}</td>
+                </tr>`).join('') : '<tr><td colspan="4" class="text-center py-4 text-muted">No downtime incidents recorded.</td></tr>';
+            } catch (_) { }
+        }
+
+        async function loadWalkStatus() {
+            if (currentOlt) {
+                const vLow = (currentOlt.vendor || '').toLowerCase();
+                const ent = (vLow.includes('v-sol') || vLow.includes('vsol') || vLow.includes('syrotech')) ? '1.3.6.1.4.1.37950' : (vLow.includes('huawei') ? '1.3.6.1.4.1.2011' : (vLow.includes('zte') ? '1.3.6.1.4.1.3902' : '1.3.6.1.4.1'));
+                document.getElementById('walkCliPreview').textContent = `snmpwalk -v2c -c <RO_COMMUNITY> -On -Cc -t 3 -r 2 ${currentOlt.ip_address || '<OLT_IP>'} ${ent} > olt_${currentOlt.id}_walk.txt`;
+            }
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/snmp-walk-submission`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                const d = await res.json();
+                const done = res.ok && d.already_submitted && d.submission;
+                document.getElementById('walkAlreadyBox').classList.toggle('d-none', !done);
+                document.getElementById('walkFormBox').classList.toggle('d-none', done);
+                document.getElementById('btnDownloadWalk').classList.toggle('d-none', !done);
+                if (done) {
+                    const s = d.submission;
+                    document.getElementById('walkMetaText').textContent = `${s.oid_count || 0} OIDs (${s.walk_source}) at ${(s.created_at || '').slice(0, 19).replace('T', ' ')}`;
+                }
+            } catch (_) { }
+        }
+
+        function copyWalkCli() { navigator.clipboard?.writeText(document.getElementById('walkCliPreview').textContent || ''); window.Toast?.info?.('CLI copied'); }
+        function updateWalkCount() {
+            const cnt = (document.getElementById('walkTextInput').value || '').split(/\r?\n/).filter(l => l.trim().startsWith('.1.3.6.1') || l.trim().startsWith('1.3.6.1')).length;
+            document.getElementById('walkCountPill').textContent = `${cnt} OIDs`;
+        }
+        function loadWalkFile(inp) {
+            const f = inp.files && inp.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => { document.getElementById('walkTextInput').value = String(r.result || ''); updateWalkCount(); };
+            r.readAsText(f);
+        }
+        async function submitWalk(mode) {
+            const payload = { mode, isp_name: document.getElementById('walkIspName').value.trim() };
+            if (mode === 'upload') payload.walk_text = document.getElementById('walkTextInput').value || '';
+            const res = await fetch(`/api/network/olts/${currentOltId}/snmp-walk-submit`, {
+                method: 'POST', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (res.ok) { window.Toast?.success?.(d.message || 'Walk submitted'); await loadWalkStatus(); }
+            else window.Toast?.error?.(d.error || 'Submission failed');
+        }
+        async function downloadWalk() {
+            const res = await fetch(`/api/network/olts/${currentOltId}/snmp-walk-submission?download=1`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+            if (!res.ok) return;
+            const blob = await res.blob();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `olt_${currentOltId}_walk.txt`; a.click();
+        }
+
+        async function saveRwCreds() {
+            const payload = { write_privilege_enabled: document.getElementById('oltRwEnabled').checked };
+            const rw = document.getElementById('oltRwCommunity').value.trim();
+            if (rw) payload.snmp_rw_community = rw;
+            const res = await fetch(`/api/network/devices/${currentOltId}/rw-credentials`, {
+                method: 'PUT', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (res.ok) window.Toast?.success?.('RW credentials updated'); else window.Toast?.error?.(d.error || 'Failed');
+        }
+        async function applyIdentityRw(dry) {
+            const res = await fetch(`/api/network/olts/${currentOltId}/rw/system-identity`, {
+                method: 'POST', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include',
+                body: JSON.stringify({ field: document.getElementById('oltRwIdField').value, value: document.getElementById('oltRwIdValue').value.trim(), dry_run: dry })
+            });
+            document.getElementById('oltRwOut').textContent = JSON.stringify(await res.json(), null, 2);
+            await loadRwAudit();
+        }
+        async function applyPortRw(dry) {
+            const ifIdx = Number(document.getElementById('oltRwIfIdx').value);
+            if (!ifIdx) return;
+            const res = await fetch(`/api/network/olts/${currentOltId}/pon/${ifIdx}/admin`, {
+                method: 'POST', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include',
+                body: JSON.stringify({ admin_status: document.getElementById('oltRwIfAdmin').value, dry_run: dry })
+            });
+            document.getElementById('oltRwOut').textContent = JSON.stringify(await res.json(), null, 2);
+            await loadRwAudit();
+        }
+        async function loadRwAudit() {
+            const tb = document.getElementById('oltRwAuditBody');
+            const res = await fetch(`/api/network/write-audit-logs?device_id=${currentOltId}&limit=15`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+            const d = await res.json();
+            tb.innerHTML = (d.items || []).filter(a => a.transport !== 'ssh_cli').map(a => `<tr>
+                <td class="small font-monospace">${OrbiOltSubnav.esc(a.created_at)}</td>
+                <td>${OrbiOltSubnav.esc(a.operation)}</td>
+                <td class="small">${OrbiOltSubnav.esc(a.old_value)} -> ${OrbiOltSubnav.esc(a.new_value)}</td>
+                <td><span class="badge ${a.status === 'success' ? 'bg-success' : 'bg-warning text-dark'}">${OrbiOltSubnav.esc(a.status)}</span></td>
+            </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">No RW logs yet.</td></tr>';
+            const sshTb = document.getElementById('oltSshAuditBody');
+            if (sshTb) {
+                sshTb.innerHTML = (d.items || []).filter(a => a.transport === 'ssh_cli').map(a => `<tr>
+                    <td class="small font-monospace">${OrbiOltSubnav.esc(a.created_at)}</td>
+                    <td>${OrbiOltSubnav.esc(a.operation)}</td>
+                    <td class="small"><code>${OrbiOltSubnav.esc((a.new_value || '').split('\n').slice(0, 2).join(' ; '))}</code></td>
+                    <td><span class="badge ${a.status === 'success' ? 'bg-success' : 'bg-warning text-dark'}">${OrbiOltSubnav.esc(a.status)}</span></td>
+                </tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">No SSH logs yet.</td></tr>';
+            }
+        }
+        async function loadSshMeta() {
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/ssh-config`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                const cfg = await res.json();
+                if (res.ok && cfg.success) {
+                    document.getElementById('oltSshPort').value = cfg.ssh_port || 22;
+                    document.getElementById('oltSshUsername').value = cfg.ssh_username || 'admin';
+                    document.getElementById('oltSshWritePrivilege').checked = Boolean(cfg.write_privilege_enabled);
+                    document.getElementById('oltSshDialectBadge').textContent = `${cfg.vendor} (${cfg.dialect})`;
+                    document.getElementById('oltSshCredStatus').textContent = cfg.has_ssh_password ? 'Password Stored' : 'Password Not Set';
+                }
+            } catch (_) { }
+        }
+        async function saveSshCreds() {
+            const payload = {
+                ssh_port: parseInt(document.getElementById('oltSshPort').value || '22', 10),
+                ssh_username: document.getElementById('oltSshUsername').value.trim() || 'admin',
+                write_privilege_enabled: document.getElementById('oltSshWritePrivilege').checked
+            };
+            const pwd = document.getElementById('oltSshPassword').value;
+            if (pwd) payload.ssh_password = pwd;
+            const res = await fetch(`/api/network/olts/${currentOltId}/ssh-credentials`, {
+                method: 'PUT', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify(payload)
+            });
+            if (res.ok) { document.getElementById('oltSshPassword').value = ''; window.Toast?.success?.('SSH credentials saved'); await loadSshMeta(); }
+            else window.Toast?.error?.('Save failed');
+        }
+        async function runSsh(dryRun, overrideAction) {
+            const action = overrideAction || document.getElementById('oltSshAction').value;
+            const res = await fetch(`/api/network/olts/${currentOltId}/ssh-provision`, {
+                method: 'POST', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include',
+                body: JSON.stringify({
+                    action, dry_run: dryRun,
+                    ssh_port: parseInt(document.getElementById('oltSshPort').value || '22', 10),
+                    params: {
+                        pon_port: parseInt(document.getElementById('oltSshPonPort').value || '1', 10),
+                        serial_number: document.getElementById('oltSshSerial').value.trim(),
+                        commands: document.getElementById('oltSshCustomCommands').value
+                    }
+                })
+            });
+            document.getElementById('oltSshOutputPre').textContent = JSON.stringify(await res.json(), null, 2);
+            await loadRwAudit();
+        }
+    </script>
+</body>
+</html>

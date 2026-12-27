@@ -561,7 +561,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
             } else {
                 const cleanHref = href.split('?')[0].split('/').pop().toLowerCase();
                 let targetFile = fileName;
-                if (fileName === 'onu-operations.html') targetFile = 'olt-details.html';
+                if (['onu-operations.html', 'olt-onus.html', 'olt-optics.html', 'olt-tools.html'].includes(fileName)) targetFile = 'olt-details.html';
                 else if (ORBINMS_NETWORK_HUB_FILES.includes(fileName)) targetFile = 'admin-hub.html';
                 isActive = (cleanHref === targetFile || (targetFile === '' && cleanHref === 'dashboard.html'));
             }

@@ -981,7 +981,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.0"></script>
+    <script src="../../assets/js/common.js?v=2.7.1"></script>
     <script src="../../assets/js/modules/isometric-topology.js?v=1.0.0"></script>
     <script>
         let cy = null;
@@ -1070,12 +1070,12 @@
             discoveryCredentialsList = j.credentials || [];
             const sel = document.getElementById('scanCredSelect');
             sel.innerHTML = '<option value="">Default / Inline Community</option>' +
-                discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' Â· Default' : ''})</option>`).join('');
+                discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' Ã‚Â· Default' : ''})</option>`).join('');
             const monSel = document.getElementById('monCredProfileId');
             if (monSel) {
                 monSel.innerHTML = discoveryCredentialsList.length
-                    ? discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)} Â· port ${c.snmp_port}${c.is_default ? ' Â· Default' : ''})</option>`).join('')
-                    : '<option value="">No saved profiles â€” choose Custom SNMP or ICMP</option>';
+                    ? discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)} Ã‚Â· port ${c.snmp_port}${c.is_default ? ' Ã‚Â· Default' : ''})</option>`).join('')
+                    : '<option value="">No saved profiles Ã¢â‚¬â€ choose Custom SNMP or ICMP</option>';
             }
             const tb = document.getElementById('credListTbody');
             if (tb) {
@@ -1806,7 +1806,7 @@
                     <div class="col-md-6">
                         <div class="border rounded p-2">
                             <div class="small text-muted">Vendor / Model / Type</div>
-                            <div class="fw-bold">${esc(d.vendor)} Â· ${esc(d.model)} Â· ${esc(d.device_type)} (${Math.round((d.classification_confidence || 0) * 100)}%)</div>
+                            <div class="fw-bold">${esc(d.vendor)} Ã‚Â· ${esc(d.model)} Ã‚Â· ${esc(d.device_type)} (${Math.round((d.classification_confidence || 0) * 100)}%)</div>
                             <div class="small text-muted mt-2">sysObjectID</div>
                             <div class="disc-mono">${esc(d.sys_object_id || '-')}</div>
                             <div class="small text-muted mt-2">sysDescr</div>
@@ -1816,7 +1816,7 @@
                     <div class="col-md-6">
                         <div class="border rounded p-2">
                             <div class="small text-muted">MAC / Uptime / Monitoring</div>
-                            <div class="disc-mono">${esc(d.mac_address || '-')} Â· Uptime: ${d.uptime_seconds != null ? Math.floor(d.uptime_seconds / 3600) + 'h' : '-'}</div>
+                            <div class="disc-mono">${esc(d.mac_address || '-')} Ã‚Â· Uptime: ${d.uptime_seconds != null ? Math.floor(d.uptime_seconds / 3600) + 'h' : '-'}</div>
                             <div class="mt-2 small text-muted">Classification Evidence</div>
                             <div>${evHtml}</div>
                         </div>

@@ -3,7 +3,7 @@
    Network-First for HTML/API, Cache-First only for static assets (CSS/JS/images).
    =========================================================================== */
 
-const CACHE_NAME = 'orbinms-v58';
+const CACHE_NAME = 'orbinms-v59';
 const STATIC_ASSETS = [
   '/assets/vendor/bootstrap/css/bootstrap.min.css',
   '/assets/vendor/bootstrap/js/bootstrap.bundle.min.js',
@@ -17,6 +17,7 @@ const STATIC_ASSETS = [
   '/assets/css/style.css',
   '/assets/css/dashboard.css',
   '/assets/css/orbi-theme.css',
+  '/assets/css/olt-shared.css',
   '/assets/css/column-filter.css',
   '/assets/css/table-tools.css',
   '/assets/js/common.js',
@@ -33,6 +34,7 @@ const STATIC_ASSETS = [
   '/assets/js/modules/category-devices.js',
   '/assets/js/modules/workbench.js',
   '/assets/js/modules/isometric-topology.js',
+  '/assets/js/modules/olt-subnav.js',
   '/assets/js/modules/device-guide.js',
   '/assets/css/orbi-assistant.css',
   '/assets/images/orbinms-icon-64.png',
