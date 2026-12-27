@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbi Command Center &bull; SaaS Platform Administration</title>
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = saved === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --cc-bg: #f4f6fb;
+            --cc-surface: #ffffff;
+            --cc-border: rgba(15, 23, 42, 0.08);
+            --cc-text: #0f172a;
+            --cc-muted: #64748b;
+            --cc-accent: #5b21b6;
+            --cc-accent-soft: rgba(91, 33, 182, 0.08);
+        }
+        [data-theme="dark"] {
+            --cc-bg: #070b14;
+            --cc-surface: #0f172a;
+            --cc-border: rgba(148, 163, 184, 0.14);
+            --cc-text: #f8fafc;
+            --cc-muted: #94a3b8;
+            --cc-accent: #8b5cf6;
+            --cc-accent-soft: rgba(139, 92, 246, 0.14);
+        }
+        body {
+            background: var(--cc-bg);
+            color: var(--cc-text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+        }
+        .cc-topbar {
+            background: var(--cc-surface);
+            border-bottom: 1px solid var(--cc-border);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .cc-card {
+            background: var(--cc-surface);
+            border: 1px solid var(--cc-border);
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+        }
+        .cc-kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--cc-accent-soft);
+            color: var(--cc-accent);
+            font-size: 1.15rem;
+        }
+        .cc-privacy-pill {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        [data-theme="dark"] .cc-privacy-pill { color: #34d399; }
+        .nav-pills .nav-link {
+            color: var(--cc-muted);
+            font-weight: 600;
+            font-size: 0.875rem;
+            border-radius: 10px;
+            padding: 8px 14px;
+        }
+        .nav-pills .nav-link.active {
+            background: var(--cc-accent);
+            color: #fff;
+        }
+        .cc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        .table > :not(caption) > * > * {
+            background-color: transparent;
+            color: var(--cc-text);
+            border-color: var(--cc-border);
+            vertical-align: middle;
+        }
+        .cc-walk-preview {
+            background: #0b1120;
+            color: #cbd5e1;
+            border-radius: 10px;
+            padding: 14px;
+            max-height: 420px;
+            overflow: auto;
+            font-size: 0.78rem;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+    <header class="cc-topbar py-2 px-3 px-lg-4">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" width="34" height="34" class="rounded-2">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold fs-6">Orbi Command Center</span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">SUPER ADMIN</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.75rem;">ISP Onboarding, Subscriptions, One-Time Activation &amp; SNMP Walk Inbox</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="cc-privacy-pill" title="Super Admin is architecturally blocked from viewing customer devices, ONUs, alerts, or live ISP network data.">
+                    <i class="bi bi-shield-lock-fill me-1"></i>Zero Tenant Network Visibility
+                </span>
+                <span class="small text-muted d-none d-md-inline" id="ccAdminIdentity"></span>
+                <a href="/portals/docs/index.html" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm" title="OrbiNMS Documentation Center">
+                    <i class="bi bi-book me-1"></i>Docs
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="ccThemeBtn" title="Toggle Light/Dark Theme">
+                    <i class="bi bi-moon-stars" id="ccThemeIcon"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="ccRefreshBtn">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" id="ccLogoutBtn">
+                    <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-fluid py-4 px-3 px-lg-4" style="max-width: 1480px;">
+        <div id="ccAlertBanner" class="alert d-none mb-3" role="alert"></div>
+
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-pills gap-2 mb-4" id="ccTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#paneOverview" type="button">
+                    <i class="bi bi-grid-1x2-fill me-1"></i>Overview
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#paneCompanies" type="button">
+                    <i class="bi bi-buildings-fill me-1"></i>ISP Companies &amp; Subscriptions
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#paneUsers" type="button">
+                    <i class="bi bi-person-badge-fill me-1"></i>Users &amp; Activation Codes
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#paneWalks" type="button">
+                    <i class="bi bi-file-earmark-code-fill me-1"></i>OLT SNMP Walk Inbox
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#paneCatalog" type="button">
+                    <i class="bi bi-hdd-network-fill me-1"></i>Vendor Matrix &amp; Audit Logs
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- OVERVIEW TAB -->
+            <div class="tab-pane fade show active" id="paneOverview">
+                <div class="row g-3 mb-4" id="ccKpiRow"></div>
+
+                <div class="cc-card p-3 p-lg-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">Tenant Subscription &amp; Quota Health (Aggregate Counts Only)</h6>
+                            <p class="small text-muted mb-0">Live device IPs, ONUs, customer names, and alerts stay strictly private inside each company portal.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" id="btnQuickAddCompany">
+                            <i class="bi bi-plus-circle me-1"></i>Register ISP Company
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Tenant ID</th>
+                                    <th>Plan</th>
+                                    <th>Status</th>
+                                    <th>OLT Quota</th>
+                                    <th>Users</th>
+                                    <th>Walks Sent</th>
+                                    <th>Expires</th>
+                                    <th class="text-end">Subscription</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccOverviewCompaniesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPANIES TAB -->
+            <div class="tab-pane fade" id="paneCompanies">
+                <div class="cc-card p-3 p-lg-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <h6 class="fw-bold mb-0">ISP Company Directory &amp; Subscription Lifecycle</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="search" class="form-control form-control-sm" id="ccCompanySearch" placeholder="Search company or tenant ID..." style="width: 240px;">
+                            <select class="form-select form-select-sm" id="ccCompanyStatusFilter" style="width: 150px;">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="trial">Trial</option>
+                                <option value="suspended">Suspended</option>
+                                <option value="expired">Expired</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCompany">
+                                <i class="bi bi-plus-lg me-1"></i>New ISP Company
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Contact Email</th>
+                                    <th>Plan / Quotas</th>
+                                    <th>Status</th>
+                                    <th>Usage (OLTs / Users / Walks)</th>
+                                    <th>Expiry</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccCompaniesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS & ACTIVATION CODES TAB -->
+            <div class="tab-pane fade" id="paneUsers">
+                <div class="cc-card p-3 p-lg-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">Registered Company Users &amp; One-Time Activation Codes</h6>
+                            <p class="small text-muted mb-0">New users receive a one-time code to set their own password during first login.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="search" class="form-control form-control-sm" id="ccUserSearch" placeholder="Search user email or name..." style="width: 230px;">
+                            <select class="form-select form-select-sm" id="ccUserCompanyFilter" style="width: 190px;">
+                                <option value="">All Companies</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalRegisterUser">
+                                <i class="bi bi-person-plus-fill me-1"></i>Register User &amp; Code
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Company</th>
+                                    <th>Role</th>
+                                    <th>Account State</th>
+                                    <th>Latest Activation Code</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccUsersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SNMP WALK INBOX TAB -->
+            <div class="tab-pane fade" id="paneWalks">
+                <div class="cc-card p-3 p-lg-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">OLT SNMP Walk Inbox (One-Time Auto Capture &amp; Submissions)</h6>
+                            <p class="small text-muted mb-0">Sanitized SNMP walk payloads captured once per registered OLT so you can expand verified vendor drivers.</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="search" class="form-control form-control-sm" id="ccWalkSearch" placeholder="Search vendor, model, OID..." style="width: 230px;">
+                            <select class="form-select form-select-sm" id="ccWalkCompanyFilter" style="width: 190px;">
+                                <option value="">All Companies</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ISP Company</th>
+                                    <th>OLT Label</th>
+                                    <th>Vendor / Model</th>
+                                    <th>Enterprise OID / sysObjectID</th>
+                                    <th>OIDs</th>
+                                    <th>Source</th>
+                                    <th>Received</th>
+                                    <th class="text-end">File</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ccWalksBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VENDOR CATALOG & AUDIT LOGS TAB -->
+            <div class="tab-pane fade" id="paneCatalog">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="cc-card p-3 p-lg-4 h-100">
+                            <h6 class="fw-bold mb-3">Supported Vendor Catalog &amp; Walk Coverage</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Vendor</th>
+                                            <th>Tier</th>
+                                            <th>Device Types</th>
+                                            <th class="text-end">Walks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ccVendorCatalogBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="cc-card p-3 p-lg-4 h-100">
+                            <h6 class="fw-bold mb-3">Command Center Audit Trail</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Action</th>
+                                            <th>Target</th>
+                                            <th>Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ccAuditLogsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="cc-card p-3 p-lg-4">
+                            <h6 class="fw-bold mb-1">Onboarding Funnel &amp; Docs Helpfulness Insights (Privacy-Safe)</h6>
+                            <p class="small text-muted mb-3">Anonymized aggregate preflight diagnosis rates, sandbox usage, and documentation feedback scores (zero customer IPs or PII).</p>
+                            <div id="ccFrictionSummary" class="small text-muted">Loading telemetry insights...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Register Company Modal -->
+    <div class="modal fade" id="modalCompany" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cc-card border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Register ISP Company</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formCreateCompany">
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Company / ISP Name</label>
+                            <input type="text" class="form-control form-control-sm" id="coName" required placeholder="e.g. Skyline Fiber Broadband">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Tenant Slug (Optional)</label>
+                                <input type="text" class="form-control form-control-sm" id="coTenantId" placeholder="auto-generated">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Contact Email</label>
+                                <input type="email" class="form-control form-control-sm" id="coEmail" placeholder="noc@isp.com">
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Plan</label>
+                                <select class="form-select form-select-sm" id="coPlan">
+                                    <option value="starter">Starter</option>
+                                    <option value="growth" selected>Growth</option>
+                                    <option value="enterprise">Enterprise</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Initial Status</label>
+                                <select class="form-select form-select-sm" id="coStatus">
+                                    <option value="active" selected>Active</option>
+                                    <option value="trial">Trial (14d)</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small fw-semibold">Valid Days</label>
+                                <input type="number" class="form-control form-control-sm" id="coDays" value="365" min="1">
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Max OLTs Quota</label>
+                                <input type="number" class="form-control form-control-sm" id="coMaxOlts" value="25" min="1">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Max Users Quota</label>
+                                <input type="number" class="form-control form-control-sm" id="coMaxUsers" value="15" min="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Create Company</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register User & Issue Code Modal -->
+    <div class="modal fade" id="modalRegisterUser" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cc-card border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Register Company User &amp; Generate Activation Code</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formRegisterUser">
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">ISP Company</label>
+                            <select class="form-select form-select-sm" id="regUserCompany" required></select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Full Name</label>
+                            <input type="text" class="form-control form-control-sm" id="regUserName" required placeholder="e.g. Rohan Sharma">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Login Email</label>
+                            <input type="email" class="form-control form-control-sm" id="regUserEmail" required placeholder="rohan@skylinefiber.com">
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Company Role</label>
+                                <select class="form-select form-select-sm" id="regUserRole">
+                                    <option value="admin" selected>Company Admin</option>
+                                    <option value="network">Network Operator</option>
+                                    <option value="viewer">Read-Only Viewer</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Code Expiry (Hours)</label>
+                                <input type="number" class="form-control form-control-sm" id="regCodeHours" value="72" min="1" max="720">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Create User &amp; Issue Code</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- One-Time Code Reveal Modal -->
+    <div class="modal fade" id="modalCodeReveal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cc-card border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-key-fill text-primary me-2"></i>One-Time Activation Code Issued</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-2">Share this one-time code securely with the user. It expires after first activation when they set their password.</p>
+                    <div class="p-3 rounded-3 border bg-body-tertiary text-center mb-3">
+                        <div class="small text-muted mb-1" id="revealUserMeta"></div>
+                        <div class="fs-4 fw-bold cc-mono text-primary" id="revealCodeValue"></div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="button" class="btn btn-primary btn-sm" id="btnCopyRevealCode">
+                            <i class="bi bi-clipboard me-1"></i>Copy Activation Instructions
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Walk Preview Modal -->
+    <div class="modal fade" id="modalWalkPreview" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content cc-card border-0">
+                <div class="modal-header">
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0" id="walkPreviewTitle">SNMP Walk Preview</h6>
+                        <div class="small text-muted" id="walkPreviewMeta"></div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <pre class="cc-walk-preview mb-0" id="walkPreviewPre"></pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnPreviewDownload">
+                        <i class="bi bi-download me-1"></i>Download Full .txt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/modules/command-center.js"></script>
+</body>
+</html>

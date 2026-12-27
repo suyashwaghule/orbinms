@@ -186,6 +186,13 @@ def _execute_guarded_rw_set(
             "audit_id": audit.id,
         }), 200
 
+    if isinstance(getattr(dev, "capabilities", None), dict) and dev.capabilities.get("is_sandbox"):
+        _audit("blocked", old_val=old_val, err_msg="Sandbox devices require dry_run=true")
+        return jsonify({
+            "success": False,
+            "error": "Practice Sandbox devices are simulated labs. Toggle Dry-Run Mode to practice interface writes safely.",
+        }), 403
+
     ok, set_res, err_msg = client.set(
         dev.ip_address,
         community=rw_comm,
@@ -399,6 +406,8 @@ def _handle_create(spec: Dict[str, Any]):
     ro_comm = (data.get("snmp_community") or "public").strip()
     rw_comm = (data.get("snmp_rw_community") or "").strip()
     snmp_ver = (data.get("snmp_version") or "v2c").strip()
+    user_obj = get_current_authenticated_user()
+    tenant_id = getattr(user_obj, "tenant_id", None) if user_obj else None
 
     dev = NetworkDevice(
         name=name,
@@ -418,6 +427,7 @@ def _handle_create(spec: Dict[str, Any]):
         write_privilege_enabled=bool(data.get("write_privilege_enabled", False)),
         location=(data.get("location") or "").strip(),
         site=(data.get("site") or "").strip(),
+        tenant_id=tenant_id,
         status=(data.get("status") or "UNKNOWN").upper(),
         description=(data.get("description") or "").strip(),
     )

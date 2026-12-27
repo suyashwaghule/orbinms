@@ -80,6 +80,9 @@ class User(BaseModel):
             if not perms or 'all' not in perms:
                 perms = ['all']
             ports = ['network']
+        elif (self.role or '').lower() == 'super_admin':
+            perms = ['command_center:*']
+            ports = ['command_center']
 
         scheds = [s.to_dict() for s in self.notification_schedules] if getattr(self, 'notification_schedules', None) else []
 
@@ -90,6 +93,7 @@ class User(BaseModel):
             'role': self.role,
             'phone': self.phone or '',
             'is_active': bool(self.is_active) if self.is_active is not None else True,
+            'needs_activation': bool((self.password_hash or '').startswith('!PENDING!')),
             'is_totp_enabled': bool(getattr(self, 'is_totp_enabled', False)),
             'assigned_store_id': self.assigned_store_id,
             'assigned_store_name': 'Global Access',
@@ -638,5 +642,145 @@ class AuditLog(BaseModel):
             'ip_address': self.ip_address,
             'timestamp': format_iso_ist(self.timestamp)
         }
+
+
+class IspTenant(BaseModel):
+    """Multi-tenant ISP company & SaaS subscription registry managed via Orbi Command Center."""
+    __tablename__ = 'isp_tenants'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    company_name = db.Column(db.String(160), nullable=False)
+    contact_email = db.Column(db.String(120), nullable=True)
+    plan = db.Column(db.String(32), nullable=False, default='starter')  # starter | growth | enterprise
+    status = db.Column(db.String(24), nullable=False, default='active', index=True)  # active | trial | suspended | expired
+    max_olts = db.Column(db.Integer, nullable=False, default=10)
+    max_users = db.Column(db.Integer, nullable=False, default=10)
+    expires_at = db.Column(db.DateTime, nullable=True)
+    notes = db.Column(db.String(500), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def is_subscription_active(self) -> bool:
+        if getattr(self, 'is_deleted', False):
+            return False
+        st = (self.status or '').strip().lower()
+        if st not in ('active', 'trial'):
+            return False
+        if self.expires_at and self.expires_at < datetime.utcnow():
+            return False
+        return True
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'tenant_id': self.tenant_id,
+            'company_name': self.company_name,
+            'contact_email': self.contact_email or '',
+            'plan': self.plan or 'starter',
+            'status': self.status or 'active',
+            'subscription_active': self.is_subscription_active(),
+            'max_olts': int(self.max_olts or 10),
+            'max_users': int(self.max_users or 10),
+            'expires_at': format_iso_ist(self.expires_at) if self.expires_at else None,
+            'notes': self.notes or '',
+            'created_at': format_iso_ist(self.created_at),
+            'updated_at': format_iso_ist(self.updated_at) if self.updated_at else None,
+        }
+
+
+class UserActivationCode(BaseModel):
+    """One-time activation code issued by Super Admin for first-time user password setup."""
+    __tablename__ = 'user_activation_codes'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    code_hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    code_preview = db.Column(db.String(32), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    email = db.Column(db.String(120), nullable=False, index=True)
+    created_by_user_id = db.Column(db.Integer, nullable=True)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    used_at = db.Column(db.DateTime, nullable=True)
+    is_revoked = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        now = datetime.utcnow()
+        state = 'used' if self.used_at else ('revoked' if self.is_revoked else ('expired' if self.expires_at < now else 'pending'))
+        return {
+            'id': self.id,
+            'code_preview': self.code_preview,
+            'user_id': self.user_id,
+            'tenant_id': self.tenant_id,
+            'email': self.email,
+            'state': state,
+            'expires_at': format_iso_ist(self.expires_at),
+            'used_at': format_iso_ist(self.used_at) if self.used_at else None,
+            'is_revoked': bool(self.is_revoked),
+            'created_at': format_iso_ist(self.created_at),
+        }
+
+
+class CommandCenterAuditLog(BaseModel):
+    """Immutable audit log for Orbi Command Center (Super Admin) actions."""
+    __tablename__ = 'command_center_audit_logs'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    actor_user_id = db.Column(db.Integer, nullable=True)
+    actor_email = db.Column(db.String(120), nullable=True)
+    action = db.Column(db.String(64), nullable=False)
+    target_tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    target_user_email = db.Column(db.String(120), nullable=True)
+    details = db.Column(db.String(500), nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'actor_user_id': self.actor_user_id,
+            'actor_email': self.actor_email or '',
+            'action': self.action,
+            'target_tenant_id': self.target_tenant_id or '',
+            'target_user_email': self.target_user_email or '',
+            'details': self.details or '',
+            'created_at': format_iso_ist(self.created_at),
+        }
+
+
+class OnboardingFrictionEvent(BaseModel):
+    """Privacy-safe anonymized onboarding, preflight failure, and docs helpfulness telemetry."""
+    __tablename__ = 'onboarding_friction_events'
+    __table_args__ = {'extend_existing': True}
+
+    id = db.Column(db.Integer, primary_key=True)
+    event_type = db.Column(db.String(48), nullable=False, index=True)  # preflight_probe|device_created|wizard_step|docs_helpful|sandbox_created|tour_completed
+    step_name = db.Column(db.String(64), nullable=True)
+    device_type = db.Column(db.String(48), nullable=True, index=True)
+    vendor = db.Column(db.String(64), nullable=True, index=True)
+    diagnosis_code = db.Column(db.String(64), nullable=True, index=True)
+    outcome = db.Column(db.String(32), nullable=True)  # success|warning|error
+    doc_slug = db.Column(db.String(96), nullable=True, index=True)
+    helpful = db.Column(db.Boolean, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'event_type': self.event_type,
+            'step_name': self.step_name or '',
+            'device_type': self.device_type or '',
+            'vendor': self.vendor or '',
+            'diagnosis_code': self.diagnosis_code or '',
+            'outcome': self.outcome or '',
+            'doc_slug': self.doc_slug or '',
+            'helpful': self.helpful,
+            'created_at': format_iso_ist(self.created_at),
+        }
+
+
 
 

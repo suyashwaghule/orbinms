@@ -41,6 +41,7 @@ class DiscoveryCredential(BaseModel):
     snmp_port = db.Column(db.Integer, nullable=False, default=161)
 
     _community = db.Column('community', db.String(255), nullable=True)
+    _rw_community = db.Column('rw_community', db.String(255), nullable=True)
     v3_username = db.Column(db.String(120), nullable=True)
     v3_auth_proto = db.Column(db.String(20), default='SHA256')
     _v3_auth_password = db.Column('v3_auth_password', db.String(255), nullable=True)
@@ -48,6 +49,10 @@ class DiscoveryCredential(BaseModel):
     _v3_priv_password = db.Column('v3_priv_password', db.String(255), nullable=True)
     v3_sec_level = db.Column(db.String(20), default='authPriv')  # noAuthNoPriv|authNoPriv|authPriv
     v3_context_name = db.Column(db.String(100), nullable=True)
+    ssh_port = db.Column(db.Integer, nullable=False, default=22)
+    ssh_username = db.Column(db.String(120), nullable=True)
+    _ssh_password = db.Column('ssh_password', db.String(255), nullable=True)
+    default_monitoring_mode = db.Column(db.String(32), nullable=False, default='snmp_ro')
 
     is_default = db.Column(db.Boolean, default=False, nullable=False)
     tenant_id = db.Column(db.String(64), nullable=True, index=True)
@@ -64,6 +69,26 @@ class DiscoveryCredential(BaseModel):
         self._community = encrypt_credential(value) if value else None
 
     community = synonym('_community', descriptor=community)
+
+    @property
+    def rw_community(self):
+        return decrypt_credential(self._rw_community)
+
+    @rw_community.setter
+    def rw_community(self, value):
+        self._rw_community = encrypt_credential(value) if value else None
+
+    rw_community = synonym('_rw_community', descriptor=rw_community)
+
+    @property
+    def ssh_password(self):
+        return decrypt_credential(self._ssh_password)
+
+    @ssh_password.setter
+    def ssh_password(self, value):
+        self._ssh_password = encrypt_credential(value) if value else None
+
+    ssh_password = synonym('_ssh_password', descriptor=ssh_password)
 
     @property
     def v3_auth_password(self):
@@ -94,6 +119,7 @@ class DiscoveryCredential(BaseModel):
             'snmp_version': self.snmp_version or 'v2c',
             'snmp_port': int(self.snmp_port or 161),
             'has_community': bool(self._community),
+            'has_rw_community': bool(self._rw_community),
             'v3_username': self.v3_username or '',
             'v3_auth_proto': self.v3_auth_proto or 'SHA256',
             'has_v3_auth_password': bool(self._v3_auth_password),
@@ -101,6 +127,10 @@ class DiscoveryCredential(BaseModel):
             'has_v3_priv_password': bool(self._v3_priv_password),
             'v3_sec_level': self.v3_sec_level or 'authPriv',
             'v3_context_name': self.v3_context_name or '',
+            'ssh_port': int(getattr(self, 'ssh_port', 22) or 22),
+            'ssh_username': getattr(self, 'ssh_username', '') or '',
+            'has_ssh_password': bool(getattr(self, '_ssh_password', None)),
+            'default_monitoring_mode': getattr(self, 'default_monitoring_mode', 'snmp_ro') or 'snmp_ro',
             'is_default': bool(self.is_default),
             'tenant_id': self.tenant_id,
             'created_at': _safe_iso(self.created_at),
@@ -331,6 +361,12 @@ class DiscoveredDevice(BaseModel):
         self.evidence_json = json.dumps(list(value or []))
 
     def to_dict(self, include_details=False):
+        from app.monitoring.v2.vendors.profiles import get_device_support_status
+        support_info = get_device_support_status(
+            vendor=self.vendor,
+            device_type=self.device_type,
+            sys_object_id=self.sys_object_id,
+        )
         data = {
             'id': self.id,
             'last_job_id': self.last_job_id,
@@ -346,6 +382,8 @@ class DiscoveredDevice(BaseModel):
             'vendor': self.vendor or 'Unknown',
             'model': self.model or 'Unknown',
             'device_type': self.device_type or 'Unknown Device',
+            'support_tier': support_info['support_tier'],
+            'support_label': support_info['support_label'],
             'classification_confidence': round(float(self.classification_confidence or 0.0), 2),
             'evidence': self.evidence,
             'snmp_status': self.snmp_status or 'UNPROBED',

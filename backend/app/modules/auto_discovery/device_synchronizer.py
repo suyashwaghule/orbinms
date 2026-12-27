@@ -30,6 +30,7 @@ from app.models_network import (
     OLTPonMacEntry,
     OLTPonPerfMetric,
     OLTPonPort,
+    OltSnmpWalkSubmission,
     ONUEvent,
     ONUDowntimeLog,
     ONUOpticalMetric,
@@ -524,6 +525,14 @@ def import_discovered_device(
     if commit:
         db.session.commit()
 
+    if mapped_type in ('olt', 'gpon_olt', 'epon_olt') and (disc.availability == 'ONLINE' or disc.snmp_reachable):
+        try:
+            from flask import current_app
+            from app.routes.network_domains.mib_ops import trigger_one_time_olt_walk_async
+            trigger_one_time_olt_walk_async(current_app._get_current_object(), target_dev.id)
+        except Exception:
+            pass
+
     return {
         'discovered_device_id': disc.id,
         'monitoring_device_id': target_dev.id,
@@ -594,6 +603,7 @@ def unmonitor_discovered_device(
             DeviceWriteAuditLog.query.filter_by(device_id=dev.id).update({'device_id': None}, synchronize_session=False)
             OrbiInteractionLog.query.filter_by(device_id=dev.id).update({'device_id': None}, synchronize_session=False)
             OLTAuditLog.query.filter_by(olt_id=dev.id).update({'olt_id': None}, synchronize_session=False)
+            OltSnmpWalkSubmission.query.filter_by(olt_id=dev.id).update({'olt_id': None}, synchronize_session=False)
 
             # Delete non-nullable child rows in strict reverse dependency order
             DeviceInterfaceState.query.filter_by(device_id=dev.id).delete(synchronize_session=False)

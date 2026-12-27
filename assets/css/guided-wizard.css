@@ -1,0 +1,177 @@
+/* ==========================================================================
+   OrbiNMS Unified 5-Step Guided Device Wizard Styles (Light & Dark Themes)
+   ========================================================================== */
+
+.orbi-sidebar-cta-wrap {
+    padding: 0.5rem 0.65rem 0.25rem;
+}
+
+.orbi-guided-add-cta {
+    background: linear-gradient(135deg, #7f03e5, #6366f1);
+    border: none;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 0.48rem 0.7rem;
+    font-size: 0.8rem;
+    box-shadow: 0 3px 10px rgba(127, 3, 229, 0.22);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.orbi-guided-add-cta:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(127, 3, 229, 0.32);
+}
+
+.sidebar.collapsed .orbi-sidebar-cta-label {
+    display: none;
+}
+
+.orbi-wiz-steps {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.18);
+}
+
+.orbi-wiz-step-pill {
+    flex: 1 1 120px;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(148, 163, 184, 0.1);
+    color: #64748b;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .orbi-wiz-step-pill {
+    background: rgba(30, 41, 59, 0.55);
+    color: #94a3b8;
+}
+
+.orbi-wiz-step-pill.is-active {
+    background: rgba(127, 3, 229, 0.1);
+    color: #6d28d9;
+    border-color: rgba(127, 3, 229, 0.35);
+}
+
+[data-theme="dark"] .orbi-wiz-step-pill.is-active {
+    background: rgba(139, 92, 246, 0.2);
+    color: #ddd6fe;
+    border-color: rgba(139, 92, 246, 0.45);
+}
+
+.orbi-wiz-step-pill.is-done {
+    background: rgba(16, 185, 129, 0.1);
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+[data-theme="dark"] .orbi-wiz-step-pill.is-done {
+    color: #34d399;
+}
+
+.orbi-wiz-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    background: rgba(100, 116, 139, 0.18);
+    flex-shrink: 0;
+}
+
+.orbi-wiz-step-pill.is-active .orbi-wiz-num {
+    background: #7f03e5;
+    color: #ffffff;
+}
+
+.orbi-wiz-step-pill.is-done .orbi-wiz-num {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.orbi-wiz-card {
+    border: 1.5px solid rgba(100, 116, 139, 0.22);
+    border-radius: 12px;
+    padding: 0.85rem;
+    cursor: pointer;
+    background: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+[data-theme="dark"] .orbi-wiz-card {
+    background: #0b1020;
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+.orbi-wiz-card:hover {
+    border-color: #8b5cf6;
+    transform: translateY(-1px);
+}
+
+.orbi-wiz-card.is-selected {
+    border-color: #7f03e5;
+    background: rgba(127, 3, 229, 0.05);
+    box-shadow: 0 0 0 3px rgba(127, 3, 229, 0.14);
+}
+
+[data-theme="dark"] .orbi-wiz-card.is-selected {
+    background: rgba(139, 92, 246, 0.14);
+    border-color: #a855f7;
+}
+
+.orbi-wiz-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(127, 3, 229, 0.1);
+    color: #7f03e5;
+    font-size: 1.05rem;
+}
+
+[data-theme="dark"] .orbi-wiz-icon {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+}
+
+.orbi-wiz-guide-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.95rem;
+    font-size: 0.82rem;
+}
+
+[data-theme="dark"] .orbi-wiz-guide-box {
+    background: #0a0c16;
+    border-color: #1f1a38;
+}
+
+.orbi-wiz-cli {
+    background: #070811;
+    color: #e2e8f0;
+    border: 1px solid #1f1a38;
+    border-radius: 8px;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 0;
+}

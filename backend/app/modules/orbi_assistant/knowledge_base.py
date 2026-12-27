@@ -1,12 +1,15 @@
-"""Offline local Knowledge Base indexer (SQLite FTS5 with BM25 token fallback)."""
+"""Offline local Knowledge Base indexer (SQLite FTS5 with BM25 token fallback), synced with canonical docs/."""
 
+import json
 import os
 import re
 import sqlite3
 from typing import Any, Dict, List, Optional
 
 _KB_DIR = os.path.join(os.path.dirname(__file__), "kb")
+_DOCS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "docs"))
 _TOKEN_RE = re.compile(r"[a-z0-9_:/.-]{2,}")
+_META_RE = re.compile(r"^<!--\s*doc:\s*(\{.*?\})\s*-->\s*$")
 
 _STOP_WORDS = frozenset({
     "the", "and", "for", "with", "that", "this", "from", "what", "when", "where",
@@ -15,15 +18,30 @@ _STOP_WORDS = frozenset({
 })
 
 
-class LocalKnowledgeBase:
-    """In-memory FTS5 index over curated markdown runbooks under kb/."""
+def slugify_heading(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", (text or "").strip().lower()).strip("-")
+    return slug or "section"
 
-    def __init__(self, kb_dir: str = _KB_DIR) -> None:
+
+class LocalKnowledgeBase:
+    """In-memory FTS5 index over unified canonical docs/ books and kb/ runbooks."""
+
+    def __init__(self, kb_dir: str = _KB_DIR, docs_dir: str = _DOCS_DIR) -> None:
         self._kb_dir = kb_dir
-        self._chunks: List[Dict[str, str]] = []
+        self._docs_dir = docs_dir
+        self._chunks: List[Dict[str, Any]] = []
+        self._docs: Dict[str, Dict[str, Any]] = {}
         self._conn: Optional[sqlite3.Connection] = None
         self._fts_ready = False
         self._loaded = False
+
+    def reload(self) -> None:
+        self._loaded = False
+        self._chunks = []
+        self._docs = {}
+        self._conn = None
+        self._fts_ready = False
+        self._ensure_loaded()
 
     def _ensure_loaded(self) -> None:
         if self._loaded:
@@ -32,50 +50,136 @@ class LocalKnowledgeBase:
         self._chunks = self._load_chunks()
         self._init_fts()
 
-    def _load_chunks(self) -> List[Dict[str, str]]:
-        chunks: List[Dict[str, str]] = []
-        if not os.path.isdir(self._kb_dir):
-            return chunks
-        for fname in sorted(os.listdir(self._kb_dir)):
-            if not fname.endswith(".md"):
+    def _parse_markdown_file(self, fpath: str, fname: str, is_canonical: bool) -> List[Dict[str, Any]]:
+        try:
+            with open(fpath, "r", encoding="utf-8") as fh:
+                text = fh.read()
+        except OSError:
+            return []
+
+        lines = text.splitlines()
+        meta: Dict[str, Any] = {}
+        if lines:
+            m = _META_RE.match(lines[0].strip())
+            if m:
+                try:
+                    meta = json.loads(m.group(1))
+                except Exception:
+                    meta = {}
+                lines = lines[1:]
+
+        clean_markdown = "\n".join(lines).strip()
+        fallback_slug = re.sub(r"^\d+-", "", fname.replace(".md", "")).lower()
+        doc_slug = str(meta.get("slug") or fallback_slug)
+        doc_title = fname.replace(".md", "").replace("_", " ").replace("-", " ").title()
+        category = str(meta.get("category") or "Runbooks")
+        order = int(meta.get("order") or 999)
+        subtitle = str(meta.get("subtitle") or "")
+
+        section_title = doc_title
+        section_id = slugify_heading(doc_title)
+        buf: List[str] = []
+        file_chunks: List[Dict[str, Any]] = []
+
+        for line in lines:
+            if line.startswith("# "):
+                doc_title = line[2:].strip()
+                section_title = doc_title
+                section_id = slugify_heading(doc_title)
+            elif line.startswith("## "):
+                if buf:
+                    body = "\n".join(buf).strip()
+                    if body:
+                        file_chunks.append({
+                            "doc": doc_title,
+                            "title": section_title,
+                            "content": body,
+                            "source": fname,
+                            "slug": doc_slug,
+                            "anchor": section_id,
+                            "category": category,
+                            "is_canonical": is_canonical,
+                        })
+                    buf = []
+                section_title = line[3:].strip()
+                section_id = slugify_heading(section_title)
+            else:
+                buf.append(line)
+
+        if buf:
+            body = "\n".join(buf).strip()
+            if body:
+                file_chunks.append({
+                    "doc": doc_title,
+                    "title": section_title,
+                    "content": body,
+                    "source": fname,
+                    "slug": doc_slug,
+                    "anchor": section_id,
+                    "category": category,
+                    "is_canonical": is_canonical,
+                })
+
+        if is_canonical:
+            self._docs[doc_slug] = {
+                "slug": doc_slug,
+                "title": doc_title,
+                "category": category,
+                "order": order,
+                "subtitle": subtitle,
+                "source": fname,
+                "markdown": clean_markdown,
+                "sections": [
+                    {
+                        "id": ch["anchor"],
+                        "title": ch["title"],
+                        "content": ch["content"],
+                    }
+                    for ch in file_chunks
+                ],
+            }
+        return file_chunks
+
+    def _load_chunks(self) -> List[Dict[str, Any]]:
+        chunks: List[Dict[str, Any]] = []
+        self._docs = {}
+        for directory, is_canonical in ((self._docs_dir, True), (self._kb_dir, False)):
+            if not directory or not os.path.isdir(directory):
                 continue
-            fpath = os.path.join(self._kb_dir, fname)
-            try:
-                with open(fpath, "r", encoding="utf-8") as fh:
-                    text = fh.read()
-            except OSError:
-                continue
-            doc_title = fname.replace(".md", "").replace("_", " ").title()
-            section_title = doc_title
-            buf: List[str] = []
-            for line in text.splitlines():
-                if line.startswith("# "):
-                    doc_title = line[2:].strip()
-                    section_title = doc_title
-                elif line.startswith("## "):
-                    if buf:
-                        body = "\n".join(buf).strip()
-                        if body:
-                            chunks.append({
-                                "doc": doc_title,
-                                "title": section_title,
-                                "content": body,
-                                "source": fname,
-                            })
-                        buf = []
-                    section_title = line[3:].strip()
-                else:
-                    buf.append(line)
-            if buf:
-                body = "\n".join(buf).strip()
-                if body:
-                    chunks.append({
-                        "doc": doc_title,
-                        "title": section_title,
-                        "content": body,
-                        "source": fname,
-                    })
+            for fname in sorted(os.listdir(directory)):
+                if not fname.endswith(".md"):
+                    continue
+                fpath = os.path.join(directory, fname)
+                chunks.extend(self._parse_markdown_file(fpath, fname, is_canonical=is_canonical))
         return chunks
+
+    def list_docs(self) -> List[Dict[str, Any]]:
+        self._ensure_loaded()
+        books = sorted(self._docs.values(), key=lambda d: (d["order"], d["title"]))
+        return [
+            {
+                "slug": b["slug"],
+                "title": b["title"],
+                "category": b["category"],
+                "order": b["order"],
+                "subtitle": b["subtitle"],
+                "source": b["source"],
+                "sections": [{"id": s["id"], "title": s["title"]} for s in b["sections"]],
+            }
+            for b in books
+        ]
+
+    def get_doc(self, slug: str) -> Optional[Dict[str, Any]]:
+        self._ensure_loaded()
+        clean = (slug or "").strip().lower()
+        book = self._docs.get(clean)
+        if not book:
+            return None
+        ordered = sorted(self._docs.values(), key=lambda d: (d["order"], d["title"]))
+        idx = next((i for i, b in enumerate(ordered) if b["slug"] == clean), -1)
+        prev_book = {"slug": ordered[idx - 1]["slug"], "title": ordered[idx - 1]["title"]} if idx > 0 else None
+        next_book = {"slug": ordered[idx + 1]["slug"], "title": ordered[idx + 1]["title"]} if 0 <= idx < len(ordered) - 1 else None
+        return {**book, "prev_book": prev_book, "next_book": next_book}
 
     def _init_fts(self) -> None:
         if not self._chunks:
@@ -83,11 +187,11 @@ class LocalKnowledgeBase:
         try:
             conn = sqlite3.connect(":memory:", check_same_thread=False)
             conn.execute(
-                "CREATE VIRTUAL TABLE kb_fts USING fts5(doc, title, content, source)"
+                "CREATE VIRTUAL TABLE kb_fts USING fts5(doc, title, content, source, slug, anchor, category)"
             )
             conn.executemany(
-                "INSERT INTO kb_fts (doc, title, content, source) VALUES (?, ?, ?, ?)",
-                [(c["doc"], c["title"], c["content"], c["source"]) for c in self._chunks],
+                "INSERT INTO kb_fts (doc, title, content, source, slug, anchor, category) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(c["doc"], c["title"], c["content"], c["source"], c["slug"], c["anchor"], c["category"]) for c in self._chunks],
             )
             self._conn = conn
             self._fts_ready = True
@@ -95,8 +199,8 @@ class LocalKnowledgeBase:
             self._conn = None
             self._fts_ready = False
 
-    def search(self, query: str, limit: int = 3) -> List[Dict[str, str]]:
-        """Search KB sections matching natural-language query."""
+    def search(self, query: str, limit: int = 3) -> List[Dict[str, Any]]:
+        """Search unified docs/ and kb/ sections matching natural-language query."""
         self._ensure_loaded()
         if not self._chunks:
             return []
@@ -119,13 +223,21 @@ class LocalKnowledgeBase:
                 match_expr = " OR ".join(fts_terms)
                 try:
                     cur = self._conn.execute(
-                        "SELECT doc, title, content, source FROM kb_fts WHERE kb_fts MATCH ? ORDER BY rank LIMIT ?",
+                        "SELECT doc, title, content, source, slug, anchor, category FROM kb_fts WHERE kb_fts MATCH ? ORDER BY rank LIMIT ?",
                         (match_expr, limit),
                     )
                     rows = cur.fetchall()
                     if rows:
                         return [
-                            {"doc": r[0], "title": r[1], "content": r[2], "source": r[3]}
+                            {
+                                "doc": r[0],
+                                "title": r[1],
+                                "content": r[2],
+                                "source": r[3],
+                                "slug": r[4],
+                                "anchor": r[5],
+                                "category": r[6],
+                            }
                             for r in rows
                         ]
                 except Exception:

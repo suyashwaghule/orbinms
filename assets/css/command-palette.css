@@ -1,0 +1,98 @@
+/* ==========================================================================
+   OrbiNMS Dashboard Onboarding, Command Palette (Ctrl+K) & Spotlight Tour
+   ========================================================================== */
+
+.orbi-onboard-card {
+    background: var(--noc-card, #ffffff);
+    border: 1px solid rgba(127, 3, 229, 0.24);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 16px rgba(127, 3, 229, 0.06);
+}
+
+[data-theme="dark"] .orbi-onboard-card {
+    background: var(--noc-card, #0a0c16);
+    border-color: rgba(168, 85, 247, 0.28);
+}
+
+.orbi-onboard-step {
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 11px;
+    padding: 0.75rem 0.85rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    background: rgba(248, 250, 252, 0.7);
+}
+
+[data-theme="dark"] .orbi-onboard-step {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.orbi-onboard-step.is-done {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.orbi-sandbox-banner {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(127, 3, 229, 0.08));
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.orbi-palette-row {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 0.52rem 0.75rem;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    color: inherit;
+    font-size: 0.84rem;
+}
+
+.orbi-palette-row:hover,
+.orbi-palette-row:focus {
+    background: rgba(127, 3, 229, 0.1);
+    color: #7f03e5;
+    outline: none;
+}
+
+[data-theme="dark"] .orbi-palette-row:hover,
+[data-theme="dark"] .orbi-palette-row:focus {
+    background: rgba(168, 85, 247, 0.18);
+    color: #e9d5ff;
+}
+
+.orbi-tour-highlight {
+    position: relative;
+    z-index: 1055 !important;
+    box-shadow: 0 0 0 4px #7f03e5, 0 0 0 9999px rgba(15, 23, 42, 0.45) !important;
+    border-radius: 10px !important;
+}
+
+.orbi-tour-popover {
+    position: fixed;
+    z-index: 1065;
+    width: min(340px, 92vw);
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid rgba(127, 3, 229, 0.35);
+    border-radius: 14px;
+    padding: 1rem;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.25);
+}
+
+[data-theme="dark"] .orbi-tour-popover {
+    background: #0f172a;
+    color: #f8fafc;
+    border-color: rgba(168, 85, 247, 0.45);
+}

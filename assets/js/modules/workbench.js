@@ -16,6 +16,7 @@
             }
             this.loadDevices();
             this.loadVendorProfiles();
+            this.loadSnmpWalkSubmissions();
             this.loadMaintenanceWindows();
             this.loadTrapsAndSyslog();
             this.loadPollers();
@@ -54,16 +55,69 @@
             try {
                 const res = await OrbiApi.get('/api/network/vendors/profiles');
                 const profiles = res.profiles || [];
-                document.getElementById('vendorProfilesBody').innerHTML = profiles.map(p => `
+                document.getElementById('vendorProfilesBody').innerHTML = profiles.map(p => {
+                    const isVerified = p.support_tier === 'verified';
+                    const tierBadge = isVerified
+                        ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>'
+                        : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-lightning-charge me-1"></i>Beta</span>';
+                    return `
                     <tr>
                         <td class="fw-semibold">${esc(p.vendor)}</td>
+                        <td>${tierBadge}</td>
                         <td><span class="badge bg-primary-subtle text-primary">${esc(p.family)}</span></td>
                         <td><code>${esc(p.adapter)}</code></td>
                         <td class="small text-muted">${esc((p.models || []).join(', '))}</td>
                         <td><code>${esc((p.sys_object_id_prefixes || []).join(', '))}</code></td>
                         <td>${p.has_cli_provisioning ? '<span class="badge bg-success-subtle text-success">Supported</span>' : '<span class="badge bg-secondary-subtle text-secondary">SNMP/API</span>'}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                this.notify(e.message, 'danger');
+            }
+        },
+
+        async loadSnmpWalkSubmissions() {
+            const tbody = document.getElementById('walkSubmissionsBody');
+            if (!tbody) return;
+            try {
+                const res = await OrbiApi.get('/api/network/snmp-walk-submissions?limit=50');
+                const items = res.items || [];
+                tbody.innerHTML = items.map(s => `
+                    <tr>
+                        <td><code>${esc((s.created_at || '').slice(0, 19).replace('T', ' '))}</code></td>
+                        <td>${esc(s.isp_name || '-')}</td>
+                        <td class="fw-semibold">${esc(s.olt_name || (s.olt_id ? `OLT #${s.olt_id}` : '-'))}</td>
+                        <td>${esc(s.vendor)} <small class="text-muted">${esc(s.model || '')}</small></td>
+                        <td><code>${esc(s.enterprise_oid || s.sys_object_id || '-')}</code></td>
+                        <td><span class="badge bg-light text-dark border">${Number(s.oid_count || 0).toLocaleString()}</span></td>
+                        <td><span class="badge bg-info-subtle text-info">${esc(s.walk_source)}</span></td>
+                        <td class="text-end">
+                            <button class="btn btn-xs btn-outline-primary" onclick="OrbiWorkbench.downloadSnmpWalk(${s.id}, '${esc(s.vendor)}')"><i class="bi bi-download me-1"></i>.txt</button>
+                        </td>
                     </tr>
-                `).join('');
+                `).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No OLT SNMP walks submitted yet.</td></tr>';
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-3">${esc(e.message)}</td></tr>`;
+            }
+        },
+
+        async downloadSnmpWalk(subId, vendor) {
+            try {
+                const token = localStorage.getItem('token') || localStorage.getItem('access_token') || '';
+                const res = await fetch(`/api/network/snmp-walk-submissions/${subId}/download`, {
+                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                    credentials: 'include',
+                });
+                if (!res.ok) throw new Error(`Download failed (${res.status})`);
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `olt_walk_${subId}_${String(vendor || 'olt').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
             } catch (e) {
                 this.notify(e.message, 'danger');
             }

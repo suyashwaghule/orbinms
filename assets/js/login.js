@@ -11,9 +11,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const urlParams = new URLSearchParams(window.location.search);
     const forceShow = urlParams.has('preview') || urlParams.has('logout') || urlParams.has('force');
     if (!forceShow && typeof auth !== 'undefined' && auth.isAuthenticated && auth.isAuthenticated()) {
-        window.location.href = (typeof getNavigationPath === 'function')
-            ? getNavigationPath('portals/network/shell.html?page=dashboard.html')
+        const curRole = ((auth.currentUser && auth.currentUser.role) || '').toLowerCase().trim();
+        const dest = curRole === 'super_admin'
+            ? 'portals/command-center/index.html'
             : 'portals/network/shell.html?page=dashboard.html';
+        window.location.href = (typeof getNavigationPath === 'function')
+            ? getNavigationPath(dest)
+            : dest;
         return;
     }
 
@@ -25,6 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initSmartInputs();
     initButtonRipples();
     initLoginForm();
+    initActivationMode();
 });
 
 let loginMascotBot = null;
@@ -774,6 +779,16 @@ function initLoginForm() {
                     btnText.innerHTML = originalContent;
                     return;
                 }
+                if (result.needs_activation) {
+                    const emailVal = emailInput ? emailInput.value.trim() : '';
+                    if (typeof window.switchAuthCardMode === 'function') {
+                        window.switchAuthCardMode('activate', emailVal);
+                    }
+                    triggerError(result.message || 'Account needs activation. Enter your one-time activation code.');
+                    btnSubmit.disabled = false;
+                    btnText.innerHTML = originalContent;
+                    return;
+                }
                 triggerError(result.message || 'Invalid email address or password.');
                 btnSubmit.disabled = false;
                 btnText.innerHTML = originalContent;
@@ -820,3 +835,109 @@ window.handleSendReset = function () {
         alertEl.classList.remove('d-none');
     }
 };
+
+/* --------------------------------------------------------------------------
+   9. First-Time User Activation Mode (One-Time Activation Code)
+   -------------------------------------------------------------------------- */
+function initActivationMode() {
+    const tabLogin = document.getElementById('tabModeLogin');
+    const tabActivate = document.getElementById('tabModeActivate');
+    const loginForm = document.getElementById('loginForm');
+    const activateForm = document.getElementById('activateForm');
+    const errorAlert = document.getElementById('loginError');
+    const errorMsg = document.getElementById('errorMessage');
+    const actEmail = document.getElementById('actEmail');
+    const actCode = document.getElementById('actCode');
+    const actPassword = document.getElementById('actPassword');
+    const actConfirm = document.getElementById('actConfirmPassword');
+    const btnActSubmit = document.getElementById('btnActivateSubmit');
+    const btnActText = document.getElementById('btnActivateText');
+    const loginCard = document.getElementById('loginCard');
+
+    if (!tabLogin || !tabActivate || !loginForm || !activateForm) return;
+
+    window.switchAuthCardMode = function (mode, prefillEmail) {
+        if (errorAlert) errorAlert.classList.add('d-none');
+        if (mode === 'activate') {
+            loginForm.classList.add('d-none');
+            activateForm.classList.remove('d-none');
+            tabActivate.style.background = '#7f03e5';
+            tabActivate.style.color = '#fff';
+            tabActivate.classList.remove('text-secondary');
+            tabLogin.style.background = 'transparent';
+            tabLogin.style.color = '';
+            tabLogin.classList.add('text-secondary');
+            if (prefillEmail && actEmail) actEmail.value = prefillEmail;
+            setOrbiFeedback('Enter your one-time activation code to set a password.', 'privacy', 'idle');
+        } else {
+            activateForm.classList.add('d-none');
+            loginForm.classList.remove('d-none');
+            tabLogin.style.background = '#7f03e5';
+            tabLogin.style.color = '#fff';
+            tabLogin.classList.remove('text-secondary');
+            tabActivate.style.background = 'transparent';
+            tabActivate.style.color = '';
+            tabActivate.classList.add('text-secondary');
+            setOrbiFeedback('Ready when you are.', '', 'idle');
+        }
+    };
+
+    tabLogin.addEventListener('click', () => window.switchAuthCardMode('login'));
+    tabActivate.addEventListener('click', () => {
+        const curEmail = document.getElementById('email')?.value.trim() || '';
+        window.switchAuthCardMode('activate', curEmail);
+    });
+
+    activateForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (errorAlert) errorAlert.classList.add('d-none');
+
+        const email = actEmail ? actEmail.value.trim() : '';
+        const code = actCode ? actCode.value.trim() : '';
+        const pwd = actPassword ? actPassword.value : '';
+        const pwd2 = actConfirm ? actConfirm.value : '';
+
+        function showActErr(msg) {
+            if (errorMsg) errorMsg.textContent = msg;
+            if (errorAlert) errorAlert.classList.remove('d-none');
+            if (loginCard) {
+                loginCard.classList.remove('shake-card');
+                void loginCard.offsetWidth;
+                loginCard.classList.add('shake-card');
+            }
+            setOrbiFeedback(msg, 'critical', 'critical');
+        }
+
+        if (!email || !code || !pwd) {
+            showActErr('Email, activation code, and new password are required.');
+            return;
+        }
+        if (pwd.length < 8) {
+            showActErr('Password must be at least 8 characters long.');
+            return;
+        }
+        if (pwd !== pwd2) {
+            showActErr('Passwords do not match.');
+            return;
+        }
+
+        btnActSubmit.disabled = true;
+        const origHtml = btnActText.innerHTML;
+        btnActText.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Activating Account...';
+        setOrbiFeedback('Validating activation code...', '', 'thinking');
+
+        const res = await auth.activateAccount(email, code, pwd);
+        if (res.success) {
+            setOrbiFeedback('Account activated! Entering OrbiNMS...', 'healthy', 'healthy');
+            btnActSubmit.classList.add('btn-success-state');
+            btnActText.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Activated &bull; Redirecting...';
+            setTimeout(() => {
+                window.location.href = res.redirectUrl || getNavigationPath('portals/network/shell.html?page=dashboard.html');
+            }, 450);
+        } else {
+            showActErr(res.message || 'Activation failed. Check code and email.');
+            btnActSubmit.disabled = false;
+            btnActText.innerHTML = origHtml;
+        }
+    });
+}

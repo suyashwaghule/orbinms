@@ -517,11 +517,34 @@ class NetworkDevice(BaseModel):
             else:
                 fallback_next_health = now + timedelta(seconds=telem_int)
 
+        caps = self.capabilities if isinstance(self.capabilities, dict) else {}
+        try:
+            from app.monitoring.v2.vendors.profiles import get_device_support_status
+            support_info = get_device_support_status(
+                vendor=self.vendor,
+                device_type=self.device_type,
+                device_category=getattr(self, 'device_category', None),
+                sys_object_id=caps.get('sys_object_id'),
+            )
+        except Exception:
+            support_info = {'support_tier': 'beta', 'support_label': 'Beta'}
+
+        walk_submitted = bool(caps.get('walk_submitted', False))
+        if not walk_submitted and self.id:
+            try:
+                walk_submitted = OltSnmpWalkSubmission.query.filter_by(olt_id=self.id).first() is not None
+            except Exception:
+                walk_submitted = False
+
         return {
             'id': self.id,
             'name': self.name,
             'vendor': self.vendor or '',
             'model': self.model or '',
+            'support_tier': support_info['support_tier'],
+            'support_label': support_info['support_label'],
+            'walk_submitted': walk_submitted,
+            'is_sandbox': bool(caps.get('is_sandbox', False)),
             'serial_number': getattr(self, 'serial_number', '') or (self.capabilities or {}).get('serial_number') or '',
             'hardware_version': self.hardware_version,
             'firmware_version': self.firmware_version,
@@ -3164,6 +3187,61 @@ class OrbiInteractionLog(BaseModel):
             'feedback_at': safe_isoformat(self.feedback_at),
             'created_at': safe_isoformat(self.created_at),
         }
+
+
+class OltSnmpWalkSubmission(BaseModel):
+    """One-time SNMP walk capture submitted by an ISP/operator per OLT for vendor onboarding."""
+    __tablename__ = 'olt_snmp_walk_submissions'
+    __table_args__ = (
+        db.UniqueConstraint('olt_id', name='uq_olt_snmp_walk_once'),
+        db.Index('ix_olt_walk_sub_tenant_vendor', 'tenant_id', 'vendor', 'status'),
+        {'extend_existing': True},
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    olt_id = db.Column(db.Integer, db.ForeignKey('network_devices.id', ondelete='SET NULL'), nullable=True, index=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
+    submitted_by_user_id = db.Column(db.Integer, nullable=True)
+    submitted_by_name = db.Column(db.String(120), nullable=True)
+    isp_name = db.Column(db.String(160), nullable=True)
+    olt_name = db.Column(db.String(160), nullable=True)
+    vendor = db.Column(db.String(80), nullable=False, default='Unknown')
+    model = db.Column(db.String(120), nullable=True)
+    sys_object_id = db.Column(db.String(160), nullable=True)
+    sys_descr = db.Column(db.String(500), nullable=True)
+    enterprise_oid = db.Column(db.String(120), nullable=True)
+    oid_count = db.Column(db.Integer, nullable=False, default=0)
+    walk_source = db.Column(db.String(32), nullable=False, default='live_olt')  # live_olt | uploaded_file
+    walk_payload = db.Column(db.Text, nullable=False)
+    walk_sha256 = db.Column(db.String(64), nullable=False)
+    status = db.Column(db.String(24), nullable=False, default='submitted')  # submitted | reviewed | verified
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+
+    def to_dict(self, include_payload: bool = False):
+        res = {
+            'id': self.id,
+            'olt_id': self.olt_id,
+            'tenant_id': self.tenant_id,
+            'submitted_by_user_id': self.submitted_by_user_id,
+            'submitted_by_name': self.submitted_by_name or '',
+            'isp_name': self.isp_name or '',
+            'olt_name': self.olt_name or '',
+            'vendor': self.vendor or '',
+            'model': self.model or '',
+            'sys_object_id': self.sys_object_id or '',
+            'sys_descr': self.sys_descr or '',
+            'enterprise_oid': self.enterprise_oid or '',
+            'oid_count': int(self.oid_count or 0),
+            'walk_source': self.walk_source or 'live_olt',
+            'walk_sha256': self.walk_sha256 or '',
+            'status': self.status or 'submitted',
+            'created_at': safe_isoformat(self.created_at),
+        }
+        if include_payload:
+            res['walk_payload'] = self.walk_payload or ''
+        return res
 
 
 

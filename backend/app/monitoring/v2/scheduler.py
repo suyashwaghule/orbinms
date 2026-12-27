@@ -276,12 +276,23 @@ class Scheduler:
 
                 devices = []
                 leased_lines = []
+                suspended_tenants = set()
 
                 # Query monitored devices and leased lines in quick scoped session
                 with app.app_context():
                     try:
+                        try:
+                            from ...models import IspTenant
+                            for t_row in IspTenant.query.filter_by(is_deleted=False).all():
+                                if not t_row.is_subscription_active():
+                                    suspended_tenants.add(t_row.tenant_id)
+                        except Exception:
+                            pass
+
                         devices = db.session.query(
                             NetworkDevice.id,
+                            NetworkDevice.tenant_id,
+                            NetworkDevice.capabilities,
                             NetworkDevice.is_monitored,
                             NetworkDevice.status,
                             NetworkDevice.device_type,
@@ -320,6 +331,11 @@ class Scheduler:
                         self.dispatch(app, l_id, 'leased_line', Collector.poll_leased_line)
 
                 for dev in devices:
+                    if getattr(dev, 'tenant_id', None) in suspended_tenants:
+                        continue
+                    caps = getattr(dev, 'capabilities', None)
+                    if isinstance(caps, dict) and caps.get('is_sandbox'):
+                        continue
                     d_id = dev.id
                     d_type = (dev.device_type or '').lower()
                     is_olt = d_type in ('olt', 'epon_olt', 'gpon_olt')

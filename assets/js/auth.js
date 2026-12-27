@@ -86,7 +86,8 @@ function getNavigationPath(relativePath) {
 // Role configurations with relative paths
 window.ROLE_CONFIG = window.ROLE_CONFIG || {
     admin: { name: 'Admin', color: '#8304f3', dashboard: 'portals/network/dashboard.html' },
-    network: { name: 'Network Admin', color: '#6904ca', dashboard: 'portals/network/dashboard.html' }
+    network: { name: 'Network Admin', color: '#6904ca', dashboard: 'portals/network/dashboard.html' },
+    super_admin: { name: 'Orbi Command Center', color: '#4f46e5', dashboard: 'portals/command-center/index.html' }
 };
 var ROLE_CONFIG = window.ROLE_CONFIG;
 
@@ -226,6 +227,8 @@ window.Auth = class Auth {
                     return {
                         success: false,
                         requires_totp: Boolean(data.requires_totp),
+                        needs_activation: Boolean(data.needs_activation),
+                        subscription_blocked: Boolean(data.subscription_blocked),
                         message: data.message || 'Login failed'
                     };
                 }
@@ -249,12 +252,58 @@ window.Auth = class Auth {
                     await this._persistRefreshToken(data.refresh_token);
                 }
 
-                const redirectUrl = getNavigationPath(data.redirectUrl || 'portals/network/dashboard.html');
+                const roleLow = ((user && user.role) || '').toLowerCase().trim();
+                const defaultDash = roleLow === 'super_admin'
+                    ? 'portals/command-center/index.html'
+                    : 'portals/network/dashboard.html';
+                const redirectUrl = getNavigationPath(data.redirectUrl || defaultDash);
                 return { success: true, user, redirectUrl };
 
             } catch (error) {
                 console.error('Login error:', error);
                 return { success: false, message: 'Network error. Could not connect to backend.' };
+            }
+        }
+
+        async activateAccount(email, activationCode, password) {
+            try {
+                const response = await fetch(this._apiUrl('/api/auth/activate-account'), {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: String(email || '').trim().toLowerCase(),
+                        activation_code: String(activationCode || '').trim(),
+                        password: String(password || '')
+                    })
+                });
+                const contentType = response.headers.get('content-type') || '';
+                const data = contentType.includes('application/json') ? await response.json() : {};
+                if (!response.ok || !data.success) {
+                    return {
+                        success: false,
+                        message: data.message || data.error || `Activation failed (${response.status})`
+                    };
+                }
+                const user = data.user;
+                const session = {
+                    user,
+                    token: data.access_token || null,
+                    timestamp: new Date().toISOString(),
+                    remember: true
+                };
+                localStorage.setItem('joitex_session', JSON.stringify(session));
+                sessionStorage.setItem('joitex_session', JSON.stringify(session));
+                this.currentUser = user;
+                this.token = data.access_token || null;
+                if (data.refresh_token) {
+                    await this._persistRefreshToken(data.refresh_token);
+                }
+                const redirectUrl = getNavigationPath(data.redirectUrl || 'portals/network/shell.html?page=dashboard.html');
+                return { success: true, user, redirectUrl };
+            } catch (error) {
+                console.error('Account activation error:', error);
+                return { success: false, message: 'Network error while activating account.' };
             }
         }
 
@@ -482,6 +531,22 @@ window.Auth = class Auth {
             }
 
             const userRole = (this.currentUser?.role || '').toLowerCase().trim();
+            const pathname = window.location.pathname.toLowerCase();
+            const isCommandCenter = pathname.includes('/command-center');
+
+            // Strict portal separation: super_admin can ONLY enter Orbi Command Center, never tenant NOC portals
+            if (userRole === 'super_admin') {
+                if (!isCommandCenter) {
+                    window.location.replace(getNavigationPath('portals/command-center/index.html'));
+                    return false;
+                }
+                return true;
+            }
+            if (isCommandCenter) {
+                window.location.replace(getNavigationPath('portals/403.html'));
+                return false;
+            }
+
             if (userRole === 'admin' || userRole === 'system admin' || userRole === 'administrator') {
                 return true;
             }
@@ -494,7 +559,6 @@ window.Auth = class Auth {
             }
 
             // Extract detected portal and target HTML page from current URL
-            const pathname = window.location.pathname.toLowerCase();
             const portalList = ['network'];
             const currentPortal = portalList.find(p => pathname.includes('/' + p + '/') || pathname.endsWith('/' + p));
             const currentPageFile = pathname.split('/').pop().split('?')[0] || 'dashboard.html';
@@ -722,6 +786,17 @@ window.Auth = class Auth {
                 if (user.is_active === false) {
                     console.warn('[RBAC] User account deactivated. Logging out...');
                     this.logout();
+                    return;
+                }
+
+                const syncedRole = (user.role || '').toLowerCase().trim();
+                const curPath = window.location.pathname.toLowerCase();
+                if (syncedRole === 'super_admin' && !curPath.includes('/command-center')) {
+                    window.location.replace(getNavigationPath('portals/command-center/index.html'));
+                    return;
+                }
+                if (syncedRole !== 'super_admin' && curPath.includes('/command-center')) {
+                    window.location.replace(getNavigationPath('portals/403.html'));
                     return;
                 }
 

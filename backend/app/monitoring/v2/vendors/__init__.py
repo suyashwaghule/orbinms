@@ -7,7 +7,7 @@ from .firewall import FirewallAdapter
 from .generic import GenericAdapter
 from .power import PowerUpsAdapter
 from .profile_adapter import DeclarativeOltAdapter, MikroTikRouterOSAdapter
-from .profiles import VENDOR_PROFILES, detect_vendor_profile, list_vendor_profiles
+from .profiles import VENDOR_PROFILES, detect_vendor_profile, get_device_support_status, list_vendor_profiles
 from .router import RouterAdapter
 from .server import ServerStorageAdapter
 from .switch import SwitchAdapter
@@ -89,6 +89,7 @@ __all__ = [
     "SyrotechAdapter",
     "WirelessAdapter",
     "detect_vendor_profile",
+    "get_device_support_status",
     "get_vendor_adapter",
     "list_vendor_profiles",
 ]

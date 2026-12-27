@@ -162,6 +162,8 @@ def get_users():
     current_user = get_current_authenticated_user()
     if not current_user or not is_user_active(current_user):
         return jsonify({'error': 'Unauthorized', 'message': 'Authentication required'}), 401
+    if (current_user.role or '').strip().lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden'}), 403
 
     role_filter = request.args.get('role', '').strip().lower()
     user_role = (current_user.role or '').strip().lower()
@@ -187,7 +189,10 @@ def get_users():
         else:
             return jsonify({'error': 'Forbidden: Insufficient privileges for requested operator filter'}), 403
 
-    query = User.query.filter(User.is_deleted == False)
+    query = User.query.filter(User.is_deleted == False, func.lower(func.coalesce(User.role, '')) != 'super_admin')
+    caller_tenant = getattr(current_user, 'tenant_id', None)
+    if caller_tenant:
+        query = query.filter(User.tenant_id == caller_tenant)
     if not is_admin:
         query = query.filter(User.is_active == True)
     elif request.args.get('active_only') == 'true':
@@ -213,7 +218,13 @@ def get_users():
 @bp.route('/users/<int:id>', methods=['GET'])
 @admin_required()
 def get_user(id):
+    current_user = get_current_authenticated_user()
     user = User.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if (user.role or '').strip().lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden'}), 403
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+    if caller_tenant and user.tenant_id != caller_tenant:
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     return jsonify(user.to_dict())
 
 @bp.route('/users', methods=['POST'])
@@ -233,6 +244,10 @@ def create_user():
     hashed = bcrypt.hashpw(raw_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
     
     role_val = str(data.get('role', '')).strip()
+    if role_val.lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden: cannot create super_admin via tenant admin API'}), 403
+    current_user = get_current_authenticated_user()
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
 
     # Determine explicit or default permissions
     if 'permissions' in data and isinstance(data['permissions'], list):
@@ -284,7 +299,7 @@ def create_user():
         is_active=bool(data.get('is_active', True)),
         permissions=permissions,
         portals=portals,
-        tenant_id=(str(data.get('tenant_id')).strip() if data.get('tenant_id') else None),
+        tenant_id=(caller_tenant if caller_tenant else (str(data.get('tenant_id')).strip() if data.get('tenant_id') else None)),
     )
     if isinstance(data.get('allowed_sites'), list):
         user.allowed_sites = data.get('allowed_sites')
@@ -335,7 +350,13 @@ def admin_reset_user_password(id):
 @bp.route('/users/<int:id>', methods=['PUT'])
 @admin_required()
 def update_user(id):
+    current_user = get_current_authenticated_user()
     user = User.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if (user.role or '').strip().lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden'}), 403
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+    if caller_tenant and user.tenant_id != caller_tenant:
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     data = request.json or {}
     
     if 'name' in data and data['name']:
@@ -357,7 +378,7 @@ def update_user(id):
         user.is_active = bool(data['is_active'])
     if 'phone' in data:
         user.phone = data['phone']
-    if 'tenant_id' in data:
+    if 'tenant_id' in data and not caller_tenant:
         user.tenant_id = (str(data.get('tenant_id')).strip() if data.get('tenant_id') else None)
     if 'allowed_sites' in data and isinstance(data['allowed_sites'], list):
         user.allowed_sites = data['allowed_sites']
@@ -412,6 +433,11 @@ def update_user(id):
 def delete_user(id):
     user = User.query.filter_by(id=id, is_deleted=False).first_or_404()
     current_user = get_current_authenticated_user()
+    if (user.role or '').strip().lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden'}), 403
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+    if caller_tenant and user.tenant_id != caller_tenant:
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
 
     if current_user and current_user.id == user.id:
         return jsonify({'error': 'Cannot delete your own administrator account'}), 400

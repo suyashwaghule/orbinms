@@ -9,14 +9,15 @@ from flask_jwt_extended import (
     unset_jwt_cookies
 )
 from .. import db, limiter
-from ..models import User, SystemSetting
+from ..models import User, SystemSetting, IspTenant, UserActivationCode, CommandCenterAuditLog
 from ..services_notification import send_telegram_message, process_telegram_updates, ensure_telegram_schema
 from ..utils_time import now_ist, format_iso_ist
-from .auth_utils import admin_required, is_user_active
+from .auth_utils import admin_required, is_user_active, is_super_admin, is_tenant_subscription_active
 import bcrypt
 import time
 import secrets
 import hashlib
+import re
 import pyotp
 import logging
 from datetime import datetime, timedelta
@@ -39,7 +40,23 @@ def login():
 
         user = User.query.filter(User.email.ilike(email)).first()
 
+        if user and str(getattr(user, 'password_hash', '') or '').startswith('!PENDING!'):
+            return jsonify({
+                "success": False,
+                "needs_activation": True,
+                "email": user.email,
+                "error": "Account pending activation",
+                "message": "Your account is awaiting first-time activation. Switch to 'Activate Account' and enter your one-time activation code to set your password."
+            }), 403
+
         if user and bcrypt.checkpw(password.encode('utf-8'), user.password_hash.encode('utf-8')):
+            if not is_tenant_subscription_active(user):
+                return jsonify({
+                    "success": False,
+                    "subscription_blocked": True,
+                    "error": "Subscription suspended",
+                    "message": "Your company subscription is currently suspended or expired. Please contact OrbiNMS platform administration."
+                }), 403
             if not is_user_active(user):
                 return jsonify({
                     "success": False,
@@ -64,12 +81,13 @@ def login():
 
             access_token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
             refresh_token = create_refresh_token(identity=str(user.id))
+            redirect_url = "/portals/command-center/index.html" if is_super_admin(user) else "/portals/network/dashboard.html"
             resp = jsonify({
                 "success": True,
                 "access_token": access_token,
                 "refresh_token": refresh_token,
                 "user": user.to_dict(),
-                "redirectUrl": "/portals/network/dashboard.html"
+                "redirectUrl": redirect_url
             })
             set_access_cookies(resp, access_token)
             set_refresh_cookies(resp, refresh_token)
@@ -132,6 +150,85 @@ def get_me():
         "success": True,
         "user": user.to_dict()
     }), 200
+
+@bp.route('/activate-account', methods=['POST'])
+@limiter.limit("10 per minute")
+def activate_account():
+    """First-time user onboarding: redeem one-time activation code, set password, and issue JWT session."""
+    data = request.get_json(silent=True) or {}
+    email = str(data.get('email') or '').strip().lower()
+    raw_code = str(data.get('activation_code') or data.get('code') or '').strip()
+    new_password = str(data.get('password') or data.get('new_password') or '').strip()
+
+    if not email or not raw_code or not new_password:
+        return jsonify({
+            "success": False,
+            "message": "Email, activation code, and new password are required."
+        }), 400
+
+    if len(new_password) < 8:
+        return jsonify({
+            "success": False,
+            "message": "Password must be at least 8 characters long."
+        }), 400
+
+    norm_code = re.sub(r'[^A-Z0-9]', '', raw_code.upper())
+    code_hash = hashlib.sha256(norm_code.encode('utf-8')).hexdigest()
+
+    code_row = UserActivationCode.query.filter_by(code_hash=code_hash, is_deleted=False).first()
+    if not code_row or (code_row.email or '').strip().lower() != email:
+        return jsonify({"success": False, "message": "Invalid email or activation code."}), 400
+
+    if code_row.is_revoked:
+        return jsonify({"success": False, "message": "This activation code has been revoked."}), 403
+    if code_row.used_at is not None:
+        return jsonify({"success": False, "message": "This activation code has already been used."}), 409
+    if code_row.expires_at < datetime.utcnow():
+        return jsonify({"success": False, "message": "This activation code has expired. Request a new code from Super Admin."}), 410
+
+    user = db.session.get(User, code_row.user_id)
+    if not user or getattr(user, 'is_deleted', False) or not getattr(user, 'is_active', True) or is_super_admin(user):
+        return jsonify({"success": False, "message": "Account is unavailable or disabled."}), 403
+
+    if not is_tenant_subscription_active(user):
+        return jsonify({
+            "success": False,
+            "subscription_blocked": True,
+            "message": "Your company subscription is suspended or expired. Contact OrbiNMS platform administration."
+        }), 403
+
+    hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    user.password_hash = hashed
+    code_row.used_at = datetime.utcnow()
+    db.session.add(CommandCenterAuditLog(
+        actor_user_id=user.id,
+        actor_email=user.email,
+        action="user_activated",
+        target_tenant_id=user.tenant_id,
+        target_user_email=user.email,
+        details=f"User {user.email} redeemed activation code {code_row.code_preview} and set initial password",
+    ))
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"success": False, "message": "Failed to activate account."}), 500
+
+    access_token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
+    refresh_token = create_refresh_token(identity=str(user.id))
+    resp = jsonify({
+        "success": True,
+        "message": "Account activated successfully.",
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "user": user.to_dict(),
+        "redirectUrl": "/portals/network/shell.html?page=dashboard.html",
+    })
+    set_access_cookies(resp, access_token)
+    set_refresh_cookies(resp, refresh_token)
+    return resp, 200
+
 
 @bp.route('/forgot-password', methods=['POST'])
 @limiter.limit("5 per minute")

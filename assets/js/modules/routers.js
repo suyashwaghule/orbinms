@@ -71,6 +71,13 @@
         return `<span class="badge ${cls}">${esc(st.toUpperCase())}</span>`;
     }
 
+    function supportTierBadge(r) {
+        const isVerified = String(r?.support_tier || 'verified').toLowerCase() === 'verified';
+        return isVerified
+            ? '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>'
+            : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-lightning-charge me-1"></i>Beta</span>';
+    }
+
     function updateKpis(routers) {
         const total = routers.length;
         const online = routers.filter((r) => String(r.status).toLowerCase() === 'online').length;
@@ -141,7 +148,7 @@
                                         <small class="text-secondary">${esc(r.site || r.location || '-')}</small>
                                     </td>
                                     <td class="mono">${esc(r.ip_address)}</td>
-                                    <td>${esc(r.vendor || '-')} <small class="text-secondary">${esc(r.model || '')}</small></td>
+                                    <td>${esc(r.vendor || '-')} ${supportTierBadge(r)} <small class="text-secondary">${esc(r.model || '')}</small></td>
                                     <td><span class="badge bg-secondary bg-opacity-50">${esc(r.role || 'router')}</span></td>
                                     <td>${r.cpu_usage != null ? `${r.cpu_usage}%` : '-'} / ${r.memory_usage != null ? `${r.memory_usage}%` : '-'} / ${r.temperature != null ? `${r.temperature}C` : '-'}</td>
                                     <td>${statusBadge(r.status)}</td>
@@ -177,7 +184,7 @@
                     </div>
                 </div>
                 <div class="small text-secondary mt-2">
-                    ${esc(r.vendor || 'Generic')} ${r.model ? '&middot; ' + esc(r.model) : ''} ${r.os_platform ? '(' + esc(r.os_platform) + ')' : ''}
+                    ${esc(r.vendor || 'Generic')} ${supportTierBadge(r)} ${r.model ? '&middot; ' + esc(r.model) : ''} ${r.os_platform ? '(' + esc(r.os_platform) + ')' : ''}
                 </div>
                 <div class="router-metric-row">
                     <div class="router-metric-item">

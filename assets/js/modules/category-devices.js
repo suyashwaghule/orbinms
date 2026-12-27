@@ -54,6 +54,13 @@
         return `<span class="badge ${cls}">${esc(st.toUpperCase())}</span>`;
     }
 
+    function supportTierBadge(d) {
+        const isVerified = String(d?.support_tier || 'verified').toLowerCase() === 'verified';
+        return isVerified
+            ? '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>'
+            : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-lightning-charge me-1"></i>Beta</span>';
+    }
+
     function formatUptime(sec) {
         const s = Number(sec);
         if (!Number.isFinite(s) || s <= 0) return '-';
@@ -130,7 +137,7 @@
                                         <small class="text-secondary">${esc(d.site || d.location || '-')}</small>
                                     </td>
                                     <td class="mono">${esc(d.ip_address)}</td>
-                                    <td>${esc(d.vendor || '-')} <small class="text-secondary">${esc(d.model || '')}</small></td>
+                                    <td>${esc(d.vendor || '-')} ${supportTierBadge(d)} <small class="text-secondary">${esc(d.model || '')}</small></td>
                                     <td><span class="badge bg-secondary bg-opacity-50">${esc(d.role || state.cfg.defaultRole)}</span></td>
                                     <td>${d.cpu_usage != null ? `${d.cpu_usage}%` : '-'} / ${d.memory_usage != null ? `${d.memory_usage}%` : '-'} / ${d.temperature != null ? `${d.temperature}C` : '-'}</td>
                                     <td>${statusBadge(d.status)}</td>
@@ -166,7 +173,7 @@
                     </div>
                 </div>
                 <div class="small text-secondary mt-2">
-                    ${esc(d.vendor || state.cfg.defaultVendor)} ${d.model ? '&middot; ' + esc(d.model) : ''}
+                    ${esc(d.vendor || state.cfg.defaultVendor)} ${supportTierBadge(d)} ${d.model ? '&middot; ' + esc(d.model) : ''}
                 </div>
                 <div class="cat-metric-row">
                     <div class="cat-metric-item"><small>CPU / Load</small><span>${d.cpu_usage != null ? `${d.cpu_usage}%` : '-'}</span></div>

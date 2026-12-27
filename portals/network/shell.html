@@ -279,6 +279,7 @@
                     if (!link) return;
                     var href = link.getAttribute('href') || '';
                     if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+                    if (link.getAttribute('target') === '_blank' || href.indexOf('/docs/') !== -1) return;
                     ev.preventDefault();
                     ev.stopImmediatePropagation();
                     if (window.innerWidth <= 1024) {

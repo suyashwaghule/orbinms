@@ -241,6 +241,19 @@
                 overflow-x: auto;
             }
         }
+
+        #monitorDeviceModal .modal-dialog {
+            max-height: calc(100vh - 1.5rem);
+        }
+        #monitorDeviceModal .modal-content {
+            max-height: calc(100vh - 1.5rem);
+            overflow: hidden;
+        }
+        #monitorDeviceModal .modal-body {
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
     </style>
     <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.4">
 
@@ -718,9 +731,9 @@
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="monitorDeviceForm" onsubmit="submitMonitorDevice(event)">
-                    <input type="hidden" id="monDiscId">
-                    <div class="modal-body">
+                <div class="modal-body">
+                    <form id="monitorDeviceForm" onsubmit="submitMonitorDevice(event)">
+                        <input type="hidden" id="monDiscId">
                         <div class="row g-2 mb-3">
                             <div class="col-md-5">
                                 <label class="form-label small fw-semibold" for="monDevType">Device Type <span class="text-danger">*</span></label>
@@ -940,14 +953,14 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm fw-semibold" id="monSubmitBtn">
-                            <i class="bi bi-check2-circle me-1"></i>Start Monitoring
-                        </button>
-                    </div>
-                </form>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="monitorDeviceForm" class="btn btn-primary btn-sm fw-semibold" id="monSubmitBtn">
+                        <i class="bi bi-check2-circle me-1"></i>Start Monitoring
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1271,6 +1284,11 @@
             tb.innerHTML = j.devices.length ? j.devices.map(d => {
                 const availBadge = d.availability === 'ONLINE' ? 'disc-badge-online' : (d.availability === 'PING_UNAVAILABLE' ? 'disc-badge-warn' : 'disc-badge-offline');
                 const snmpBadge = d.snmp_status === 'RESPONSIVE' ? 'disc-badge-online' : 'disc-badge-neutral';
+                const tierCls = d.support_tier === 'verified' ? 'disc-badge-online' : 'disc-badge-warn';
+                const tierIcon = d.support_tier === 'verified' ? 'bi-patch-check-fill' : 'bi-lightning-charge';
+                const tierBadge = (d.vendor && d.vendor !== 'Unknown')
+                    ? ` <span class="badge ${tierCls} ms-1" style="font-size:0.65rem;"><i class="bi ${tierIcon} me-1"></i>${esc(d.support_label || (d.support_tier === 'verified' ? 'Verified' : 'Beta'))}</span>`
+                    : '';
                 const ignoredBadge = d.ignored ? '<span class="badge bg-secondary ms-1">Ignored</span>' : '';
                 const impBtn = d.monitoring_device_id
                     ? `<a href="${portalLinkForType(d.device_type)}" class="badge disc-badge-info text-decoration-none me-1" title="Linked Monitoring #${d.monitoring_device_id} - Open Portal">Monitored</a>` +
@@ -1285,7 +1303,7 @@
                         <td class="fw-semibold">${esc(d.hostname)}${ignoredBadge}</td>
                         <td class="disc-mono">${esc(d.ip_address)}</td>
                         <td class="disc-mono">${esc(d.mac_address || '-')}</td>
-                        <td>${esc(d.vendor)}</td>
+                        <td>${esc(d.vendor)}${tierBadge}</td>
                         <td>${esc(d.model)}</td>
                         <td><span class="badge bg-light text-dark border">${esc(d.device_type)}</span> <small class="text-muted">${Math.round((d.classification_confidence || 0) * 100)}%</small></td>
                         <td><span class="badge ${snmpBadge}">${esc(d.snmp_status)}</span></td>
@@ -1316,7 +1334,7 @@
 
         const MONITOR_TYPE_META = {
             'OLT': {
-                vendors: ['SyROtech', 'Huawei', 'ZTE', 'VSOL', 'FiberHome', 'Nokia', 'BDCOM', 'C-Data'],
+                vendors: ['SyROtech', 'V-SOL', 'Huawei', 'ZTE', 'BDCOM', 'C-Data', 'Dasan', 'FiberHome', 'Nokia', 'Calix', 'DZS / Zhone', 'Raisecom', 'Ubiquiti UFiber', 'ZyXEL'],
                 roles: ['GPON OLT', 'EPON OLT', 'Combo PON OLT'],
                 mgmtPort: 80,
                 totalPorts: 16,

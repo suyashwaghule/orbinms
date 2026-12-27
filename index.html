@@ -298,6 +298,17 @@
 
                         <!-- Form Body -->
                         <div class="card-form-body">
+                            <div class="d-flex gap-1 p-1 rounded-3 mb-3 border" style="background: rgba(127,3,229,0.06);">
+                                <button type="button" class="btn btn-sm flex-fill fw-semibold rounded-2" id="tabModeLogin"
+                                    style="background:#7f03e5;color:#fff;border:none;">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                                </button>
+                                <button type="button" class="btn btn-sm flex-fill fw-semibold rounded-2 text-secondary" id="tabModeActivate"
+                                    style="background:transparent;border:none;">
+                                    <i class="bi bi-key-fill me-1"></i>Activate Account
+                                </button>
+                            </div>
+
                             <div class="alert alert-danger custom-alert d-none" id="loginError" role="alert">
                                 <i class="bi bi-exclamation-circle-fill fs-6 me-2 flex-shrink-0"></i>
                                 <span id="errorMessage" class="small fw-semibold">Invalid credentials</span>
@@ -350,6 +361,48 @@
                                     <span class="btn-label-wrap">
                                         <span id="btnSubmitText">Sign In</span>
                                         <i class="bi bi-arrow-right ms-2"></i>
+                                    </span>
+                                </button>
+                            </form>
+
+                            <!-- First-Time Activation Form (One-Time Activation Code + Initial Password) -->
+                            <form id="activateForm" class="login-form d-none" novalidate>
+                                <div class="form-group">
+                                    <label for="actEmail" class="field-minimal-label">Registered Email</label>
+                                    <div class="interactive-input-wrap">
+                                        <span class="input-icon"><i class="bi bi-envelope"></i></span>
+                                        <input type="email" class="styled-input" id="actEmail" value=""
+                                            placeholder="admin@yourisp.com" autocomplete="email" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="actCode" class="field-minimal-label">One-Time Activation Code</label>
+                                    <div class="interactive-input-wrap">
+                                        <span class="input-icon"><i class="bi bi-ticket-perforated"></i></span>
+                                        <input type="text" class="styled-input text-uppercase" id="actCode" value=""
+                                            placeholder="ORBI-XXXX-XXXX" autocomplete="one-time-code" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="actPassword" class="field-minimal-label">Create Password (min 8 chars)</label>
+                                    <div class="interactive-input-wrap">
+                                        <span class="input-icon"><i class="bi bi-shield-lock"></i></span>
+                                        <input type="password" class="styled-input" id="actPassword" value=""
+                                            placeholder="Set your login password" autocomplete="new-password" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="actConfirmPassword" class="field-minimal-label">Confirm Password</label>
+                                    <div class="interactive-input-wrap">
+                                        <span class="input-icon"><i class="bi bi-check2-circle"></i></span>
+                                        <input type="password" class="styled-input" id="actConfirmPassword" value=""
+                                            placeholder="Repeat your password" autocomplete="new-password" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-animated-primary" id="btnActivateSubmit">
+                                    <span class="btn-label-wrap">
+                                        <span id="btnActivateText">Activate &amp; Enter OrbiNMS</span>
+                                        <i class="bi bi-unlock-fill ms-2"></i>
                                     </span>
                                 </button>
                             </form>

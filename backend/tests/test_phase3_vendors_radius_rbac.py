@@ -35,6 +35,16 @@ def test_multivendor_detection_and_declarative_adapter():
     sy_dev = NetworkDevice(name="SY-OLT", ip_address="192.0.2.102", vendor="SyROtech", device_type="olt")
     assert isinstance(get_vendor_adapter(sy_dev), SyrotechAdapter)
 
+    vsol_dev = NetworkDevice(
+        name="VSOL-V1600G0",
+        ip_address="192.0.2.105",
+        vendor="V-SOL",
+        device_type="olt",
+        capabilities={"sys_object_id": "1.3.6.1.4.1.37950.1.1.5.10.14.1"},
+    )
+    assert isinstance(get_vendor_adapter(vsol_dev), SyrotechAdapter)
+    assert "V1600G0" in detect_vendor_profile(vendor="V-SOL")["models"]
+
     mik_dev = NetworkDevice(name="CCR-01", ip_address="192.0.2.103", vendor="MikroTik", device_type="mikrotik_ccr")
     assert isinstance(get_vendor_adapter(mik_dev), MikroTikRouterOSAdapter)
 
@@ -57,6 +67,78 @@ def test_multivendor_detection_and_declarative_adapter():
     opt = hw_adapter.get_optical_metrics()
     assert opt[0]["rx_power_dbm"] == -19.5
     assert opt[0]["tx_power_dbm"] == 2.2
+
+
+def test_v1600g0_vsol_syrotech_walk_compatibility():
+    from app.models_network import NetworkDevice
+    from app.monitoring.v2.vendors import SyrotechAdapter, get_vendor_adapter
+
+    vsol_dev = NetworkDevice(
+        name="OLT-V1600G0",
+        ip_address="192.0.2.166",
+        vendor="V-SOL",
+        device_type="olt",
+        capabilities={"sys_object_id": "1.3.6.1.4.1.37950.1.1.5.10.14.1"},
+    )
+    walk_data = {
+        "1.3.6.1.4.1.37950.1.1.6.1.1.1.1.5": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.1.1.5.1.1", 6),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.1.1.5.1.3", 3),
+        ],
+        "1.3.6.1.4.1.37950.1.1.6.1.1.2.1.5": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.2.1.5.1.1", "GPON0091D810"),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.2.1.5.1.3", "GPON00063ED0"),
+        ],
+        "1.3.6.1.4.1.37950.1.1.6.1.1.2.1.6": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.2.1.6.1.1", "unknown"),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.2.1.6.1.3", "V422"),
+        ],
+        "1.3.6.1.4.1.37950.1.1.6.1.1.4.1.24": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.4.1.24.1.1", "Sub_Offline"),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.4.1.24.1.3", "Sub_Online"),
+        ],
+        "1.3.6.1.4.1.37950.1.1.6.1.1.3.1.7": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.3.1.7.1.1", "N/A"),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.3.1.7.1.3", "-20.706(dBm)"),
+        ],
+        "1.3.6.1.4.1.37950.1.1.6.1.1.3.1.6": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.3.1.6.1.1", "N/A"),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.3.1.6.1.3", "2.122(dBm)"),
+        ],
+        "1.3.6.1.4.1.37950.1.1.6.1.1.12.1.3": [
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.12.1.3.1.1", 0),
+            ("1.3.6.1.4.1.37950.1.1.6.1.1.12.1.3.1.3", 802),
+        ],
+    }
+    mock_snmp = MagicMock()
+    mock_snmp.walk.side_effect = lambda _ip, _comm, oid, **_kw: walk_data.get(oid, [])
+    mock_snmp.bulk_walk.side_effect = lambda _ip, _comm, oid, **_kw: walk_data.get(oid, [])
+    mock_snmp.get.side_effect = lambda _ip, _comm, oids, **_kw: (
+        (True, oids, {"1.3.6.1.4.1.37950.1.1.5.10.12.3.0": 34, "1.3.6.1.4.1.37950.1.1.5.10.12.4.0": 35, "1.3.6.1.4.1.37950.1.1.5.10.12.5.9.0": 49}.get(oids), 1.0)
+        if isinstance(oids, str)
+        else {}
+    )
+
+    adapter = get_vendor_adapter(vsol_dev, snmp_client=mock_snmp)
+    assert isinstance(adapter, SyrotechAdapter)
+    adapter.is_snmp_responsive = lambda **_kw: True
+    adapter._is_epon_chassis = lambda: False
+    adapter._gpon_branch = "1.3.6.1.4.1.37950.1.1.6.1.1"
+
+    health = adapter.get_health()
+    assert health["cpu_usage"] == 34.0
+    assert health["memory_usage"] == 35.0
+    assert health["temperature"] == 49.0
+
+    onus = adapter.discover_onus()
+    by_idx = {(o["pon_port_num"], o["onu_index"]): o for o in onus}
+    assert by_idx[(1, 1)]["status"] == "OFFLINE"
+    assert by_idx[(1, 1)]["serial_number"] == "GPON0091D810"
+    assert by_idx[(1, 3)]["status"] == "ONLINE"
+    assert by_idx[(1, 3)]["description"] == "Sub_Online"
+    assert by_idx[(1, 3)]["rx_power_dbm"] == -20.71
+    assert by_idx[(1, 3)]["tx_power_dbm"] == 2.12
+    assert by_idx[(1, 3)]["distance_m"] == 802
 
 
 def test_mikrotik_binary_api_socket_protocol():

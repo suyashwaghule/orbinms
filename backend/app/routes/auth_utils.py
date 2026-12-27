@@ -135,13 +135,45 @@ def get_user_effective_permissions(user):
     return perms
 
 
+def is_super_admin(user) -> bool:
+    """True strictly for the isolated Orbi Command Center platform owner role."""
+    if user is None:
+        return False
+    return (getattr(user, 'role', '') or '').strip().lower() == 'super_admin'
+
+
+def is_tenant_subscription_active(user) -> bool:
+    """Verify that the user's ISP company subscription (if registered in IspTenant) is active/trial and unexpired."""
+    if user is None:
+        return False
+    if is_super_admin(user):
+        return True
+    tenant_id = getattr(user, 'tenant_id', None)
+    if not tenant_id:
+        return True
+    try:
+        from app.models import IspTenant
+        tenant = IspTenant.query.filter_by(tenant_id=str(tenant_id).strip(), is_deleted=False).first()
+        if tenant is not None:
+            return bool(tenant.is_subscription_active())
+        return True
+    except Exception:
+        try:
+            db.session.rollback()
+        except Exception:
+            pass
+        return True
+
+
 def is_user_active(user):
-    """Returns True if the user exists, is not marked deleted, and is not deactivated."""
+    """Returns True if the user exists, is not marked deleted, is active, and has an active tenant subscription."""
     if user is None:
         return False
     if getattr(user, 'is_deleted', False) in (True, 1):
         return False
     if getattr(user, 'is_active', True) in (False, 0):
+        return False
+    if not is_tenant_subscription_active(user):
         return False
     return True
 
@@ -150,7 +182,8 @@ def has_permission(user, *required_permissions, require_all=False):
     """
     Check if a user possesses the requested permission(s).
     - Inactive or deleted users always evaluate to False.
-    - System administrators ('admin', 'system admin', 'administrator') always evaluate to True.
+    - Isolated super_admin NEVER holds company network/operational permissions (Command Center only).
+    - System/company administrators ('admin', 'system admin', 'administrator') evaluate to True within their scope.
     - Permissions with wildcard ('*', 'all') satisfy any requirement.
     - Module wildcards (e.g. 'inventory:*') satisfy granular child permissions.
     - A write permission (e.g. 'inventory:write') satisfies read queries (e.g. 'inventory:read').
@@ -158,6 +191,11 @@ def has_permission(user, *required_permissions, require_all=False):
     - Any module permission (e.g. 'inventory:read' or 'inventory:write') satisfies module presence queries (e.g. 'inventory').
     """
     if not is_user_active(user):
+        return False
+
+    if is_super_admin(user):
+        if required_permissions and all(str(p).strip().lower().startswith('command_center') for p in required_permissions):
+            return True
         return False
 
     role_name = (user.role or '').strip().lower()
@@ -331,6 +369,20 @@ def roles_required(*allowed_roles):
                         pass
 
             normalized_allowed = [r.strip().lower() for r in allowed_roles]
+            if "super_admin" in normalized_allowed and len(normalized_allowed) == 1:
+                if user_role != "super_admin":
+                    return jsonify({
+                        "success": False,
+                        "error": "Forbidden: Orbi Command Center Super Admin access required"
+                    }), 403
+                return fn(*args, **kwargs)
+
+            if user_role == "super_admin" and "super_admin" not in normalized_allowed:
+                return jsonify({
+                    "success": False,
+                    "error": "Forbidden: Super Admin cannot access company operational routes"
+                }), 403
+
             if "admin" not in normalized_allowed:
                 normalized_allowed.append("admin")
 
@@ -346,8 +398,13 @@ def roles_required(*allowed_roles):
 
 
 def admin_required():
-    """Shorthand decorator enforcing administrative access."""
+    """Shorthand decorator enforcing administrative access (tenant-scoped when user has tenant_id)."""
     return roles_required('admin')
+
+
+def super_admin_required():
+    """Decorator strictly enforcing isolated Super Admin access for Orbi Command Center."""
+    return roles_required('super_admin')
 
 
 def auth_or_apikey_required(*required_permissions):
@@ -418,24 +475,32 @@ def enforce_store_access(target_store_id):
 
 
 def is_global_tenant_user(user) -> bool:
-    """True if user is admin/wildcard or has no tenant_id/allowed_sites restriction."""
+    """True only for legacy unscoped admins without tenant_id/allowed_sites; false for super_admin and company-scoped users."""
     if not user:
         return True
+    if is_super_admin(user):
+        return False
+    has_tenant = bool(getattr(user, 'tenant_id', None))
+    has_sites = bool(getattr(user, 'allowed_sites', None))
+    if has_tenant or has_sites:
+        return False
     role_name = (user.role or '').strip().lower()
     if role_name in ('admin', 'system admin', 'administrator'):
         return True
     perms = get_user_effective_permissions(user)
     if '*' in perms or 'all' in perms:
         return True
-    has_tenant = bool(getattr(user, 'tenant_id', None))
-    has_sites = bool(getattr(user, 'allowed_sites', None))
-    return not (has_tenant or has_sites)
+    return True
 
 
 def apply_device_tenant_scope(query, model_cls=None, user=None):
     """Restrict SQLAlchemy NetworkDevice / IPPool / MaintenanceWindow query to user's tenant_id and allowed_sites."""
     u = user or get_current_authenticated_user()
-    if not u or is_global_tenant_user(u):
+    if not u:
+        return query
+    if is_super_admin(u):
+        return query.filter(False)
+    if is_global_tenant_user(u):
         return query
     if model_cls is None:
         from app.models_network import NetworkDevice
@@ -456,7 +521,11 @@ def can_access_device(device, user=None) -> bool:
     if device is None:
         return True
     u = user or get_current_authenticated_user()
-    if not u or is_global_tenant_user(u):
+    if not u:
+        return True
+    if is_super_admin(u):
+        return False
+    if is_global_tenant_user(u):
         return True
     tenant_id = getattr(u, 'tenant_id', None)
     if tenant_id and getattr(device, 'tenant_id', None) != tenant_id:

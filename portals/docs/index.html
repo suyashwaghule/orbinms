@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbiNMS Documentation Center</title>
+    <meta name="description" content="Official OrbiNMS Documentation Center: 5-minute ISP quickstart, vendor SNMP guides, monitoring modes, optical thresholds, and troubleshooting.">
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = saved === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/docs-portal.css?v=1.0.0">
+</head>
+<body>
+    <header class="docs-header py-2 px-3 px-lg-4">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2" style="max-width:1460px;">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" id="docsMobileNavBtn" aria-label="Toggle Docs Menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <img src="/assets/images/orbinms-icon.png" alt="OrbiNMS" width="30" height="30" class="rounded-2">
+                <div>
+                    <span class="fw-bold">OrbiNMS Docs</span>
+                    <span class="badge bg-primary-subtle text-primary ms-1">Knowledge Center</span>
+                </div>
+            </div>
+
+            <div class="docs-search-wrap">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" id="docsSearchInput" placeholder="Search guides, CLI, ports, error codes... (Press /)">
+                </div>
+                <div class="docs-search-results d-none" id="docsSearchResults"></div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="docsThemeBtn" title="Toggle Theme">
+                    <i class="bi bi-moon-stars" id="docsThemeIcon"></i>
+                </button>
+                <a href="/portals/network/shell.html?page=dashboard.html" class="btn btn-primary btn-sm" id="docsBackPortalBtn">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Portal
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="docs-layout">
+        <!-- Left Books & Sections Tree -->
+        <aside class="docs-nav-col">
+            <div class="docs-panel docs-sticky" id="docsBooksTree">
+                <div class="small text-muted">Loading guides...</div>
+            </div>
+        </aside>
+
+        <!-- Center Article Reader -->
+        <main>
+            <article class="docs-article">
+                <div class="mb-2" id="docsArticleMeta"></div>
+                <div id="docsArticleBody">
+                    <div class="text-muted small">Loading documentation...</div>
+                </div>
+                <hr class="my-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2" id="docsPrevNextBar"></div>
+            </article>
+        </main>
+
+        <!-- Right On This Page TOC -->
+        <aside class="docs-toc-col">
+            <div class="docs-panel docs-sticky">
+                <div class="text-uppercase fw-bold text-muted mb-2" style="font-size:0.7rem;letter-spacing:0.06em;">On This Page</div>
+                <div id="docsOnThisPage"></div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script src="/assets/js/modules/docs-portal.js?v=1.0.0"></script>
+</body>
+</html>

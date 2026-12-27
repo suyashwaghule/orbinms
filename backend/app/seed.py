@@ -5,6 +5,8 @@ from app.models import User, Role, NotificationRule
 
 DEFAULT_ADMIN_EMAIL = os.environ.get("ORBINMS_ADMIN_EMAIL", "admin@joitex.com").strip().lower()
 DEFAULT_ADMIN_PASSWORD = os.environ.get("ORBINMS_ADMIN_PASSWORD", "admin123")
+DEFAULT_SUPERADMIN_EMAIL = os.environ.get("ORBINMS_SUPERADMIN_EMAIL", "superadmin@orbinms.com").strip().lower()
+DEFAULT_SUPERADMIN_PASSWORD = os.environ.get("ORBINMS_SUPERADMIN_PASSWORD", "superadmin123")
 
 DEFAULT_USERS = [
     {
@@ -14,11 +16,20 @@ DEFAULT_USERS = [
         "role": "admin",
         "permissions": ["all"],
         "portals": ["network"]
+    },
+    {
+        "email": DEFAULT_SUPERADMIN_EMAIL,
+        "password": DEFAULT_SUPERADMIN_PASSWORD,
+        "name": "Orbi Super Admin",
+        "role": "super_admin",
+        "permissions": ["command_center:*"],
+        "portals": ["command_center"]
     }
 ]
 
 DEFAULT_ROLES = [
-    {"name": "Admin", "description": "System Administrator with full permissions across OrbiNMS", "color": "#1976d2", "permissions": ["all"], "is_system": True},
+    {"name": "Super Admin", "description": "Orbi Command Center platform owner (no company tenant data access)", "color": "#7f03e5", "permissions": ["command_center:*"], "is_system": True},
+    {"name": "Admin", "description": "Company Administrator with full permissions inside assigned tenant", "color": "#1976d2", "permissions": ["all"], "is_system": True},
     {"name": "Network Admin", "description": "Network Operations Center Admin for OLT, IPAM, GIS & monitoring", "color": "#16a34a", "permissions": ["network"], "is_system": True},
     {"name": "NOC Operator", "description": "Read-only NOC operator for dashboards, alerts, and GIS maps", "color": "#0d9488", "permissions": ["network:dashboard:read", "network:olt_details:read", "network:alerts:read", "network:downtime:read", "network:gis_map:read"], "is_system": True}
 ]

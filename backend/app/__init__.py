@@ -143,12 +143,17 @@ def create_app(config_override=None):
         if not identity:
             return False
         try:
-            from .models import User
+            from .models import User, IspTenant
             uid = int(identity) if str(identity).isdigit() else identity
             user = db.session.get(User, uid) if isinstance(uid, int) else User.query.filter_by(email=str(identity)).first()
             if user is not None:
                 if getattr(user, 'is_deleted', False) in (True, 1) or getattr(user, 'is_active', True) in (False, 0):
                     return False
+                tid = getattr(user, 'tenant_id', None)
+                if tid and (getattr(user, 'role', '') or '').strip().lower() != 'super_admin':
+                    tenant = IspTenant.query.filter_by(tenant_id=str(tid).strip(), is_deleted=False).first()
+                    if tenant is not None and not tenant.is_subscription_active():
+                        return False
             return True
         except Exception:
             return True
@@ -167,6 +172,40 @@ def create_app(config_override=None):
         auth_header = request.headers.get('Authorization', '').strip().lower()
         if auth_header in ('bearer null', 'bearer undefined', 'bearer none', 'bearer [object object]', 'bearer', 'null', 'undefined'):
             request.environ.pop('HTTP_AUTHORIZATION', None)
+
+    @app.before_request
+    def enforce_saas_tenant_privacy():
+        """Block Super Admin from company operational APIs and block suspended tenants."""
+        if request.method == 'OPTIONS':
+            return None
+        path = (request.path or '').lower()
+        protected_prefixes = (
+            '/api/network',
+            '/api/auto-discovery',
+            '/api/notifications',
+            '/api/mobile',
+            '/api/admin',
+        )
+        if not path.startswith(protected_prefixes):
+            return None
+        try:
+            from .routes.auth_utils import get_current_authenticated_user, is_super_admin, is_tenant_subscription_active
+            user = get_current_authenticated_user()
+            if user is None:
+                return None
+            if is_super_admin(user):
+                return jsonify({
+                    'success': False,
+                    'error': 'Privacy policy: Super Admin cannot access company operational or subscriber data. Use Orbi Command Center.'
+                }), 403
+            if not is_tenant_subscription_active(user):
+                return jsonify({
+                    'success': False,
+                    'subscription_blocked': True,
+                    'error': 'Company subscription is suspended or expired. Contact your OrbiNMS administrator.'
+                }), 403
+        except Exception:
+            return None
 
     # ── HTTP Security Headers Middleware ──────────────────────────────────
     @app.after_request
@@ -430,8 +469,10 @@ def create_app(config_override=None):
     # ── API Routes ────────────────────────────────────────────────────────
     from .routes.auth            import bp               as auth_bp
     from .routes.admin           import bp               as admin_bp
+    from .routes.command_center  import command_center_bp
+    from .routes.docs            import docs_bp
     from .routes.network         import network_bp
-    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp, assistant_bp
+    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp, assistant_bp, guided_setup_bp
     from .routes.notifications   import notifications_bp
     from .routes.mobile          import mobile_bp
     from .openapi                import openapi_bp
@@ -440,6 +481,8 @@ def create_app(config_override=None):
     app.register_blueprint(auth_bp,             url_prefix='/api/auth')
     app.register_blueprint(auth_bp,             url_prefix='/api', name='auth_root')
     app.register_blueprint(admin_bp,            url_prefix='/api/admin')
+    app.register_blueprint(command_center_bp,   url_prefix='/api/command-center')
+    app.register_blueprint(docs_bp,             url_prefix='/api/docs')
     app.register_blueprint(network_bp,          url_prefix='/api/network')
     app.register_blueprint(ipam_bp,             url_prefix='/api/network')
     app.register_blueprint(gis_bp,              url_prefix='/api/network')
@@ -448,6 +491,7 @@ def create_app(config_override=None):
     app.register_blueprint(mib_ops_bp,          url_prefix='/api/network')
     app.register_blueprint(category_devices_bp, url_prefix='/api/network')
     app.register_blueprint(assistant_bp,        url_prefix='/api/network')
+    app.register_blueprint(guided_setup_bp,     url_prefix='/api/network')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     app.register_blueprint(mobile_bp,           url_prefix='/api/mobile')
     app.register_blueprint(auto_discovery_bp, url_prefix='/api/auto-discovery')

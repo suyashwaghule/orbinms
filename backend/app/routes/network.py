@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.routes.auth_utils import (
     admin_required, permission_required, apply_device_tenant_scope,
-    can_access_device, get_current_authenticated_user
+    can_access_device, get_current_authenticated_user, is_global_tenant_user
 )
 from app.crypto_utils import encrypt_credential, decrypt_credential
 
@@ -30,7 +30,7 @@ from app.models_network import (
     OLTAuditLog, IPPool, IPSubPool, IPAllocation, NetworkIncident,
     ONUOpticalMetric, ONUEvent, LeasedLine, DeviceInterfaceState,
     DeviceMetricHistory, InterfaceMetricHistory, ONUDowntimeLog, OLTMacOfflineLog,
-    FiberJunction, FiberRoute, ONUTrafficMetric, OLTPonPerfMetric, safe_round, safe_float, safe_int
+    FiberJunction, FiberRoute, ONUTrafficMetric, OLTPonPerfMetric, OltSnmpWalkSubmission, safe_round, safe_float, safe_int
 )
 from app.utils_network import parse_host_and_port, format_host_and_port
 from app.utils_time import now_ist, safe_isoformat
@@ -465,6 +465,11 @@ def create_olt():
                     app_obj = current_app._get_current_object()
                     Collector.discover_device(app_obj, existing.id)
                     existing = NetworkDevice.query.get(existing.id)
+                    try:
+                        from app.routes.network_domains.mib_ops import trigger_one_time_olt_walk_async
+                        trigger_one_time_olt_walk_async(app_obj, existing.id)
+                    except Exception:
+                        pass
                 except Exception as disc_err:
                     db.session.rollback()
                     logger.warning(f"Initial discovery error on upsert for OLT #{existing.id}: {disc_err}")
@@ -479,7 +484,27 @@ def create_olt():
         initial_status = connectivity.get('summary_status') or 'UNKNOWN'
 
         user_obj = get_current_authenticated_user()
-        explicit_tenant = data.get('tenant_id') or (getattr(user_obj, 'tenant_id', None) if user_obj else None)
+        if user_obj and not is_global_tenant_user(user_obj):
+            explicit_tenant = getattr(user_obj, 'tenant_id', None)
+        else:
+            explicit_tenant = data.get('tenant_id') or (getattr(user_obj, 'tenant_id', None) if user_obj else None)
+
+        if explicit_tenant:
+            from app.models import IspTenant
+            tenant_row = IspTenant.query.filter_by(tenant_id=str(explicit_tenant).strip(), is_deleted=False).first()
+            if tenant_row is not None:
+                if not tenant_row.is_subscription_active():
+                    return jsonify({'error': 'Company subscription is suspended or expired.'}), 403
+                cur_olt_count = NetworkDevice.query.filter(
+                    NetworkDevice.tenant_id == tenant_row.tenant_id,
+                    NetworkDevice.is_deleted == False,
+                    NetworkDevice.device_type.in_(('olt', 'gpon_olt', 'epon_olt')),
+                ).count()
+                if cur_olt_count >= int(tenant_row.max_olts or 10):
+                    return jsonify({
+                        'error': f"OLT quota reached for '{tenant_row.company_name}' ({tenant_row.max_olts} OLTs max). Contact Super Admin to upgrade plan."
+                    }), 409
+
         olt = NetworkDevice(
             name=name,
             vendor=vendor,
@@ -556,6 +581,11 @@ def create_olt():
                 app_obj = current_app._get_current_object()
                 Collector.discover_device(app_obj, olt.id)
                 olt = NetworkDevice.query.get(olt.id)
+                try:
+                    from app.routes.network_domains.mib_ops import trigger_one_time_olt_walk_async
+                    trigger_one_time_olt_walk_async(app_obj, olt.id)
+                except Exception:
+                    pass
             except Exception as disc_err:
                 logger.warning(f"Initial discovery error for OLT #{olt.id}: {disc_err}")
 
@@ -949,6 +979,7 @@ def delete_olt(id):
         try:
             # 1. Nullify / decouple external references
             LeasedLine.query.filter_by(endpoint_device_id=id).update({'endpoint_device_id': None}, synchronize_session=False)
+            OltSnmpWalkSubmission.query.filter_by(olt_id=id).update({'olt_id': None}, synchronize_session=False)
 
             # 2. Clean NetworkDevice generic time-series and interface state records
             DeviceInterfaceState.query.filter_by(device_id=id).delete(synchronize_session=False)
@@ -1342,12 +1373,13 @@ def duplicate_olt(id):
             disp = f"{new_ip}:{target_snmp_port}"
         return jsonify({'error': f'Device endpoint {disp} is already assigned to OLT "{existing.name}".', 'existing_id': existing.id}), 409
 
-    new_olt = NetworkDevice(
+        new_olt = NetworkDevice(
         name=new_name,
         ip_address=new_ip,
         management_port=target_mgmt_port,
         location=olt.location,
         site=olt.site,
+        tenant_id=olt.tenant_id,
         device_type=olt.device_type or 'olt',
         snmp_version=olt.snmp_version,
         snmp_community=snmp_comm,
@@ -1459,6 +1491,8 @@ def import_olts_csv():
             errors.append(f"Row {idx}: Endpoint {disp} already exists")
             continue
 
+        user_obj = get_current_authenticated_user()
+        tenant_val = getattr(user_obj, 'tenant_id', None) if user_obj else None
         olt = NetworkDevice(
             name=name,
             serial_number=row.get('serial_number', '').strip(),
@@ -1466,6 +1500,7 @@ def import_olts_csv():
             management_port=mgmt_port,
             location=row.get('location', '').strip(),
             site=row.get('site', '').strip(),
+            tenant_id=tenant_val,
             snmp_version=row.get('snmp_version', 'v2c').strip() or 'v2c',
             snmp_community=row.get('snmp_community', 'public').strip() or 'public',
             snmp_port=snmp_port,
@@ -2760,17 +2795,21 @@ def get_onus_list():
     try:
         query = OLTOnu.query
 
-        # Mandatory tenant scoping verification (Defect 443)
-        tenant_id = request.args.get('tenant_id', type=int)
-        if tenant_id and validate_id_range(tenant_id):
-            query = query.filter_by(tenant_id=tenant_id)
+        # Mandatory tenant scoping verification (Defect 443 + SaaS multi-tenant isolation)
+        user_obj = get_current_authenticated_user()
+        if user_obj and not is_global_tenant_user(user_obj):
+            allowed_olt_ids = [
+                d.id for d in apply_device_tenant_scope(
+                    NetworkDevice.query.filter_by(is_deleted=False), NetworkDevice, user=user_obj
+                ).all()
+            ]
+            if not allowed_olt_ids:
+                return jsonify({'items': [], 'total': 0, 'page': 1, 'per_page': 50}), 200
+            query = query.filter(OLTOnu.olt_id.in_(allowed_olt_ids))
         else:
-            user_id = get_jwt_identity()
-            user_obj = User.query.get(user_id) if user_id and str(user_id).isdigit() else None
-            # If user is not an administrator, enforce scoping or assigned store restriction
-            if user_obj and user_obj.role not in ('admin', 'superuser', 'network_admin'):
-                if hasattr(user_obj, 'assigned_store_id') and user_obj.assigned_store_id:
-                    pass
+            tenant_id = request.args.get('tenant_id', type=int)
+            if tenant_id and validate_id_range(tenant_id):
+                query = query.filter_by(tenant_id=tenant_id)
 
         olt_id = request.args.get('olt_id', type=int)
         if olt_id:
@@ -4678,7 +4717,9 @@ def get_dashboard_summary():
 def get_switches():
     """Retrieve list of network switches with filtering and search."""
     try:
-        query = NetworkDevice.query.filter(func.lower(NetworkDevice.device_type) == 'switch')
+        query = apply_device_tenant_scope(NetworkDevice.query, NetworkDevice).filter(
+            func.lower(NetworkDevice.device_type) == 'switch'
+        )
 
         status = request.args.get('status')
         if status:
@@ -4794,6 +4835,7 @@ def create_switch():
             initial_status = requested_status
             initial_latency = 0.0
 
+        user_obj = get_current_authenticated_user()
         switch = NetworkDevice(
             name=name,
             ip_address=clean_ip,
@@ -4809,6 +4851,7 @@ def create_switch():
             snmp_port=snmp_port,
             location=(data.get('location') or '').strip(),
             site=(data.get('site') or '').strip(),
+            tenant_id=getattr(user_obj, 'tenant_id', None) if user_obj else None,
             status=initial_status,
             last_response_time_ms=initial_latency,
             last_polled_at=datetime.utcnow() if initial_status != 'PENDING' else None,
@@ -5279,7 +5322,9 @@ def ping_all_switches():
 def get_servers():
     """Retrieve list of infrastructure servers with filtering and search."""
     try:
-        query = NetworkDevice.query.filter(func.lower(NetworkDevice.device_type) == 'server')
+        query = apply_device_tenant_scope(NetworkDevice.query, NetworkDevice).filter(
+            func.lower(NetworkDevice.device_type) == 'server'
+        )
 
         status = request.args.get('status')
         if status:
@@ -5371,6 +5416,7 @@ def create_server():
             disp = f"{clean_ip}:{mgmt_port}" if mgmt_port != 22 else clean_ip
             return jsonify({'error': f'Device with endpoint {disp} already exists ({existing.name}).'}), 400
 
+        user_obj = get_current_authenticated_user()
         server = NetworkDevice(
             name=name,
             ip_address=clean_ip,
@@ -5387,6 +5433,7 @@ def create_server():
             snmp_port=snmp_port,
             location=(data.get('location') or '').strip(),
             site=(data.get('site') or '').strip(),
+            tenant_id=getattr(user_obj, 'tenant_id', None) if user_obj else None,
             status=(data.get('status') or 'ONLINE').upper(),
             description=(data.get('description') or '').strip(),
             created_at=datetime.utcnow()
@@ -6464,6 +6511,7 @@ def create_mikrotik_ccr():
             disp = f"{clean_ip}:{mgmt_port}" if mgmt_port != 8291 else clean_ip
             return jsonify({'error': f'Device with endpoint {disp} already exists ({existing.name}).'}), 400
 
+        user_obj = get_current_authenticated_user()
         router = NetworkDevice(
             name=name,
             ip_address=clean_ip,
@@ -6483,6 +6531,7 @@ def create_mikrotik_ccr():
             snmp_community=(data.get('snmp_community') or 'public').strip(),
             location=(data.get('location') or '').strip(),
             site=(data.get('site') or '').strip(),
+            tenant_id=getattr(user_obj, 'tenant_id', None) if user_obj else None,
             status=(data.get('status') or 'ONLINE').upper(),
             description=(data.get('description') or '').strip(),
             created_at=datetime.utcnow()

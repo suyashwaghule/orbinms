@@ -560,6 +560,9 @@
                     <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('switch')" style="font-size:0.74rem;" title="Switch Setup Guide">
                         <i class="bi bi-book"></i><span class="d-none d-md-inline">Guide</span>
                     </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.GuidedDeviceWizard && GuidedDeviceWizard.open({ preselectCategory: 'switch' })" style="font-size:0.74rem;" title="Guided Switch Setup">
+                        <i class="bi bi-magic"></i><span>Guided Setup</span>
+                    </button>
                     <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" onclick="openAddSwitchModal()" style="font-size:0.75rem;">
                         <i class="bi bi-plus-lg"></i><span>Add Switch</span>
                     </button>
@@ -1342,6 +1345,7 @@
                                     </div>
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
                                         <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">${escapeHtml(s.vendor || 'Cisco')} ${escapeHtml(s.model || '')}</span>
+                                        <span class="badge ${s.support_tier === 'beta' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-success-subtle text-success border-success-subtle'} border" style="font-size: 0.62rem;"><i class="bi ${s.support_tier === 'beta' ? 'bi-lightning-charge' : 'bi-patch-check-fill'} me-1"></i>${escapeHtml(s.support_label || 'Verified')}</span>
                                         ${s.serial_number ? `<span class="text-muted font-monospace" style="font-size: 0.68rem;">SN: ${escapeHtml(s.serial_number)}</span>` : ''}
                                     </div>
                                 </div>
@@ -1466,7 +1470,8 @@
                             </div>
                         </td>
                         <td>
-                            <span class="fw-semibold text-dark">${escapeHtml(s.vendor || 'Cisco')}</span><br>
+                            <span class="fw-semibold text-dark">${escapeHtml(s.vendor || 'Cisco')}</span>
+                            <span class="badge ${s.support_tier === 'beta' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-success-subtle text-success border-success-subtle'} border ms-1" style="font-size: 0.62rem;"><i class="bi ${s.support_tier === 'beta' ? 'bi-lightning-charge' : 'bi-patch-check-fill'} me-1"></i>${escapeHtml(s.support_label || 'Verified')}</span><br>
                             <small class="text-muted font-monospace" style="font-size: 0.7rem;">${escapeHtml(s.model || '-')}</small>
                         </td>
                         <td><span class="role-pill">${escapeHtml(s.role || 'Access')}</span></td>
