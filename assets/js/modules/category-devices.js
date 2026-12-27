@@ -104,11 +104,27 @@
         const items = getFilteredItems();
 
         if (!items.length) {
-            container.innerHTML = `
+            const noDevs = !state.items || state.items.length === 0;
+            const p = (window.location.pathname || '').toLowerCase();
+            const wizCat = p.includes('firewall') ? 'firewall' : (p.includes('wireless') ? 'wireless' : (p.includes('power') ? 'power_ups' : 'switch'));
+            container.innerHTML = noDevs ? `
+                <div class="noc-empty-card text-center py-5">
+                    <i class="bi ${esc(state.cfg.icon || 'bi-hdd-network')} fs-1 text-primary d-block mb-2"></i>
+                    <h5 class="fw-bold mb-1">No ${esc(state.cfg.pluralLabel)} Added Yet</h5>
+                    <p class="text-secondary small mb-3">Connect your first ${esc(state.cfg.singularLabel)} to monitor availability, SNMP metrics, and alerts.</p>
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-primary px-3 fw-semibold" onclick="window.openOrbiGuidedWizard ? openOrbiGuidedWizard({ preselectCategory: '${wizCat}', onManualFallback: OrbiCategoryDevices.openCreateModal }) : OrbiCategoryDevices.openCreateModal()">
+                            <i class="bi bi-magic me-1"></i>Add 1st ${esc(state.cfg.singularLabel)} (Guided Setup)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary px-3 fw-semibold" onclick="OrbiCategoryDevices.openCreateModal()">
+                            <i class="bi bi-plus-lg me-1"></i>Add 1st ${esc(state.cfg.singularLabel)}
+                        </button>
+                    </div>
+                </div>` : `
                 <div class="noc-empty-card text-center py-5">
                     <i class="bi ${esc(state.cfg.icon || 'bi-hdd-network')} fs-1 text-secondary d-block mb-2"></i>
                     <p class="text-secondary mb-3">No ${esc(state.cfg.pluralLabel)} matched your filters.</p>
-                    <button class="btn btn-sm btn-primary" onclick="OrbiCategoryDevices.openCreateModal()">Add ${esc(state.cfg.singularLabel)}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('filter-search').value=''; document.getElementById('filter-vendor').value=''; document.getElementById('filter-status').value=''; OrbiCategoryDevices.refresh();">Reset Filters</button>
                 </div>`;
             return;
         }

@@ -765,17 +765,28 @@
             const tableBody = document.getElementById('ccrTableBody');
 
             if (!list.length) {
-                const emptyHtml = `
+                const noDevs = !allCCRs || allCCRs.length === 0;
+                const emptyHtml = noDevs ? `
                     <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
-                        <i class="bi bi-router fs-1 text-muted d-block mb-2"></i>
-                        <h5 class="fw-bold text-dark mb-1">No MikroTik CCRs Found</h5>
-                        <p class="text-muted small">Register your first Cloud Core Router to monitor live ping reachability, latency, and allocate static management IPs.</p>
-                        <button class="btn btn-sm btn-primary mt-2" onclick="openAddCCRModal()">
-                            <i class="bi bi-plus-circle me-1"></i>Add MikroTik CCR
-                        </button>
+                        <i class="bi bi-router fs-1 text-primary d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No MikroTik CCRs Added Yet</h5>
+                        <p class="text-muted small mb-3">Register your first Cloud Core Router to monitor live reachability, CPU, PPPoE sessions, and latency.</p>
+                        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-primary px-3 fw-semibold" onclick="window.openOrbiGuidedWizard ? openOrbiGuidedWizard({ preselectCategory: 'mikrotik_ccr', onManualFallback: openAddCCRModal }) : openAddCCRModal()">
+                                <i class="bi bi-magic me-1"></i>Add 1st Router (Guided Setup)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 fw-semibold" onclick="openAddCCRModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Add 1st Router
+                            </button>
+                        </div>
+                    </div>` : `
+                    <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
+                        <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No MikroTik CCRs Matched Your Filter</h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="resetCCRFilters()">Reset Filters</button>
                     </div>`;
                 if (gridContainer) gridContainer.innerHTML = emptyHtml;
-                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No MikroTik CCRs found matching criteria.</td></tr>`;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">${noDevs ? 'No MikroTik CCRs added yet.' : 'No MikroTik CCRs found matching criteria.'}</td></tr>`;
                 return;
             }
 

@@ -744,17 +744,28 @@
             const tableBody = document.getElementById('serversTableBody');
 
             if (!list.length) {
-                const emptyHtml = `
+                const noDevs = !allServers || allServers.length === 0;
+                const emptyHtml = noDevs ? `
                     <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
-                        <i class="bi bi-server fs-1 text-muted d-block mb-2"></i>
-                        <h5 class="fw-bold text-dark mb-1">No Infrastructure Servers Found</h5>
-                        <p class="text-muted small">Add your RADIUS authentication servers, DNS systems, or core virtualization hosts.</p>
-                        <button class="btn btn-sm btn-primary mt-2" onclick="openAddServerModal()">
-                            <i class="bi bi-plus-circle me-1"></i>Add Server
-                        </button>
+                        <i class="bi bi-server fs-1 text-primary d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No Servers Added Yet</h5>
+                        <p class="text-muted small mb-3">Add your first RADIUS, DNS, Proxmox, or Linux/Windows host to monitor CPU, RAM, storage, and services.</p>
+                        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-primary px-3 fw-semibold" onclick="window.openOrbiGuidedWizard ? openOrbiGuidedWizard({ preselectCategory: 'server', onManualFallback: openAddServerModal }) : openAddServerModal()">
+                                <i class="bi bi-magic me-1"></i>Add 1st Server (Guided Setup)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 fw-semibold" onclick="openAddServerModal()">
+                                <i class="bi bi-plus-lg me-1"></i>Add 1st Server
+                            </button>
+                        </div>
+                    </div>` : `
+                    <div class="col-12 text-center p-5 bg-white rounded-3 border shadow-sm">
+                        <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+                        <h5 class="fw-bold text-dark mb-1">No Servers Matched Your Filter</h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="resetServerFilters()">Reset Filters</button>
                     </div>`;
                 if (gridContainer) gridContainer.innerHTML = emptyHtml;
-                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">No servers found matching criteria.</td></tr>`;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-muted">${noDevs ? 'No servers added yet.' : 'No servers found matching criteria.'}</td></tr>`;
                 return;
             }
 

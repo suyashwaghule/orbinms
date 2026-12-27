@@ -1285,28 +1285,37 @@
             const tableBody = document.getElementById('switchesTableBody');
 
             if (!list.length) {
-                const emptyHtml = `
+                const noDevs = !allSwitches || allSwitches.length === 0;
+                const emptyHtml = noDevs ? `
                     <div class="col-12">
                         <div class="noc-empty-state text-center">
                             <div class="noc-empty-icon-halo">
                                 <i class="bi bi-hdd-stack"></i>
                             </div>
-                            <h5 class="fw-bold mb-1">No Switches Found</h5>
+                            <h5 class="fw-bold mb-1">No Switches Added Yet</h5>
                             <p class="text-muted small mb-3 mx-auto" style="max-width: 440px;">
                                 Register your first core, distribution, or access switch to monitor ports, SFP optical diagnostics, CPU/temperature, and VLAN/FDB tables.
                             </p>
                             <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                                <button class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 fw-semibold" onclick="openAddSwitchModal()">
-                                    <i class="bi bi-plus-circle"></i><span>Add Network Switch</span>
+                                <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-3" onclick="window.openOrbiGuidedWizard ? openOrbiGuidedWizard({ preselectCategory: 'switch', onManualFallback: openAddSwitchModal }) : openAddSwitchModal()">
+                                    <i class="bi bi-magic"></i><span>Add 1st Switch (Guided Setup)</span>
                                 </button>
-                                <a href="auto-discovery.html" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold">
-                                    <i class="bi bi-radar"></i><span>Auto Discover</span>
-                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold px-3" onclick="openAddSwitchModal()">
+                                    <i class="bi bi-plus-lg"></i><span>Add 1st Switch</span>
+                                </button>
                             </div>
+                        </div>
+                    </div>` : `
+                    <div class="col-12">
+                        <div class="noc-empty-state text-center">
+                            <div class="noc-empty-icon-halo"><i class="bi bi-search"></i></div>
+                            <h5 class="fw-bold mb-1">No Switches Matched Your Filter</h5>
+                            <p class="text-muted small mb-3">Adjust your search or status filter to view switches.</p>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetSwitchFilters()">Reset Filters</button>
                         </div>
                     </div>`;
                 if (gridContainer) gridContainer.innerHTML = emptyHtml;
-                if (tableBody) tableBody.innerHTML = `<tr><td colspan="10" class="text-center p-4 text-muted">No switches found matching criteria.</td></tr>`;
+                if (tableBody) tableBody.innerHTML = `<tr><td colspan="10" class="text-center p-4 text-muted">${noDevs ? 'No switches added yet.' : 'No switches found matching criteria.'}</td></tr>`;
                 return;
             }
 

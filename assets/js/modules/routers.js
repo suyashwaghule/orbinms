@@ -115,11 +115,25 @@
         const items = getFilteredRouters();
 
         if (!items.length) {
-            container.innerHTML = `
+            const noDevs = !state.routers || state.routers.length === 0;
+            container.innerHTML = noDevs ? `
+                <div class="noc-empty-card text-center py-5">
+                    <i class="bi bi-signpost-split fs-1 text-primary d-block mb-2"></i>
+                    <h5 class="fw-bold mb-1">No Routers Added Yet</h5>
+                    <p class="text-secondary small mb-3">Add your first BGP, core, or edge router to monitor interfaces, CPU/memory, and SNMP telemetry.</p>
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-primary px-3 fw-semibold" onclick="window.openOrbiGuidedWizard ? openOrbiGuidedWizard({ preselectCategory: 'router', onManualFallback: OrbiRouters.openCreateModal }) : OrbiRouters.openCreateModal()">
+                            <i class="bi bi-magic me-1"></i>Add 1st Router (Guided Setup)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary px-3 fw-semibold" onclick="OrbiRouters.openCreateModal()">
+                            <i class="bi bi-plus-lg me-1"></i>Add 1st Router
+                        </button>
+                    </div>
+                </div>` : `
                 <div class="noc-empty-card text-center py-5">
                     <i class="bi bi-router fs-1 text-secondary d-block mb-2"></i>
                     <p class="text-secondary mb-3">No routers matched your filters.</p>
-                    <button class="btn btn-sm btn-primary" onclick="OrbiRouters.openCreateModal()">Add Router</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('filter-search').value=''; document.getElementById('filter-vendor').value=''; document.getElementById('filter-role').value=''; document.getElementById('filter-status').value=''; OrbiRouters.refresh();">Reset Filters</button>
                 </div>`;
             return;
         }
