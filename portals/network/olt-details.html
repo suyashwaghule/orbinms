@@ -2767,12 +2767,8 @@
                             <button type="button" class="btn btn-outline-secondary py-1 px-2" id="btnViewList"
                                 onclick="setFleetViewMode('list', this)" title="Table View" aria-label="Table View"><i class="bi bi-list-ul" style="font-size: 0.72rem;"></i></button>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 d-inline-flex align-items-center gap-1"
-                            onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('olt')" style="font-size:0.74rem;" title="OLT Setup Guide">
-                            <i class="bi bi-book"></i><span class="d-none d-md-inline">Guide</span>
-                        </button>
                         <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1"
-                            onclick="window.GuidedDeviceWizard && GuidedDeviceWizard.open({ preselectCategory: 'gpon_olt' })" style="font-size:0.74rem;" title="Step-by-step OLT setup &amp; live test">
+                            onclick="window.openOrbiGuidedWizard && openOrbiGuidedWizard('gpon_olt')" style="font-size:0.74rem;" title="Step-by-step OLT setup &amp; live test">
                             <i class="bi bi-magic"></i><span>Guided Setup</span>
                         </button>
                         <button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1"
@@ -6380,7 +6376,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.6.5"></script>
+    <script src="../../assets/js/common.js?v=2.6.6"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 

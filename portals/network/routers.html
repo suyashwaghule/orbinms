@@ -290,10 +290,7 @@
                             <i class="bi bi-list-ul" style="font-size:0.72rem;"></i>
                         </button>
                     </div>
-                    <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('router')" style="font-size:0.74rem;" title="Router Setup Guide">
-                        <i class="bi bi-book"></i><span class="d-none d-md-inline">Guide</span>
-                    </button>
-                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.GuidedDeviceWizard && GuidedDeviceWizard.open({ preselectCategory: 'router' })" style="font-size:0.74rem;" title="Guided Router Setup">
+                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.openOrbiGuidedWizard && openOrbiGuidedWizard('router')" style="font-size:0.74rem;" title="Guided Router Setup">
                         <i class="bi bi-magic"></i><span>Guided Setup</span>
                     </button>
                     <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" id="btn-add-router" style="font-size:0.75rem;">
@@ -581,7 +578,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <script src="../../assets/js/auth.js?v=2.6.5" defer></script>
-    <script src="../../assets/js/common.js?v=2.6.5" defer></script>
+    <script src="../../assets/js/common.js?v=2.6.6" defer></script>
     <script src="../../assets/js/components/api-client.js" defer></script>
     <script src="../../assets/js/components/command-palette.js" defer></script>
     <script src="../../assets/js/modules/routers.js?v=2.6.0" defer></script>

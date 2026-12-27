@@ -171,7 +171,11 @@
                 const id = btn.getAttribute('data-pal-act');
                 closePalette();
                 if (id === 'act-guided') {
-                    global.GuidedDeviceWizard && global.GuidedDeviceWizard.open();
+                    if (typeof global.openOrbiGuidedWizard === 'function') {
+                        global.openOrbiGuidedWizard();
+                    } else if (global.GuidedDeviceWizard) {
+                        global.GuidedDeviceWizard.open();
+                    }
                 } else if (id === 'act-sandbox') {
                     launchSandboxFromUi();
                 } else if (id === 'act-tour') {

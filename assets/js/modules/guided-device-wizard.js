@@ -182,7 +182,7 @@
     function authHeaders(extra) {
         const hdrs = new Headers(extra || {});
         try {
-            if (typeof auth !== 'undefined' && auth.token && !hdrs.has('Authorization')) {
+            if (typeof auth !== 'undefined' && auth.token && auth.token !== 'null' && auth.token !== 'undefined' && !hdrs.has('Authorization')) {
                 hdrs.set('Authorization', `Bearer ${auth.token}`);
             }
         } catch (_) { }
@@ -218,13 +218,19 @@
             const css = document.createElement('link');
             css.id = 'orbiGuidedWizardCss';
             css.rel = 'stylesheet';
-            css.href = '/assets/css/guided-wizard.css?v=1.0.0';
+            css.href = '/assets/css/guided-wizard.css?v=1.0.2';
             document.head.appendChild(css);
+        }
+        if (!global.OrbiDeviceGuide && !document.getElementById('orbiDeviceGuideScript')) {
+            const dg = document.createElement('script');
+            dg.id = 'orbiDeviceGuideScript';
+            dg.src = '/assets/js/modules/device-guide.js?v=1.0.1';
+            document.head.appendChild(dg);
         }
         if (document.getElementById('orbiGuidedDeviceModal')) return;
         const wrap = document.createElement('div');
         wrap.innerHTML = `
-            <div class="modal fade" id="orbiGuidedDeviceModal" tabindex="-1" aria-labelledby="orbiGuidedWizardTitle" aria-hidden="true">
+            <div class="modal fade" id="orbiGuidedDeviceModal" tabindex="-1" aria-labelledby="orbiGuidedWizardTitle" aria-hidden="true" style="z-index:1090;">
                 <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                     <div class="modal-content">
                         <div class="modal-header">
@@ -996,8 +1002,14 @@
 
         renderCurrentStep();
         const modalEl = document.getElementById('orbiGuidedDeviceModal');
-        if (modalEl && typeof global.bootstrap !== 'undefined') {
-            global.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        if (modalEl) {
+            if (typeof global.bootstrap !== 'undefined' && global.bootstrap.Modal) {
+                global.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            } else {
+                modalEl.style.display = 'block';
+                modalEl.classList.add('show');
+                modalEl.removeAttribute('aria-hidden');
+            }
         }
         await loadMeta();
         if (state.step === 2 || state.step === 4) {

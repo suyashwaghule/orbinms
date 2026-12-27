@@ -5,6 +5,12 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ---
 
 ## [Unreleased] - 2026-12-27
+### Changed
+- **Minimal NOC Dashboard Redesign, Upgraded Chart.js Telemetry & Consolidated Guided Setup (`portals/network/dashboard.html`, `portals/network/{olt-details,switches,routers,mikrotik-ccr,servers,firewalls,wireless,power-ups}.html`, `assets/js/common.js`, `assets/js/modules/{guided-device-wizard,dashboard-onboarding,command-palette}.js`, `service-worker.js`):**
+  - Removed the older duplicate `Guide` button (`OrbiDeviceGuide.open`) across all 8 infrastructure device pages (`olt-details`, `switches`, `routers`, `mikrotik-ccr`, `servers`, `firewalls`, `wireless`, `power-ups`), leaving a single `Guided Setup` trigger.
+  - Added synchronous/on-demand `window.openOrbiGuidedWizard(preselect)` and eager `/portals/network/` script preloading in `assets/js/common.js` (also working inside `?shell=1` iframes without waiting for `requestIdleCallback` or Three.js), fixed `auth.token !== 'null'` guard and `z-index: 1090` modal layering in `guided-device-wizard.js`, and fixed `#orbiActionsPaletteScript` ID collision.
+  - Redesigned `portals/network/dashboard.html` and `dashboard-onboarding.js` into a compact, low-text 3-row bento layout: single-line Setup Progress pill strip (`Setup X/4`), 4 minimal KPI tiles, mixed stacked-bar + smooth-spline 24h Telemetry Chart with `All | Crit | Warn` segmented pills, Chart.js semi-doughnut Fleet Health meter paired with horizontal category progress bars, `OLT -> PON -> ONU` micro-pipeline, Chart.js `ONU | Optics` segmented doughnut, and unified tabbed `Alarms | Events` feed; bumped Service Worker `CACHE_NAME` to `orbinms-v50`.
+
 ### Added
 - **First-Run Onboarding Checklist, `Ctrl+K`/`Alt+K` Command Palette, 60s Spotlight Tour, Practice Sandbox Lab & Privacy-Safe Friction Analytics (`backend/app/models.py`, `backend/migrations/versions/d2f6b8c4e9a1_onboarding_telemetry_and_feedback.py`, `backend/app/routes/network_domains/{guided_setup,mib_ops}.py`, `backend/app/routes/{docs,command_center}.py`, `backend/app/monitoring/v2/scheduler.py`, `portals/network/dashboard.html`, `portals/command-center/index.html`, `assets/js/modules/{dashboard-onboarding,command-palette,docs-portal,command-center}.js`, `assets/css/command-palette.css`, `assets/js/common.js`):**
   - Added `GET /api/network/onboarding-status` and `#orbiOnboardingMount` checklist card (`dashboard-onboarding.js`) on `dashboard.html` tracking Firewall/Vault prep, First Device, Telemetry verification, and Alerts configuration.

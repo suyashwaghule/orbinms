@@ -400,32 +400,7 @@ var SidebarManager = window.SidebarManager = window.SidebarManager || {
             }
         });
         document.getElementById('orbiSidebarGuidedAddBtn')?.addEventListener('click', () => {
-            const head = document.head || document.documentElement;
-            if (!document.getElementById('orbiGuidedWizardCss')) {
-                const css = document.createElement('link');
-                css.id = 'orbiGuidedWizardCss';
-                css.rel = 'stylesheet';
-                css.href = '/assets/css/guided-wizard.css?v=1.0.0';
-                head.appendChild(css);
-            }
-            if (!window.OrbiDeviceGuide && !document.getElementById('orbiDeviceGuideScript')) {
-                const dg = document.createElement('script');
-                dg.id = 'orbiDeviceGuideScript';
-                dg.src = '/assets/js/modules/device-guide.js?v=1.0.0';
-                head.appendChild(dg);
-            }
-            if (window.GuidedDeviceWizard) {
-                window.GuidedDeviceWizard.open();
-            } else {
-                let s = document.getElementById('orbiGuidedWizardScript');
-                if (!s) {
-                    s = document.createElement('script');
-                    s.id = 'orbiGuidedWizardScript';
-                    s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.0';
-                    head.appendChild(s);
-                }
-                s.addEventListener('load', () => window.GuidedDeviceWizard && window.GuidedDeviceWizard.open(), { once: true });
-            }
+            window.openOrbiGuidedWizard && window.openOrbiGuidedWizard();
         });
         try {
             const navEl = sidebar.querySelector('.sidebar-nav');
@@ -3417,6 +3392,91 @@ if (document.readyState === 'loading') {
     UserProfileModalManager.init();
 }
 
+// Global synchronous/on-demand launcher for Guided Device Wizard (works standalone & inside ?shell=1)
+window.openOrbiGuidedWizard = function (preselectOrOpts) {
+    const opts = (typeof preselectOrOpts === 'string')
+        ? { preselectCategory: preselectOrOpts }
+        : (preselectOrOpts || {});
+    const head = document.head || document.documentElement;
+    if (!document.getElementById('orbiGuidedWizardCss')) {
+        const css = document.createElement('link');
+        css.id = 'orbiGuidedWizardCss';
+        css.rel = 'stylesheet';
+        css.href = '/assets/css/guided-wizard.css?v=1.0.2';
+        head.appendChild(css);
+    }
+    if (!window.OrbiDeviceGuide && !document.getElementById('orbiDeviceGuideScript')) {
+        const dg = document.createElement('script');
+        dg.id = 'orbiDeviceGuideScript';
+        dg.src = '/assets/js/modules/device-guide.js?v=1.0.1';
+        head.appendChild(dg);
+    }
+    if (!window.OrbiDocsDrawer && !document.getElementById('orbiDocsDrawerScript')) {
+        const dd = document.createElement('script');
+        dd.id = 'orbiDocsDrawerScript';
+        dd.src = '/assets/js/modules/docs-drawer.js?v=1.0.1';
+        head.appendChild(dd);
+    }
+    if (window.GuidedDeviceWizard && typeof window.GuidedDeviceWizard.open === 'function') {
+        return window.GuidedDeviceWizard.open(opts);
+    }
+    let s = document.getElementById('orbiGuidedWizardScript');
+    if (!s) {
+        s = document.createElement('script');
+        s.id = 'orbiGuidedWizardScript';
+        s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.2';
+        head.appendChild(s);
+    }
+    s.addEventListener('load', function () {
+        if (window.GuidedDeviceWizard && typeof window.GuidedDeviceWizard.open === 'function') {
+            window.GuidedDeviceWizard.open(opts);
+        } else if (typeof Toast !== 'undefined') {
+            Toast.error('Guided Setup failed to initialize. Please refresh the page.');
+        }
+    }, { once: true });
+    s.addEventListener('error', function () {
+        if (typeof Toast !== 'undefined') {
+            Toast.error('Unable to load Guided Setup wizard assets.');
+        }
+    }, { once: true });
+};
+
+// Preload Guided Setup Wizard + Docs Drawer on all /portals/network/ pages (including ?shell=1 frames)
+(function preloadNetworkOnboardingTools() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const p = ((window.location && window.location.pathname) || '').toLowerCase();
+    if (!p.includes('/portals/network/') || p.endsWith('/shell.html')) return;
+    const run = function () {
+        const head = document.head || document.documentElement;
+        if (!document.getElementById('orbiGuidedWizardCss')) {
+            const gCss = document.createElement('link');
+            gCss.id = 'orbiGuidedWizardCss';
+            gCss.rel = 'stylesheet';
+            gCss.href = '/assets/css/guided-wizard.css?v=1.0.2';
+            head.appendChild(gCss);
+        }
+        if (!window.GuidedDeviceWizard && !document.getElementById('orbiGuidedWizardScript')) {
+            const s = document.createElement('script');
+            s.id = 'orbiGuidedWizardScript';
+            s.src = '/assets/js/modules/guided-device-wizard.js?v=1.0.2';
+            s.defer = true;
+            head.appendChild(s);
+        }
+        if (!window.OrbiDocsDrawer && !document.getElementById('orbiDocsDrawerScript')) {
+            const dd = document.createElement('script');
+            dd.id = 'orbiDocsDrawerScript';
+            dd.src = '/assets/js/modules/docs-drawer.js?v=1.0.1';
+            dd.defer = true;
+            head.appendChild(dd);
+        }
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run, { once: true });
+    } else {
+        run();
+    }
+})();
+
 // Auto-inject global Cmd+K / Ctrl+K Command Palette across all portals
 (function loadOrbiCommandPalette() {
     if (typeof window === 'undefined' || window.OrbiCommandPalette || document.getElementById('orbiCmdPaletteScript')) {
@@ -3449,13 +3509,15 @@ if (document.readyState === 'loading') {
             const gCss = document.createElement('link');
             gCss.id = 'orbiGuidedWizardCss';
             gCss.rel = 'stylesheet';
-            gCss.href = '/assets/css/guided-wizard.css?v=1.0.0';
+            gCss.href = '/assets/css/guided-wizard.css?v=1.0.2';
             head.appendChild(gCss);
         }
         if (!window.OrbiDeviceGuide) {
-            appendScript('orbiDeviceGuideScript', '/assets/js/modules/device-guide.js?v=1.0.0');
+            appendScript('orbiDeviceGuideScript', '/assets/js/modules/device-guide.js?v=1.0.1');
         }
-        appendScript('orbiGuidedWizardScript', '/assets/js/modules/guided-device-wizard.js?v=1.0.0');
+        if (!window.GuidedDeviceWizard) {
+            appendScript('orbiGuidedWizardScript', '/assets/js/modules/guided-device-wizard.js?v=1.0.2');
+        }
         if (!document.getElementById('orbiCmdPaletteCss')) {
             const cCss = document.createElement('link');
             cCss.id = 'orbiCmdPaletteCss';
@@ -3463,8 +3525,8 @@ if (document.readyState === 'loading') {
             cCss.href = '/assets/css/command-palette.css?v=1.0.0';
             head.appendChild(cCss);
         }
-        appendScript('orbiDocsDrawerScript', '/assets/js/modules/docs-drawer.js?v=1.0.0');
-        appendScript('orbiCmdPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.1');
+        appendScript('orbiDocsDrawerScript', '/assets/js/modules/docs-drawer.js?v=1.0.1');
+        appendScript('orbiActionsPaletteScript', '/assets/js/modules/command-palette.js?v=1.0.2');
         if (!document.getElementById('orbiAssistantCss')) {
             const link = document.createElement('link');
             link.id = 'orbiAssistantCss';

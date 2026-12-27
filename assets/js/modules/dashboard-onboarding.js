@@ -14,7 +14,9 @@
 
     function authHeaders(extra) {
         const h = Object.assign({}, extra || {});
-        if (typeof auth !== 'undefined' && auth.token) h['Authorization'] = `Bearer ${auth.token}`;
+        if (typeof auth !== 'undefined' && auth.token && auth.token !== 'null' && auth.token !== 'undefined') {
+            h['Authorization'] = `Bearer ${auth.token}`;
+        }
         return h;
     }
 
@@ -79,59 +81,52 @@
 
             if (data.has_sandbox) {
                 parts.push(`
-                    <div class="orbi-sandbox-banner d-flex flex-wrap align-items-center justify-content-between gap-2" id="orbiSandboxBanner">
-                        <div class="d-flex align-items-center gap-2 small">
-                            <i class="bi bi-cone-striped text-warning fs-5"></i>
-                            <div>
-                                <strong>Practice Sandbox Lab Active</strong>
-                                <span class="text-muted ms-1">Simulated V1600G0 OLT &amp; MikroTik CCR loaded safely (${esc(data.sandbox_device_count)} practice devices &mdash; zero live network traffic).</span>
-                            </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 rounded-3 mb-2 border" id="orbiSandboxBanner" style="background:var(--noc-warn-soft); border-color:rgba(245,158,11,0.35)!important; font-size:0.76rem;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-cone-striped text-warning"></i>
+                            <strong>Sandbox Active</strong>
+                            <span class="opacity-75 tabnum">${esc(data.sandbox_device_count)} simulated devices</span>
                         </div>
-                        <div class="d-flex gap-2">
-                            <a href="olt-details.html" class="btn btn-outline-primary btn-sm">Inspect Sandbox OLT</a>
-                            <button type="button" class="btn btn-outline-danger btn-sm" id="btnRemoveSandboxLab">Exit Practice Lab</button>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="olt-details.html" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.72rem;">Inspect</a>
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" id="btnRemoveSandboxLab" style="font-size:0.72rem;">Exit</button>
                         </div>
                     </div>`);
             }
 
+            const shortLabelMap = {
+                vault_or_ports: 'Vault',
+                first_device: 'Add Device',
+                verify_telemetry: 'Verify',
+                alerts_mobile: 'Alerts'
+            };
+
             if (!allDone && !dismissed) {
                 parts.push(`
-                    <div class="orbi-onboard-card" id="orbiOnboardCard">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                            <div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <h6 class="fw-bold mb-0">Getting Started with OrbiNMS</h6>
-                                    <span class="badge bg-primary-subtle text-primary">${esc(data.completed_count)} / ${esc(data.total_steps)} Complete (${esc(data.progress_pct)}%)</span>
-                                </div>
-                                <div class="small text-muted">Follow this guided checklist to connect your first device cleanly or practice inside the Sandbox Lab.</div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnOnboardTour"><i class="bi bi-compass me-1"></i>60s Tour</button>
-                                <a href="/portals/docs/index.html" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"><i class="bi bi-book me-1"></i>Read Docs</a>
-                                ${!data.has_sandbox ? '<button type="button" class="btn btn-outline-warning btn-sm" id="btnOnboardSandbox"><i class="bi bi-cone-striped me-1"></i>Try Practice Sandbox</button>' : ''}
-                                <button type="button" class="btn btn-link btn-sm text-muted" id="btnDismissOnboard">Dismiss</button>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 rounded-3 border mb-2" id="orbiOnboardCard" style="background:var(--noc-card); border-color:var(--noc-border)!important; box-shadow:var(--noc-shadow);">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge rounded-pill tabnum" style="background:var(--noc-violet-soft); color:var(--noc-violet); font-size:0.7rem;">Setup ${esc(data.completed_count)}/${esc(data.total_steps)}</span>
+                            <div class="d-flex flex-wrap align-items-center gap-1">
+                                ${(data.steps || []).map((st, idx) => `
+                                    <button type="button" class="btn btn-sm py-0 px-2 d-inline-flex align-items-center gap-1 rounded-pill ${st.completed ? 'btn-outline-success' : 'btn-outline-secondary'}" data-onboard-step="${esc(st.id)}" style="font-size:0.71rem; height:24px;">
+                                        <i class="bi ${st.completed ? 'bi-check-circle-fill' : 'bi-circle'}" style="font-size:0.66rem;"></i>
+                                        <span>${esc(shortLabelMap[st.id] || ('Step ' + (idx + 1)))}</span>
+                                    </button>
+                                `).join('')}
                             </div>
                         </div>
-                        <div class="row g-2">
-                            ${(data.steps || []).map((st, idx) => `
-                                <div class="col-md-6 col-xl-3">
-                                    <div class="orbi-onboard-step ${st.completed ? 'is-done' : ''}">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="badge ${st.completed ? 'bg-success' : 'bg-secondary-subtle text-secondary'}">${st.completed ? 'Done' : 'Step ' + (idx + 1)}</span>
-                                        </div>
-                                        <div class="fw-semibold small">${esc(st.title)}</div>
-                                        <div class="text-muted flex-grow-1" style="font-size:0.75rem;">${esc(st.description)}</div>
-                                        <button type="button" class="btn btn-sm ${st.completed ? 'btn-outline-success' : 'btn-primary'} mt-1" data-onboard-step="${esc(st.id)}">${esc(st.action_label)}</button>
-                                    </div>
-                                </div>
-                            `).join('')}
+                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                            ${!data.has_sandbox ? '<button type="button" class="btn btn-outline-warning btn-sm py-0 px-2" id="btnOnboardSandbox" style="font-size:0.71rem; height:24px;"><i class="bi bi-cone-striped me-1"></i>Sandbox</button>' : ''}
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" id="btnOnboardTour" style="font-size:0.71rem; height:24px;"><i class="bi bi-compass me-1"></i>Tour</button>
+                            <a href="/portals/docs/index.html" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm py-0 px-2 d-inline-flex align-items-center" style="font-size:0.71rem; height:24px;"><i class="bi bi-book me-1"></i>Docs</a>
+                            <button type="button" class="btn btn-link btn-sm p-0 px-1 text-muted" id="btnDismissOnboard" title="Dismiss" aria-label="Dismiss setup bar" style="font-size:0.85rem;"><i class="bi bi-x-lg"></i></button>
                         </div>
                     </div>`);
             } else if (!allDone && dismissed) {
                 parts.push(`
-                    <div class="d-flex justify-content-end mb-2">
-                        <button type="button" class="btn btn-outline-primary btn-sm" id="btnReopenOnboard">
-                            <i class="bi bi-list-check me-1"></i>Show Setup Checklist (${esc(data.completed_count)}/${esc(data.total_steps)})
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" id="btnReopenOnboard" style="font-size:0.7rem;">
+                            <i class="bi bi-list-check me-1"></i>Setup ${esc(data.completed_count)}/${esc(data.total_steps)}
                         </button>
                     </div>`);
             }
@@ -143,9 +138,9 @@
                 if (global.OrbiTour) {
                     global.OrbiTour.start();
                 } else {
-                    const s = document.getElementById('orbiCmdPaletteScript') || document.createElement('script');
-                    s.id = 'orbiCmdPaletteScript';
-                    s.src = '/assets/js/modules/command-palette.js?v=1.0.1';
+                    const s = document.getElementById('orbiActionsPaletteScript') || document.createElement('script');
+                    s.id = 'orbiActionsPaletteScript';
+                    s.src = '/assets/js/modules/command-palette.js?v=1.0.2';
                     s.addEventListener('load', () => global.OrbiTour && global.OrbiTour.start(), { once: true });
                     if (!s.parentNode) document.head.appendChild(s);
                 }
@@ -166,7 +161,11 @@
                     if (stepId === 'vault_or_ports') {
                         global.OrbiDocsDrawer && global.OrbiDocsDrawer.open('ports_firewall');
                     } else if (stepId === 'first_device') {
-                        global.GuidedDeviceWizard && global.GuidedDeviceWizard.open();
+                        if (typeof global.openOrbiGuidedWizard === 'function') {
+                            global.openOrbiGuidedWizard();
+                        } else if (global.GuidedDeviceWizard) {
+                            global.GuidedDeviceWizard.open();
+                        }
                     } else if (stepId === 'verify_telemetry') {
                         if (!data.has_sandbox) launchSandboxLab(btn);
                         else window.location.href = 'olt-details.html';

@@ -136,8 +136,7 @@
                         <button type="button" class="btn btn-outline-secondary active py-1 px-2" id="view-grid-btn" title="Grid View" aria-label="Grid View"><i class="bi bi-grid-fill" style="font-size:0.72rem;"></i></button>
                         <button type="button" class="btn btn-outline-secondary py-1 px-2" id="view-table-btn" title="Table View" aria-label="Table View"><i class="bi bi-list-ul" style="font-size:0.72rem;"></i></button>
                     </div>
-                    <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1" onclick="window.OrbiDeviceGuide && OrbiDeviceGuide.open('firewall')" style="font-size:0.74rem;" title="Firewall Setup Guide"><i class="bi bi-book"></i><span class="d-none d-md-inline">Guide</span></button>
-                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.GuidedDeviceWizard && GuidedDeviceWizard.open({ preselectCategory: 'firewall' })" style="font-size:0.74rem;" title="Guided Firewall Setup"><i class="bi bi-magic"></i><span>Guided Setup</span></button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2.5 fw-semibold d-inline-flex align-items-center gap-1" onclick="window.openOrbiGuidedWizard && openOrbiGuidedWizard('firewall')" style="font-size:0.74rem;" title="Guided Firewall Setup"><i class="bi bi-magic"></i><span>Guided Setup</span></button>
                     <button type="button" class="btn btn-primary btn-sm py-1 px-3 fw-semibold d-inline-flex align-items-center gap-1" id="btn-add-device" style="font-size:0.75rem;"><i class="bi bi-plus-lg"></i><span>Add Firewall</span></button>
                 </div>
             </div>
@@ -244,7 +243,7 @@
     </script>
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <script src="../../assets/js/auth.js?v=2.6.5" defer></script>
-    <script src="../../assets/js/common.js?v=2.6.5" defer></script>
+    <script src="../../assets/js/common.js?v=2.6.6" defer></script>
     <script src="../../assets/js/components/api-client.js" defer></script>
     <script src="../../assets/js/components/command-palette.js" defer></script>
     <script src="../../assets/js/modules/category-devices.js?v=2.6.0" defer></script>
