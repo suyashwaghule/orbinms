@@ -1,13 +1,12 @@
 /**
  * OrbiNMS Shared OLT Workspace Sub-Navigation & Two-Tier Context Header
  * Approach 3 (Two-Tier Context Header) + Approach 4 (Split-Action Rail)
- * Connects:
+ * Scoped strictly to OLT-level workspaces:
  *   1. olt-details.html    (OLT Fleet & Overview)
  *   2. olt-onus.html       (ONUs & Autofind)
  *   3. olt-macs.html       (MACs)
  *   4. olt-optics.html     (PON, Optics & Uplinks)
- *   5. onu-operations.html (ONU Write Center)
- *   6. olt-tools.html      (Alarms & OLT Tools)
+ *   5. olt-tools.html      (Alarms & OLT Tools)
  */
 (function (global) {
     'use strict';
@@ -15,11 +14,10 @@
     const STORAGE_KEY = 'orbi_active_olt_id';
 
     const OLT_TABS = [
-        { key: 'fleet', href: 'olt-details.html', icon: 'bi-hdd-network', label: 'Fleet & Overview' },
+        { key: 'fleet', href: 'olt-details.html', icon: 'bi-hdd-network', label: 'Overview' },
         { key: 'onus', href: 'olt-onus.html', icon: 'bi-people', label: 'ONUs' },
         { key: 'macs', href: 'olt-macs.html', icon: 'bi-diagram-3', label: 'MACs' },
         { key: 'optics', href: 'olt-optics.html', icon: 'bi-activity', label: 'PON, Optics & Uplinks' },
-        { key: 'write', href: 'onu-operations.html', icon: 'bi-sliders', label: 'ONU Write Center' },
         { key: 'tools', href: 'olt-tools.html', icon: 'bi-tools', label: 'Alarms & OLT Tools' }
     ];
 
@@ -95,10 +93,6 @@
             const base = a.getAttribute('data-base-href') || a.getAttribute('href').split('?')[0];
             a.setAttribute('href', buildTabUrl(base, idVal));
         });
-        const writeBtn = document.getElementById('oltCtxWriteBtn');
-        if (writeBtn && writeBtn.tagName === 'A') {
-            writeBtn.setAttribute('href', buildTabUrl('onu-operations.html', idVal));
-        }
     }
 
     function syncCtxSelect(oltId) {
@@ -261,38 +255,11 @@
         const userReadOnly = isCurrentUserReadOnly();
         const isLocked = Boolean((oltObj && s.isReadOnly) || userReadOnly);
 
-        const writeTab = host.querySelector('[data-olt-tab="write"]');
-        if (writeTab) {
-            let lockIcon = writeTab.querySelector('.orbi-write-lock-badge');
-            if (isLocked) {
-                if (!lockIcon) {
-                    lockIcon = document.createElement('span');
-                    lockIcon.className = 'orbi-write-lock-badge badge bg-secondary-subtle text-secondary border ms-1';
-                    lockIcon.style.cssText = 'font-size:0.58rem;padding:1px 4px;';
-                    lockIcon.textContent = 'RO';
-                    writeTab.appendChild(lockIcon);
-                }
-                writeTab.title = userReadOnly
-                    ? 'Your operator role is Read-Only — remote ONU configuration changes are disabled'
-                    : 'This OLT is in Read-Only mode — write controls are locked until RW/SSH is enabled';
-            } else if (lockIcon) {
-                lockIcon.remove();
-                writeTab.removeAttribute('title');
-            }
-        }
-
-        const writeBtn = document.getElementById('oltCtxWriteBtn');
-        if (writeBtn) {
-            const idVal = (oltObj && oltObj.id) ? String(oltObj.id) : getRequestedOltId();
-            writeBtn.setAttribute('href', buildTabUrl('onu-operations.html', idVal));
-            writeBtn.classList.toggle('orbi-ctx-btn-ro', isLocked);
-            writeBtn.classList.toggle('orbi-ctx-btn-primary', !isLocked);
-            writeBtn.innerHTML = isLocked
-                ? '<i class="bi bi-lock-fill"></i><span>Write Locked (RO)</span>'
-                : '<i class="bi bi-sliders"></i><span>Provision / Write</span>';
-            writeBtn.title = isLocked
-                ? 'Read-Only mode — open Write Center in inspect/read-only view'
-                : 'Open ONU Write Center for active OLT';
+        const toolsTab = host.querySelector('[data-olt-tab="tools"]');
+        if (toolsTab) {
+            toolsTab.title = isLocked
+                ? 'Active Alarms, Downtime, Walk & Read-Only Tools (SNMP RW / SSH setup available)'
+                : 'Active Alarms, Downtime, SNMP Walk, SNMP RW & SSH CLI Tools';
         }
     }
 
@@ -454,8 +421,8 @@
                     <button type="button" class="orbi-ctx-btn" id="oltCtxPollBtn" title="Run live SNMP poll on active OLT or fleet">
                         <i class="bi bi-arrow-repeat"></i><span>Poll Now</span>
                     </button>
-                    <a href="${esc(buildTabUrl('onu-operations.html', idVal))}" class="orbi-ctx-btn orbi-ctx-btn-primary" id="oltCtxWriteBtn" title="Open ONU Write Center">
-                        <i class="bi bi-sliders"></i><span>Provision / Write</span>
+                    <a href="${esc(buildTabUrl('olt-onus.html', idVal))}" class="orbi-ctx-btn orbi-ctx-btn-primary" id="oltCtxOnusBtn" title="View Connected ONUs &amp; Details">
+                        <i class="bi bi-people"></i><span>ONUs</span>
                     </a>
                     <a href="/portals/docs/index.html?doc=ftth-olt-onu-operations" target="_blank" rel="noopener" class="orbi-ctx-btn orbi-subnav-doc-link" title="OLT Walk & MIB Guide">
                         <i class="bi bi-book"></i><span class="d-none d-xl-inline">Guide</span>

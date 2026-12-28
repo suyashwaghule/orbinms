@@ -2670,3 +2670,86 @@
                 gap: 0.5rem;
             }
         }
+
+        /* =========================================================
+           Dashboard-Style Full-Height Left Sidebar for Specific ONU Page (Level 3)
+           ========================================================= */
+        .orbi-onu-dash-shell {
+            display: grid;
+            grid-template-columns: 268px minmax(0, 1fr);
+            min-height: calc(100vh - 54px);
+            align-items: stretch;
+        }
+
+        .orbi-onu-dash-rail {
+            background: var(--orbi-card, #ffffff);
+            border-right: 1px solid var(--orbi-border, #e2e8f0);
+            padding: 0.85rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            position: sticky;
+            top: 48px;
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+        }
+
+        .orbi-onu-identity-card {
+            background: var(--orbi-card-alt, #f8f7fd);
+            border: 1px solid var(--orbi-border, #e5dff4);
+            border-radius: 10px;
+            padding: 0.65rem 0.75rem;
+        }
+
+        .orbi-onu-mini-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.35rem;
+            margin-top: 0.55rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--orbi-border, #e2e8f0);
+        }
+
+        .orbi-onu-mini-metric {
+            font-size: 0.66rem;
+        }
+
+        .orbi-onu-mini-metric span {
+            display: block;
+            font-size: 0.58rem;
+            text-transform: uppercase;
+            color: var(--orbi-ink-3, #64748b);
+            font-weight: 700;
+        }
+
+        .orbi-onu-dash-main {
+            min-width: 0;
+            padding: 1rem 1.25rem 3rem;
+        }
+
+        [data-theme="dark"] .orbi-onu-dash-rail {
+            background: var(--orbi-card, #0e1120);
+            border-right-color: var(--orbi-border, #202642);
+        }
+
+        [data-theme="dark"] .orbi-onu-identity-card {
+            background: var(--orbi-card-alt, #14182d);
+            border-color: var(--orbi-border, #202642);
+        }
+
+        @media (max-width: 991.98px) {
+            .orbi-onu-dash-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .orbi-onu-dash-rail {
+                position: static;
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid var(--orbi-border, #e2e8f0);
+            }
+
+            .orbi-onu-dash-main {
+                padding: 0.75rem 0.75rem 2.5rem;
+            }
+        }

@@ -393,28 +393,37 @@
         </nav>
     </aside>
 
-        <!-- Main Content Area -->
+        <!-- Main Content Area (Level 3 Specific ONU Workspace — Zero OLT Sub-Navbar Stacking) -->
         <div class="main-content">
-            <!-- Standardized OLT Workspace Header -->
-            <header class="header d-flex align-items-center justify-content-between gap-3">
+            <!-- Slim ONU Context Breadcrumb Header -->
+            <header class="header d-flex align-items-center justify-content-between gap-2 flex-wrap">
                 <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
-                    <button type="button" class="header-action d-lg-none" id="mobileMenuToggle" aria-label="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
-                    <h1 class="mb-0 fw-bold" style="font-size:1rem;letter-spacing:-0.02em;white-space:nowrap;">OLT Management</h1>
-                    <select id="oltTargetSelect" class="form-select form-select-sm fw-semibold" style="width:auto;max-width:320px;font-size:0.76rem;" aria-label="Target OLT" onchange="syncHeaderOltToDeck(this.value)">
-                        <option value="">Loading OLTs...</option>
+                    <button type="button" class="orbi-ctx-allapps" onclick="document.getElementById('orbiAppLauncherBtn')?.click()" title="Open All Apps Launcher (Alt+A)">
+                        <i class="bi bi-grid-3x3-gap-fill"></i><span class="d-none d-sm-inline">All Apps</span>
+                    </button>
+                    <a href="olt-onus.html" id="btnBackToOnus" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold" style="font-size:0.75rem;">
+                        <i class="bi bi-arrow-left"></i><span>Back to ONUs</span>
+                    </a>
+                    <span class="text-muted small d-none d-md-inline" id="onuHeaderOltName">OLT</span>
+                    <i class="bi bi-chevron-right text-muted d-none d-md-inline" style="font-size:0.7rem;"></i>
+                    <select class="form-select form-select-sm fw-bold" id="selectTargetOnu" style="width:auto;max-width:300px;font-size:0.76rem;" aria-label="Switch Active ONU" onchange="onOnuChange()">
+                        <option value="">Select ONU...</option>
                     </select>
+                    <select id="selectTargetOlt" class="d-none" onchange="onOltChange()" aria-hidden="true"></select>
+                    <select id="oltTargetSelect" class="d-none" onchange="syncHeaderOltToDeck(this.value)" aria-hidden="true"></select>
                 </div>
 
-                <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
-                    <button type="button" class="header-action" onclick="fetchLiveConfig()" title="Fetch Live Settings" aria-label="Fetch Live Settings">
-                        <i class="bi bi-arrow-repeat"></i>
+                <div class="header-right d-flex align-items-center gap-1 flex-shrink-0 flex-wrap">
+                    <span class="badge bg-success-subtle text-success border border-success font-monospace" id="headerLinkStatusBadge">ONLINE</span>
+                    <span class="badge bg-secondary-subtle text-secondary border font-monospace d-none d-md-inline-flex" id="headerAccessModeBadge">Checking Access...</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold d-inline-flex align-items-center gap-1" id="btnTopFetchLive" onclick="fetchLiveConfig()" title="Fetch Live Settings from OLT" disabled>
+                        <i class="bi bi-arrow-repeat"></i><span class="d-none d-lg-inline">Fetch Live</span>
                     </button>
-                    <a href="alerts.html" class="header-action" title="Active Alerts" aria-label="Active Alerts">
-                        <i class="bi bi-bell"></i>
-                    </a>
-                    <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme">
-                        <i class="bi bi-moon"></i>
+                    <button type="button" class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center gap-1" id="btnTopSaveFlash" onclick="saveConfigToFlash()" title="Writes running configuration to OLT flash memory (NVRAM)" disabled>
+                        <i class="bi bi-floppy"></i><span class="d-none d-lg-inline">Save Flash</span>
                     </button>
+                    <button type="button" class="header-action" onclick="window.openOrbiDocsDrawer && openOrbiDocsDrawer('ftth_optical')" title="ONU Docs" aria-label="ONU Docs"><i class="bi bi-book"></i></button>
+                    <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                     <div class="dropdown ms-1">
                         <button type="button" class="user-avatar border-0 d-inline-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-label="NA - Account Menu">NA</button>
                         <span class="d-none" id="userName">Network Admin</span>
@@ -426,177 +435,58 @@
             </header>
 
             <!-- Main Page Content Body -->
-            <main class="content">
-                <nav id="oltSubnavMount" style="display:none;"></nav>
-
+            <main class="p-0">
                 <!-- Step 1 Gate: Open Specific OLT First -->
-                <div id="onuRequireOltGate" class="d-none"></div>
+                <div id="onuRequireOltGate" class="p-3 d-none"></div>
 
-                <!-- Top Master Target Context Deck -->
-                <div class="target-context-deck d-none" id="onuTargetDeck">
-                    <div
-                        class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
-                        <div>
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge bg-danger p-1 px-2 rounded-2"><i
-                                        class="bi bi-sliders text-white"></i></span>
-                                <h4 class="fw-bold mb-0 text-white">ONU Remote Provisioning &amp; Write Operations
-                                    Center</h4>
-                                <span class="badge bg-success-subtle text-success border border-success font-monospace"
-                                    id="headerLinkStatusBadge">ONLINE</span>
-                                <span class="badge bg-secondary-subtle text-secondary border font-monospace"
-                                    id="headerAccessModeBadge">Checking Access...</span>
+                <!-- Step 2 Gate: Select an ONU Before Showing ONU Dashboard Workspace -->
+                <div id="onuSelectOnuGate" class="p-3 d-none">
+                    <div class="card border-0 shadow-sm mx-auto my-3" style="max-width:720px;">
+                        <div class="card-body p-4 text-center">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+                                style="width:48px;height:48px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.25rem;">
+                                <i class="bi bi-router"></i>
                             </div>
-                            <p class="text-slate-300 small mb-0">Configure subscriber Wi-Fi, WAN/PPPoE, LAN ports, speed limits, and reboot/reset controls from one place.</p>
-                        </div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <button type="button"
-                                class="btn btn-outline-light btn-sm fw-semibold d-inline-flex align-items-center gap-1"
-                                onclick="window.openOrbiDocsDrawer && openOrbiDocsDrawer('ftth_optical')">
-                                <i class="bi bi-book"></i><span>Docs</span>
-                            </button>
-                            <button type="button"
-                                class="btn btn-outline-light btn-sm fw-semibold d-inline-flex align-items-center gap-1"
-                                id="btnTopFetchLive" onclick="fetchLiveConfig()">
-                                <i class="bi bi-arrow-repeat"></i><span>Fetch Live Settings</span>
-                            </button>
-                            <button type="button"
-                                class="btn btn-success btn-sm fw-semibold d-inline-flex align-items-center gap-1 shadow-sm"
-                                id="btnTopSaveFlash" onclick="saveConfigToFlash()" title="Writes running configuration to OLT flash memory (NVRAM) so changes survive a reboot">
-                                <i class="bi bi-floppy"></i><span>Save Permanently to OLT</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Target Selection Strip: OLT & ONU Dropdowns -->
-                    <div class="row g-2 align-items-center mb-3">
-                        <div class="col-md-5">
-                            <label class="form-label small text-uppercase fw-bold text-slate-300 mb-1"
-                                for="selectTargetOlt">Target OLT Device</label>
-                            <select class="form-select form-select-sm fw-bold border-0 bg-white text-dark shadow-sm"
-                                id="selectTargetOlt" onchange="onOltChange()">
-                                <option value="">Loading OLTs...</option>
-                            </select>
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label small text-uppercase fw-bold text-slate-300 mb-1"
-                                for="selectTargetOnu">Target Optical Subscriber Terminal (ONU)</label>
-                            <select class="form-select form-select-sm fw-bold border-0 bg-white text-dark shadow-sm"
-                                id="selectTargetOnu" onchange="onOnuChange()">
-                                <option value="">Select an OLT first</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2 text-md-end d-flex align-items-end">
-                            <button type="button" id="btnRefreshTarget" class="btn btn-sm btn-outline-light w-100 mt-md-4 fw-semibold"
-                                onclick="reloadTargetOnuData()" title="Reload live optical and configuration data for this ONU" disabled>
-                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Target
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Active Target Telemetry Ribbon -->
-                    <div class="row g-2" id="targetTelemetryRibbon">
-                        <div class="col-6 col-md-2">
-                            <div class="target-telemetry-chip">
-                                <div class="target-telemetry-label">ONU ID / Port</div>
-                                <div class="target-telemetry-value text-info" id="ribbonOnuId">-</div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <div class="target-telemetry-chip">
-                                <div class="target-telemetry-label">Serial Number</div>
-                                <div class="target-telemetry-value text-emerald-400 text-truncate" id="ribbonSerial"
-                                    title="-">-</div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <div class="target-telemetry-chip">
-                                <div class="target-telemetry-label">Hardware Model</div>
-                                <div class="target-telemetry-value text-warning" id="ribbonModel">-</div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <div class="target-telemetry-chip">
-                                <div class="target-telemetry-label">Optical Rx Power</div>
-                                <div class="target-telemetry-value text-emerald-300" id="ribbonRxPower">-</div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <div class="target-telemetry-chip">
-                                <div class="target-telemetry-label">Optical Tx Power</div>
-                                <div class="target-telemetry-value text-white" id="ribbonTxPower">-</div>
-                            </div>
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <div class="target-telemetry-chip">
-                                <div class="target-telemetry-label">Loop Distance</div>
-                                <div class="target-telemetry-value text-slate-300" id="ribbonDistance">-</div>
-                            </div>
+                            <h5 class="fw-bold mb-1">Select an ONU to Open Details &amp; Write Workspace</h5>
+                            <p class="text-muted small mb-3" id="onuSelectGateSubtitle">
+                                Pick an ONU from the header dropdown above or choose one below to inspect Overview, Graphs, and Write Operation pages.
+                            </p>
+                            <div id="onuGateQuickList" class="d-flex flex-wrap justify-content-center gap-2"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Read-Only Access Guard Banner (Shown automatically when active OLT has no write/SSH privilege) -->
-                <div id="onuWriteReadOnlyBanner" class="alert alert-warning d-none align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 shadow-xs">
-                    <div class="d-flex align-items-center gap-2 small">
-                        <i class="bi bi-lock-fill fs-5 text-warning-emphasis"></i>
-                        <div>
-                            <strong id="onuReadOnlyTitle">Read-Only Monitoring Mode Active:</strong>
-                            <span id="onuReadOnlyDesc">This OLT is configured for Read-Only monitoring. Live inspection works, while remote ONU changes and Flash saves are disabled.</span>
+                <!-- Level 3: Dashboard-Style Left Sidebar + Dedicated ONU Operation Pages -->
+                <div class="orbi-onu-dash-shell d-none" id="onuWriteWorkspace">
+                    <aside class="orbi-onu-dash-rail" id="onuConfigLeftRail" aria-label="ONU Detail &amp; Write Sidebar">
+                        <!-- Selected ONU Identity & Live Optical Telemetry Card -->
+                        <div class="orbi-onu-identity-card">
+                            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                                <span class="font-monospace fw-bold text-primary small" id="ribbonOnuId">-</span>
+                                <button type="button" id="btnRefreshTarget" class="btn btn-xs btn-outline-secondary py-0 px-1.5" onclick="reloadTargetOnuData()" title="Refresh live ONU data" disabled>
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="small fw-semibold text-truncate" id="ribbonSerial" title="-">-</div>
+                            <div class="text-muted text-truncate" style="font-size:0.7rem;" id="ribbonModel">-</div>
+                            <div class="orbi-onu-mini-metrics">
+                                <div class="orbi-onu-mini-metric"><span>Rx Power</span><strong class="font-monospace text-success" id="ribbonRxPower">-</strong></div>
+                                <div class="orbi-onu-mini-metric"><span>Tx Power</span><strong class="font-monospace" id="ribbonTxPower">-</strong></div>
+                                <div class="orbi-onu-mini-metric"><span>Distance</span><strong class="font-monospace" id="ribbonDistance">-</strong></div>
+                            </div>
                         </div>
-                    </div>
-                    <a href="olt-tools.html#rw" id="btnEnableOltWriteLink" class="btn btn-sm btn-warning fw-semibold">
-                        <i class="bi bi-shield-lock me-1"></i>Configure Write Access
-                    </a>
-                </div>
 
-                <!-- Step 2 Gate: Select an ONU Before Showing Operation Tabs -->
-                <div id="onuSelectOnuGate" class="card border-0 shadow-sm mb-3 d-none">
-                    <div class="card-body p-4 text-center">
-                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
-                            style="width:48px;height:48px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.25rem;">
-                            <i class="bi bi-router"></i>
-                        </div>
-                        <h5 class="fw-bold mb-1">Select a Target ONU to Show Operation Tabs</h5>
-                        <p class="text-muted small mb-3" id="onuSelectGateSubtitle">
-                            Choose an ONU from the Target Optical Subscriber Terminal (ONU) dropdown above or click one below to unlock Windows 0-9.
-                        </p>
-                        <div id="onuGateQuickList" class="d-flex flex-wrap justify-content-center gap-2"></div>
-                    </div>
-                </div>
-
-                <!-- Workspace-Local Left Side Nav Bar + Dedicated Single-Window Pages (Windows 0-9) -->
-                <div class="orbi-local-workspace d-none" id="onuWriteWorkspace">
-                    <aside class="orbi-local-rail" id="onuConfigLeftRail" aria-label="ONU Write Center Window Pages">
-                        <div class="orbi-local-rail-head">
-                            <span class="orbi-local-rail-heading"><i class="bi bi-layout-sidebar text-primary"></i>Write Center Pages</span>
-                            <span class="orbi-local-rail-badge">11 Views</span>
-                        </div>
                         <div class="orbi-local-rail-groups-wrap">
                             <div class="orbi-local-rail-group">
-                                <div class="orbi-local-rail-title">Diagnostics &amp; Discovery</div>
-                                <button type="button" class="orbi-local-rail-btn active" data-section="deep-inspector" data-requires-rw="false"
-                                    onclick="selectConfigSection('deep-inspector')" title="Full hardware, optical, and live settings summary from the OLT">
-                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-display text-info"></i><span>Full ONU Summary</span></span>
-                                    <span class="orbi-local-rail-meta"><span class="orbi-local-rail-badge">W0</span></span>
-                                </button>
-                                <button type="button" class="orbi-local-rail-btn" data-section="telemetry" data-requires-rw="false"
-                                    onclick="selectConfigSection('telemetry')" title="Historical Optical, Speed, Data Usage, PPS &amp; Laser Health Graphs">
-                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-graph-up-arrow text-primary"></i><span>Telemetry Graphs</span></span>
-                                    <span class="orbi-local-rail-meta"><span class="orbi-local-rail-badge">Charts</span></span>
-                                </button>
-                                <button type="button" class="orbi-local-rail-btn" data-section="autofind" data-requires-rw="true"
-                                    onclick="selectConfigSection('autofind')" title="Unassigned Auto-Find Discovery Queue &amp; Onboarding">
-                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-inbox text-primary"></i><span>Auto-Find Queue</span></span>
-                                    <span class="orbi-local-rail-meta">
-                                        <span class="badge bg-danger rounded-pill font-mono-num d-none" id="navAutoFindBadge" style="font-size:0.6rem;">0</span>
-                                        <i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i>
-                                        <span class="orbi-local-rail-badge">W9</span>
-                                    </span>
+                                <div class="orbi-local-rail-title">Monitor &amp; Telemetry</div>
+                                <button type="button" class="orbi-local-rail-btn active" data-section="overview" data-requires-rw="false"
+                                    onclick="selectConfigSection('overview')" title="Hardware summary and all 5 historical optical/traffic graphs">
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-graph-up-arrow text-primary"></i><span>Overview &amp; Graphs</span></span>
+                                    <span class="orbi-local-rail-meta"><span class="orbi-local-rail-badge">RO</span></span>
                                 </button>
                             </div>
                             <div class="orbi-local-rail-group">
-                                <div class="orbi-local-rail-title">Subscriber Connectivity</div>
+                                <div class="orbi-local-rail-title">Subscriber Network</div>
                                 <button type="button" class="orbi-local-rail-btn" data-section="wifi" data-requires-rw="true"
                                     onclick="selectConfigSection('wifi')">
                                     <span class="orbi-local-rail-btn-label"><i class="bi bi-wifi text-success"></i><span>Wi-Fi (WLAN)</span></span>
@@ -647,8 +537,22 @@
                         </div>
                     </aside>
 
-                    <div class="orbi-local-main">
-                        <!-- Active Window Page Context Header -->
+                    <div class="orbi-onu-dash-main">
+                        <!-- Read-Only Access Guard Banner (Shown automatically when active OLT has no write/SSH privilege) -->
+                        <div id="onuWriteReadOnlyBanner" class="alert alert-warning d-none align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 shadow-xs">
+                            <div class="d-flex align-items-center gap-2 small">
+                                <i class="bi bi-lock-fill fs-5 text-warning-emphasis"></i>
+                                <div>
+                                    <strong id="onuReadOnlyTitle">Read-Only Monitoring Mode Active:</strong>
+                                    <span id="onuReadOnlyDesc">This OLT is configured for Read-Only monitoring. Live inspection works, while remote ONU changes and Flash saves are disabled.</span>
+                                </div>
+                            </div>
+                            <a href="olt-tools.html#rw" id="btnEnableOltWriteLink" class="btn btn-sm btn-warning fw-semibold">
+                                <i class="bi bi-shield-lock me-1"></i>Configure Write Access
+                            </a>
+                        </div>
+
+                        <!-- Active Page Context Header -->
                         <div id="activeSectionBanner" class="orbi-local-page-head">
                             <div class="d-flex align-items-center gap-2 flex-wrap" id="bannerSectionTitle">
                                 <i class="bi bi-display text-info fs-5"></i>
@@ -2193,9 +2097,9 @@
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.7.6" defer></script>
     <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.2.0" defer></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.4" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.5" defer></script>
 
-    <script src="/assets/js/pages/onu-operations.js?v=1.0.3" defer></script>
+    <script src="/assets/js/pages/onu-operations.js?v=1.0.4" defer></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 

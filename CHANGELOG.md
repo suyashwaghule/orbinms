@@ -5,6 +5,12 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ---
 
 ## [Unreleased] - 2026-12-28
+### Changed
+- **Clean 3-Level OLT -> ONU Drill-Down Architecture (`assets/js/modules/olt-subnav.js`, `assets/js/pages/{olt-details,onu-operations}.js`, `assets/css/olt-shared.css`, `portals/network/{olt-onus,onu-operations}.html`, `service-worker.js`):**
+  - Scoped `OrbiOltSubnav` (`olt-subnav.js`) strictly to OLT-level tabs (`Overview`, `ONUs`, `MACs`, `PON, Optics & Uplinks`, `Alarms & OLT Tools`), removing `ONU Write Center` and `Provision / Write` from the OLT navbar.
+  - Simplified `olt-onus.html` table row actions to **2 actions (`Reboot` + `Details`)** with `#onuQuickRebootModal`.
+  - Reshaped `onu-operations.html` / `onu-operations.js` into a dedicated Level-3 Specific ONU Workspace (`.orbi-onu-dash-shell` + `.orbi-onu-dash-rail`) with **zero OLT sub-navbar stacking**, a slim top ONU breadcrumb header + ONU switcher dropdown, a Dashboard-style full-height Left Sidebar, and a combined **`Overview & Graphs`** landing page (`W0` + all 5 ONU historical charts) alongside isolated write pages (`W1`–`W8`); bumped Service Worker to `orbinms-v80`.
+
 ### Added
 - **Restored All 5 Per-ONU Graphs & OLT Health/PON/SFP Charts (`assets/js/modules/olt-telemetry-charts.js`, `assets/js/pages/{olt-details,onu-operations}.js`, `portals/network/{olt-onus,onu-operations,olt-details,olt-optics}.html`, `service-worker.js`):**
   - Added `loadOnuOpticalChart()`, `renderOltHealthCharts()`, `renderPonLoadChart()`, and `renderPonSfpBarChart()` to `OrbiOltCharts` (`olt-telemetry-charts.js?v=1.2.0`).

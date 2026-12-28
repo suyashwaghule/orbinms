@@ -3612,20 +3612,11 @@ function slideOnuTable(offset) {
     }
 }
 
-function goToOnuConfig(onuId, section = 'all') {
-    let tabId = 'onuTabBasic';
-    if (section === 'wan') tabId = 'onuTabWan';
-    else if (section === 'wifi') tabId = 'onuTabWifi';
-    else if (section === 'lan') tabId = 'onuTabLan';
-    else if (section === 'dhcp') tabId = 'onuTabDhcp';
-    else if (section === 'controls') tabId = 'onuTabControls';
-    else if (section === 'speed') tabId = 'onuTabSpeed';
-
-    if (onuId) {
-        openOnuModal(onuId, tabId);
-    } else if (onusListCache && onusListCache.length > 0) {
-        openOnuModal(onusListCache[0].id || onusListCache[0].onu_index, tabId);
-    }
+function goToOnuConfig(onuId, section = 'overview') {
+    const targetId = onuId || (onusListCache && onusListCache[0] && (onusListCache[0].id || onusListCache[0].onu_index));
+    if (!currentOltId || !targetId) return;
+    const secParam = section && section !== 'all' ? `&section=${encodeURIComponent(section)}` : '';
+    window.location.href = `onu-operations.html?id=${encodeURIComponent(currentOltId)}&onu_id=${encodeURIComponent(targetId)}${secParam}`;
 }
 
 function goToOnuWriteOps(onuId) {

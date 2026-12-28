@@ -17,19 +17,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (userEl) userEl.textContent = auth.user.name || auth.user.email || 'NOC Operator';
     }
 
-    // Theme toggle is handled globally by ThemeManager in common.js
-    if (window.OrbiOltSubnav) OrbiOltSubnav.render('oltSubnavMount', 'write');
-
+    // Theme toggle is handled globally by ThemeManager in common.js (Level 3 ONU page omits OLT sub-navbar)
     await loadOlts();
 
     // Initialize Subsystem Config Section from URL parameter ?section=... or hash
     const urlParams = new URLSearchParams(window.location.search);
     const qSection = urlParams.get('section') || window.location.hash.replace('#', '').replace(/^window/i, '').toLowerCase();
-    selectConfigSection(qSection || 'deep-inspector', false);
+    selectConfigSection(qSection || 'overview', false);
 
     window.addEventListener('popstate', () => {
         const p = new URLSearchParams(window.location.search);
-        const s = p.get('section') || window.location.hash.replace('#', '').replace(/^window/i, '').toLowerCase() || 'deep-inspector';
+        const s = p.get('section') || window.location.hash.replace('#', '').replace(/^window/i, '').toLowerCase() || 'overview';
         selectConfigSection(s, false);
     });
 });
@@ -45,7 +43,9 @@ function returnToOltDiagnostics() {
 function showRequireOltGate(olts) {
     const subnavEl = document.getElementById('oltSubnavMount');
     if (subnavEl) subnavEl.style.display = 'none';
-    document.getElementById('onuTargetDeck')?.classList.add('d-none');
+    document.getElementById('selectTargetOnu')?.classList.add('d-none');
+    document.getElementById('btnTopFetchLive')?.classList.add('d-none');
+    document.getElementById('btnTopSaveFlash')?.classList.add('d-none');
     document.getElementById('onuWriteReadOnlyBanner')?.classList.add('d-none');
     document.getElementById('onuSelectOnuGate')?.classList.add('d-none');
     document.getElementById('onuWriteWorkspace')?.classList.add('d-none');
@@ -184,9 +184,13 @@ async function loadOlts() {
             }
 
             document.getElementById('onuRequireOltGate')?.classList.add('d-none');
-            document.getElementById('onuTargetDeck')?.classList.remove('d-none');
-            const subnavEl = document.getElementById('oltSubnavMount');
-            if (subnavEl) subnavEl.style.display = '';
+            document.getElementById('selectTargetOnu')?.classList.remove('d-none');
+            document.getElementById('btnTopFetchLive')?.classList.remove('d-none');
+            document.getElementById('btnTopSaveFlash')?.classList.remove('d-none');
+            const backBtn = document.getElementById('btnBackToOnus');
+            if (backBtn) backBtn.href = `olt-onus.html?id=${encodeURIComponent(matchedOlt.id)}`;
+            const hdrOltName = document.getElementById('onuHeaderOltName');
+            if (hdrOltName) hdrOltName.textContent = `${matchedOlt.name} (${matchedOlt.ip_address})`;
 
             select.innerHTML = allOlts.map(o => `
                 <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) - ${escapeHtml(o.vendor || 'SyROtech')}</option>
@@ -403,7 +407,7 @@ async function onOnuChange() {
 
     await loadActiveOnuMetadata();
     await fetchLiveConfig(true);
-    if (currentActiveSection === 'telemetry') {
+    if (currentActiveSection === 'overview' || currentActiveSection === 'telemetry') {
         loadOnuWriteTelemetryGraphs();
     }
 }
@@ -1946,17 +1950,11 @@ async function submitAuthorizeOnu() {
    Executive Multi-Config Section Navigation Controller
    ========================================================================== */
 const SECTION_CONFIG = {
-    'deep-inspector': {
-        title: 'Window 0: Full ONU Hardware & Live OLT Summary',
-        icon: 'bi-display',
-        color: 'text-info',
-        windows: ['windowDeepInspector']
-    },
-    'telemetry': {
-        title: 'ONU Historical Telemetry & Performance Graphs',
+    'overview': {
+        title: 'ONU Overview, Live Summary & Telemetry Graphs',
         icon: 'bi-graph-up-arrow',
         color: 'text-primary',
-        windows: ['windowTelemetry']
+        windows: ['windowTelemetry', 'windowDeepInspector']
     },
     'lifecycle': {
         title: 'Window 1: Lifecycle Controls & Emergency Data Plane Operations',
@@ -2005,37 +2003,40 @@ const SECTION_CONFIG = {
         icon: 'bi-tv',
         color: 'text-purple',
         windows: ['windowCatv']
-    },
-    'autofind': {
-        title: 'Window 9: Unassigned Auto-Find Discovery Queue & Zero-Touch Onboarding',
-        icon: 'bi-inbox',
-        color: 'text-primary',
-        windows: ['windowAutoFind']
     }
 };
 
-const SECTION_ORDER = ['deep-inspector', 'telemetry', 'autofind', 'wifi', 'wan', 'dhcp', 'lan', 'speed', 'catv', 'lifecycle', 'security'];
-let currentActiveSection = 'deep-inspector';
+const SECTION_ORDER = ['overview', 'wifi', 'wan', 'dhcp', 'lan', 'speed', 'catv', 'lifecycle', 'security'];
+let currentActiveSection = 'overview';
 
 function selectConfigSection(sectionKey, updateHistory = true) {
-    if (!sectionKey || sectionKey === 'all') sectionKey = 'deep-inspector';
+    if (!sectionKey || sectionKey === 'all') sectionKey = 'overview';
     sectionKey = String(sectionKey).toLowerCase().replace('#', '').replace(/^window/, '');
     if (sectionKey === 'lanports') sectionKey = 'lan';
-    if (sectionKey === 'deepinspector' || sectionKey === 'all') sectionKey = 'deep-inspector';
+    if (sectionKey === 'deepinspector' || sectionKey === 'deep-inspector' || sectionKey === 'telemetry' || sectionKey === 'all') {
+        sectionKey = 'overview';
+    }
+    if (sectionKey === 'autofind') {
+        if (currentOltId) {
+            window.location.href = `olt-onus.html?id=${encodeURIComponent(currentOltId)}&mode=autofind`;
+            return;
+        }
+        sectionKey = 'overview';
+    }
 
     if (!SECTION_CONFIG[sectionKey]) {
-        sectionKey = 'deep-inspector';
+        sectionKey = 'overview';
     }
     const prevActive = currentActiveSection;
     currentActiveSection = sectionKey;
 
-    // 1. Update active state in Left Side Nav Bar (and any legacy tab buttons)
+    // 1. Update active state in Dashboard Left Sidebar
     document.querySelectorAll('#onuConfigLeftRail .orbi-local-rail-btn, #configNavTabs .config-tab-btn').forEach(btn => {
         const sec = btn.getAttribute('data-section');
         btn.classList.toggle('active', sec === sectionKey);
     });
 
-    // 2. Display ONLY the selected Window full-width as its own isolated page view
+    // 2. Display ONLY the selected ONU View full-width
     const allWindowIds = ['windowDeepInspector', 'windowTelemetry', 'windowLifecycle', 'windowLanPorts', 'windowWifi', 'windowWan', 'windowDhcp', 'windowSpeed', 'windowSecurity', 'windowCatv', 'windowAutoFind'];
     const activeWindowIds = SECTION_CONFIG[sectionKey].windows;
 
@@ -2064,7 +2065,7 @@ function selectConfigSection(sectionKey, updateHistory = true) {
             titleEl.innerHTML = `
                 <i class="bi ${cfg.icon} ${cfg.color} fs-5"></i>
                 <span class="fw-bold">${cfg.title}</span>
-                <span class="badge bg-secondary-subtle text-secondary ms-1 small">Page ${idx + 1} of ${SECTION_ORDER.length}</span>
+                <span class="badge bg-secondary-subtle text-secondary ms-1 small">View ${idx + 1} of ${SECTION_ORDER.length}</span>
             `;
         }
         const btnPrev = document.getElementById('bannerBtnPrev');
@@ -2079,8 +2080,8 @@ function selectConfigSection(sectionKey, updateHistory = true) {
         }
     }
 
-    // 4. Auto-load historical graphs when switching to Telemetry Graphs view
-    if (sectionKey === 'telemetry' && activeOnuId) {
+    // 4. Auto-load historical graphs on Overview & Graphs landing page
+    if (sectionKey === 'overview' && activeOnuId) {
         loadOnuWriteTelemetryGraphs();
     }
 
@@ -2101,14 +2102,14 @@ function selectConfigSection(sectionKey, updateHistory = true) {
 // Backward-compatible highlight / section jumper
 function highlightWindow(windowId) {
     const cleanKey = (windowId || '').toLowerCase().replace(/^window/, '');
-    if (cleanKey === 'deepinspector') {
-        selectConfigSection('deep-inspector');
+    if (cleanKey === 'deepinspector' || cleanKey === 'telemetry') {
+        selectConfigSection('overview');
     } else if (SECTION_CONFIG[cleanKey]) {
         selectConfigSection(cleanKey);
     } else if (cleanKey === 'lanports') {
         selectConfigSection('lan');
     } else {
-        selectConfigSection('deep-inspector');
+        selectConfigSection('overview');
     }
     const target = document.getElementById(windowId);
     if (target) {
