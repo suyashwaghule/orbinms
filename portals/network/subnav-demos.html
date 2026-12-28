@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-bs-theme="light">
+<head>
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('joitex_theme') || localStorage.getItem('theme');
+                var theme = stored === 'dark' ? 'dark' : 'light';
+                var isDark = theme === 'dark';
+                var html = document.documentElement;
+                html.setAttribute('data-theme', theme);
+                html.setAttribute('data-bs-theme', theme);
+                html.classList.toggle('dark', isDark);
+                html.style.colorScheme = theme;
+                html.style.backgroundColor = isDark ? '#070912' : '#f4f2fc';
+            } catch (e) { }
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Sub-Navbar Approaches (10 Interactive Demos) | OrbiNMS</title>
+    <link rel="icon" type="image/x-icon" href="/favicon_io/favicon.ico">
+    <link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/orbi-theme.css?v=1.0.7">
+    <style>
+        :root {
+            --demo-canvas: #f4f2fc;
+            --demo-card: #ffffff;
+            --demo-card-alt: #f8f7fd;
+            --demo-border: #e5dff4;
+            --demo-border-strong: #cfc4ea;
+            --demo-ink: #111827;
+            --demo-ink-2: #4b5563;
+            --demo-ink-3: #6b7280;
+            --demo-violet: #7c3aed;
+            --demo-violet-2: #6d28d9;
+            --demo-violet-soft: #f3eeff;
+            --demo-violet-border: rgba(124, 58, 237, 0.25);
+            --demo-ok: #047857;
+            --demo-ok-soft: #e6f9f0;
+            --demo-warn: #92400e;
+            --demo-warn-soft: #fef3c7;
+            --demo-crit: #b91c1c;
+            --demo-crit-soft: #fee2e2;
+        }
+        [data-theme="dark"] {
+            --demo-canvas: #070912;
+            --demo-card: #0e1120;
+            --demo-card-alt: #14182d;
+            --demo-border: #202642;
+            --demo-border-strong: #323b66;
+            --demo-ink: #f8fafc;
+            --demo-ink-2: #cbd5e1;
+            --demo-ink-3: #94a3b8;
+            --demo-violet: #a855f7;
+            --demo-violet-2: #9333ea;
+            --demo-violet-soft: rgba(168, 85, 247, 0.16);
+            --demo-violet-border: rgba(168, 85, 247, 0.36);
+            --demo-ok: #34d399;
+            --demo-ok-soft: rgba(16, 185, 129, 0.14);
+            --demo-warn: #fbbf24;
+            --demo-warn-soft: rgba(245, 158, 11, 0.14);
+            --demo-crit: #f87171;
+            --demo-crit-soft: rgba(239, 68, 68, 0.14);
+        }
+
+        body {
+            background: var(--demo-canvas);
+            color: var(--demo-ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding-bottom: 3rem;
+        }
+
+        .demo-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: color-mix(in srgb, var(--demo-card) 92%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--demo-border);
+            padding: 0.7rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .demo-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .demo-brand-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #8304f3, #6d28d9);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .demo-dev-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--demo-card-alt);
+            border-bottom: 1px solid var(--demo-border);
+        }
+
+        .demo-dev-btn {
+            border: 1px solid var(--demo-border);
+            background: var(--demo-card);
+            color: var(--demo-ink-2);
+            border-radius: 999px;
+            padding: 0.28rem 0.72rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .demo-dev-btn:hover {
+            border-color: var(--demo-violet);
+            color: var(--demo-violet);
+        }
+        .demo-dev-btn.active {
+            background: var(--demo-violet);
+            border-color: var(--demo-violet);
+            color: #ffffff;
+        }
+
+        .demo-wrap {
+            max-width: 1320px;
+            margin: 1.25rem auto 0;
+            padding: 0 1.25rem;
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .concept-card {
+            background: var(--demo-card);
+            border: 1px solid var(--demo-border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(76, 29, 149, 0.045);
+        }
+
+        .concept-meta {
+            padding: 0.85rem 1.1rem;
+            border-bottom: 1px solid var(--demo-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: var(--demo-card-alt);
+        }
+
+        .concept-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            background: var(--demo-violet-soft);
+            color: var(--demo-violet);
+            border: 1px solid var(--demo-violet-border);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .concept-fit {
+            font-size: 0.71rem;
+            font-weight: 600;
+            color: var(--demo-ink-3);
+        }
+
+        .concept-stage {
+            padding: 1rem 1.1rem 1.15rem;
+        }
+
+        .demo-active-readout {
+            margin-top: 0.75rem;
+            padding: 0.55rem 0.8rem;
+            border-radius: 8px;
+            border: 1px dashed var(--demo-border-strong);
+            background: var(--demo-card-alt);
+            font-size: 0.74rem;
+            color: var(--demo-ink-2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        /* Shared pill badges */
+        .d-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.12rem 0.48rem;
+            border-radius: 999px;
+            font-size: 0.67rem;
+            font-weight: 700;
+        }
+        .d-badge.ok { background: var(--demo-ok-soft); color: var(--demo-ok); }
+        .d-badge.warn { background: var(--demo-warn-soft); color: var(--demo-warn); }
+        .d-badge.crit { background: var(--demo-crit-soft); color: var(--demo-crit); }
+        .d-badge.violet { background: var(--demo-violet-soft); color: var(--demo-violet); }
+
+        /* 1. Underline + Device Switcher */
+        .sn1-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--demo-border);
+            padding-bottom: 0;
+        }
+        .sn1-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+        .sn1-tab {
+            border: none;
+            background: transparent;
+            color: var(--demo-ink-2);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.58rem 0.78rem;
+            border-bottom: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            cursor: pointer;
+        }
+        .sn1-tab:hover { color: var(--demo-violet); }
+        .sn1-tab.active { color: var(--demo-violet); border-bottom-color: var(--demo-violet); font-weight: 700; }
+
+        /* 2. Segmented Pill Track */
+        .sn2-track {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            padding: 0.28rem;
+            border-radius: 11px;
+            background: var(--demo-card-alt);
+            border: 1px solid var(--demo-border);
+        }
+        .sn2-tab {
+            border: none;
+            background: transparent;
+            color: var(--demo-ink-2);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 0.38rem 0.72rem;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.36rem;
+            cursor: pointer;
+        }
+        .sn2-tab.active {
+            background: var(--demo-card);
+            color: var(--demo-violet);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            font-weight: 700;
+        }
+
+        /* 3. Two-Tier Context Breadcrumb + Tabs */
+        .sn3-shell {
+            border: 1px solid var(--demo-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .sn3-crumb {
+            padding: 0.45rem 0.85rem;
+            background: var(--demo-card-alt);
+            border-bottom: 1px solid var(--demo-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.73rem;
+        }
+        .sn3-tabs {
+            padding: 0.35rem 0.65rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        .sn3-tab {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--demo-ink-2);
+            padding: 0.32rem 0.68rem;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .sn3-tab.active {
+            background: var(--demo-violet-soft);
+            border-color: var(--demo-violet-border);
+            color: var(--demo-violet);
+            font-weight: 700;
+        }
+
+        /* 4. Split-Action Rail */
+        .sn4-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.45rem 0.7rem;
+            border: 1px solid var(--demo-border);
+            border-radius: 10px;
+            background: var(--demo-card-alt);
+        }
+        .sn4-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+        /* 5. Floating Glass Command Dock */
+        .sn5-stage {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(16, 185, 129, 0.06));
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+        }
+        .sn5-dock {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.35rem 0.5rem;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--demo-card) 88%, transparent);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--demo-border-strong);
+            box-shadow: 0 10px 28px rgba(76, 29, 149, 0.14);
+        }
+        .sn5-tab {
+            border: none;
+            background: transparent;
+            color: var(--demo-ink-2);
+            padding: 0.34rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .sn5-tab.active {
+            background: var(--demo-violet);
+            color: #fff;
+        }
+
+        /* 6. Left Vertical Device Sub-Rail */
+        .sn6-grid {
+            display: grid;
+            grid-template-columns: 205px 1fr;
+            border: 1px solid var(--demo-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        @media (max-width: 720px) { .sn6-grid { grid-template-columns: 1fr; } }
+        .sn6-rail {
+            background: var(--demo-card-alt);
+            border-right: 1px solid var(--demo-border);
+            padding: 0.55rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .sn6-grp {
+            font-size: 0.64rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--demo-ink-3);
+            padding: 0.35rem 0.45rem 0.15rem;
+        }
+        .sn6-item {
+            border: none;
+            background: transparent;
+            color: var(--demo-ink-2);
+            text-align: left;
+            padding: 0.36rem 0.55rem;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        .sn6-item.active {
+            background: var(--demo-violet-soft);
+            color: var(--demo-violet);
+            font-weight: 700;
+        }
+        .sn6-body { padding: 0.85rem 1rem; font-size: 0.78rem; color: var(--demo-ink-2); }
+
+        /* 7. Ultra-Thin Compact Micro-Rail */
+        .sn7-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            overflow-x: auto;
+            padding: 0.28rem 0.5rem;
+            background: var(--demo-card-alt);
+            border: 1px solid var(--demo-border);
+            border-radius: 8px;
+        }
+        .sn7-chip {
+            border: 1px solid var(--demo-border);
+            background: var(--demo-card);
+            color: var(--demo-ink-2);
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.71rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .sn7-chip.active {
+            border-color: var(--demo-violet);
+            background: var(--demo-violet);
+            color: #fff;
+        }
+
+        /* 8. Step/Pipeline Lifecycle Flow */
+        .sn8-flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .sn8-step {
+            border: 1px solid var(--demo-border);
+            background: var(--demo-card-alt);
+            color: var(--demo-ink-2);
+            padding: 0.38rem 0.72rem;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            cursor: pointer;
+        }
+        .sn8-num {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: var(--demo-border);
+            color: var(--demo-ink);
+            font-size: 0.66rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sn8-step.active {
+            border-color: var(--demo-violet);
+            background: var(--demo-violet-soft);
+            color: var(--demo-violet);
+        }
+        .sn8-step.active .sn8-num {
+            background: var(--demo-violet);
+            color: #fff;
+        }
+
+        /* 9. Adaptive Primary + More Overflow */
+        .sn9-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+            border-bottom: 1px solid var(--demo-border);
+            padding-bottom: 0.45rem;
+            position: relative;
+        }
+        .sn9-more-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.3rem;
+            min-width: 190px;
+            background: var(--demo-card);
+            border: 1px solid var(--demo-border-strong);
+            border-radius: 10px;
+            padding: 0.35rem;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+            display: none;
+            z-index: 20;
+        }
+        .sn9-more-menu.open { display: flex; flex-direction: column; gap: 0.15rem; }
+
+        /* 10. Status-Aware Telemetry Strip */
+        .sn10-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.45rem;
+        }
+        .sn10-tile {
+            border: 1px solid var(--demo-border);
+            background: var(--demo-card-alt);
+            border-radius: 9px;
+            padding: 0.48rem 0.65rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .sn10-tile:hover { border-color: var(--demo-violet-border); }
+        .sn10-tile.active {
+            border-color: var(--demo-violet);
+            background: var(--demo-violet-soft);
+        }
+        .sn10-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--demo-ink);
+        }
+        .sn10-sub {
+            margin-top: 0.2rem;
+            font-size: 0.68rem;
+            color: var(--demo-ink-3);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+        .dot.ok { background: #10b981; }
+        .dot.warn { background: #f59e0b; }
+        .dot.crit { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <header class="demo-topbar">
+        <div class="demo-brand">
+            <span class="demo-brand-badge"><i class="bi bi-layout-wtf"></i></span>
+            <div>
+                <div class="fw-bold" style="font-size:0.95rem;">Device Sub-Navbar Architecture Gallery (10 Demos)</div>
+                <div style="font-size:0.72rem; color:var(--demo-ink-3);">Switch device type below to preview all 10 sub-nav patterns across OLT, Switch, Router, MikroTik, Firewall, Wireless, Server, Power, and Leased Lines.</div>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="dashboard.html" class="btn btn-sm btn-outline-secondary" style="font-size:0.75rem;">
+                <i class="bi bi-arrow-left me-1"></i>Back to NOC
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="demoThemeBtn" style="font-size:0.75rem;">
+                <i class="bi bi-moon-stars me-1"></i>Toggle Theme
+            </button>
+        </div>
+    </header>
+
+    <div class="demo-dev-pills" id="deviceCategoryBar" role="tablist" aria-label="Select Device Category"></div>
+
+    <main class="demo-wrap" id="conceptsContainer"></main>
+
+    <script>
+        (function () {
+            const DEVICE_PRESETS = {
+                olt: {
+                    label: 'OLT Management',
+                    icon: 'bi-hdd-network',
+                    sampleName: 'Core-GPON-OLT-01',
+                    ip: '10.10.1.2',
+                    method: 'SNMPv2c',
+                    access: 'SNMP Write + SSH',
+                    isRo: false,
+                    latency: '2.4 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-hdd-network', label: 'Fleet & Overview', stat: '4 OLTs', tone: 'ok', group: 'Monitor' },
+                        { key: 'onus', icon: 'bi-people', label: 'ONUs & Autofind', stat: '124/128 Up', tone: 'warn', group: 'Monitor' },
+                        { key: 'macs', icon: 'bi-diagram-3', label: 'MAC Table', stat: '1,420 MACs', tone: 'ok', group: 'Monitor' },
+                        { key: 'optics', icon: 'bi-activity', label: 'PON, Optics & Uplinks', stat: '-19.2 dBm', tone: 'ok', group: 'Telemetry' },
+                        { key: 'write', icon: 'bi-sliders', label: 'ONU Write Center', stat: 'RW Ready', tone: 'ok', group: 'Configure' },
+                        { key: 'tools', icon: 'bi-tools', label: 'Alarms & Tools', stat: '2 Active', tone: 'crit', group: 'Operations' }
+                    ]
+                },
+                switches: {
+                    label: 'Switches',
+                    icon: 'bi-hdd-stack',
+                    sampleName: 'Agg-SW-Baner-01',
+                    ip: '10.10.2.14',
+                    method: 'SNMPv2c',
+                    access: 'SNMP Write',
+                    isRo: false,
+                    latency: '1.8 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-hdd-stack', label: 'Switch Fleet', stat: '12 Online', tone: 'ok', group: 'Monitor' },
+                        { key: 'ports', icon: 'bi-ethernet', label: 'Ports, PoE & VLANs', stat: '22/24 Up', tone: 'ok', group: 'Interfaces' },
+                        { key: 'macs', icon: 'bi-diagram-3', label: 'MAC & STP / LLDP', stat: '384 MACs', tone: 'ok', group: 'Topology' },
+                        { key: 'optics', icon: 'bi-lightning', label: 'SFP DOM & Fans', stat: '42C', tone: 'warn', group: 'Hardware' },
+                        { key: 'backup', icon: 'bi-file-diff', label: 'Config Diff & Tools', stat: 'Synced', tone: 'ok', group: 'Operations' }
+                    ]
+                },
+                mikrotik: {
+                    label: 'MikroTik CCR',
+                    icon: 'bi-router',
+                    sampleName: 'CCR2004-Edge-BGP',
+                    ip: '10.10.0.1',
+                    method: 'SNMPv2c + ROS',
+                    access: 'Read-Only',
+                    isRo: true,
+                    latency: '1.1 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-router', label: 'CCR Overview', stat: 'CPU 34%', tone: 'ok', group: 'Monitor' },
+                        { key: 'bgp', icon: 'bi-globe2', label: 'BGP & OSPF Peers', stat: '4 Estab', tone: 'ok', group: 'Routing' },
+                        { key: 'pppoe', icon: 'bi-people', label: 'PPPoE & Queues', stat: '890 Active', tone: 'ok', group: 'Subscribers' },
+                        { key: 'sfp', icon: 'bi-activity', label: 'SFP+ & Traffic', stat: '4.2 Gbps', tone: 'ok', group: 'Interfaces' },
+                        { key: 'tools', icon: 'bi-terminal', label: 'Export & Diagnostics', stat: 'RO Mode', tone: 'warn', group: 'Operations' }
+                    ]
+                },
+                routers: {
+                    label: 'Routers',
+                    icon: 'bi-signpost-split',
+                    sampleName: 'Core-PE-Cisco-ASR',
+                    ip: '10.10.0.2',
+                    method: 'SNMPv3',
+                    access: 'SNMP Write',
+                    isRo: false,
+                    latency: '2.9 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-signpost-split', label: 'Router Fleet', stat: '6 Online', tone: 'ok', group: 'Monitor' },
+                        { key: 'ifaces', icon: 'bi-ethernet', label: 'Interfaces & Alias', stat: '18/20 Up', tone: 'ok', group: 'Interfaces' },
+                        { key: 'routes', icon: 'bi-diagram-2', label: 'Routing & BGP/OSPF', stat: '940k Pfx', tone: 'ok', group: 'Routing' },
+                        { key: 'health', icon: 'bi-cpu', label: 'CPU / Mem / PSU', stat: '28% Load', tone: 'ok', group: 'Hardware' },
+                        { key: 'snapshots', icon: 'bi-clock-history', label: 'Config Snapshots', stat: '3 Diffs', tone: 'warn', group: 'Operations' }
+                    ]
+                },
+                firewalls: {
+                    label: 'Firewalls & VPN',
+                    icon: 'bi-shield-check',
+                    sampleName: 'FW-FortiGate-HQ',
+                    ip: '10.10.3.1',
+                    method: 'SNMPv3',
+                    access: 'Read-Only',
+                    isRo: true,
+                    latency: '3.2 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-shield-check', label: 'Firewall Fleet', stat: 'HA Active', tone: 'ok', group: 'Monitor' },
+                        { key: 'sessions', icon: 'bi-diagram-3', label: 'Sessions & Throughput', stat: '48k Sess', tone: 'ok', group: 'Telemetry' },
+                        { key: 'vpn', icon: 'bi-lock', label: 'IPsec / SSL Tunnels', stat: '11/12 Up', tone: 'warn', group: 'Security' },
+                        { key: 'zones', icon: 'bi-ethernet', label: 'Zones & Interfaces', stat: '8 Zones', tone: 'ok', group: 'Interfaces' },
+                        { key: 'syslog', icon: 'bi-journal-text', label: 'Security Syslog', stat: '14 Alerts', tone: 'crit', group: 'Operations' }
+                    ]
+                },
+                wireless: {
+                    label: 'Wireless & PtP',
+                    icon: 'bi-wifi',
+                    sampleName: 'AirFiber-Tower-West',
+                    ip: '10.10.4.22',
+                    method: 'SNMPv2c',
+                    access: 'Read-Only',
+                    isRo: true,
+                    latency: '6.4 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-wifi', label: 'Radios & APs', stat: '18/19 Up', tone: 'warn', group: 'Monitor' },
+                        { key: 'rf', icon: 'bi-broadcast', label: 'RF Signal / SNR / CCQ', stat: '-54 dBm', tone: 'ok', group: 'Radio' },
+                        { key: 'clients', icon: 'bi-people', label: 'Stations & Clients', stat: '142 Sta', tone: 'ok', group: 'Subscribers' },
+                        { key: 'freq', icon: 'bi-bar-chart', label: 'Channel & AirTime', stat: '5780 MHz', tone: 'ok', group: 'Radio' }
+                    ]
+                },
+                servers: {
+                    label: 'Servers',
+                    icon: 'bi-server',
+                    sampleName: 'RADIUS-Auth-01',
+                    ip: '10.10.5.10',
+                    method: 'SNMPv2c + SSH',
+                    access: 'SSH CLI',
+                    isRo: false,
+                    latency: '0.9 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-server', label: 'Server Fleet', stat: '9 Online', tone: 'ok', group: 'Monitor' },
+                        { key: 'compute', icon: 'bi-cpu', label: 'CPU, RAM & Load', stat: '41% RAM', tone: 'ok', group: 'Resources' },
+                        { key: 'storage', icon: 'bi-hdd', label: 'Disks & I/O', stat: '68% Used', tone: 'warn', group: 'Resources' },
+                        { key: 'nics', icon: 'bi-ethernet', label: 'NICs & Sockets', stat: '2.1 Gbps', tone: 'ok', group: 'Network' },
+                        { key: 'services', icon: 'bi-gear-wide-connected', label: 'Systemd & Logs', stat: 'All Active', tone: 'ok', group: 'Operations' }
+                    ]
+                },
+                power: {
+                    label: 'Power & UPS',
+                    icon: 'bi-lightning-charge',
+                    sampleName: 'APC-SmartUPS-POP2',
+                    ip: '10.10.6.5',
+                    method: 'SNMPv2c',
+                    access: 'Read-Only',
+                    isRo: true,
+                    latency: '4.1 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-lightning-charge', label: 'Power Fleet', stat: 'On Mains', tone: 'ok', group: 'Monitor' },
+                        { key: 'battery', icon: 'bi-battery-charging', label: 'Battery & Runtime', stat: '100% / 92m', tone: 'ok', group: 'Power' },
+                        { key: 'load', icon: 'bi-speedometer', label: 'Input / Output Load', stat: '38% Load', tone: 'ok', group: 'Power' },
+                        { key: 'events', icon: 'bi-bell', label: 'Outage & Trap Log', stat: '0 Faults', tone: 'ok', group: 'Operations' }
+                    ]
+                },
+                leased: {
+                    label: 'Leased Lines',
+                    icon: 'bi-broadcast-pin',
+                    sampleName: 'Tata-ILL-1G-Baner',
+                    ip: '172.16.80.1',
+                    method: 'ICMP + SNMP',
+                    access: 'Read-Only',
+                    isRo: true,
+                    latency: '5.2 ms',
+                    tabs: [
+                        { key: 'fleet', icon: 'bi-broadcast-pin', label: 'All Circuits', stat: '7/7 Up', tone: 'ok', group: 'Monitor' },
+                        { key: 'sla', icon: 'bi-graph-up', label: 'Latency & Loss SLA', stat: '99.98%', tone: 'ok', group: 'SLA' },
+                        { key: 'bw', icon: 'bi-arrow-left-right', label: '95th Percentile BW', stat: '640 Mbps', tone: 'ok', group: 'Telemetry' },
+                        { key: 'incidents', icon: 'bi-exclamation-triangle', label: 'Carrier Downtime', stat: '0 Open', tone: 'ok', group: 'Operations' }
+                    ]
+                }
+            };
+
+            const CONCEPTS = [
+                { id: 1, title: 'Underline Tabs + Device Switcher', fit: 'Best baseline for OLT & Switches (clean, familiar)' },
+                { id: 2, title: 'Segmented Pill Track', fit: 'Best for 3-5 tab devices (Servers, Wireless, Power/UPS)' },
+                { id: 3, title: 'Two-Tier Context Header (Breadcrumb + Tabs)', fit: 'Best when jumping from All Apps -> specific device' },
+                { id: 4, title: 'Split-Action Rail (Tabs Left + Actions Right)', fit: 'Best for RW/SSH devices (OLT, Routers, Switches)' },
+                { id: 5, title: 'Floating Glass Command Dock', fit: 'Best sticky UX on long scrolling telemetry tables' },
+                { id: 6, title: 'Internal Vertical Sub-Rail', fit: 'Best when a device grows to 6-10 deep sub-views' },
+                { id: 7, title: 'Ultra-Thin Compact Micro-Rail', fit: 'Best for maximizing vertical space on maps & charts' },
+                { id: 8, title: 'Operational Lifecycle Step Bar', fit: 'Best for NOC troubleshooting workflow order' },
+                { id: 9, title: 'Adaptive Primary Tabs + More Overflow', fit: 'Best for 1280px laptops & tablets (zero line wrap)' },
+                { id: 10, title: 'Status-Aware Telemetry Strip (KPI Tabs)', fit: 'Best for instant fault spotting without clicking tabs' }
+            ];
+
+            let currentDevice = 'olt';
+            const activeTabs = {};
+            CONCEPTS.forEach(c => { activeTabs[c.id] = 0; });
+
+            function renderDeviceSelector() {
+                const bar = document.getElementById('deviceCategoryBar');
+                bar.innerHTML = Object.entries(DEVICE_PRESETS).map(([k, d]) => `
+                    <button type="button" class="demo-dev-btn${k === currentDevice ? ' active' : ''}" data-dev="${k}">
+                        <i class="bi ${d.icon}"></i><span>${d.label}</span>
+                    </button>
+                `).join('');
+                bar.querySelectorAll('.demo-dev-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        currentDevice = btn.getAttribute('data-dev');
+                        CONCEPTS.forEach(c => { activeTabs[c.id] = 0; });
+                        renderDeviceSelector();
+                        renderConcepts();
+                    });
+                });
+            }
+
+            function renderConceptBody(c, dev, activeIdx) {
+                const tabs = dev.tabs;
+                const safeIdx = Math.min(activeIdx, tabs.length - 1);
+                const curTab = tabs[safeIdx];
+                const lockBadge = dev.isRo
+                    ? `<span class="d-badge warn"><i class="bi bi-lock-fill"></i>Read-Only</span>`
+                    : `<span class="d-badge ok"><i class="bi bi-shield-check"></i>${dev.access}</span>`;
+
+                switch (c.id) {
+                    case 1:
+                        return `
+                            <div class="sn1-bar">
+                                <div class="sn1-tabs">
+                                    ${tabs.map((t, i) => `
+                                        <button type="button" class="sn1-tab${i === safeIdx ? ' active' : ''}" data-cid="1" data-idx="${i}">
+                                            <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <div class="d-flex align-items-center gap-2 pb-2">
+                                    <select class="form-select form-select-sm" style="width:auto; font-size:0.74rem;">
+                                        <option>${dev.sampleName} (${dev.ip})</option>
+                                        <option>${dev.label} - Backup Node</option>
+                                    </select>
+                                    <span class="d-badge violet">${dev.method}</span>
+                                    ${lockBadge}
+                                </div>
+                            </div>`;
+                    case 2:
+                        return `
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="sn2-track">
+                                    ${tabs.map((t, i) => `
+                                        <button type="button" class="sn2-tab${i === safeIdx ? ' active' : ''}" data-cid="2" data-idx="${i}">
+                                            <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                            <span class="d-badge ${t.tone}">${t.stat}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="mono" style="font-size:0.74rem; color:var(--demo-ink-3);">${dev.ip}</span>
+                                    ${lockBadge}
+                                </div>
+                            </div>`;
+                    case 3:
+                        return `
+                            <div class="sn3-shell">
+                                <div class="sn3-crumb">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span style="color:var(--demo-ink-3);"><i class="bi bi-grid-3x3-gap-fill me-1"></i>All Apps</span>
+                                        <i class="bi bi-chevron-right" style="font-size:0.65rem;"></i>
+                                        <span style="color:var(--demo-ink-2); font-weight:600;">${dev.label}</span>
+                                        <i class="bi bi-chevron-right" style="font-size:0.65rem;"></i>
+                                        <strong>${dev.sampleName}</strong>
+                                        <span class="mono" style="color:var(--demo-ink-3);">(${dev.ip})</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="d-badge ok"><span class="dot ok"></span>ONLINE · ${dev.latency}</span>
+                                        ${lockBadge}
+                                    </div>
+                                </div>
+                                <div class="sn3-tabs">
+                                    ${tabs.map((t, i) => `
+                                        <button type="button" class="sn3-tab${i === safeIdx ? ' active' : ''}" data-cid="3" data-idx="${i}">
+                                            <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>`;
+                    case 4:
+                        return `
+                            <div class="sn4-bar">
+                                <div class="d-flex flex-wrap gap-1">
+                                    ${tabs.map((t, i) => `
+                                        <button type="button" class="sn3-tab${i === safeIdx ? ' active' : ''}" data-cid="4" data-idx="${i}">
+                                            <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <div class="sn4-actions">
+                                    ${lockBadge}
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size:0.72rem;"><i class="bi bi-arrow-repeat me-1"></i>Poll Now</button>
+                                    <button type="button" class="btn btn-sm ${dev.isRo ? 'btn-outline-secondary disabled' : 'btn-primary'} py-1 px-2" style="font-size:0.72rem;"><i class="bi bi-terminal me-1"></i>Provision</button>
+                                </div>
+                            </div>`;
+                    case 5:
+                        return `
+                            <div class="sn5-stage">
+                                <div class="sn5-dock">
+                                    ${tabs.map((t, i) => `
+                                        <button type="button" class="sn5-tab${i === safeIdx ? ' active' : ''}" data-cid="5" data-idx="${i}">
+                                            <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>`;
+                    case 6: {
+                        const groups = [];
+                        tabs.forEach((t, i) => {
+                            let g = groups.find(x => x.name === t.group);
+                            if (!g) { g = { name: t.group, items: [] }; groups.push(g); }
+                            g.items.push({ ...t, idx: i });
+                        });
+                        return `
+                            <div class="sn6-grid">
+                                <aside class="sn6-rail">
+                                    ${groups.map(g => `
+                                        <div class="sn6-grp">${g.name}</div>
+                                        ${g.items.map(t => `
+                                            <button type="button" class="sn6-item${t.idx === safeIdx ? ' active' : ''}" data-cid="6" data-idx="${t.idx}">
+                                                <span><i class="bi ${t.icon} me-2"></i>${t.label}</span>
+                                                <span class="d-badge ${t.tone}">${t.stat}</span>
+                                            </button>
+                                        `).join('')}
+                                    `).join('')}
+                                </aside>
+                                <div class="sn6-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong><i class="bi ${curTab.icon} me-1"></i>${dev.sampleName} - ${curTab.label}</strong>
+                                        ${lockBadge}
+                                    </div>
+                                    <div>Scoped device workspace content renders here without losing global header simplicity.</div>
+                                </div>
+                            </div>`;
+                    }
+                    case 7:
+                        return `
+                            <div class="sn7-bar">
+                                <span class="d-badge violet"><i class="bi ${dev.icon}"></i>${dev.sampleName}</span>
+                                ${tabs.map((t, i) => `
+                                    <button type="button" class="sn7-chip${i === safeIdx ? ' active' : ''}" data-cid="7" data-idx="${i}">
+                                        <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                    </button>
+                                `).join('')}
+                            </div>`;
+                    case 8:
+                        return `
+                            <div class="sn8-flow">
+                                ${tabs.map((t, i) => `
+                                    <button type="button" class="sn8-step${i === safeIdx ? ' active' : ''}" data-cid="8" data-idx="${i}">
+                                        <span class="sn8-num">${i + 1}</span>
+                                        <i class="bi ${t.icon}"></i>
+                                        <span>${t.label}</span>
+                                    </button>
+                                    ${i < tabs.length - 1 ? '<i class="bi bi-chevron-right" style="color:var(--demo-ink-3); font-size:0.7rem;"></i>' : ''}
+                                `).join('')}
+                            </div>`;
+                    case 9: {
+                        const primary = tabs.slice(0, 3);
+                        const overflow = tabs.slice(3);
+                        return `
+                            <div class="sn9-bar">
+                                ${primary.map((t, i) => `
+                                    <button type="button" class="sn3-tab${i === safeIdx ? ' active' : ''}" data-cid="9" data-idx="${i}">
+                                        <i class="bi ${t.icon}"></i><span>${t.label}</span>
+                                    </button>
+                                `).join('')}
+                                ${overflow.length ? `
+                                    <button type="button" class="sn3-tab ms-auto${safeIdx >= 3 ? ' active' : ''}" id="sn9MoreBtn">
+                                        <i class="bi bi-three-dots"></i><span>More (${overflow.length})</span><i class="bi bi-chevron-down" style="font-size:0.65rem;"></i>
+                                    </button>
+                                    <div class="sn9-more-menu" id="sn9MoreMenu">
+                                        ${overflow.map((t, oi) => {
+                                            const idx = oi + 3;
+                                            return `<button type="button" class="sn6-item${idx === safeIdx ? ' active' : ''}" data-cid="9" data-idx="${idx}">
+                                                <span><i class="bi ${t.icon} me-2"></i>${t.label}</span>
+                                                <span class="d-badge ${t.tone}">${t.stat}</span>
+                                            </button>`;
+                                        }).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>`;
+                    }
+                    case 10:
+                        return `
+                            <div class="sn10-strip">
+                                ${tabs.map((t, i) => `
+                                    <button type="button" class="sn10-tile${i === safeIdx ? ' active' : ''}" data-cid="10" data-idx="${i}">
+                                        <div class="sn10-top">
+                                            <span><i class="bi ${t.icon} me-1"></i>${t.label}</span>
+                                        </div>
+                                        <div class="sn10-sub">
+                                            <span class="dot ${t.tone}"></span>
+                                            <span class="mono">${t.stat}</span>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>`;
+                }
+            }
+
+            function renderConcepts() {
+                const dev = DEVICE_PRESETS[currentDevice];
+                const root = document.getElementById('conceptsContainer');
+                root.innerHTML = CONCEPTS.map(c => {
+                    const idx = Math.min(activeTabs[c.id] || 0, dev.tabs.length - 1);
+                    const cur = dev.tabs[idx];
+                    return `
+                        <section class="concept-card" id="concept-${c.id}">
+                            <div class="concept-meta">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="concept-num">APPROACH ${c.id}</span>
+                                    <strong style="font-size:0.88rem;">${c.title}</strong>
+                                </div>
+                                <span class="concept-fit">${c.fit}</span>
+                            </div>
+                            <div class="concept-stage">
+                                ${renderConceptBody(c, dev, idx)}
+                                <div class="demo-active-readout">
+                                    <span><i class="bi ${cur.icon} me-1"></i>Active View: <strong>${dev.label}</strong> / <strong>${cur.label}</strong></span>
+                                    <span class="mono">?device=${currentDevice}&amp;tab=${cur.key}</span>
+                                </div>
+                            </div>
+                        </section>
+                    `;
+                }).join('');
+
+                root.querySelectorAll('[data-cid][data-idx]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const cid = Number(btn.getAttribute('data-cid'));
+                        const idx = Number(btn.getAttribute('data-idx'));
+                        activeTabs[cid] = idx;
+                        renderConcepts();
+                    });
+                });
+
+                const moreBtn = document.getElementById('sn9MoreBtn');
+                const moreMenu = document.getElementById('sn9MoreMenu');
+                if (moreBtn && moreMenu) {
+                    moreBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        moreMenu.classList.toggle('open');
+                    });
+                    document.addEventListener('click', () => moreMenu.classList.remove('open'), { once: true });
+                }
+            }
+
+            document.getElementById('demoThemeBtn').addEventListener('click', () => {
+                const html = document.documentElement;
+                const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                html.setAttribute('data-theme', next);
+                html.setAttribute('data-bs-theme', next);
+                html.classList.toggle('dark', next === 'dark');
+                html.style.colorScheme = next;
+                html.style.backgroundColor = next === 'dark' ? '#070912' : '#f4f2fc';
+            });
+
+            renderDeviceSelector();
+            renderConcepts();
+        })();
+    </script>
+</body>
+</html>

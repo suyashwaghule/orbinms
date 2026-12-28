@@ -274,6 +274,7 @@
             updateKpis(state.routers);
             if (state.filterDrawer) state.filterDrawer.syncUi();
             renderRouters();
+            if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setDevices(state.routers);
         } catch (err) {
             showToast(`Failed to load routers: ${err.message}`, 'danger');
         } finally {
@@ -546,6 +547,7 @@
 
     async function openInspector(id) {
         state.activeRouterId = id;
+        if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setActiveId(id);
         state.inspectorModal?.show();
         await loadDiagnostics(id);
     }

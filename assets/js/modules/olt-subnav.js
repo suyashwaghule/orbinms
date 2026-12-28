@@ -1,11 +1,13 @@
 /**
- * OrbiNMS Shared OLT Workspace Sub-Navigation & State Sync
- * Connects the standalone OLT sub-pages:
- *   1. olt-details.html   (OLT Fleet & Overview)
- *   2. olt-onus.html      (ONUs, Autofind & MACs)
- *   3. olt-optics.html    (PON, Optics & Uplinks)
- *   4. onu-operations.html(ONU Write Center)
- *   5. olt-tools.html     (Alarms & OLT Tools)
+ * OrbiNMS Shared OLT Workspace Sub-Navigation & Two-Tier Context Header
+ * Approach 3 (Two-Tier Context Header) + Approach 4 (Split-Action Rail)
+ * Connects:
+ *   1. olt-details.html    (OLT Fleet & Overview)
+ *   2. olt-onus.html       (ONUs & Autofind)
+ *   3. olt-macs.html       (MACs)
+ *   4. olt-optics.html     (PON, Optics & Uplinks)
+ *   5. onu-operations.html (ONU Write Center)
+ *   6. olt-tools.html      (Alarms & OLT Tools)
  */
 (function (global) {
     'use strict';
@@ -20,6 +22,11 @@
         { key: 'write', href: 'onu-operations.html', icon: 'bi-sliders', label: 'ONU Write Center' },
         { key: 'tools', href: 'olt-tools.html', icon: 'bi-tools', label: 'Alarms & OLT Tools' }
     ];
+
+    let _cachedOlts = [];
+    let _activeOltObj = null;
+    let _standaloneSelectEl = null;
+    let _standaloneOnSelect = null;
 
     function esc(v) {
         return String(v == null ? '' : v)
@@ -65,6 +72,7 @@
             }
         } catch (_) { }
         syncLinks(val);
+        syncCtxSelect(val);
     }
 
     function buildTabUrl(baseHref, oltId) {
@@ -78,6 +86,20 @@
             const base = a.getAttribute('data-base-href') || a.getAttribute('href').split('?')[0];
             a.setAttribute('href', buildTabUrl(base, idVal));
         });
+        const writeBtn = document.getElementById('oltCtxWriteBtn');
+        if (writeBtn && writeBtn.tagName === 'A') {
+            writeBtn.setAttribute('href', buildTabUrl('onu-operations.html', idVal));
+        }
+    }
+
+    function syncCtxSelect(oltId) {
+        const ctxSel = document.getElementById('oltCtxDeviceSelect');
+        if (ctxSel && oltId !== undefined) {
+            const nextVal = oltId ? String(oltId) : '';
+            if (ctxSel.value !== nextVal && Array.from(ctxSel.options).some(o => o.value === nextVal)) {
+                ctxSel.value = nextVal;
+            }
+        }
     }
 
     function isCurrentUserReadOnly() {
@@ -183,28 +205,57 @@
         return `<span class="badge ${methodCls} font-monospace d-inline-flex align-items-center gap-1" style="${sizeStyle}" title="${esc(methodTitle)}"><i class="bi ${methodIcon}"></i><span>${esc(s.methodLabel)}</span></span>${accessHtml}`;
     }
 
-    function updateActiveOltContext(oltObj) {
+    function renderContextMeta(oltObj) {
+        const metaEl = document.getElementById('oltSubnavModeBadges');
+        const userReadOnly = isCurrentUserReadOnly();
+
+        if (!metaEl) return;
+
+        if (!oltObj) {
+            const total = _cachedOlts.length;
+            const online = _cachedOlts.filter(o => String(o.status || '').toUpperCase() === 'ONLINE').length;
+            const fleetLabel = total ? `${online}/${total} ONLINE` : 'FLEET CATALOG';
+            const rolePill = userReadOnly
+                ? '<span class="orbi-ctx-pill lock-ro" title="Operator role is Read-Only"><i class="bi bi-lock-fill"></i><span>Role Read-Only</span></span>'
+                : '<span class="orbi-ctx-pill proto" title="Select an OLT to inspect RW/SSH capabilities"><i class="bi bi-layers"></i><span>Fleet Scope</span></span>';
+            metaEl.innerHTML = `
+                <span class="orbi-ctx-pill status-fleet"><span class="orbi-ctx-dot"></span><span>${esc(fleetLabel)}</span></span>
+                ${rolePill}
+            `;
+            return;
+        }
+
+        const s = getMonitoringSummary(oltObj);
+        const stRaw = String(oltObj.status || 'UNKNOWN').toUpperCase();
+        const stCls = stRaw === 'ONLINE' ? 'status-online' : (stRaw === 'DEGRADED' || stRaw === 'MAINTENANCE' ? 'status-degraded' : 'status-offline');
+        const lat = oltObj.last_response_time_ms != null && isFinite(Number(oltObj.last_response_time_ms))
+            ? ` · ${Math.round(Number(oltObj.last_response_time_ms))} ms`
+            : '';
+
+        const lockRo = s.isReadOnly || userReadOnly;
+        const lockLabel = userReadOnly ? 'Role Read-Only' : (s.isReadOnly ? 'Read-Only' : s.accessLabel);
+        const lockTitle = userReadOnly
+            ? 'Your operator account is Read-Only — ONU writes are disabled'
+            : (s.isReadOnly ? 'Device write privilege is disabled — Read-Only mode' : `Write capability unlocked (${s.accessLabel})`);
+
+        metaEl.innerHTML = `
+            <span class="orbi-ctx-pill ${stCls}" title="Reachability state"><span class="orbi-ctx-dot"></span><span>${esc(stRaw)}${esc(lat)}</span></span>
+            <span class="orbi-ctx-pill proto" title="Polling protocol"><i class="bi ${s.isIcmpOnly ? 'bi-broadcast' : 'bi-activity'}"></i><span>${esc(s.methodLabel)}</span></span>
+            <span class="orbi-ctx-pill ${lockRo ? 'lock-ro' : 'lock-rw'}" title="${esc(lockTitle)}"><i class="bi ${lockRo ? 'bi-lock-fill' : 'bi-shield-check'}"></i><span>${esc(lockLabel)}</span></span>
+        `;
+    }
+
+    function updateWriteControls(oltObj) {
         const host = document.querySelector('.orbi-olt-subnav');
         if (!host) return;
         const s = getMonitoringSummary(oltObj);
-
-        const metaEl = host.querySelector('.orbi-subnav-meta');
-        if (metaEl) {
-            let pillWrap = metaEl.querySelector('#oltSubnavModeBadges');
-            if (!pillWrap) {
-                pillWrap = document.createElement('span');
-                pillWrap.id = 'oltSubnavModeBadges';
-                pillWrap.className = 'd-inline-flex align-items-center gap-1 me-2';
-                metaEl.insertBefore(pillWrap, metaEl.firstChild);
-            }
-            pillWrap.innerHTML = oltObj ? renderMonitoringBadges(oltObj, { compact: false }) : '';
-        }
-
         const userReadOnly = isCurrentUserReadOnly();
+        const isLocked = Boolean((oltObj && s.isReadOnly) || userReadOnly);
+
         const writeTab = host.querySelector('[data-olt-tab="write"]');
         if (writeTab) {
             let lockIcon = writeTab.querySelector('.orbi-write-lock-badge');
-            if ((oltObj && s.isReadOnly) || userReadOnly) {
+            if (isLocked) {
                 if (!lockIcon) {
                     lockIcon = document.createElement('span');
                     lockIcon.className = 'orbi-write-lock-badge badge bg-secondary-subtle text-secondary border ms-1';
@@ -220,6 +271,129 @@
                 writeTab.removeAttribute('title');
             }
         }
+
+        const writeBtn = document.getElementById('oltCtxWriteBtn');
+        if (writeBtn) {
+            const idVal = (oltObj && oltObj.id) ? String(oltObj.id) : getRequestedOltId();
+            writeBtn.setAttribute('href', buildTabUrl('onu-operations.html', idVal));
+            writeBtn.classList.toggle('orbi-ctx-btn-ro', isLocked);
+            writeBtn.classList.toggle('orbi-ctx-btn-primary', !isLocked);
+            writeBtn.innerHTML = isLocked
+                ? '<i class="bi bi-lock-fill"></i><span>Write Locked (RO)</span>'
+                : '<i class="bi bi-sliders"></i><span>Provision / Write</span>';
+            writeBtn.title = isLocked
+                ? 'Read-Only mode — open Write Center in inspect/read-only view'
+                : 'Open ONU Write Center for active OLT';
+        }
+    }
+
+    function updateActiveOltContext(oltObj) {
+        _activeOltObj = oltObj || null;
+        if (oltObj && oltObj.id) {
+            syncCtxSelect(String(oltObj.id));
+        } else {
+            syncCtxSelect('');
+        }
+        renderContextMeta(oltObj);
+        updateWriteControls(oltObj);
+    }
+
+    function populateCtxDeviceSelect(olts, activeId, includeAllOption) {
+        const ctxSel = document.getElementById('oltCtxDeviceSelect');
+        if (!ctxSel) return;
+        const list = Array.isArray(olts) ? olts : [];
+        const optAll = includeAllOption
+            ? `<option value="">All OLTs (${list.length} Fleet)</option>`
+            : '';
+        ctxSel.innerHTML = optAll + (list.length
+            ? list.map((o) => {
+                const st = String(o.status || 'UNKNOWN').toUpperCase();
+                return `<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.ip_address)}) [${esc(st)}]</option>`;
+            }).join('')
+            : '<option value="">No OLTs configured</option>');
+
+        const targetVal = activeId ? String(activeId) : (includeAllOption ? '' : (list[0] ? String(list[0].id) : ''));
+        if (targetVal && Array.from(ctxSel.options).some(o => o.value === targetVal)) {
+            ctxSel.value = targetVal;
+        } else if (includeAllOption) {
+            ctxSel.value = '';
+        }
+    }
+
+    async function handleCtxSelectChange(nextId) {
+        if (_standaloneSelectEl && _standaloneOnSelect) {
+            _standaloneSelectEl.value = nextId;
+            _standaloneSelectEl.dispatchEvent(new Event('change'));
+            return;
+        }
+        if (typeof global.selectOlt === 'function' && typeof global.showOltFleetView === 'function') {
+            if (!nextId) {
+                global.showOltFleetView(true);
+            } else {
+                await global.selectOlt(nextId, true);
+            }
+            return;
+        }
+        setActiveOltId(nextId);
+        const obj = _cachedOlts.find((x) => String(x.id) === String(nextId)) || null;
+        updateActiveOltContext(obj);
+    }
+
+    async function handleCtxPollClick(btn) {
+        const origHtml = btn.innerHTML;
+        const activeId = (_activeOltObj && _activeOltObj.id) ? String(_activeOltObj.id) : getRequestedOltId();
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" style="width:12px;height:12px;"></span><span>Polling...</span>';
+        try {
+            if (!activeId && typeof global.triggerFleetPoll === 'function') {
+                await global.triggerFleetPoll();
+            } else if (activeId) {
+                const res = await fetch(`/api/network/olts/${encodeURIComponent(activeId)}/poll?sync=true`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    credentials: 'include'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    if (global.Toast && typeof global.Toast.success === 'function') {
+                        global.Toast.success(`Polled ${(_activeOltObj && _activeOltObj.name) || 'OLT #' + activeId}`);
+                    }
+                    if (typeof global.refreshCurrentOLT === 'function') await global.refreshCurrentOLT();
+                    else if (typeof global.refreshCurrentMode === 'function') await global.refreshCurrentMode();
+                    else if (_standaloneOnSelect && _activeOltObj) await _standaloneOnSelect(activeId, _activeOltObj, _cachedOlts);
+                } else if (global.Toast && typeof global.Toast.error === 'function') {
+                    global.Toast.error(data.error || 'Live poll failed');
+                }
+            }
+        } catch (err) {
+            if (global.Toast && typeof global.Toast.error === 'function') {
+                global.Toast.error('Poll error: ' + (err && err.message ? err.message : 'Network failure'));
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    }
+
+    async function ensureOltsLoaded(activeKey) {
+        if (_cachedOlts.length) {
+            const curId = activeKey === 'fleet' ? getRequestedOltId() : getRequestedOltId();
+            populateCtxDeviceSelect(_cachedOlts, curId, activeKey === 'fleet');
+            const obj = curId ? (_cachedOlts.find(o => String(o.id) === String(curId)) || null) : null;
+            updateActiveOltContext(obj);
+            return;
+        }
+        try {
+            const olts = await loadOltList();
+            _cachedOlts = olts;
+            const curId = getRequestedOltId();
+            populateCtxDeviceSelect(olts, curId, activeKey === 'fleet');
+            const obj = curId ? (olts.find(o => String(o.id) === String(curId)) || null) : null;
+            updateActiveOltContext(obj);
+        } catch (_) {
+            renderContextMeta(null);
+        }
     }
 
     function render(containerOrId, activeKey, oltId) {
@@ -228,27 +402,80 @@
             : containerOrId;
         if (!host) return;
         const idVal = oltId !== undefined ? oltId : getRequestedOltId();
-        host.className = 'orbi-subnav orbi-olt-subnav';
+        host.className = 'orbi-ctx-subnav orbi-olt-subnav';
         host.setAttribute('aria-label', 'OLT Workspace Navigation');
-        const backAllHtml = activeKey !== 'fleet'
-            ? `<a href="olt-details.html" class="orbi-subnav-link" title="Back to All OLTs Fleet Catalog"><i class="bi bi-grid-3x2-gap"></i><span>All OLTs</span></a>`
-            : '';
+        const isFleetPage = activeKey === 'fleet';
+
         host.innerHTML = `
-            <div class="orbi-subnav-tabs">
-                ${backAllHtml}
-                ${OLT_TABS.map((t) => `
-                    <a href="${esc(buildTabUrl(t.href, idVal))}" data-olt-tab="${esc(t.key)}" data-base-href="${esc(t.href)}" class="orbi-subnav-link${t.key === activeKey ? ' active' : ''}">
-                        <i class="bi ${esc(t.icon)}"></i>
-                        <span>${esc(t.label)}</span>
+            <div class="orbi-ctx-tier-top">
+                <div class="orbi-ctx-crumb">
+                    <button type="button" class="orbi-ctx-allapps" data-ctx-allapps="1" title="Open All Apps Launcher (Alt+A)">
+                        <i class="bi bi-grid-3x3-gap-fill"></i><span>All Apps</span>
+                    </button>
+                    <i class="bi bi-chevron-right orbi-ctx-sep" aria-hidden="true"></i>
+                    <a href="olt-details.html" class="orbi-ctx-category" data-ctx-fleet="1" title="OLT Management Fleet">
+                        <i class="bi bi-hdd-network"></i><span>OLT Management</span>
                     </a>
-                `).join('')}
+                    <i class="bi bi-chevron-right orbi-ctx-sep" aria-hidden="true"></i>
+                    <div class="orbi-ctx-device-wrap">
+                        <select id="oltCtxDeviceSelect" class="form-select form-select-sm orbi-ctx-device-select" aria-label="Switch Active OLT">
+                            <option value="">${isFleetPage ? 'All OLTs (Fleet)' : 'Loading OLTs...'}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="orbi-ctx-meta" id="oltSubnavModeBadges">
+                    <span class="orbi-ctx-pill status-fleet"><span class="orbi-ctx-dot"></span><span>Loading context...</span></span>
+                </div>
             </div>
-            <div class="orbi-subnav-meta">
-                <a href="/portals/docs/index.html?doc=ftth-olt-onu-operations" target="_blank" rel="noopener" class="orbi-subnav-doc-link">
-                    <i class="bi bi-book"></i><span>OLT Walk &amp; MIB Guide</span>
-                </a>
+            <div class="orbi-ctx-tier-rail">
+                <div class="orbi-ctx-tabs orbi-subnav-tabs">
+                    ${OLT_TABS.map((t) => `
+                        <a href="${esc(buildTabUrl(t.href, idVal))}" data-olt-tab="${esc(t.key)}" data-base-href="${esc(t.href)}" class="orbi-ctx-tab${t.key === activeKey ? ' active' : ''}">
+                            <i class="bi ${esc(t.icon)}"></i>
+                            <span>${esc(t.label)}</span>
+                        </a>
+                    `).join('')}
+                </div>
+                <div class="orbi-ctx-actions orbi-subnav-meta">
+                    <button type="button" class="orbi-ctx-btn" id="oltCtxPollBtn" title="Run live SNMP poll on active OLT or fleet">
+                        <i class="bi bi-arrow-repeat"></i><span>Poll Now</span>
+                    </button>
+                    <a href="${esc(buildTabUrl('onu-operations.html', idVal))}" class="orbi-ctx-btn orbi-ctx-btn-primary" id="oltCtxWriteBtn" title="Open ONU Write Center">
+                        <i class="bi bi-sliders"></i><span>Provision / Write</span>
+                    </a>
+                    <a href="/portals/docs/index.html?doc=ftth-olt-onu-operations" target="_blank" rel="noopener" class="orbi-ctx-btn orbi-subnav-doc-link" title="OLT Walk & MIB Guide">
+                        <i class="bi bi-book"></i><span class="d-none d-xl-inline">Guide</span>
+                    </a>
+                </div>
             </div>
         `;
+
+        host.querySelector('[data-ctx-allapps="1"]')?.addEventListener('click', () => {
+            const launcherBtn = document.getElementById('orbiAppLauncherBtn');
+            if (launcherBtn) launcherBtn.click();
+        });
+
+        host.querySelector('[data-ctx-fleet="1"]')?.addEventListener('click', (ev) => {
+            if (typeof global.showOltFleetView === 'function' && (global.location.pathname || '').toLowerCase().includes('olt-details')) {
+                ev.preventDefault();
+                global.showOltFleetView(true);
+            }
+        });
+
+        document.getElementById('oltCtxDeviceSelect')?.addEventListener('change', (ev) => {
+            handleCtxSelectChange(ev.target.value);
+        });
+
+        const pollBtn = document.getElementById('oltCtxPollBtn');
+        if (pollBtn) {
+            pollBtn.addEventListener('click', () => handleCtxPollClick(pollBtn));
+        }
+
+        // Populate breadcrumb device selector asynchronously
+        if (!_standaloneSelectEl) {
+            ensureOltsLoaded(activeKey);
+        }
+        updateWriteControls(_activeOltObj);
     }
 
     async function loadOltList() {
@@ -263,15 +490,21 @@
 
     async function initStandaloneOltSelector(selectEl, onSelect) {
         const el = typeof selectEl === 'string' ? document.getElementById(selectEl) : selectEl;
+        _standaloneSelectEl = el || null;
+        _standaloneOnSelect = onSelect || null;
+
         let olts = [];
         try {
             olts = await loadOltList();
+            _cachedOlts = olts;
         } catch (err) {
             if (el) el.innerHTML = `<option value="">Error loading OLTs (${esc(err.message)})</option>`;
+            populateCtxDeviceSelect([], '', false);
             return { olts: [], activeId: '' };
         }
         if (!olts.length) {
             if (el) el.innerHTML = '<option value="">No OLT devices configured — add an OLT first</option>';
+            populateCtxDeviceSelect([], '', false);
             return { olts: [], activeId: '' };
         }
 
@@ -279,6 +512,8 @@
         const match = requested && olts.find((o) => String(o.id) === String(requested));
         const activeId = match ? String(match.id) : String(olts[0].id);
         setActiveOltId(activeId);
+
+        populateCtxDeviceSelect(olts, activeId, false);
 
         if (el) {
             el.innerHTML = olts.map((o) => {

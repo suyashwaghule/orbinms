@@ -384,6 +384,7 @@
         </header>
 
         <main class="content">
+            <nav id="deviceSubnavMount"></nav>
             <div id="linesDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i><div><strong>Circuit Alert:</strong> <span id="linesDownCountText">1 leased line is currently DOWN / OFFLINE</span>!</div></div>
                 <button class="btn btn-sm btn-danger py-0.5 px-2 fw-semibold" onclick="filterOnlyOfflineLines()"><i class="bi bi-funnel me-1"></i>View Down Circuits</button>
@@ -546,6 +547,7 @@
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.7.6"></script>
+    <script src="../../assets/js/modules/device-subnav.js?v=1.0.0" defer></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -658,6 +660,7 @@
                     allLines = data.items || data || [];
                     updateLineStats(allLines);
                     filterLines();
+                    if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setDevices(allLines);
                     // Start automatic ping immediately on load once lines are loaded
                     if (!hasTriggeredInitialCheck && allLines.length > 0) {
                         hasTriggeredInitialCheck = true;

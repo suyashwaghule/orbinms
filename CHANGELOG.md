@@ -5,6 +5,19 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ---
 
 ## [Unreleased] - 2026-12-28
+### Added
+- **Unified Two-Tier Context Header & Split-Action Rail Across All Device Categories (`assets/css/orbi-theme.css`, `assets/js/modules/{olt-subnav,module-subnav,device-subnav,routers,category-devices}.js`, `portals/network/{routers,firewalls,wireless,power-ups,mikrotik-ccr,servers,leased-lines,subnav-demos}.html`, `service-worker.js`):**
+  - Combined Approach 3 (Two-Tier Context Header showing `All Apps > Category > Active Device (IP)` breadcrumb switcher, reachability/latency, polling protocol, and RW/RO lock state) with Approach 4 (Split-Action Rail separating device workflow tabs on the left from `Poll Now`, RW-aware `Provision / Write / Diagnostics`, and `Guide` actions on the right).
+  - Upgraded `OrbiOltSubnav` (`olt-subnav.js`) and `OrbiModuleSubnav` (`module-subnav.js` covering Switches, IPAM, Auto Discovery, and GIS) to `.orbi-ctx-subnav`, and introduced `OrbiDeviceSubnav` (`device-subnav.js`) integrated into Routers, Firewalls & VPN, Wireless & PtP, Power & UPS, MikroTik CCR, Servers, and Leased Lines; added `portals/network/subnav-demos.html` 10-concept interactive reference and bumped Service Worker to `orbinms-v74`.
+
+### Fixed
+- **Launchpad Card Navigation Blocked by Capturing `.active` Toggle (`assets/js/common.js`, `service-worker.js`):**
+  - Fixed `initOrbiSmoothNav()` adding `.active` to clicked `.orbi-launchpad-card` elements in the capturing phase, which caused `initOrbiAppLauncher()`'s bubbling click handler (`card.classList.contains('active')`) to call `ev.preventDefault()` on every launchpad item; switched current-page detection to `data-current-page="1"` and deferred `closeLaunchpad()` via `setTimeout(..., 0)` so anchor navigation never aborts; bumped Service Worker to `orbinms-v73`.
+
+### Changed
+- **Removed Pinned Top Module Bar (`assets/js/common.js`, `assets/css/orbi-theme.css`, `service-worker.js`):**
+  - Removed the `#orbiPinnedModuleBar` (`.orbi-pinned-nav`) strip from `initOrbiAppLauncher()` so navigation across devices/modules uses the top-left 9-dot `All Apps` button (`Alt+A`), keeping the header clean; bumped Service Worker to `orbinms-v72`.
+
 ### Security, Architecture & Scalability Hardening
 - **Perimeter, Nginx, Auth & Cryptography (`backend/app/{__init__.py,config.py,crypto_utils.py,models.py}`, `backend/app/routes/{auth.py,auth_utils.py}`, `deploy/nginx_orbinms.conf`):**
   - Replaced arbitrary `ROOT_DIR` static fallback in `serve_page` with an explicit `_ROOT_PUBLIC_FILES` allowlist and explicit 404 blocking for dotfiles, `/backend/*`, `/deploy/*`, `/mibs/*`, `/mobile_flutter/*`, `/docs/*`, and `.env`/`.db`/`.py` paths; added matching `deny all` blocks and `must-revalidate` asset caching in `deploy/nginx_orbinms.conf`.

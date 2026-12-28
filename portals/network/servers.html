@@ -368,6 +368,7 @@
         </header>
 
         <main class="content">
+            <nav id="deviceSubnavMount"></nav>
             <div id="serversDownAlert" class="alert alert-danger py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm">
                 <div class="d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i><div><strong>Server Alert:</strong> <span id="serversDownCount">0 Servers are</span> OFFLINE / DOWN!</div></div>
                 <div class="d-flex gap-2">
@@ -555,6 +556,7 @@
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.7.6"></script>
+    <script src="../../assets/js/modules/device-subnav.js?v=1.0.0" defer></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -698,6 +700,7 @@
                     updateServerStats(allServers);
                     if (serverFilterDrawer) serverFilterDrawer.syncUi();
                     filterServers();
+                    if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setDevices(allServers);
                 } else if (!silent) {
                     Toast.error('Failed to load servers');
                 }
@@ -1230,6 +1233,7 @@
         let activeInspectedServerId = null;
         async function inspectServer(id) {
             activeInspectedServerId = id;
+            if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setActiveId(id);
             const modalEl = document.getElementById('serverSnmpModal');
             if (!modalEl) return;
             bootstrap.Modal.getOrCreateInstance(modalEl).show();

@@ -256,6 +256,7 @@
             updateKpis(state.items);
             if (state.filterDrawer) state.filterDrawer.syncUi();
             renderList();
+            if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setDevices(state.items);
         } catch (err) {
             showToast(`Failed to load ${state.cfg.pluralLabel}: ${err.message}`, 'danger');
         } finally {
@@ -589,6 +590,7 @@
 
     async function openInspector(id) {
         state.activeDeviceId = id;
+        if (window.OrbiDeviceSubnav) window.OrbiDeviceSubnav.setActiveId(id);
         state.inspectorModal?.show();
         await loadDiagnostics(id);
     }
