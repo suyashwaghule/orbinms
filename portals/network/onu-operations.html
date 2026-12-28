@@ -427,9 +427,13 @@
 
             <!-- Main Page Content Body -->
             <main class="content">
-                <nav id="oltSubnavMount"></nav>
+                <nav id="oltSubnavMount" style="display:none;"></nav>
+
+                <!-- Step 1 Gate: Open Specific OLT First -->
+                <div id="onuRequireOltGate" class="d-none"></div>
+
                 <!-- Top Master Target Context Deck -->
-                <div class="target-context-deck">
+                <div class="target-context-deck d-none" id="onuTargetDeck">
                     <div
                         class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
                         <div>
@@ -483,8 +487,8 @@
                             </select>
                         </div>
                         <div class="col-md-2 text-md-end d-flex align-items-end">
-                            <button type="button" class="btn btn-sm btn-outline-light w-100 mt-md-4 fw-semibold"
-                                onclick="reloadTargetOnuData()" title="Reload live optical and configuration data for this ONU">
+                            <button type="button" id="btnRefreshTarget" class="btn btn-sm btn-outline-light w-100 mt-md-4 fw-semibold"
+                                onclick="reloadTargetOnuData()" title="Reload live optical and configuration data for this ONU" disabled>
                                 <i class="bi bi-arrow-clockwise me-1"></i>Refresh Target
                             </button>
                         </div>
@@ -546,8 +550,23 @@
                     </a>
                 </div>
 
+                <!-- Step 2 Gate: Select an ONU Before Showing Operation Tabs -->
+                <div id="onuSelectOnuGate" class="card border-0 shadow-sm mb-3 d-none">
+                    <div class="card-body p-4 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+                            style="width:48px;height:48px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.25rem;">
+                            <i class="bi bi-router"></i>
+                        </div>
+                        <h5 class="fw-bold mb-1">Select a Target ONU to Show Operation Tabs</h5>
+                        <p class="text-muted small mb-3" id="onuSelectGateSubtitle">
+                            Choose an ONU from the Target Optical Subscriber Terminal (ONU) dropdown above or click one below to unlock Windows 0-9.
+                        </p>
+                        <div id="onuGateQuickList" class="d-flex flex-wrap justify-content-center gap-2"></div>
+                    </div>
+                </div>
+
                 <!-- Workspace-Local Left Side Nav Bar + Dedicated Single-Window Pages (Windows 0-9) -->
-                <div class="orbi-local-workspace">
+                <div class="orbi-local-workspace d-none" id="onuWriteWorkspace">
                     <aside class="orbi-local-rail" id="onuConfigLeftRail" aria-label="ONU Write Center Window Pages">
                         <div class="orbi-local-rail-head">
                             <span class="orbi-local-rail-heading"><i class="bi bi-layout-sidebar text-primary"></i>Write Center Pages</span>
@@ -2079,9 +2098,9 @@
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.7.6" defer></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.3" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.4" defer></script>
 
-    <script src="/assets/js/pages/onu-operations.js?v=1.0.1" defer></script>
+    <script src="/assets/js/pages/onu-operations.js?v=1.0.2" defer></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 

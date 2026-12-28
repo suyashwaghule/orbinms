@@ -42,6 +42,123 @@ function returnToOltDiagnostics() {
     }
 }
 
+function showRequireOltGate(olts) {
+    const subnavEl = document.getElementById('oltSubnavMount');
+    if (subnavEl) subnavEl.style.display = 'none';
+    document.getElementById('onuTargetDeck')?.classList.add('d-none');
+    document.getElementById('onuWriteReadOnlyBanner')?.classList.add('d-none');
+    document.getElementById('onuSelectOnuGate')?.classList.add('d-none');
+    document.getElementById('onuWriteWorkspace')?.classList.add('d-none');
+
+    const hdrSel = document.getElementById('oltTargetSelect');
+    if (hdrSel) {
+        hdrSel.innerHTML = '<option value="">Open an OLT first...</option>';
+        hdrSel.disabled = true;
+    }
+
+    const gate = document.getElementById('onuRequireOltGate');
+    if (!gate) return;
+    gate.classList.remove('d-none');
+
+    const list = Array.isArray(olts) ? olts : [];
+    const optsHtml = list.length
+        ? list.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) - ${escapeHtml(o.vendor || 'OLT')}</option>`).join('')
+        : '<option value="">No OLT devices configured</option>';
+
+    gate.innerHTML = `
+        <div class="card border-0 shadow-sm mx-auto my-4" style="max-width:600px;">
+            <div class="card-body p-4 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                    style="width:52px;height:52px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.35rem;">
+                    <i class="bi bi-hdd-network"></i>
+                </div>
+                <h5 class="fw-bold mb-1">Open a Specific OLT First</h5>
+                <p class="text-muted small mb-3">
+                    ONU Write Center requires an active OLT and selected ONU. Select an OLT below or open one from OLT Management to continue.
+                </p>
+                ${list.length ? `
+                    <div class="d-flex flex-wrap gap-2 justify-content-center mb-3">
+                        <select id="onuGateOltSelect" class="form-select form-select-sm" style="max-width:340px;">${optsHtml}</select>
+                        <button type="button" id="onuGateOpenOltBtn" class="btn btn-sm btn-primary fw-semibold px-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Open Selected OLT
+                        </button>
+                    </div>
+                ` : ''}
+                <a href="olt-details.html" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-grid me-1"></i>Go to OLT Management (All OLTs)
+                </a>
+            </div>
+        </div>
+    `;
+
+    const openBtn = document.getElementById('onuGateOpenOltBtn');
+    const gateSel = document.getElementById('onuGateOltSelect');
+    if (openBtn && gateSel) {
+        openBtn.addEventListener('click', () => {
+            const chosen = gateSel.value;
+            if (!chosen) return;
+            if (window.OrbiOltSubnav) OrbiOltSubnav.setActiveOltId(chosen);
+            window.location.href = `onu-operations.html?id=${encodeURIComponent(chosen)}`;
+        });
+    }
+}
+
+function updateOnuWorkspaceVisibility(hasOnu) {
+    const ws = document.getElementById('onuWriteWorkspace');
+    const promptGate = document.getElementById('onuSelectOnuGate');
+    const fetchBtn = document.getElementById('btnTopFetchLive');
+    const refreshBtn = document.getElementById('btnRefreshTarget');
+    const saveFlashBtn = document.getElementById('btnTopSaveFlash');
+
+    if (ws) ws.classList.toggle('d-none', !hasOnu);
+    if (promptGate) promptGate.classList.toggle('d-none', hasOnu);
+    if (fetchBtn) fetchBtn.disabled = !hasOnu;
+    if (refreshBtn) refreshBtn.disabled = !hasOnu;
+    if (saveFlashBtn && !hasOnu) saveFlashBtn.disabled = true;
+
+    if (!hasOnu) renderOnuSelectQuickList();
+}
+
+function renderOnuSelectQuickList() {
+    const box = document.getElementById('onuGateQuickList');
+    const sub = document.getElementById('onuSelectGateSubtitle');
+    if (!box) return;
+
+    if (!allOnus || !allOnus.length) {
+        if (sub) sub.textContent = 'No ONUs discovered on this OLT yet. Discover or authorize unassigned ONUs on the ONUs page first.';
+        const autoUrl = currentOltId ? `olt-onus.html?id=${encodeURIComponent(currentOltId)}&mode=autofind` : 'olt-details.html';
+        box.innerHTML = `<a href="${autoUrl}" class="btn btn-sm btn-outline-primary"><i class="bi bi-inbox me-1"></i>Open OLT Auto-Find &amp; ONUs</a>`;
+        return;
+    }
+
+    if (sub) sub.textContent = `Choose one of ${allOnus.length} ONUs on this OLT (or use the Target ONU dropdown above) to unlock all operation tabs.`;
+    const sample = allOnus.slice(0, 12);
+    box.innerHTML = sample.map(o => {
+        const val = o.id || o.onu_index;
+        const isOnline = String(o.status || '').toUpperCase() === 'ONLINE';
+        const pNum = o.pon_num || o.pon_index || o.pon_port_id || 1;
+        const isEpon = (o.pon_name && o.pon_name.toUpperCase().startsWith('EPON')) || (o.pon_port_name && o.pon_port_name.toUpperCase().startsWith('EPON')) || (o.name && o.name.toUpperCase().startsWith('EPON'));
+        const prefix = isEpon ? 'EPON0/' : 'GPON0/';
+        const tag = o.onu_id || `${prefix}${pNum}:${o.onu_index}`;
+        const label = o.descriptions || o.customer_name || o.name || o.serial_number || tag;
+        return `
+            <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2"
+                onclick="pickQuickTargetOnu('${escapeForAttr(val)}')">
+                <span class="rounded-circle d-inline-block" style="width:7px;height:7px;background:${isOnline ? '#10b981' : '#ef4444'};"></span>
+                <span class="font-monospace fw-bold">${escapeHtml(tag)}</span>
+                <span class="text-muted text-truncate" style="max-width:140px;">${escapeHtml(label)}</span>
+            </button>
+        `;
+    }).join('') + (allOnus.length > 12 ? `<span class="small text-muted align-self-center ms-1">+${allOnus.length - 12} more in dropdown above</span>` : '');
+}
+
+async function pickQuickTargetOnu(val) {
+    const sel = document.getElementById('selectTargetOnu');
+    if (!sel) return;
+    sel.value = String(val);
+    await onOnuChange();
+}
+
 async function loadOlts() {
     const select = document.getElementById('selectTargetOlt');
     if (!select) return;
@@ -57,36 +174,40 @@ async function loadOlts() {
             const data = await res.json();
             allOlts = data.items || data.data || data.olts || (Array.isArray(data) ? data : []);
 
-            if (!allOlts.length) {
-                select.innerHTML = '<option value="">No OLT devices configured</option>';
+            const urlParams = new URLSearchParams(window.location.search);
+            const qOltId = (urlParams.get('olt_id') || urlParams.get('id') || '').trim();
+            const matchedOlt = qOltId && allOlts.find(o => String(o.id) === String(qOltId));
+
+            if (!allOlts.length || !matchedOlt) {
+                showRequireOltGate(allOlts);
                 return;
             }
+
+            document.getElementById('onuRequireOltGate')?.classList.add('d-none');
+            document.getElementById('onuTargetDeck')?.classList.remove('d-none');
+            const subnavEl = document.getElementById('oltSubnavMount');
+            if (subnavEl) subnavEl.style.display = '';
 
             select.innerHTML = allOlts.map(o => `
                 <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) - ${escapeHtml(o.vendor || 'SyROtech')}</option>
             `).join('');
-
-            // Check URL parameter ?olt_id= or ?id= (fallback to OrbiOltSubnav active OLT)
-            const urlParams = new URLSearchParams(window.location.search);
-            const qOltId = urlParams.get('olt_id') || urlParams.get('id') || (window.OrbiOltSubnav ? OrbiOltSubnav.getRequestedOltId() : '');
-            if (qOltId && allOlts.some(o => String(o.id) === String(qOltId))) {
-                select.value = qOltId;
-            }
+            select.value = String(matchedOlt.id);
 
             currentOltId = select.value;
             const hdrSel = document.getElementById('oltTargetSelect');
             if (hdrSel) {
+                hdrSel.disabled = false;
                 hdrSel.innerHTML = select.innerHTML;
                 if (currentOltId) hdrSel.value = currentOltId;
             }
             if (window.OrbiOltSubnav && currentOltId) OrbiOltSubnav.setActiveOltId(currentOltId);
             await onOltChange();
         } else {
-            select.innerHTML = '<option value="">Failed to load OLT list</option>';
+            showRequireOltGate([]);
         }
     } catch (err) {
         console.error('Failed to load OLTs:', err);
-        select.innerHTML = '<option value="">Network error loading OLTs</option>';
+        showRequireOltGate([]);
     }
 }
 
@@ -140,7 +261,7 @@ function applyOltReadOnlyGate() {
         }
     }
 
-    const writeDisabled = Boolean(userReadOnly || (olt && summary.isReadOnly));
+    const writeDisabled = Boolean(!activeOnuId || userReadOnly || (olt && summary.isReadOnly));
     const writeButtonIds = [
         'btnTopSaveFlash', 'btnAdminSuspend', 'btnRestartAutoNeg', 'btnSaveLan',
         'btnSaveWifi', 'btnSaveWan', 'btnSaveDhcp', 'btnSaveSpeed',
@@ -179,6 +300,23 @@ async function onOltChange() {
 
     currentOltId = selectOlt.value;
     if (!currentOltId) return;
+
+    activeOnuId = null;
+    currentActiveOnu = null;
+    lastLiveConfigData = null;
+    resetTargetDisplays();
+    allOnus = [];
+    updateOnuWorkspaceVisibility(false);
+
+    try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get('id') !== String(currentOltId)) {
+            u.searchParams.set('id', currentOltId);
+            u.searchParams.delete('onu_id');
+            window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+        }
+    } catch (_) { }
+
     const hdrSel = document.getElementById('oltTargetSelect');
     if (hdrSel && hdrSel.value !== String(currentOltId)) hdrSel.value = String(currentOltId);
     if (window.OrbiOltSubnav) OrbiOltSubnav.setActiveOltId(currentOltId);
@@ -199,11 +337,11 @@ async function onOltChange() {
 
             if (!allOnus.length) {
                 selectOnu.innerHTML = '<option value="">No ONUs found on this OLT</option>';
-                resetTargetDisplays();
+                updateOnuWorkspaceVisibility(false);
                 return;
             }
 
-            selectOnu.innerHTML = allOnus.map(o => {
+            selectOnu.innerHTML = `<option value="">-- Select Target ONU (${allOnus.length} available) --</option>` + allOnus.map(o => {
                 const isOnline = (o.status || '').toUpperCase() === 'ONLINE';
                 const pNum = o.pon_num || o.pon_index || (o.pon_port_id ? o.pon_port_id : 1);
                 const isEpon = (o.pon_name && o.pon_name.toUpperCase().startsWith('EPON')) || (o.pon_port_name && o.pon_port_name.toUpperCase().startsWith('EPON')) || (o.name && o.name.toUpperCase().startsWith('EPON'));
@@ -214,21 +352,24 @@ async function onOltChange() {
                 return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} - ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
             }).join('');
 
-            // Check URL parameter ?onu_id=
+            // Only unlock operation tabs automatically when a specific ?onu_id= is explicitly requested
             const urlParams = new URLSearchParams(window.location.search);
             const qOnuId = urlParams.get('onu_id');
             if (qOnuId && allOnus.some(o => String(o.id || o.onu_index) === String(qOnuId))) {
                 selectOnu.value = qOnuId;
+                await onOnuChange();
+            } else {
+                selectOnu.value = '';
+                updateOnuWorkspaceVisibility(false);
             }
-
-            activeOnuId = selectOnu.value;
-            await onOnuChange();
         } else {
             selectOnu.innerHTML = '<option value="">Failed to load ONUs</option>';
+            updateOnuWorkspaceVisibility(false);
         }
     } catch (err) {
         console.error('Failed to load ONUs:', err);
         selectOnu.innerHTML = '<option value="">Network error loading ONUs</option>';
+        updateOnuWorkspaceVisibility(false);
     }
 
     // Load Auto-Find queue for this OLT
@@ -239,7 +380,26 @@ async function onOnuChange() {
     const selectOnu = document.getElementById('selectTargetOnu');
     if (!selectOnu) return;
     activeOnuId = selectOnu.value;
-    if (!activeOnuId) return;
+    if (!activeOnuId) {
+        currentActiveOnu = null;
+        lastLiveConfigData = null;
+        resetTargetDisplays();
+        updateOnuWorkspaceVisibility(false);
+        try {
+            const u = new URL(window.location.href);
+            u.searchParams.delete('onu_id');
+            window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+        } catch (_) { }
+        return;
+    }
+
+    updateOnuWorkspaceVisibility(true);
+    applyOltReadOnlyGate();
+    try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('onu_id', activeOnuId);
+        window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+    } catch (_) { }
 
     await loadActiveOnuMetadata();
     await fetchLiveConfig(true);

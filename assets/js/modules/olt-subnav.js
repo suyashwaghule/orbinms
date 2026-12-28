@@ -45,13 +45,22 @@
         return h;
     }
 
-    function getRequestedOltId() {
+    function getExplicitUrlOltId() {
         try {
             const sp = new URLSearchParams(global.location.search || '');
             const q = sp.get('id') || sp.get('olt_id');
-            if (q && /^\d+$/.test(String(q).trim())) {
-                setActiveOltId(q.trim());
-                return q.trim();
+            return (q && /^\d+$/.test(String(q).trim())) ? String(q).trim() : '';
+        } catch (_) {
+            return '';
+        }
+    }
+
+    function getRequestedOltId() {
+        try {
+            const q = getExplicitUrlOltId();
+            if (q) {
+                setActiveOltId(q);
+                return q;
             }
             const stored = sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY);
             return (stored && /^\d+$/.test(stored)) ? stored : '';
@@ -289,6 +298,10 @@
 
     function updateActiveOltContext(oltObj) {
         _activeOltObj = oltObj || null;
+        const host = document.getElementById('oltSubnavMount') || document.querySelector('.orbi-olt-subnav');
+        if (host) {
+            host.style.display = _activeOltObj ? '' : 'none';
+        }
         if (oltObj && oltObj.id) {
             syncCtxSelect(String(oltObj.id));
         } else {
@@ -401,9 +414,10 @@
             ? document.getElementById(containerOrId)
             : containerOrId;
         if (!host) return;
-        const idVal = oltId !== undefined ? oltId : getRequestedOltId();
+        const idVal = oltId !== undefined ? oltId : getExplicitUrlOltId();
         host.className = 'orbi-ctx-subnav orbi-olt-subnav';
         host.setAttribute('aria-label', 'OLT Workspace Navigation');
+        host.style.display = idVal ? '' : 'none';
         const isFleetPage = activeKey === 'fleet';
 
         host.innerHTML = `
@@ -488,6 +502,73 @@
         return data.items || data.data || data.olts || (Array.isArray(data) ? data : []);
     }
 
+    function renderRequireOltGate(olts, el) {
+        const mainContent = document.querySelector('main.content');
+        if (!mainContent) return;
+        Array.from(mainContent.children).forEach((child) => {
+            if (child.id !== 'oltSubnavMount' && child.id !== 'orbiRequireOltGate') {
+                child.style.display = 'none';
+            }
+        });
+        updateActiveOltContext(null);
+        if (el) {
+            el.innerHTML = '<option value="">Select an OLT first...</option>';
+            el.disabled = true;
+        }
+        let gate = document.getElementById('orbiRequireOltGate');
+        if (!gate) {
+            gate = document.createElement('div');
+            gate.id = 'orbiRequireOltGate';
+            mainContent.appendChild(gate);
+        }
+        gate.style.display = '';
+        const list = Array.isArray(olts) ? olts : [];
+        const optsHtml = list.length
+            ? list.map((o) => `<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.ip_address)}) [${esc(String(o.status || 'UNKNOWN').toUpperCase())}]</option>`).join('')
+            : '<option value="">No OLT devices configured</option>';
+
+        gate.innerHTML = `
+            <div class="card border-0 shadow-sm mx-auto my-4" style="max-width:580px;">
+                <div class="card-body p-4 text-center">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:52px;height:52px;background:var(--orbi-violet-soft,#f3eeff);color:var(--orbi-violet,#7c3aed);font-size:1.35rem;">
+                        <i class="bi bi-hdd-network"></i>
+                    </div>
+                    <h5 class="fw-bold mb-1">Open a Specific OLT First</h5>
+                    <p class="text-muted small mb-3">
+                        This workspace is strictly scoped to an individual OLT. Select an OLT device below or open one from OLT Management to view telemetry, ONUs, alarms, or tools.
+                    </p>
+                    ${list.length ? `
+                        <div class="d-flex flex-wrap gap-2 justify-content-center mb-3">
+                            <select id="orbiGateOltSelect" class="form-select form-select-sm" style="max-width:340px;">${optsHtml}</select>
+                            <button type="button" id="orbiGateOpenOltBtn" class="btn btn-sm btn-primary fw-semibold px-3">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Open Selected OLT
+                            </button>
+                        </div>
+                    ` : ''}
+                    <a href="olt-details.html" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-grid me-1"></i>Go to OLT Management (All OLTs)
+                    </a>
+                </div>
+            </div>
+        `;
+        const openBtn = document.getElementById('orbiGateOpenOltBtn');
+        const gateSel = document.getElementById('orbiGateOltSelect');
+        if (openBtn && gateSel) {
+            openBtn.addEventListener('click', () => {
+                const chosen = gateSel.value;
+                if (!chosen) return;
+                setActiveOltId(chosen);
+                try {
+                    const u = new URL(global.location.href);
+                    u.searchParams.set('id', chosen);
+                    global.location.href = u.pathname + u.search + u.hash;
+                } catch (_) {
+                    global.location.href = `${global.location.pathname}?id=${encodeURIComponent(chosen)}`;
+                }
+            });
+        }
+    }
+
     async function initStandaloneOltSelector(selectEl, onSelect) {
         const el = typeof selectEl === 'string' ? document.getElementById(selectEl) : selectEl;
         _standaloneSelectEl = el || null;
@@ -500,17 +581,24 @@
         } catch (err) {
             if (el) el.innerHTML = `<option value="">Error loading OLTs (${esc(err.message)})</option>`;
             populateCtxDeviceSelect([], '', false);
+            updateActiveOltContext(null);
             return { olts: [], activeId: '' };
         }
         if (!olts.length) {
             if (el) el.innerHTML = '<option value="">No OLT devices configured — add an OLT first</option>';
             populateCtxDeviceSelect([], '', false);
-            return { olts: [], activeId: '' };
+            renderRequireOltGate([], el);
+            return { olts: [], activeId: '', gated: true };
         }
 
-        const requested = getRequestedOltId();
+        const requested = getExplicitUrlOltId();
         const match = requested && olts.find((o) => String(o.id) === String(requested));
-        const activeId = match ? String(match.id) : String(olts[0].id);
+        if (!match) {
+            populateCtxDeviceSelect(olts, '', false);
+            renderRequireOltGate(olts, el);
+            return { olts, activeId: '', gated: true };
+        }
+        const activeId = String(match.id);
         setActiveOltId(activeId);
 
         populateCtxDeviceSelect(olts, activeId, false);
@@ -581,6 +669,7 @@
     global.OrbiOltSubnav = {
         render,
         syncLinks,
+        getExplicitUrlOltId,
         getRequestedOltId,
         setActiveOltId,
         initStandaloneOltSelector,

@@ -15,7 +15,6 @@
         { label: 'Active Alerts & Mass LOS', href: 'alerts.html', icon: 'bi-bell', group: 'Overview' },
         { label: 'Downtime & Logs', href: 'downtime.html', icon: 'bi-exclamation-triangle', group: 'Overview' },
         { label: 'OLT Management', href: 'olt-details.html', icon: 'bi-hdd-network', group: 'Infrastructure' },
-        { label: 'ONU Operations', href: 'onu-operations.html', icon: 'bi-sliders', group: 'Infrastructure' },
         { label: 'Managed Switches', href: 'switches.html', icon: 'bi-hdd-stack', group: 'Infrastructure' },
         { label: 'Multi-Vendor Routers', href: 'routers.html', icon: 'bi-signpost-split', group: 'Infrastructure' },
         { label: 'MikroTik CCR', href: 'mikrotik-ccr.html', icon: 'bi-router', group: 'Infrastructure' },

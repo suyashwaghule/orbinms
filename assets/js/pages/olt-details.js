@@ -1737,6 +1737,8 @@ function showOltFleetView(pushUrl = true) {
         OrbiOltSubnav.setActiveOltId('');
         if (typeof OrbiOltSubnav.updateActiveOltContext === 'function') OrbiOltSubnav.updateActiveOltContext(null);
     }
+    const subnavEl = document.getElementById('oltSubnavMount');
+    if (subnavEl) subnavEl.style.display = 'none';
     currentOltData = null;
     const fleetView = document.getElementById('oltFleetView');
     const detailView = document.getElementById('oltDetailView');
@@ -1770,10 +1772,17 @@ window.addEventListener('popstate', () => {
 
 async function selectOlt(oltId, pushUrl = true, targetTab = null) {
     currentOltId = oltId;
-    if (window.OrbiOltSubnav) OrbiOltSubnav.setActiveOltId(oltId);
+    currentOltData = (typeof oltsList !== 'undefined' && Array.isArray(oltsList)) ? oltsList.find(o => String(o.id) === String(oltId)) : null;
+    const subnavEl = document.getElementById('oltSubnavMount');
+    if (subnavEl) subnavEl.style.display = '';
+    if (window.OrbiOltSubnav) {
+        OrbiOltSubnav.setActiveOltId(oltId);
+        if (currentOltData && typeof OrbiOltSubnav.updateActiveOltContext === 'function') {
+            OrbiOltSubnav.updateActiveOltContext(currentOltData);
+        }
+    }
     const _t = String(targetTab || '').toLowerCase();
     if (_t && _t !== 'overview') { selectOltTab(_t); return; }
-    currentOltData = (typeof oltsList !== 'undefined' && Array.isArray(oltsList)) ? oltsList.find(o => String(o.id) === String(oltId)) : null;
     selectedPonId = null;
     renderFleetPillStrip();
     renderBreadcrumbOltSwitcher();

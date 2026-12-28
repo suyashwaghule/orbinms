@@ -5,6 +5,12 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ---
 
 ## [Unreleased] - 2026-12-28
+### Changed
+- **Strict Open-OLT -> Open-ONU Navigation & Fleet Sub-Navbar Hiding (`assets/js/modules/{olt-subnav,command-palette}.js`, `assets/js/pages/{olt-details,onu-operations}.js`, `portals/network/{olt-details,onu-operations,olt-onus,olt-macs,olt-optics,olt-tools,dashboard,auto-discovery}.html`, `service-worker.js`):**
+  - Hidden `#oltSubnavMount` (`OrbiOltSubnav`) on OLT Management Fleet Overview (`olt-details.html` when no specific OLT is opened) so operators see only the Fleet KPI cards and added OLT cards/table until an OLT is clicked/opened.
+  - Enforced explicit URL OLT selection (`?id=` / `?olt_id=`) in `OrbiOltSubnav.initStandaloneOltSelector()` across `olt-onus.html`, `olt-macs.html`, `olt-optics.html`, `olt-tools.html`, and `onu-operations.html`, rendering `#orbiRequireOltGate` / `#onuRequireOltGate` whenever no OLT has been opened; removed common direct shortcuts to `onu-operations.html` from `dashboard.html`, `auto-discovery.html`, and `command-palette.js`.
+  - Updated `onu-operations.html` / `onu-operations.js` to require two explicit steps before displaying the Left Side Nav Bar (`W0`–`W9`): open a specific OLT, then choose a Target ONU (`#onuSelectOnuGate`), unlocking `#onuWriteWorkspace` only once an ONU is selected. Bumped Service Worker to `orbinms-v78`.
+
 ### Added
 - **Workspace-Local Left Side Nav Bar & Isolated Pages for ONU Write Center (`W0`-`W9`) and Alarms & OLT Tools (`portals/network/{onu-operations,olt-tools,olt-pages-demos}.html`, `assets/js/pages/onu-operations.js`, `assets/css/olt-shared.css`, `service-worker.js`):**
   - Replaced the overflowing horizontal section dock and 10-window stacked default view in `onu-operations.html` with a grouped 252px workspace-local Left Side Nav Bar (`.orbi-local-workspace` / `.orbi-local-rail`) rendering every single window (`Window 0: Full ONU Summary` through `Window 9: Auto-Find Queue`) as an isolated full-width page view (`?section=...`) with `Page X of 10` Prev/Next paging, `history.pushState` Back/Forward support, and Read-Only lock indicators.
