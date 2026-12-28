@@ -157,6 +157,8 @@
                     }
                     <button class="btn btn-outline-secondary btn-sm ms-1" onclick="window.__ccSubAction('${esc(c.tenant_id)}','trial')">Trial 14d</button>
                     <button class="btn btn-outline-primary btn-sm ms-1" onclick="window.__ccSubAction('${esc(c.tenant_id)}','renew')">Renew 30d</button>
+                    <button class="btn btn-outline-secondary btn-sm ms-1" title="Edit company profile & quotas" onclick="window.__ccEditCompany('${esc(c.tenant_id)}')"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-outline-danger btn-sm ms-1" title="Delete / Archive company" onclick="window.__ccDeleteCompany('${esc(c.tenant_id)}')"><i class="bi bi-trash"></i></button>
                 </td>
             </tr>
         `).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No companies match the filter.</td></tr>';
@@ -173,12 +175,14 @@
                 sel.value = prev;
             }
         });
-        const regSel = document.getElementById('regUserCompany');
-        if (regSel) {
-            const prev = regSel.value;
-            regSel.innerHTML = (state.companies || []).map(c => `<option value="${esc(c.tenant_id)}">${esc(c.company_name)} (${esc(c.status)})</option>`).join('');
-            if (prev) regSel.value = prev;
-        }
+        ['regUserCompany', 'editUserCompany'].forEach(selId => {
+            const sel = document.getElementById(selId);
+            if (sel) {
+                const prev = sel.value;
+                sel.innerHTML = (state.companies || []).map(c => `<option value="${esc(c.tenant_id)}">${esc(c.company_name)} (${esc(c.status)})</option>`).join('');
+                if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+            }
+        });
     }
 
     function renderUsers() {
@@ -206,6 +210,8 @@
                     <button class="btn btn-outline-${u.is_active ? 'danger' : 'success'} btn-sm ms-1" onclick="window.__ccToggleUser(${u.id}, ${!u.is_active})">
                         ${u.is_active ? 'Disable' : 'Enable'}
                     </button>
+                    <button class="btn btn-outline-secondary btn-sm ms-1" title="Edit or assign company" onclick="window.__ccEditUser(${u.id})"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-outline-danger btn-sm ms-1" title="Delete user" onclick="window.__ccDeleteUser(${u.id})"><i class="bi bi-trash"></i></button>
                 </td>
             </tr>
         `).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">No users found.</td></tr>';
@@ -395,6 +401,71 @@
         }
     };
 
+    window.__ccEditCompany = function (tenantId) {
+        const c = (state.companies || []).find(item => item.tenant_id === tenantId);
+        if (!c) return;
+        document.getElementById('coEditTenantId').value = c.tenant_id;
+        document.getElementById('modalCompanyTitle').textContent = `Edit Company: ${c.company_name}`;
+        document.getElementById('coSubmitBtn').textContent = 'Save Company';
+        document.getElementById('coName').value = c.company_name || '';
+        const tidEl = document.getElementById('coTenantId');
+        tidEl.value = c.tenant_id || '';
+        tidEl.readOnly = true;
+        document.getElementById('coEmail').value = c.contact_email || '';
+        document.getElementById('coPlan').value = c.plan || 'growth';
+        document.getElementById('coStatus').value = c.status || 'active';
+        document.getElementById('coDaysLabel').textContent = 'Extend Days (Opt)';
+        document.getElementById('coDays').value = '';
+        document.getElementById('coMaxOlts').value = c.max_olts || 25;
+        document.getElementById('coMaxUsers').value = c.max_users || 15;
+        new bootstrap.Modal(document.getElementById('modalCompany')).show();
+    };
+
+    window.__ccDeleteCompany = async function (tenantId) {
+        const c = (state.companies || []).find(item => item.tenant_id === tenantId);
+        const label = c ? `${c.company_name} (${tenantId})` : tenantId;
+        const devHint = (c && c.olt_count > 0) ? `\nThis company currently has ${c.olt_count} OLT(s) and ${c.user_count} user(s).` : '';
+        if (!window.confirm(`Remove ISP company '${label}'? Its user accounts and pending activation codes will also be removed.${devHint}`)) return;
+        try {
+            await apiFetch(`/api/command-center/companies/${encodeURIComponent(tenantId)}?force=true`, { method: 'DELETE' });
+            showBanner(`Removed ISP company '${label}'.`, 'success');
+            await loadAll();
+        } catch (err) {
+            showBanner(err.message, 'danger');
+        }
+    };
+
+    window.__ccEditUser = function (userId) {
+        const u = (state.users || []).find(item => item.id === userId);
+        if (!u) return;
+        document.getElementById('editUserId').value = String(u.id);
+        document.getElementById('editUserEmail').value = u.email || '';
+        document.getElementById('editUserName').value = u.name || '';
+        const coSel = document.getElementById('editUserCompany');
+        if (coSel) {
+            coSel.innerHTML = (state.companies || []).map(c => `<option value="${esc(c.tenant_id)}">${esc(c.company_name)} (${esc(c.status)})</option>`).join('');
+            if (u.tenant_id && Array.from(coSel.options).some(o => o.value === u.tenant_id)) {
+                coSel.value = u.tenant_id;
+            }
+        }
+        document.getElementById('editUserRole').value = u.role || 'admin';
+        document.getElementById('editUserActive').checked = Boolean(u.is_active);
+        new bootstrap.Modal(document.getElementById('modalEditUser')).show();
+    };
+
+    window.__ccDeleteUser = async function (userId) {
+        const u = (state.users || []).find(item => item.id === userId);
+        const label = u ? `${u.name} (${u.email})` : `#${userId}`;
+        if (!window.confirm(`Delete user '${label}'? Their email address will be freed for re-onboarding.`)) return;
+        try {
+            await apiFetch(`/api/command-center/users/${userId}`, { method: 'DELETE' });
+            showBanner(`Deleted user '${label}'.`, 'success');
+            await loadAll();
+        } catch (err) {
+            showBanner(err.message, 'danger');
+        }
+    };
+
     window.__ccPreviewWalk = async function (subId) {
         try {
             const res = await apiFetch(`/api/command-center/snmp-walks/${subId}/preview`);
@@ -554,6 +625,7 @@
         document.getElementById('formOnboardIsp')?.addEventListener('submit', async function (e) {
             e.preventDefault();
             const errEl = document.getElementById('obErrorBox');
+            const subBtn = document.getElementById('obSubmitBtn');
             if (errEl) errEl.classList.add('d-none');
             const uName = document.getElementById('obUserName').value.trim();
             const uEmail = document.getElementById('obUserEmail').value.trim();
@@ -561,8 +633,13 @@
                 if (errEl) { errEl.textContent = 'Admin Name and Email are required.'; errEl.classList.remove('d-none'); }
                 return;
             }
+            const origBtnHtml = subBtn ? subBtn.innerHTML : '';
+            if (subBtn) {
+                subBtn.disabled = true;
+                subBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Creating...';
+            }
             try {
-                const coPayload = {
+                const payload = {
                     company_name: document.getElementById('obCoName').value.trim(),
                     tenant_id: document.getElementById('obCoTenantId').value.trim(),
                     contact_email: document.getElementById('obCoEmail').value.trim(),
@@ -570,29 +647,27 @@
                     status: document.getElementById('obCoStatus').value,
                     valid_days: parseInt(document.getElementById('obCoDays').value || '365', 10),
                     max_olts: parseInt(document.getElementById('obCoMaxOlts').value || '25', 10),
-                    max_users: parseInt(document.getElementById('obCoMaxUsers').value || '15', 10)
+                    max_users: parseInt(document.getElementById('obCoMaxUsers').value || '15', 10),
+                    user_name: uName,
+                    user_email: uEmail,
+                    role: document.getElementById('obUserRole').value,
+                    expires_hours: parseInt(document.getElementById('obCodeHours').value || '72', 10)
                 };
-                const coRes = await apiFetch('/api/command-center/companies', { method: 'POST', body: JSON.stringify(coPayload) });
-                const tid = (coRes && coRes.company && coRes.company.tenant_id) || coPayload.tenant_id;
-                const uRes = await apiFetch('/api/command-center/users', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        tenant_id: tid,
-                        name: uName,
-                        email: uEmail,
-                        role: document.getElementById('obUserRole').value,
-                        expires_hours: parseInt(document.getElementById('obCodeHours').value || '72', 10)
-                    })
-                });
+                const res = await apiFetch('/api/command-center/onboard', { method: 'POST', body: JSON.stringify(payload) });
                 bootstrap.Modal.getInstance(document.getElementById('modalOnboardIsp'))?.hide();
                 e.target.reset();
-                showBanner(`Onboarded '${coPayload.company_name}' and created admin '${uEmail}'.`, 'success');
-                if (uRes && uRes.activation_code) {
-                    openRevealModal(uRes.user.email, uRes.user.tenant_id, uRes.activation_code);
+                showBanner(`Onboarded '${payload.company_name}' and created admin '${uEmail}'.`, 'success');
+                if (res && res.activation_code) {
+                    openRevealModal(res.user.email, res.user.tenant_id, res.activation_code);
                 }
                 await loadAll();
             } catch (err) {
                 if (errEl) { errEl.textContent = err.message; errEl.classList.remove('d-none'); }
+            } finally {
+                if (subBtn) {
+                    subBtn.disabled = false;
+                    subBtn.innerHTML = origBtnHtml;
+                }
             }
         });
 
@@ -621,23 +696,60 @@
         ['ccCompanySearch', 'ccCompanyStatusFilter', 'ccUserSearch', 'ccUserCompanyFilter', 'ccWalkSearch', 'ccWalkCompanyFilter']
             .forEach(id => document.getElementById(id)?.addEventListener('input', loadAll));
 
+        document.getElementById('modalCompany')?.addEventListener('hidden.bs.modal', function () {
+            document.getElementById('coEditTenantId').value = '';
+            document.getElementById('modalCompanyTitle').textContent = 'Register ISP Company';
+            document.getElementById('coSubmitBtn').textContent = 'Create Company';
+            document.getElementById('coDaysLabel').textContent = 'Valid Days';
+            const tidEl = document.getElementById('coTenantId');
+            if (tidEl) tidEl.readOnly = false;
+            document.getElementById('formCreateCompany')?.reset();
+        });
+
         document.getElementById('formCreateCompany')?.addEventListener('submit', async function (e) {
             e.preventDefault();
             try {
+                const editTid = document.getElementById('coEditTenantId').value.trim();
+                const daysVal = document.getElementById('coDays').value.trim();
                 const payload = {
                     company_name: document.getElementById('coName').value.trim(),
                     tenant_id: document.getElementById('coTenantId').value.trim(),
                     contact_email: document.getElementById('coEmail').value.trim(),
                     plan: document.getElementById('coPlan').value,
                     status: document.getElementById('coStatus').value,
-                    valid_days: parseInt(document.getElementById('coDays').value || '365', 10),
                     max_olts: parseInt(document.getElementById('coMaxOlts').value || '25', 10),
                     max_users: parseInt(document.getElementById('coMaxUsers').value || '15', 10)
                 };
-                await apiFetch('/api/command-center/companies', { method: 'POST', body: JSON.stringify(payload) });
+                if (editTid) {
+                    if (daysVal) payload.extend_days = parseInt(daysVal, 10);
+                    await apiFetch(`/api/command-center/companies/${encodeURIComponent(editTid)}`, { method: 'PUT', body: JSON.stringify(payload) });
+                    showBanner(`Updated ISP company '${payload.company_name}'.`, 'success');
+                } else {
+                    payload.valid_days = parseInt(daysVal || '365', 10);
+                    await apiFetch('/api/command-center/companies', { method: 'POST', body: JSON.stringify(payload) });
+                    showBanner(`Registered ISP company '${payload.company_name}'.`, 'success');
+                }
                 bootstrap.Modal.getInstance(document.getElementById('modalCompany'))?.hide();
                 e.target.reset();
-                showBanner(`Registered ISP company '${payload.company_name}'.`, 'success');
+                await loadAll();
+            } catch (err) {
+                showBanner(err.message, 'danger');
+            }
+        });
+
+        document.getElementById('formEditUser')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            try {
+                const uid = document.getElementById('editUserId').value.trim();
+                const payload = {
+                    name: document.getElementById('editUserName').value.trim(),
+                    tenant_id: document.getElementById('editUserCompany').value,
+                    role: document.getElementById('editUserRole').value,
+                    is_active: Boolean(document.getElementById('editUserActive').checked)
+                };
+                await apiFetch(`/api/command-center/users/${encodeURIComponent(uid)}`, { method: 'PUT', body: JSON.stringify(payload) });
+                bootstrap.Modal.getInstance(document.getElementById('modalEditUser'))?.hide();
+                showBanner('Updated user details.', 'success');
                 await loadAll();
             } catch (err) {
                 showBanner(err.message, 'danger');

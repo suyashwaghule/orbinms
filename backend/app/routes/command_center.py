@@ -3,6 +3,7 @@
 import hashlib
 import re
 import secrets
+import time
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -32,10 +33,26 @@ def _slugify_tenant_id(company_name: str) -> str:
     base = slug[:44] or "isp_tenant"
     candidate = base
     idx = 2
-    while IspTenant.query.filter_by(tenant_id=candidate).first() is not None:
+    while IspTenant.query.filter_by(tenant_id=candidate, is_deleted=False).first() is not None:
         candidate = f"{base[:40]}_{idx}"
         idx += 1
     return candidate
+
+
+def _tombstone_user(user: User) -> None:
+    """Soft-delete user and free unique email so it can be cleanly reused."""
+    original_email = (user.email or "").strip().lower()
+    if not original_email.startswith("deleted_"):
+        tag = f"deleted_{user.id}_{int(time.time())}_"
+        user.email = (tag + original_email)[:120]
+    user.is_active = False
+    user.is_deleted = True
+
+
+def _free_soft_deleted_email(email: str) -> None:
+    stale = User.query.filter(func.lower(User.email) == email, User.is_deleted == True).all()
+    for row in stale:
+        _tombstone_user(row)
 
 
 def _generate_activation_code_pair() -> tuple[str, str, str]:
@@ -229,22 +246,17 @@ def list_companies():
     return jsonify({"success": True, "total": len(items), "companies": items}), 200
 
 
-@command_center_bp.route("/companies", methods=["POST"])
-@jwt_required()
-@super_admin_required()
-def create_company():
-    data = request.get_json(silent=True) or {}
+def _build_or_restore_tenant(data: dict) -> tuple[Optional[IspTenant], Optional[tuple]]:
+    """Validate and stage an IspTenant create or soft-delete restore without committing."""
     company_name = str(data.get("company_name") or "").strip()
     if not company_name:
-        return jsonify({"success": False, "error": "company_name is required"}), 400
+        return None, (jsonify({"success": False, "error": "company_name is required"}), 400)
 
     raw_tid = str(data.get("tenant_id") or "").strip().lower()
     if raw_tid:
         tenant_id = re.sub(r"[^a-z0-9_-]+", "_", raw_tid).strip("_")[:64]
         if not tenant_id:
-            return jsonify({"success": False, "error": "Invalid tenant_id"}), 400
-        if IspTenant.query.filter_by(tenant_id=tenant_id).first() is not None:
-            return jsonify({"success": False, "error": f"Company tenant_id '{tenant_id}' already exists"}), 409
+            return None, (jsonify({"success": False, "error": "Invalid tenant_id"}), 400)
     else:
         tenant_id = _slugify_tenant_id(company_name)
 
@@ -260,28 +272,180 @@ def create_company():
     if valid_days is None and status == "trial":
         valid_days = 14
     expires_at = _parse_expires_at(data.get("expires_at"), int(valid_days) if valid_days is not None else None)
+    contact_email = str(data.get("contact_email") or "").strip()[:120] or None
+    max_olts = max(1, int(data.get("max_olts") or 10))
+    max_users = max(1, int(data.get("max_users") or 10))
+    notes = str(data.get("notes") or "").strip()[:500] or None
+
+    existing = IspTenant.query.filter_by(tenant_id=tenant_id).first()
+    if existing is not None:
+        if not existing.is_deleted:
+            return None, (jsonify({
+                "success": False,
+                "error": f"Company tenant_id '{tenant_id}' already exists in ISP Companies (edit/delete it there or choose another slug)."
+            }), 409)
+        existing.is_deleted = False
+        existing.company_name = company_name[:160]
+        existing.contact_email = contact_email
+        existing.plan = plan
+        existing.status = status
+        existing.max_olts = max_olts
+        existing.max_users = max_users
+        existing.expires_at = expires_at
+        existing.notes = notes
+        return existing, None
 
     tenant = IspTenant(
         tenant_id=tenant_id,
         company_name=company_name[:160],
-        contact_email=str(data.get("contact_email") or "").strip()[:120] or None,
+        contact_email=contact_email,
         plan=plan,
         status=status,
-        max_olts=max(1, int(data.get("max_olts") or 10)),
-        max_users=max(1, int(data.get("max_users") or 10)),
+        max_olts=max_olts,
+        max_users=max_users,
         expires_at=expires_at,
-        notes=str(data.get("notes") or "").strip()[:500] or None,
+        notes=notes,
     )
     db.session.add(tenant)
+    return tenant, None
+
+
+@command_center_bp.route("/onboard", methods=["POST"])
+@jwt_required()
+@super_admin_required()
+def atomic_onboard_isp():
+    """Atomically register an ISP company + its first admin + activation code in one transaction."""
+    data = request.get_json(silent=True) or {}
+    user_name = str(data.get("user_name") or data.get("admin_name") or "").strip()
+    user_email = str(data.get("user_email") or data.get("admin_email") or "").strip().lower()
+    role = str(data.get("role") or "admin").strip().lower()
+    expires_hours = int(data.get("expires_hours") or 72)
+
+    if not user_name or not user_email:
+        return jsonify({"success": False, "error": "Admin name and login email are required"}), 400
+    if "@" not in user_email or "." not in user_email.split("@")[-1]:
+        return jsonify({"success": False, "error": "Enter a valid admin login email"}), 400
+    if role == "super_admin":
+        return jsonify({"success": False, "error": "Cannot provision additional super_admin accounts via onboarding"}), 403
+    if role not in ("admin", "network", "operator", "viewer", "user"):
+        role = "admin"
+
+    active_dup = User.query.filter(func.lower(User.email) == user_email, User.is_deleted == False).first()
+    if active_dup is not None:
+        return jsonify({"success": False, "error": f"A user with email '{user_email}' already exists"}), 409
+
+    tenant, err_resp = _build_or_restore_tenant(data)
+    if err_resp is not None:
+        return err_resp
+
+    _free_soft_deleted_email(user_email)
+    db.session.flush()
+
+    default_perms = ["network:*"] if role in ("admin", "network", "operator") else ["network:read"]
+    user = User(
+        name=user_name[:100],
+        email=user_email[:120],
+        password_hash=f"!PENDING!{secrets.token_hex(16)}",
+        role=role,
+        portals=["network"],
+        permissions=default_perms,
+        tenant_id=tenant.tenant_id,
+        allowed_sites=[],
+        is_active=True,
+        is_deleted=False,
+    )
+    db.session.add(user)
+    db.session.flush()
+
+    actor = get_current_authenticated_user()
+    plaintext_code, code_row = _issue_code_for_user(user, actor, expires_hours=expires_hours)
+    _log_cc_action(
+        actor,
+        "company_created",
+        target_tenant_id=tenant.tenant_id,
+        details=f"Guided onboard '{tenant.company_name}' (plan={tenant.plan}, status={tenant.status})",
+    )
+    _log_cc_action(
+        actor,
+        "user_registered_with_code",
+        target_tenant_id=tenant.tenant_id,
+        target_user_email=user_email,
+        details=f"Registered admin '{user_name}' ({user_email}) with code {code_row.code_preview}",
+    )
+    db.session.commit()
+
+    return jsonify({
+        "success": True,
+        "company": tenant.to_dict(),
+        "user": user.to_dict(),
+        "activation_code": plaintext_code,
+        "activation": code_row.to_dict(),
+    }), 201
+
+
+@command_center_bp.route("/companies", methods=["POST"])
+@jwt_required()
+@super_admin_required()
+def create_company():
+    data = request.get_json(silent=True) or {}
+    tenant, err_resp = _build_or_restore_tenant(data)
+    if err_resp is not None:
+        return err_resp
+
+    db.session.flush()
     actor = get_current_authenticated_user()
     _log_cc_action(
         actor,
         "company_created",
-        target_tenant_id=tenant_id,
-        details=f"Registered company '{company_name}' (plan={plan}, status={status}, max_olts={tenant.max_olts}, max_users={tenant.max_users})",
+        target_tenant_id=tenant.tenant_id,
+        details=f"Registered company '{tenant.company_name}' (plan={tenant.plan}, status={tenant.status}, max_olts={tenant.max_olts}, max_users={tenant.max_users})",
     )
     db.session.commit()
     return jsonify({"success": True, "company": tenant.to_dict()}), 201
+
+
+@command_center_bp.route("/companies/<string:tenant_id>", methods=["DELETE"])
+@jwt_required()
+@super_admin_required()
+def delete_company(tenant_id: str):
+    tenant = IspTenant.query.filter_by(tenant_id=tenant_id, is_deleted=False).first()
+    if not tenant:
+        return jsonify({"success": False, "error": "Company not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    force = str(request.args.get("force") or data.get("force") or "").lower() in ("1", "true", "yes")
+    dev_count = NetworkDevice.query.filter_by(tenant_id=tenant_id, is_deleted=False).count()
+    if dev_count > 0 and not force:
+        return jsonify({
+            "success": False,
+            "error": f"Company '{tenant.company_name}' still has {dev_count} monitored device(s). Confirm force removal to proceed.",
+            "device_count": dev_count,
+        }), 409
+
+    tenant_users = User.query.filter_by(tenant_id=tenant_id, is_deleted=False).all()
+    for u in tenant_users:
+        if (u.role or "").strip().lower() == "super_admin":
+            continue
+        _tombstone_user(u)
+        UserActivationCode.query.filter_by(user_id=u.id, is_deleted=False).update(
+            {"is_revoked": True, "is_deleted": True}, synchronize_session=False
+        )
+
+    UserActivationCode.query.filter_by(tenant_id=tenant_id, is_deleted=False).update(
+        {"is_revoked": True, "is_deleted": True}, synchronize_session=False
+    )
+    tenant.status = "suspended"
+    tenant.is_deleted = True
+
+    actor = get_current_authenticated_user()
+    _log_cc_action(
+        actor,
+        "company_deleted",
+        target_tenant_id=tenant_id,
+        details=f"Removed company '{tenant.company_name}' (removed_users={len(tenant_users)}, active_devices={dev_count}, force={force})",
+    )
+    db.session.commit()
+    return jsonify({"success": True, "deleted_tenant_id": tenant_id, "removed_users": len(tenant_users)}), 200
 
 
 @command_center_bp.route("/companies/<string:tenant_id>", methods=["PUT"])
@@ -437,8 +601,11 @@ def register_company_user():
             "error": f"Company '{tenant.company_name}' reached its user quota ({tenant.max_users} users). Increase max_users first.",
         }), 409
 
-    if User.query.filter(func.lower(User.email) == email).first():
+    if User.query.filter(func.lower(User.email) == email, User.is_deleted == False).first():
         return jsonify({"success": False, "error": "A user with this email already exists"}), 409
+
+    _free_soft_deleted_email(email)
+    db.session.flush()
 
     default_perms = ["network:*"] if role in ("admin", "network", "operator") else ["network:read"]
     perms = data.get("permissions")
@@ -536,6 +703,76 @@ def toggle_company_user_active(user_id: int):
     )
     db.session.commit()
     return jsonify({"success": True, "user": user.to_dict()}), 200
+
+
+@command_center_bp.route("/users/<int:user_id>", methods=["PUT"])
+@jwt_required()
+@super_admin_required()
+def update_company_user(user_id: int):
+    user = User.query.filter_by(id=user_id, is_deleted=False).first()
+    if not user or (user.role or "").strip().lower() == "super_admin":
+        return jsonify({"success": False, "error": "User not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    if "name" in data and str(data["name"] or "").strip():
+        user.name = str(data["name"]).strip()[:100]
+    if "role" in data:
+        new_role = str(data["role"] or "").strip().lower()
+        if new_role == "super_admin":
+            return jsonify({"success": False, "error": "Cannot elevate account to super_admin"}), 403
+        if new_role in ("admin", "network", "operator", "viewer", "user"):
+            user.role = new_role
+            user.permissions = ["network:*"] if new_role in ("admin", "network", "operator") else ["network:read"]
+    if "tenant_id" in data:
+        next_tid = str(data.get("tenant_id") or "").strip()
+        if not next_tid:
+            return jsonify({"success": False, "error": "Select an ISP company to assign this user"}), 400
+        tenant = IspTenant.query.filter_by(tenant_id=next_tid, is_deleted=False).first()
+        if not tenant:
+            return jsonify({"success": False, "error": f"Company '{next_tid}' not found"}), 404
+        user.tenant_id = next_tid
+    if "is_active" in data:
+        user.is_active = bool(data["is_active"])
+
+    actor = get_current_authenticated_user()
+    _log_cc_action(
+        actor,
+        "user_updated",
+        target_tenant_id=user.tenant_id,
+        target_user_email=user.email,
+        details=f"Updated user {user.email} (role={user.role}, tenant_id={user.tenant_id}, is_active={user.is_active})",
+    )
+    db.session.commit()
+    return jsonify({"success": True, "user": user.to_dict()}), 200
+
+
+@command_center_bp.route("/users/<int:user_id>", methods=["DELETE"])
+@jwt_required()
+@super_admin_required()
+def delete_company_user(user_id: int):
+    user = User.query.filter_by(id=user_id, is_deleted=False).first()
+    if not user or (user.role or "").strip().lower() == "super_admin":
+        return jsonify({"success": False, "error": "User not found"}), 404
+
+    actor = get_current_authenticated_user()
+    if actor and actor.id == user.id:
+        return jsonify({"success": False, "error": "Cannot delete current signed-in user"}), 400
+
+    orig_email = user.email
+    orig_tenant = user.tenant_id
+    UserActivationCode.query.filter_by(user_id=user.id, is_deleted=False).update(
+        {"is_revoked": True, "is_deleted": True}, synchronize_session=False
+    )
+    _tombstone_user(user)
+    _log_cc_action(
+        actor,
+        "user_deleted",
+        target_tenant_id=orig_tenant,
+        target_user_email=orig_email,
+        details=f"Deleted user {orig_email} (tenant_id={orig_tenant})",
+    )
+    db.session.commit()
+    return jsonify({"success": True, "deleted_user_id": user_id}), 200
 
 
 @command_center_bp.route("/activation-codes/<int:code_id>/revoke", methods=["POST"])

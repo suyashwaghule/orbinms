@@ -496,15 +496,16 @@
         </div>
     </div>
 
-    <!-- Register Company Modal -->
+    <!-- Register / Edit Company Modal -->
     <div class="modal fade" id="modalCompany" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content cc-card border-0">
                 <div class="modal-header">
-                    <h6 class="modal-title fw-bold">Register ISP Company</h6>
+                    <h6 class="modal-title fw-bold" id="modalCompanyTitle">Register ISP Company</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form id="formCreateCompany">
+                    <input type="hidden" id="coEditTenantId" value="">
                     <div class="modal-body">
                         <div class="mb-2">
                             <label class="form-label small fw-semibold">Company / ISP Name</label>
@@ -527,6 +528,7 @@
                                     <option value="starter">Starter</option>
                                     <option value="growth" selected>Growth</option>
                                     <option value="enterprise">Enterprise</option>
+                                    <option value="custom">Custom</option>
                                 </select>
                             </div>
                             <div class="col-4">
@@ -535,10 +537,11 @@
                                     <option value="active" selected>Active</option>
                                     <option value="trial">Trial (14d)</option>
                                     <option value="suspended">Suspended</option>
+                                    <option value="expired">Expired</option>
                                 </select>
                             </div>
                             <div class="col-4">
-                                <label class="form-label small fw-semibold">Valid Days</label>
+                                <label class="form-label small fw-semibold" id="coDaysLabel">Valid Days</label>
                                 <input type="number" class="form-control form-control-sm" id="coDays" value="365" min="1">
                             </div>
                         </div>
@@ -555,7 +558,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm">Create Company</button>
+                        <button type="submit" class="btn btn-primary btn-sm" id="coSubmitBtn">Create Company</button>
                     </div>
                 </form>
             </div>
@@ -602,6 +605,56 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" class="btn btn-primary btn-sm">Create User &amp; Issue Code</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit / Assign User Modal -->
+    <div class="modal fade" id="modalEditUser" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content cc-card border-0">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold">Edit / Assign Company User</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formEditUser">
+                    <input type="hidden" id="editUserId" value="">
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Login Email</label>
+                            <input type="text" class="form-control form-control-sm cc-mono" id="editUserEmail" readonly>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Full Name</label>
+                            <input type="text" class="form-control form-control-sm" id="editUserName" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Assigned ISP Company</label>
+                            <select class="form-select form-select-sm" id="editUserCompany" required></select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Company Role</label>
+                                <select class="form-select form-select-sm" id="editUserRole">
+                                    <option value="admin">Company Admin</option>
+                                    <option value="network">Network Operator</option>
+                                    <option value="operator">Operator</option>
+                                    <option value="viewer">Read-Only Viewer</option>
+                                </select>
+                            </div>
+                            <div class="col-6 d-flex align-items-end pb-1">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="editUserActive">
+                                    <label class="form-check-label small fw-semibold" for="editUserActive">Account Active</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm" id="editUserSubmitBtn">Save Changes</button>
                     </div>
                 </form>
             </div>
@@ -663,6 +716,6 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/js/auth.js"></script>
-    <script src="/assets/js/modules/command-center.js?v=1.0.2"></script>
+    <script src="/assets/js/modules/command-center.js?v=1.0.3"></script>
 </body>
 </html>

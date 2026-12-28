@@ -236,3 +236,84 @@ def test_command_center_privacy_activation_isolation_and_autowalk(app, client):
     react = client.post('/api/command-center/companies/isp_alpha/subscription', json={'action': 'activate'}, headers=sa_hdrs)
     assert react.status_code == 200
     assert _login(client, 'alice@alpha.com', 'AlphaStrongPassword1').status_code == 200
+
+
+def test_command_center_atomic_onboarding_and_crud_lifecycle(app, client):
+    sa_login = _login(client, 'superadmin@orbinms.com', 'superadmin123')
+    assert sa_login.status_code == 200
+    sa_hdrs = _auth_header(sa_login.get_json()['access_token'])
+
+    # Seed existing company + user so duplicate email failure can be simulated
+    assert client.post('/api/command-center/companies', json={
+        'company_name': 'Joitex Fiber',
+        'tenant_id': 'joitex',
+        'plan': 'growth',
+        'status': 'active',
+    }, headers=sa_hdrs).status_code == 201
+    assert client.post('/api/command-center/users', json={
+        'name': 'Existing Admin',
+        'email': 'taken@example.com',
+        'tenant_id': 'joitex',
+        'role': 'admin',
+    }, headers=sa_hdrs).status_code == 201
+
+    # 1. Atomic /onboard fails cleanly on duplicate email and leaves NO orphan tenant
+    bad_onboard = client.post('/api/command-center/onboard', json={
+        'company_name': 'Avenger Network',
+        'tenant_id': 'avenger_network',
+        'plan': 'starter',
+        'status': 'active',
+        'user_name': 'suyash',
+        'user_email': 'taken@example.com',
+        'role': 'admin',
+    }, headers=sa_hdrs)
+    assert bad_onboard.status_code == 409
+    with app.app_context():
+        assert IspTenant.query.filter_by(tenant_id='avenger_network').first() is None
+
+    # 2. Fixing only email and resubmitting /onboard with same tenant_id succeeds atomically
+    ok_onboard = client.post('/api/command-center/onboard', json={
+        'company_name': 'Avenger Network',
+        'tenant_id': 'avenger_network',
+        'plan': 'starter',
+        'status': 'active',
+        'user_name': 'suyash',
+        'user_email': 'suyash05@example.com',
+        'role': 'admin',
+    }, headers=sa_hdrs)
+    assert ok_onboard.status_code == 201
+    ob_data = ok_onboard.get_json()
+    assert ob_data['company']['tenant_id'] == 'avenger_network'
+    assert ob_data['activation_code'].startswith('ORBI-')
+    uid = ob_data['user']['id']
+
+    # 3. Edit user & delete user frees email cleanly for re-use
+    upd_u = client.put(f'/api/command-center/users/{uid}', json={
+        'name': 'Suyash Updated',
+        'tenant_id': 'joitex',
+        'role': 'network',
+        'is_active': False,
+    }, headers=sa_hdrs)
+    assert upd_u.status_code == 200
+    assert upd_u.get_json()['user']['tenant_id'] == 'joitex'
+    assert upd_u.get_json()['user']['is_active'] is False
+
+    del_u = client.delete(f'/api/command-center/users/{uid}', headers=sa_hdrs)
+    assert del_u.status_code == 200
+
+    # 4. Delete company and verify tenant_id + freed email can be cleanly onboarded again
+    del_co = client.delete('/api/command-center/companies/avenger_network', headers=sa_hdrs)
+    assert del_co.status_code == 200
+
+    re_onboard = client.post('/api/command-center/onboard', json={
+        'company_name': 'Avenger Network Reborn',
+        'tenant_id': 'avenger_network',
+        'plan': 'growth',
+        'status': 'active',
+        'user_name': 'Suyash Reborn',
+        'user_email': 'suyash05@example.com',
+        'role': 'admin',
+    }, headers=sa_hdrs)
+    assert re_onboard.status_code == 201
+    assert re_onboard.get_json()['company']['company_name'] == 'Avenger Network Reborn'
+

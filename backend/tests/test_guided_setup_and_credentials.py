@@ -88,8 +88,8 @@ def test_credential_profiles_tenant_isolation_and_secret_redaction(app, client):
 
 
 def test_preflight_probe_diagnoses_and_mismatch_detection(app, client, admin_headers):
-    # 1. Ping OK but SNMP Timeout -> clear ACL/community remediation steps
-    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(True, 4.2)), \
+    # 1. Ping OK (real 3-tuple from SNMPClient.ping) but SNMP Timeout -> clear ACL/community remediation steps
+    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(True, 4.2, 'OK')), \
          patch('app.routes.network_domains.guided_setup.probe_and_classify_host', return_value={'snmp_reachable': False}):
         r1 = client.post('/api/network/preflight-probe', json={
             'ip_address': '10.60.1.10',
@@ -116,7 +116,7 @@ def test_preflight_probe_diagnoses_and_mismatch_detection(app, client, admin_hea
         'sys_object_id': '1.3.6.1.4.1.37950.1.1.5.10.14.1',
         'confidence': 0.9,
     }
-    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(False, None)), \
+    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(False, None, 'Timeout')), \
          patch('app.routes.network_domains.guided_setup.probe_and_classify_host', return_value=detected_payload), \
          patch('app.routes.network_domains.guided_setup.SNMPClient.get_single', return_value=(True, '1.3.6.1.2.1.1.5.0', 'POP-NORTH-OLT1', None)):
         r2 = client.post('/api/network/preflight-probe', json={
@@ -136,8 +136,8 @@ def test_preflight_probe_diagnoses_and_mismatch_detection(app, client, admin_hea
     assert j2['diagnosis']['code'] == 'ICMP_BLOCKED_SNMP_OK'
     assert j2['auto_detected_mismatch']['detected_vendor'] == 'V-SOL'
 
-    # 3. ICMP-only mode -> skips SNMP cleanly and succeeds
-    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(True, 1.8)):
+    # 3. ICMP-only mode -> skips SNMP cleanly and succeeds (3-tuple return)
+    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(True, 1.8, 'OK')):
         r3 = client.post('/api/network/preflight-probe', json={
             'ip_address': '10.60.1.12',
             'monitoring_mode': 'icmp_only',

@@ -206,6 +206,20 @@ def _check_tcp_port(ip_address: str, port: int, timeout_s: float = 1.2) -> bool:
         return False
 
 
+def _safe_icmp_ping(ip_address: str) -> Tuple[bool, Optional[float]]:
+    """Unpack SNMPClient.ping() safely whether it returns 3-tuple (ok, ms, msg) or legacy 2-tuple."""
+    try:
+        res = SNMPClient.ping(ip_address)
+    except Exception as exc:
+        logger.debug(f"ICMP ping failed for {ip_address}: {exc}")
+        return False, None
+    if isinstance(res, (tuple, list)):
+        ok = bool(res[0]) if len(res) > 0 else False
+        lat = res[1] if len(res) > 1 else None
+        return ok, lat
+    return bool(res), None
+
+
 def _build_diagnosis(
     mode: str,
     icmp_ok: bool,
@@ -463,7 +477,7 @@ def preflight_device_probe():
     snmp_ver = creds["snmp_version"]
     ssh_port = creds["ssh_port"]
 
-    icmp_ok, icmp_lat = SNMPClient.ping(clean_ip)
+    icmp_ok, icmp_lat = _safe_icmp_ping(clean_ip)
     snmp_cls: Dict[str, Any] = {
         "snmp_reachable": False,
         "vendor": "",
@@ -505,9 +519,13 @@ def preflight_device_probe():
     rw_ok = False
     if mode in ("snmp_rw", "snmp_cli") and snmp_ok and creds["snmp_rw_community"] and snmp_ver != "v3":
         rw_checked = True
-        rw_client = SNMPClient(default_community=creds["snmp_rw_community"], default_port=snmp_port, default_timeout=2.0, default_retries=1)
-        ok_rw, _, _, _ = rw_client.get_single(clean_ip, community=creds["snmp_rw_community"], oid="1.3.6.1.2.1.1.5.0", port=snmp_port)
-        rw_ok = bool(ok_rw)
+        try:
+            rw_client = SNMPClient(default_community=creds["snmp_rw_community"], default_port=snmp_port, default_timeout=2.0, default_retries=1)
+            ok_rw, _, _, _ = rw_client.get_single(clean_ip, community=creds["snmp_rw_community"], oid="1.3.6.1.2.1.1.5.0", port=snmp_port)
+            rw_ok = bool(ok_rw)
+        except Exception as exc:
+            logger.debug(f"Preflight RW probe failed for {clean_ip}: {exc}")
+            rw_ok = False
 
     ssh_checked = False
     ssh_ok = False
@@ -682,7 +700,7 @@ def create_guided_device():
     connectivity = {"summary_status": "UNKNOWN", "snmp_online": False, "icmp_latency_ms": 0.0}
     if not skip_probe:
         if mode == "icmp_only":
-            icmp_ok, icmp_lat = SNMPClient.ping(clean_ip)
+            icmp_ok, icmp_lat = _safe_icmp_ping(clean_ip)
             connectivity = {
                 "summary_status": "ONLINE" if icmp_ok else "OFFLINE",
                 "snmp_online": False,

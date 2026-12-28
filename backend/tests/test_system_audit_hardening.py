@@ -112,8 +112,9 @@ def test_tenant_isolation_overlapping_ips_idor_and_admin_boundaries(app, client)
     })
     assert spoof.status_code == 403
 
-    # Tenant admin blocked from global platform settings, role writes, full DB backups, and global purge
+    # Tenant admin blocked from global platform settings, role writes, full DB backups, and global purge (except read-only thresholds)
     assert client.get("/api/admin/settings", headers=hdr_a).status_code == 403
+    assert client.get("/api/admin/settings?category=thresholds", headers=hdr_a).status_code == 200
     assert client.put("/api/admin/settings", headers=hdr_a, json={"category": "general", "settings": {}}).status_code == 403
     assert client.get("/api/admin/database/backups", headers=hdr_a).status_code == 403
     assert client.post("/api/network/purge-mock-data", headers=hdr_a).status_code == 403

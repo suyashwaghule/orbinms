@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.getElementById('barMem').style.width = `${Math.min(100, Math.max(0, data.memory_usage))}%`;
                     }
                     if (document.getElementById('gaugeTemp') && data.temperature != null) {
-                        document.getElementById('gaugeTemp').textContent = `${data.temperature}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C`;
+                        document.getElementById('gaugeTemp').textContent = `${data.temperature}Â°C`;
                         // Defect 475: Scale temperature properly on a 0-100 range
                         document.getElementById('barTemp').style.width = `${Math.min(100, Math.max(0, data.temperature))}%`;
                     }
@@ -506,7 +506,7 @@ function updateHeroKpiCards(olt) {
     if (elSysMemBar) elSysMemBar.style.width = `${memVal || 0}%`;
 
     const elSysTemp = document.getElementById('sysResTemp');
-    if (elSysTemp) elSysTemp.textContent = tempVal != null ? `${tempVal}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : (isOnline ? '--ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : 'N/A');
+    if (elSysTemp) elSysTemp.textContent = tempVal != null ? `${tempVal}Â°C` : (isOnline ? '--Â°C' : 'N/A');
     const elSysTempSub = document.getElementById('sysResTempSub');
     if (elSysTempSub) elSysTempSub.textContent = tempVal != null ? 'Normal range' : 'No sensor data';
 }
@@ -1090,9 +1090,9 @@ function renderFleetView(list) {
     }
 
     const metaArch = document.getElementById('fleetArchMeta');
-    if (metaArch) metaArch.textContent = `${gponCount} GPON ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${eponCount} EPON`;
+    if (metaArch) metaArch.textContent = `${gponCount} GPON Â· ${eponCount} EPON`;
     const metaOnline = document.getElementById('fleetOnlineMeta');
-    if (metaOnline) metaOnline.textContent = `${online} Active ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${offline} Down`;
+    if (metaOnline) metaOnline.textContent = `${online} Active Â· ${offline} Down`;
     const metaOffline = document.getElementById('fleetOfflineMeta');
     if (metaOffline) metaOffline.textContent = offline > 0 ? `${offline} nodes require triage` : 'Zero degraded chassis';
 
@@ -1706,7 +1706,7 @@ async function quickPingOlt(oltId, event) {
         });
         const data = await res.json();
         if (data.success) {
-            alert(`Ping Response for OLT #${oltId}:\nÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Status: ${data.status}\nÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Latency: ${data.latency_ms} ms\nÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Packet Loss: ${data.packet_loss}%`);
+            alert(`Ping Response for OLT #${oltId}:\nâ€¢ Status: ${data.status}\nâ€¢ Latency: ${data.latency_ms} ms\nâ€¢ Packet Loss: ${data.packet_loss}%`);
         } else {
             alert(`Ping Failed: ${data.message || 'Host unreachable'}`);
         }
@@ -2015,7 +2015,7 @@ async function refreshCurrentOLT() {
 
         // Temperature: genuine ground truth or neutral placeholder
         const elGaugeTemp = document.getElementById('gaugeTemp');
-        if (elGaugeTemp) elGaugeTemp.textContent = tempVal != null ? `${tempVal}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : (isOnline ? '--ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : '--');
+        if (elGaugeTemp) elGaugeTemp.textContent = tempVal != null ? `${tempVal}Â°C` : (isOnline ? '--Â°C' : '--');
         const elBarTemp = document.getElementById('barTemp');
         if (elBarTemp) elBarTemp.style.width = tempVal != null ? `${Math.min(100, tempVal * 1.2)}%` : '0%';
         const elGaugeLatency = document.getElementById('gaugeLatency');
@@ -2061,7 +2061,7 @@ async function refreshCurrentOLT() {
         const elDevRunTime = document.getElementById('devBasicRunTime');
         if (elDevRunTime) elDevRunTime.textContent = isOnline ? (runningTimeStr || (olt.uptime_formatted && olt.uptime_formatted !== '0s' ? olt.uptime_formatted : '-')) : '-';
         const elDevTemp = document.getElementById('devBasicTemp');
-        if (elDevTemp) elDevTemp.textContent = tempVal != null ? `${tempVal} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-';
+        if (elDevTemp) elDevTemp.textContent = tempVal != null ? `${tempVal} Â°C` : '-';
         const elDevCpu = document.getElementById('devBasicCpu');
         if (elDevCpu) elDevCpu.textContent = cpuVal != null ? `CPU: ${cpuVal}%` : 'CPU: -';
         const elDevMem = document.getElementById('devBasicMem');
@@ -2503,7 +2503,7 @@ async function loadHealthMetrics(timeframe = '24h', btn = null) {
 
             const elTemp = document.getElementById('gaugeTemp');
             const elBarTemp = document.getElementById('barTemp');
-            if (elTemp) elTemp.textContent = temp !== null ? `${temp}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : (isOnline ? '--ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : '--');
+            if (elTemp) elTemp.textContent = temp !== null ? `${temp}Â°C` : (isOnline ? '--Â°C' : '--');
             if (elBarTemp) elBarTemp.style.width = temp !== null ? `${Math.min(100, temp * 1.2)}%` : '0%';
 
             const elLat = document.getElementById('gaugeLatency');
@@ -3173,7 +3173,7 @@ function renderOnuPagination(total, startIdx, endIdx, totalPages) {
     if (summaryEl) {
         summaryEl.textContent = total === 0
             ? 'Showing 0 of 0 ONUs'
-            : `Showing ${startIdx + 1}ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ${endIdx} of ${total} ONUs`;
+            : `Showing ${startIdx + 1}â€“${endIdx} of ${total} ONUs`;
     }
     if (!controlsEl) return;
 
@@ -3199,7 +3199,7 @@ function renderOnuPagination(total, startIdx, endIdx, totalPages) {
             <i class="bi bi-chevron-left"></i>
         </button>
         ${pages.map(p => p === '...'
-        ? '<span class="px-1 text-muted">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦</span>'
+        ? '<span class="px-1 text-muted">â€¦</span>'
         : `<button type="button" class="onu-page-btn ${p === cur ? 'active' : ''}" onclick="goToOnuPage(${p})">${p}</button>`
     ).join('')}
         <button type="button" class="onu-page-btn" ${cur >= totalPages ? 'disabled' : ''} onclick="goToOnuPage(${cur + 1})" title="Next page">
@@ -4663,7 +4663,7 @@ async function openOnuModal(onuId, targetTab = 'onuTabBasic') {
         const modalVlan = onu.primary_vlan || onu.vlan_id || '-';
         setElText('onuHwVlan', modalVlan !== '-' ? `VLAN ${modalVlan}` : '-');
 
-        setElText('onuHwTemp', (onu.temperature !== null && onu.temperature !== undefined) ? `${onu.temperature}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-');
+        setElText('onuHwTemp', (onu.temperature !== null && onu.temperature !== undefined) ? `${onu.temperature}Â°C` : '-');
         setElText('onuHwVolt', (onu.voltage !== null && onu.voltage !== undefined) ? `${onu.voltage} V` : '-');
         setElText('onuHwBias', (onu.bias_current !== null && onu.bias_current !== undefined) ? `${onu.bias_current} mA` : '-');
 
@@ -4823,7 +4823,7 @@ async function loadOnuEvents(onuId) {
             <tr>
                 <td>${formatDateTime(e.created_at)}</td>
                 <td><span class="badge bg-${e.event_type === 'los' ? 'danger' : 'secondary'} text-uppercase">${e.event_type}</span></td>
-                <td><code>${e.status_from || '-'} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${e.status_to || '-'}</code></td>
+                <td><code>${e.status_from || '-'} â†’ ${e.status_to || '-'}</code></td>
                 <td>${e.reason}</td>
                 <td><strong>${e.duration_seconds ? e.duration_seconds + 's' : '-'}</strong></td>
             </tr>
@@ -5063,6 +5063,8 @@ function updateRackUplinkVisualizer(ifaces) {
 async function loadInterfaces() {
     if (!currentOltId) return;
     const tbody = document.getElementById('interfacesTbody');
+    const hasRack = Boolean(document.getElementById('devBasicUplinksSpan'));
+    if (!tbody && !hasRack) return;
     try {
         const res = await fetch(`/api/network/olts/${currentOltId}/interfaces`, {
             headers: { 'Authorization': `Bearer ${auth.token}` }
@@ -5071,6 +5073,7 @@ async function loadInterfaces() {
             const data = await res.json();
             const ifaces = data.interfaces || [];
             updateRackUplinkVisualizer(ifaces);
+            if (!tbody) return;
             if (!ifaces.length) {
                 tbody.innerHTML = `
                     <tr>
@@ -5093,12 +5096,14 @@ async function loadInterfaces() {
                     <td>${(i.rx_errors != null && i.tx_errors != null) ? (i.rx_errors + i.tx_errors) : '--'}</td>
                 </tr>
             `).join('');
-        } else {
+        } else if (tbody) {
             tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Failed to load interfaces.</td></tr>';
         }
     } catch (e) {
         console.error('Error loading interfaces:', e);
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Network error loading interfaces.</td></tr>';
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Network error loading interfaces.</td></tr>';
+        }
     }
 }
 
@@ -6433,7 +6438,7 @@ function renderSupportTierBadge(olt) {
     if (tier === 'verified') {
         return '<span class="support-tier-badge support-tier-verified" title="Verified on live hardware"><i class="bi bi-patch-check-fill"></i>Verified</span>';
     }
-    return '<span class="support-tier-badge support-tier-beta" title="Beta MIB profile ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â submit one-time SNMP walk to verify"><i class="bi bi-lightning-charge"></i>Beta</span>';
+    return '<span class="support-tier-badge support-tier-beta" title="Beta MIB profile - submit one-time SNMP walk to verify"><i class="bi bi-lightning-charge"></i>Beta</span>';
 }
 
 async function loadOltVendorOptions() {
@@ -7167,7 +7172,7 @@ function renderSfpTransceiverTable(sfps) {
             } else if (tempNum >= 55) {
                 tempClass = 'text-warning fw-semibold';
             }
-            tempBadge = `<span class="font-mono-num ${tempClass}">${tempNum.toFixed(1)}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C</span>`;
+            tempBadge = `<span class="font-mono-num ${tempClass}">${tempNum.toFixed(1)}Â°C</span>`;
         }
 
         // Voltage & Bias styling
@@ -7284,7 +7289,7 @@ function renderUplinkSfpTable(uplinkSfps) {
         const wavelenDisplay = s.wavelength || '1310nm';
         const txPow = (s.tx_power_dbm !== null && s.tx_power_dbm !== undefined) ? `${s.tx_power_dbm} dBm` : '-';
         const rxPow = (s.rx_power_dbm !== null && s.rx_power_dbm !== undefined) ? s.rx_power_dbm : null;
-        const temp = (s.temperature_c !== null && s.temperature_c !== undefined) ? `${s.temperature_c}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-';
+        const temp = (s.temperature_c !== null && s.temperature_c !== undefined) ? `${s.temperature_c}Â°C` : '-';
         const volt = (s.voltage_v !== null && s.voltage_v !== undefined) ? `${s.voltage_v} V` : '-';
         const bias = (s.bias_current_ma !== null && s.bias_current_ma !== undefined) ? `${s.bias_current_ma} mA` : '-';
 
@@ -7719,7 +7724,7 @@ async function loadOnuDiagnostics(onuId) {
         }
         if (diag.temperature !== null && diag.temperature !== undefined) {
             const tEl = document.getElementById('onuHwTemp');
-            if (tEl) tEl.textContent = `${diag.temperature}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C`;
+            if (tEl) tEl.textContent = `${diag.temperature}Â°C`;
         }
         if (diag.voltage !== null && diag.voltage !== undefined) {
             const vEl = document.getElementById('onuHwVolt');

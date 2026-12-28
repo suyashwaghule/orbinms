@@ -896,11 +896,12 @@ def get_all_settings_merged():
 @admin_required()
 def get_settings():
     """Retrieve system settings grouped by category or for a specific category."""
-    blocked = _require_global_admin_or_403()
-    if blocked:
-        return blocked
+    category = (request.args.get('category') or '').strip()
+    if category.lower() != 'thresholds':
+        blocked = _require_global_admin_or_403()
+        if blocked:
+            return blocked
     try:
-        category = request.args.get('category')
         merged, records = get_all_settings_merged()
         if category:
             return jsonify({
