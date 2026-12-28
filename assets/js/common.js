@@ -2580,7 +2580,7 @@ if (document.readyState === 'loading') {
     TimeSyncManager.init();
 }
 
-// Global HTML Escaping Utility
+// Global HTML & Attribute Escaping Utilities
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -2591,6 +2591,17 @@ function escapeHtml(str) {
         .replace(/'/g, '&#039;');
 }
 window.escapeHtml = escapeHtml;
+
+function escapeForAttr(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r/g, ' ')
+        .replace(/\n/g, ' ');
+}
+window.escapeForAttr = escapeForAttr;
 
 /* ==========================================================================
    Global In-App Notification Center & Real-Time Bell Tray (Phase 6)

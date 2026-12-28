@@ -2753,3 +2753,76 @@
                 padding: 0.75rem 0.75rem 2.5rem;
             }
         }
+
+        /* Level 3 ONU Header, Action Strip, & Segmented Toolbar Overrides */
+        body.orbi-onu-page .header {
+            flex-wrap: nowrap !important;
+            gap: 0.5rem !important;
+            overflow: visible;
+        }
+
+        body.orbi-onu-page .header-left {
+            flex: 1 1 auto;
+            min-width: 0;
+            flex-wrap: nowrap !important;
+        }
+
+        body.orbi-onu-page .header-right {
+            flex: 0 0 auto;
+            flex-wrap: nowrap !important;
+            gap: 0.35rem !important;
+        }
+
+        #selectTargetOnu.form-select-sm {
+            padding: 0.25rem 2rem 0.25rem 0.6rem !important;
+            font-size: 0.76rem !important;
+            line-height: 1.35 !important;
+            min-height: 32px !important;
+            height: 32px !important;
+            max-width: 260px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .orbi-onu-top-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.45rem 0.75rem;
+            margin-bottom: 0.75rem;
+            background: var(--orbi-card, #ffffff);
+            border: 1px solid var(--orbi-border, #e2e8f0);
+            border-radius: 10px;
+        }
+
+        [data-theme="dark"] .orbi-onu-top-strip {
+            background: var(--orbi-card, #0e1120);
+            border-color: var(--orbi-border, #202642);
+        }
+
+        .orbi-onu-dash-main .btn-group-sm > .btn {
+            padding: 0.25rem 0.6rem !important;
+            font-size: 0.74rem !important;
+            line-height: 1.25 !important;
+            min-height: 28px !important;
+            height: auto !important;
+        }
+
+        .orbi-onu-dash-main .btn-group-sm > .btn:not(:first-child) {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+        }
+
+        .orbi-onu-dash-main .btn-group-sm > .btn:not(:last-child) {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+        }
+
+        @media (max-width: 767.98px) {
+            #selectTargetOnu.form-select-sm {
+                max-width: 170px;
+            }
+        }

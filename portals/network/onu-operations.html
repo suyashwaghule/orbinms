@@ -42,7 +42,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
-    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.1">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.2">
     <style>
         /* =========================================================
            Executive Modular Window Styles for Write Operations
@@ -354,7 +354,7 @@
 
 </head>
 
-<body data-portal="network">
+<body data-portal="network" class="orbi-onu-page">
     <div class="app-layout">
         <!-- Sidebar Navigation -->
     <aside class="sidebar">
@@ -395,33 +395,22 @@
 
         <!-- Main Content Area (Level 3 Specific ONU Workspace — Zero OLT Sub-Navbar Stacking) -->
         <div class="main-content">
-            <!-- Slim ONU Context Breadcrumb Header -->
-            <header class="header d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                <div class="header-left d-flex align-items-center gap-2 flex-wrap min-w-0">
-                    <button type="button" class="orbi-ctx-allapps" onclick="document.getElementById('orbiAppLauncherBtn')?.click()" title="Open All Apps Launcher (Alt+A)">
-                        <i class="bi bi-grid-3x3-gap-fill"></i><span class="d-none d-sm-inline">All Apps</span>
-                    </button>
-                    <a href="olt-onus.html" id="btnBackToOnus" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold" style="font-size:0.75rem;">
-                        <i class="bi bi-arrow-left"></i><span>Back to ONUs</span>
+            <!-- Slim Single-Row ONU Context Breadcrumb Header -->
+            <header class="header d-flex align-items-center justify-content-between gap-2">
+                <div class="header-left d-flex align-items-center gap-2 min-w-0">
+                    <a href="olt-onus.html" id="btnBackToOnus" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 fw-semibold flex-shrink-0" style="font-size:0.75rem;">
+                        <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline">Back to ONUs</span>
                     </a>
-                    <span class="text-muted small d-none d-md-inline" id="onuHeaderOltName">OLT</span>
-                    <i class="bi bi-chevron-right text-muted d-none d-md-inline" style="font-size:0.7rem;"></i>
-                    <select class="form-select form-select-sm fw-bold" id="selectTargetOnu" style="width:auto;max-width:300px;font-size:0.76rem;" aria-label="Switch Active ONU" onchange="onOnuChange()">
+                    <span class="text-muted small text-truncate d-none d-lg-inline" style="max-width: 180px;" id="onuHeaderOltName">OLT</span>
+                    <i class="bi bi-chevron-right text-muted d-none d-lg-inline flex-shrink-0" style="font-size:0.7rem;"></i>
+                    <select class="form-select form-select-sm fw-bold" id="selectTargetOnu" aria-label="Switch Active ONU" onchange="onOnuChange()">
                         <option value="">Select ONU...</option>
                     </select>
                     <select id="selectTargetOlt" class="d-none" onchange="onOltChange()" aria-hidden="true"></select>
                     <select id="oltTargetSelect" class="d-none" onchange="syncHeaderOltToDeck(this.value)" aria-hidden="true"></select>
                 </div>
 
-                <div class="header-right d-flex align-items-center gap-1 flex-shrink-0 flex-wrap">
-                    <span class="badge bg-success-subtle text-success border border-success font-monospace" id="headerLinkStatusBadge">ONLINE</span>
-                    <span class="badge bg-secondary-subtle text-secondary border font-monospace d-none d-md-inline-flex" id="headerAccessModeBadge">Checking Access...</span>
-                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold d-inline-flex align-items-center gap-1" id="btnTopFetchLive" onclick="fetchLiveConfig()" title="Fetch Live Settings from OLT" disabled>
-                        <i class="bi bi-arrow-repeat"></i><span class="d-none d-lg-inline">Fetch Live</span>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center gap-1" id="btnTopSaveFlash" onclick="saveConfigToFlash()" title="Writes running configuration to OLT flash memory (NVRAM)" disabled>
-                        <i class="bi bi-floppy"></i><span class="d-none d-lg-inline">Save Flash</span>
-                    </button>
+                <div class="header-right d-flex align-items-center gap-1 flex-shrink-0">
                     <button type="button" class="header-action" onclick="window.openOrbiDocsDrawer && openOrbiDocsDrawer('ftth_optical')" title="ONU Docs" aria-label="ONU Docs"><i class="bi bi-book"></i></button>
                     <button type="button" class="header-action" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme"><i class="bi bi-moon"></i></button>
                     <div class="dropdown ms-1">
@@ -538,6 +527,22 @@
                     </aside>
 
                     <div class="orbi-onu-dash-main">
+                        <!-- ONU Live Status & Hardware Action Bar -->
+                        <div class="orbi-onu-top-strip">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge bg-success-subtle text-success border border-success font-monospace" id="headerLinkStatusBadge">ONLINE</span>
+                                <span class="badge bg-secondary-subtle text-secondary border font-monospace" id="headerAccessModeBadge">Checking Access...</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold d-inline-flex align-items-center gap-1" id="btnTopFetchLive" onclick="fetchLiveConfig()" title="Fetch Live Settings from OLT" disabled>
+                                    <i class="bi bi-arrow-repeat"></i><span>Fetch Live</span>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center gap-1" id="btnTopSaveFlash" onclick="saveConfigToFlash()" title="Writes running configuration to OLT flash memory (NVRAM)" disabled>
+                                    <i class="bi bi-floppy"></i><span>Save Flash</span>
+                                </button>
+                            </div>
+                        </div>
+
                         <!-- Read-Only Access Guard Banner (Shown automatically when active OLT has no write/SSH privilege) -->
                         <div id="onuWriteReadOnlyBanner" class="alert alert-warning d-none align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 shadow-xs">
                             <div class="d-flex align-items-center gap-2 small">
@@ -2095,11 +2100,11 @@
     <!-- Custom Application JS -->
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.6" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.7" defer></script>
     <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.2.0" defer></script>
     <script src="../../assets/js/modules/olt-subnav.js?v=1.0.5" defer></script>
 
-    <script src="/assets/js/pages/onu-operations.js?v=1.0.4" defer></script>
+    <script src="/assets/js/pages/onu-operations.js?v=1.0.5" defer></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 

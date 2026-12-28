@@ -5,6 +5,13 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ---
 
 ## [Unreleased] - 2026-12-28
+### Fixed
+- **Level-3 ONU Workspace UI, Header Layout, & Live-Config Render Fix (`portals/network/onu-operations.html`, `assets/js/pages/onu-operations.js`, `assets/js/common.js`, `assets/css/olt-shared.css`, `service-worker.js`):**
+  - Removed duplicate manual `All Apps` button from `onu-operations.html` (`common.js` auto-injects `#orbiAppLauncherBtn`) and moved status/action controls (`#headerLinkStatusBadge`, `#headerAccessModeBadge`, `#btnTopFetchLive`, `#btnTopSaveFlash`) into `.orbi-onu-top-strip` inside `.orbi-onu-dash-main` so `.header` remains a single row.
+  - Restored right padding + ellipsis truncation on `#selectTargetOnu` and eliminated duplicate `GPON0/1:3 - GPON0/1:3` option labels when subscriber description matches `onuTag`.
+  - Added compact segmented sizing rules in `olt-shared.css` (`.orbi-onu-dash-main .btn-group-sm > .btn`) to override `style.css` `.btn` padding on `1H..30D` and `Hourly..Monthly` controls.
+  - Defined shared `escapeForAttr()` in `assets/js/common.js` (fixing the `ReferenceError` thrown inside `renderPreconfiguredWifi()` that triggered a false `SNMP Communication Error` badge during `fetchLiveConfig()`), isolated UI render errors from SNMP fetch errors, and cleaned UTF-8 mojibake (`********` and `C`) in `onu-operations.js`. Bumped Service Worker to `orbinms-v81`.
+
 ### Changed
 - **Clean 3-Level OLT -> ONU Drill-Down Architecture (`assets/js/modules/olt-subnav.js`, `assets/js/pages/{olt-details,onu-operations}.js`, `assets/css/olt-shared.css`, `portals/network/{olt-onus,onu-operations}.html`, `service-worker.js`):**
   - Scoped `OrbiOltSubnav` (`olt-subnav.js`) strictly to OLT-level tabs (`Overview`, `ONUs`, `MACs`, `PON, Optics & Uplinks`, `Alarms & OLT Tools`), removing `ONU Write Center` and `Provision / Write` from the OLT navbar.

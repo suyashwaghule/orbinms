@@ -352,8 +352,10 @@ async function onOltChange() {
                 const prefix = isEpon ? 'EPON0/' : 'GPON0/';
                 const onuTag = o.onu_id || `${prefix}${pNum}:${o.onu_index}`;
                 const sn = o.serial_number || o.info || '-';
-                const desc = o.descriptions || o.customer_name || o.name || onuTag;
-                return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} - ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
+                const rawDesc = String(o.descriptions || o.customer_name || o.name || '').trim();
+                const showDesc = rawDesc && rawDesc !== '-' && rawDesc.toUpperCase() !== onuTag.toUpperCase();
+                const labelSuffix = showDesc ? ` - ${rawDesc}` : '';
+                return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)}${escapeHtml(labelSuffix)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
             }).join('');
 
             // Only unlock operation tabs automatically when a specific ?onu_id= is explicitly requested
@@ -526,7 +528,10 @@ async function fetchLiveConfig(silent = false) {
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Querying Hardware...';
     }
-    if (syncBadge) syncBadge.textContent = 'Reading live settings from OLT...';
+    if (syncBadge) {
+        syncBadge.className = 'badge bg-light text-secondary border font-monospace small';
+        syncBadge.textContent = 'Reading live settings from OLT...';
+    }
 
     try {
         const token = (typeof auth !== 'undefined' && auth.token) ? auth.token : '';
@@ -624,20 +629,31 @@ async function fetchLiveConfig(silent = false) {
             }
 
             // Render Preconfigured Details across all subsystems + OLT Deep Inspector
-            renderPreconfiguredDetails(d, json);
+            try {
+                renderPreconfiguredDetails(d, json);
+            } catch (renderErr) {
+                console.warn('Partial ONU UI render error:', renderErr);
+            }
 
             if (!silent && typeof Toast !== 'undefined') Toast.success(json.message || 'Live ONT configuration retrieved.');
         } else {
-            if (syncBadge) syncBadge.textContent = 'Hardware Unreachable or Read Error';
+            if (syncBadge) {
+                syncBadge.className = 'badge bg-warning-subtle text-warning border border-warning font-monospace small';
+                syncBadge.textContent = 'Hardware Unreachable or Read Error';
+            }
             if (!silent && typeof Toast !== 'undefined') Toast.warning(json.message || 'Could not fetch live settings.');
         }
     } catch (err) {
-        if (syncBadge) syncBadge.textContent = 'SNMP Communication Error';
+        console.warn('Failed to fetch live ONU config:', err);
+        if (syncBadge) {
+            syncBadge.className = 'badge bg-danger-subtle text-danger border border-danger font-monospace small';
+            syncBadge.textContent = 'SNMP Communication Error';
+        }
         if (!silent && typeof Toast !== 'undefined') Toast.error('Failed to communicate with OLT.');
     } finally {
         if (btn && !silent) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Fetch Live Settings';
+            btn.innerHTML = '<i class="bi bi-arrow-repeat"></i><span>Fetch Live</span>';
         }
     }
 }
@@ -786,7 +802,7 @@ function renderPreconfiguredWifi(switches = [], ssids = []) {
                         <span class="text-muted">Security: <span class="font-monospace text-secondary">${escapeHtml(auth)}</span></span>
                         <span class="d-inline-flex align-items-center">
                             <span class="text-muted me-1">Key:</span>
-                            <code class="font-monospace fw-bold" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                            <code class="font-monospace fw-bold" id="${passId}">********</code>
                             <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(passVal)}', this)" title="Show/Hide WPA Passphrase">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -829,7 +845,7 @@ function renderPreconfiguredWan(wanConnections = []) {
                 <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                 <td>
                     <span class="d-inline-flex align-items-center">
-                        <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                        <code class="font-monospace small" id="${passId}">********</code>
                         <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide PPPoE Password">
                             <i class="bi bi-eye"></i>
                         </button>
@@ -1057,7 +1073,7 @@ function renderDeepInspector(d, json = {}) {
     if (oltRxEl) oltRxEl.textContent = (meta.olt_rx_power_dbm !== null && meta.olt_rx_power_dbm !== undefined) ? `${parseFloat(meta.olt_rx_power_dbm).toFixed(2)} dBm` : '-';
 
     const tempEl = document.getElementById('deepTemp');
-    if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} Â°C` : '-';
+    if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} C` : '-';
 
     const voltEl = document.getElementById('deepVoltage');
     if (voltEl) voltEl.textContent = (meta.voltage !== null && meta.voltage !== undefined) ? `${parseFloat(meta.voltage).toFixed(2)} V` : '-';
@@ -1094,7 +1110,7 @@ function renderDeepInspector(d, json = {}) {
                         <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                         <td>
                             <span class="d-inline-flex align-items-center">
-                                <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                                <code class="font-monospace small" id="${passId}">********</code>
                                 <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Password">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -1152,7 +1168,7 @@ function renderDeepInspector(d, json = {}) {
                         <td><span class="font-monospace small text-muted">${escapeHtml(auth)}</span></td>
                         <td>
                             <span class="d-inline-flex align-items-center">
-                                <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
+                                <code class="font-monospace small" id="${passId}">********</code>
                                 <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Passphrase">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -1255,7 +1271,7 @@ function renderDeepInspector(d, json = {}) {
 function toggleDeepSecret(elementId, realSecret, btnElement) {
     const el = document.getElementById(elementId);
     if (!el) return;
-    const isMasked = el.textContent.trim() === 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
+    const isMasked = el.textContent.trim() === '********';
     if (isMasked) {
         el.textContent = realSecret || '(None)';
         el.classList.add('text-danger', 'fw-bold');
@@ -1264,7 +1280,7 @@ function toggleDeepSecret(elementId, realSecret, btnElement) {
             btnElement.title = 'Hide Passphrase';
         }
     } else {
-        el.textContent = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
+        el.textContent = '********';
         el.classList.remove('text-danger', 'fw-bold');
         if (btnElement) {
             btnElement.innerHTML = '<i class="bi bi-eye"></i>';
@@ -1300,7 +1316,7 @@ async function saveConfigToFlash() {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-floppy me-1"></i>Save Permanently to OLT';
+            btn.innerHTML = '<i class="bi bi-floppy"></i><span>Save Flash</span>';
         }
     }
 }
