@@ -1744,3 +1744,100 @@ body[data-portal="network"] .noc-body {
 [data-theme="dark"] .orbi-filter-opt-btn:hover {
     background: rgba(255, 255, 255, 0.05);
 }
+
+/* ==========================================================================
+   Persistent Top Module Bar (Alongside 9-Dot All Apps Launcher)
+   ========================================================================== */
+.orbi-pinned-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.36rem 1.25rem;
+    background: color-mix(in srgb, var(--orbi-card, #ffffff) 92%, transparent);
+    border-bottom: 1px solid var(--orbi-border, #e2e8f0);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex-shrink: 0;
+}
+
+.orbi-pinned-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.orbi-pinned-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.24rem 0.62rem;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--orbi-ink-2, #475569);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.orbi-pinned-nav-link i {
+    font-size: 0.82rem;
+    opacity: 0.85;
+}
+
+.orbi-pinned-nav-link:hover {
+    background: var(--orbi-card-alt, #f8fafc);
+    color: var(--orbi-ink, #0f172a);
+    border-color: var(--orbi-border, #e2e8f0);
+}
+
+.orbi-pinned-nav-link.active {
+    background: var(--orbi-violet-soft, #f3eeff);
+    color: var(--orbi-violet, #7c3aed);
+    border-color: var(--orbi-violet-border, rgba(124, 58, 237, 0.26));
+    font-weight: 700;
+}
+
+.orbi-pinned-nav-link.active i {
+    opacity: 1;
+}
+
+.orbi-pinned-nav-more {
+    margin-left: auto;
+    color: var(--orbi-violet, #7c3aed);
+    border-color: var(--orbi-violet-border, rgba(124, 58, 237, 0.22));
+    background: var(--orbi-violet-soft, #f3eeff);
+}
+
+[data-theme="dark"] .orbi-pinned-nav {
+    background: rgba(14, 17, 32, 0.92);
+    border-bottom-color: #1f2540;
+}
+
+[data-theme="dark"] .orbi-pinned-nav-link {
+    color: #a8b3ca;
+}
+
+[data-theme="dark"] .orbi-pinned-nav-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #f8fafc;
+    border-color: #2d3559;
+}
+
+[data-theme="dark"] .orbi-pinned-nav-link.active {
+    background: rgba(168, 85, 247, 0.16);
+    color: #c084fc;
+    border-color: rgba(168, 85, 247, 0.34);
+}
+
+html.orbi-embedded-view .orbi-pinned-nav {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .orbi-pinned-nav {
+        padding: 0.32rem 0.75rem;
+    }
+}

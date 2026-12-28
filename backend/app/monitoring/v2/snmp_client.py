@@ -75,9 +75,6 @@ def _is_gevent_monkey_patched() -> bool:
     return False
 
 
-_gevent_asyncio_lock = threading.Lock()
-
-
 def _run_in_isolated_loop(coro):
     loop = asyncio.new_event_loop()
     try:
@@ -97,7 +94,7 @@ def _run_in_isolated_loop(coro):
 def _run_async(coro):
     """
     Execute an async coroutine safely across standard threads, running loops,
-    and gevent-monkey-patched Gunicorn workers.
+    and gevent-monkey-patched Gunicorn workers without global lock serialization.
     """
     if _is_gevent_monkey_patched():
         try:
@@ -108,8 +105,7 @@ def _run_async(coro):
                 return tpool.spawn(_run_in_isolated_loop, coro).get()
         except Exception as exc:
             logger.debug(f"gevent threadpool async dispatch fallback: {exc}")
-        with _gevent_asyncio_lock:
-            return _run_in_isolated_loop(coro)
+        return _run_in_isolated_loop(coro)
 
     try:
         active_loop = asyncio.get_running_loop()
@@ -1286,7 +1282,7 @@ class SNMPClient:
         port: Optional[int] = None,
         timeout: Optional[float] = None,
         retries: Optional[int] = None,
-        max_rows: int = 2000,
+        max_rows: Optional[int] = 2000,
         cancellation_token: Optional[Any] = None,
         v3_config: Optional[SNMPv3Config] = None
     ) -> List[Tuple[str, Any]]:
@@ -1318,10 +1314,10 @@ class SNMPClient:
             results = []
             recent_oids = collections.deque(maxlen=256)
             current_oid = clean_root
-            max_depth = min(max_rows, 10000)
+            max_depth = None if (max_rows is None or int(max_rows) <= 0) else int(max_rows)
 
             try:
-                while len(results) < max_depth:
+                while max_depth is None or len(results) < max_depth:
                     if cancellation_token and getattr(cancellation_token, 'is_set', lambda: False)():
                         break
 
@@ -1448,7 +1444,7 @@ class SNMPClient:
         max_repetitions: int = 20,
         timeout: Optional[float] = None,
         retries: Optional[int] = None,
-        max_rows: int = 5000,
+        max_rows: Optional[int] = 5000,
         cancellation_token: Optional[Any] = None,
         v3_config: Optional[SNMPv3Config] = None
     ) -> List[Tuple[str, Any]]:
@@ -1481,10 +1477,10 @@ class SNMPClient:
             results = []
             recent_oids = collections.deque(maxlen=512)
             current_oid = clean_root
-            max_depth = min(max_rows, 10000)
+            max_depth = None if (max_rows is None or int(max_rows) <= 0) else int(max_rows)
 
             try:
-                while len(results) < max_depth:
+                while max_depth is None or len(results) < max_depth:
                     if cancellation_token and getattr(cancellation_token, 'is_set', lambda: False)():
                         break
 
@@ -1537,6 +1533,10 @@ class SNMPClient:
                         if not is_suboid(root_tuple, item_tuple):
                             done = True
                             break
+
+                        # Prevent backward/wrapped OID loops beyond recent_oids window
+                        if current_oid != clean_root and item_tuple <= oid_to_tuple(current_oid):
+                            continue
 
                         if oid_str in recent_oids:
                             continue

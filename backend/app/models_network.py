@@ -72,7 +72,13 @@ class BaseModel(db.Model):
 class NetworkDevice(BaseModel):
     __tablename__ = 'network_devices'
     __table_args__ = (
-        db.UniqueConstraint('ip_address', 'snmp_port', 'management_port', name='uq_network_device_endpoint'),
+        db.Index(
+            'uq_netdev_active_tenant_endpoint',
+            'tenant_id', 'ip_address', 'snmp_port', 'management_port',
+            unique=True,
+            sqlite_where=db.text('is_deleted = 0'),
+            postgresql_where=db.text('is_deleted = false'),
+        ),
         db.Index('idx_netdev_type_status', 'device_type', 'status'),
         {'extend_existing': True}
     )
@@ -89,6 +95,7 @@ class NetworkDevice(BaseModel):
         super().__init__(**kwargs)
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     vendor = db.Column(db.String(50), nullable=True)
     model = db.Column(db.String(50), nullable=True)
@@ -489,6 +496,66 @@ class NetworkDevice(BaseModel):
             res['optical'] = _calc_sched(self.last_optical_poll, self.next_optical_poll, opt_int)
         return res
 
+    def get_monitoring_profile(self):
+        """Summarize configured telemetry transport and write capability without exposing secrets."""
+        proto = str(getattr(self, 'discovery_protocol', None) or 'SNMP').strip().upper()
+        is_icmp_only = proto == 'ICMP'
+        cred = getattr(self, 'credentials', None)
+        snmp_ver = str((getattr(cred, 'snmp_version', None) if cred else None) or getattr(self, 'snmp_version', 'v2c') or 'v2c').strip().lower()
+        if snmp_ver not in ('v1', 'v2c', 'v3'):
+            snmp_ver = 'v2c'
+        has_rw_comm = bool((getattr(cred, 'rw_community', None) if cred else None) or getattr(self, 'snmp_rw_community', ''))
+        write_enabled = bool(getattr(self, 'write_privilege_enabled', False))
+        has_ssh_pwd = bool(getattr(self, 'ssh_password', ''))
+        snmp_rw_enabled = bool((not is_icmp_only) and write_enabled and (has_rw_comm or snmp_ver == 'v3'))
+        ssh_cli_enabled = bool(write_enabled and has_ssh_pwd)
+
+        if is_icmp_only:
+            mode = 'icmp_only'
+            method_label = 'Ping Only'
+        elif ssh_cli_enabled:
+            mode = 'snmp_cli'
+            method_label = f'SNMP{snmp_ver}'
+        elif snmp_rw_enabled:
+            mode = 'snmp_rw'
+            method_label = f'SNMP{snmp_ver}'
+        else:
+            mode = 'snmp_ro'
+            method_label = f'SNMP{snmp_ver}'
+
+        if is_icmp_only:
+            access_level = 'icmp_only'
+            access_label = 'Ping Only'
+        elif snmp_rw_enabled and ssh_cli_enabled:
+            access_level = 'snmp_rw_and_ssh'
+            access_label = 'SNMP Write + SSH'
+        elif ssh_cli_enabled:
+            access_level = 'ssh_cli'
+            access_label = 'SSH CLI'
+        elif snmp_rw_enabled:
+            access_level = 'snmp_rw'
+            access_label = 'SNMP Write'
+        else:
+            access_level = 'read_only'
+            access_label = 'Read-Only'
+
+        return {
+            'mode': mode,
+            'method': 'icmp_only' if is_icmp_only else f'snmp_{snmp_ver}',
+            'method_label': method_label,
+            'discovery_protocol': proto,
+            'access_level': access_level,
+            'access_label': access_label,
+            'is_read_only': not (snmp_rw_enabled or ssh_cli_enabled),
+            'capabilities': {
+                'icmp': True,
+                'snmp_ro': not is_icmp_only,
+                'snmp_rw': snmp_rw_enabled,
+                'ssh_cli': ssh_cli_enabled,
+                'ssh_configured': has_ssh_pwd,
+            },
+        }
+
     def to_dict(self, include_sensitive=False):
         now = datetime.utcnow()
         ping_int = getattr(self, 'ping_interval', 15) or 15
@@ -536,6 +603,8 @@ class NetworkDevice(BaseModel):
             except Exception:
                 walk_submitted = False
 
+        mon_profile = self.get_monitoring_profile()
+
         return {
             'id': self.id,
             'name': self.name,
@@ -575,6 +644,15 @@ class NetworkDevice(BaseModel):
                 (getattr(self.credentials, 'rw_community', None) if getattr(self, 'credentials', None) else None)
                 or getattr(self, 'snmp_rw_community', '')
             ),
+            'has_ssh_password': bool(getattr(self, 'ssh_password', '')),
+            'ssh_port': int(getattr(self, 'ssh_port', None) or 22),
+            'discovery_protocol': mon_profile['discovery_protocol'],
+            'monitoring_mode': mon_profile['mode'],
+            'monitoring_method_label': mon_profile['method_label'],
+            'access_level': mon_profile['access_level'],
+            'access_level_label': mon_profile['access_label'],
+            'is_read_only': mon_profile['is_read_only'],
+            'monitoring_profile': mon_profile,
             'write_privilege_enabled': bool(getattr(self, 'write_privilege_enabled', False)),
             'snmp_port': getattr(self, 'snmp_port', 161) or 161,
             'is_monitored': getattr(self, 'is_monitored', True),
@@ -1866,6 +1944,7 @@ class OLTNotificationRule(BaseModel):
     __tablename__ = 'olt_notification_rules'
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     event_type = db.Column(db.String(50), default='OLT_OFFLINE')
     severity = db.Column(db.String(20), default='critical')
@@ -1903,6 +1982,7 @@ class IPPool(BaseModel):
     __tablename__ = 'ip_pools'
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     cidr = db.Column(db.String(50), nullable=False)
     gateway = db.Column(db.String(20))
@@ -1935,6 +2015,7 @@ class IPSubPool(BaseModel):
 
     id = db.Column(db.Integer, primary_key=True)
     pool_id = db.Column(db.Integer, db.ForeignKey('ip_pools.id'), nullable=False)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     cidr = db.Column(db.String(50), nullable=False)
     purpose = db.Column(db.String(100), nullable=False) # e.g. Servers / Hosting, Network Infrastructure, Customer Broadband, VoIP, Management
@@ -2011,6 +2092,7 @@ class IPAllocation(BaseModel):
     id = db.Column(db.Integer, primary_key=True)
     pool_id = db.Column(db.Integer, db.ForeignKey('ip_pools.id', ondelete='CASCADE'), nullable=False)
     sub_pool_id = db.Column(db.Integer, db.ForeignKey('ip_sub_pools.id', ondelete='CASCADE'), nullable=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     ip_address = db.Column(db.String(20), nullable=False)
 
     @db.validates('ip_address')
@@ -2081,6 +2163,7 @@ class NetworkIncident(BaseModel):
     __tablename__ = 'network_incidents'
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     incident_number = db.Column(db.String(50), unique=True, nullable=False)
     title = db.Column(db.String(200), nullable=False)
     severity = db.Column(db.String(20), nullable=False) # critical, major, minor
@@ -2135,6 +2218,7 @@ class LeasedLine(BaseModel):
     __tablename__ = 'leased_lines'
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     circuit_id = db.Column(db.String(100), unique=True, nullable=False, index=True)
     provider = db.Column(db.String(100), default='Tata Teleservices') # Tata, Airtel, Vodafone Idea, Reliance Jio, BSNL
@@ -2388,6 +2472,7 @@ class FiberJunction(BaseModel):
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     junction_code = db.Column(db.String(60), unique=True, nullable=False, index=True)
     name = db.Column(db.String(120), nullable=False)
     junction_type = db.Column(db.String(40), default='JOINT_CLOSURE') # JOINT_CLOSURE, SPLITTER_1_4, SPLITTER_1_8, SPLITTER_1_16, SPLITTER_1_32, FAT_BOX, ODF
@@ -2425,6 +2510,7 @@ class FiberRoute(BaseModel):
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     route_code = db.Column(db.String(60), unique=True, nullable=False, index=True)
     name = db.Column(db.String(120), nullable=False)
     
@@ -2761,6 +2847,7 @@ class ApiKey(BaseModel):
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     key_prefix = db.Column(db.String(20), nullable=False, index=True)
     key_hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
@@ -2814,6 +2901,7 @@ class WebhookIntegration(BaseModel):
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
+    tenant_id = db.Column(db.String(64), nullable=True, index=True)
     name = db.Column(db.String(100), nullable=False)
     connector_type = db.Column(db.String(32), default='generic', index=True)  # generic|slack|pagerduty|jira|servicenow|glpi|billing
     target_url = db.Column(db.String(500), nullable=False)
@@ -3218,6 +3306,18 @@ class OltSnmpWalkSubmission(BaseModel):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     is_deleted = db.Column(db.Boolean, default=False, nullable=False)
 
+    def get_walk_text(self) -> str:
+        from app.utils.walk_storage import read_walk_text
+        return read_walk_text(self.walk_payload)
+
+    def iter_preview_lines(self, limit: int = 200):
+        from app.utils.walk_storage import iter_walk_preview_lines
+        return iter_walk_preview_lines(self.walk_payload, limit=limit)
+
+    def stream_chunks(self, chunk_size: int = 65536):
+        from app.utils.walk_storage import stream_walk_chunks
+        return stream_walk_chunks(self.walk_payload, chunk_size=chunk_size)
+
     def to_dict(self, include_payload: bool = False):
         res = {
             'id': self.id,
@@ -3239,7 +3339,7 @@ class OltSnmpWalkSubmission(BaseModel):
             'created_at': safe_isoformat(self.created_at),
         }
         if include_payload:
-            res['walk_payload'] = self.walk_payload or ''
+            res['walk_payload'] = self.get_walk_text()
         return res
 
 

@@ -16,12 +16,14 @@ class _ToolEntry {
     required this.subtitle,
     required this.icon,
     required this.route,
+    this.leading,
     this.badge,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
+  final Widget? leading;
   final String route;
   final String? badge;
 }
@@ -56,6 +58,7 @@ class _ToolsHubPageState extends ConsumerState<ToolsHubPage> {
         title: 'Orbi AI Assistant',
         subtitle: 'Diagnostics, CLI templates, and guided triage',
         icon: Icons.auto_awesome_outlined,
+        leading: OrbiLogoMark(size: 26),
         route: AppRoutes.assistant,
         badge: 'AI',
       ),
@@ -166,7 +169,11 @@ class _ToolsHubPageState extends ConsumerState<ToolsHubPage> {
                 padding: const EdgeInsets.all(AppSpace.x3),
                 child: Row(
                   children: [
-                    CategoryIconTile(icon: tool.icon),
+                    CategoryIconTile(
+                      icon: tool.icon,
+                      leading: tool.leading,
+                      tone: tool.leading != null ? OrbiTone.accent : OrbiTone.neutral,
+                    ),
                     const SizedBox(width: AppSpace.x3),
                     Expanded(
                       child: Column(

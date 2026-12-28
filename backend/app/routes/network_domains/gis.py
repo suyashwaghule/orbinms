@@ -10,7 +10,7 @@ from sqlalchemy import func
 
 from app import db
 from app.models_network import NetworkDevice, OLTPonPort, OLTOnu, OLTAuditLog, FiberJunction, FiberRoute, safe_round
-from app.routes.auth_utils import permission_required, apply_device_tenant_scope
+from app.routes.auth_utils import permission_required, apply_device_tenant_scope, can_access_device, get_current_authenticated_user
 from app.utils_time import now_ist, safe_isoformat
 from .common import internal_error_response, validate_id_range
 
@@ -80,10 +80,15 @@ def interpolate_point_along_path(coords, distance_meters):
 def get_gis_summary():
     """Retrieve high-level GIS topology, device count, and fiber plant metrics."""
     try:
-        devices = NetworkDevice.query.filter(
-            NetworkDevice.is_deleted == False,
-            func.lower(NetworkDevice.device_type) != 'service'
-        ).all()
+        dev_q = apply_device_tenant_scope(
+            NetworkDevice.query.filter(
+                NetworkDevice.is_deleted == False,
+                func.lower(NetworkDevice.device_type) != 'service'
+            ),
+            NetworkDevice,
+        )
+        devices = dev_q.all()
+        scoped_dev_ids_sq = dev_q.with_entities(NetworkDevice.id).subquery()
         total_devices = len(devices)
         mapped_devices = sum(1 for d in devices if d.latitude is not None and d.longitude is not None)
         unmapped_devices = total_devices - mapped_devices
@@ -92,7 +97,7 @@ def get_gis_summary():
         offline_devices = sum(1 for d in devices if d.latitude is not None and (d.status or '').upper() in ('OFFLINE', 'DOWN', 'CRITICAL'))
         warning_devices = sum(1 for d in devices if d.latitude is not None and (d.status or '').upper() in ('DEGRADED', 'WARNING', 'SNMP_UNAVAILABLE'))
 
-        routes = FiberRoute.query.all()
+        routes = apply_device_tenant_scope(FiberRoute.query, FiberRoute).all()
         total_routes = len(routes)
         healthy_routes = sum(1 for r in routes if (r.status or '').upper() == 'HEALTHY')
         cut_routes = sum(1 for r in routes if (r.status or '').upper() == 'CUT')
@@ -101,16 +106,19 @@ def get_gis_summary():
         total_plant_meters = sum(r.total_length_meters or 0.0 for r in routes)
         total_plant_km = round(total_plant_meters / 1000.0, 2)
 
-        junctions = FiberJunction.query.all()
+        junctions = apply_device_tenant_scope(FiberJunction.query, FiberJunction).all()
         total_junctions = len(junctions)
         civil_poles_count = sum(1 for j in junctions if (j.junction_type or '').upper() == 'UTILITY_POLE')
         civil_chambers_count = sum(1 for j in junctions if (j.junction_type or '').upper() == 'UNDERGROUND_CHAMBER')
         passive_boxes_count = total_junctions - civil_poles_count - civil_chambers_count
 
-        # Customer ONUs (total and mapped)
-        total_onus_count = OLTOnu.query.filter(OLTOnu.is_deleted == False).count()
-        mapped_onus_count = OLTOnu.query.filter(
+        # Customer ONUs (total and mapped) scoped to tenant's OLTs
+        onu_base = OLTOnu.query.filter(
             OLTOnu.is_deleted == False,
+            OLTOnu.olt_id.in_(db.session.query(scoped_dev_ids_sq.c.id))
+        )
+        total_onus_count = onu_base.count()
+        mapped_onus_count = onu_base.filter(
             OLTOnu.latitude.isnot(None),
             OLTOnu.longitude.isnot(None)
         ).count()
@@ -147,9 +155,12 @@ def get_gis_summary():
 def get_gis_devices():
     """Retrieve all network devices for GIS display with optional type and mapped filters."""
     try:
-        q = NetworkDevice.query.filter(
-            NetworkDevice.is_deleted == False,
-            func.lower(NetworkDevice.device_type) != 'service'
+        q = apply_device_tenant_scope(
+            NetworkDevice.query.filter(
+                NetworkDevice.is_deleted == False,
+                func.lower(NetworkDevice.device_type) != 'service'
+            ),
+            NetworkDevice,
         )
         dev_type = request.args.get('type')
         if dev_type and dev_type.lower() != 'all':
@@ -198,7 +209,14 @@ def get_gis_devices():
         onu_list = []
         if include_onus:
             all_onus_flag = request.args.get('all_onus', 'false').lower() in ('true', '1')
-            q_onus = OLTOnu.query.filter(OLTOnu.is_deleted == False)
+            scoped_olt_ids_sq = apply_device_tenant_scope(
+                NetworkDevice.query.filter(NetworkDevice.is_deleted == False),
+                NetworkDevice,
+            ).with_entities(NetworkDevice.id).subquery()
+            q_onus = OLTOnu.query.filter(
+                OLTOnu.is_deleted == False,
+                OLTOnu.olt_id.in_(db.session.query(scoped_olt_ids_sq.c.id))
+            )
             if not all_onus_flag:
                 q_onus = q_onus.filter(
                     OLTOnu.latitude.isnot(None),
@@ -241,6 +259,8 @@ def update_device_location(device_id):
         device = NetworkDevice.query.filter_by(id=device_id, is_deleted=False).first()
         if not device:
             return jsonify({'error': 'Device not found'}), 404
+        if not can_access_device(device):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
 
         data = request.get_json() or {}
         lat = data.get('latitude')
@@ -313,7 +333,10 @@ def create_gis_quick_device():
         if device_type == 'service':
             return jsonify({'error': 'External services cannot be mapped as physical network hardware'}), 400
 
-        existing = NetworkDevice.query.filter_by(ip_address=ip_address, is_deleted=False).first()
+        cur_user = get_current_authenticated_user()
+        caller_tenant = getattr(cur_user, 'tenant_id', None) if cur_user else None
+
+        existing = NetworkDevice.query.filter_by(ip_address=ip_address, tenant_id=caller_tenant, is_deleted=False).first()
         if existing:
             return jsonify({'error': f"Device with IP '{ip_address}' already exists ({existing.name})"}), 409
 
@@ -333,6 +356,7 @@ def create_gis_quick_device():
             longitude=lng,
             location=str(data.get('location', '')).strip(),
             site=str(data.get('site', '')).strip(),
+            tenant_id=caller_tenant,
             status='ONLINE',
             last_response_time_ms=12.0
         )
@@ -366,6 +390,8 @@ def update_onu_location(onu_id):
         onu = OLTOnu.query.filter_by(id=onu_id, is_deleted=False).first()
         if not onu:
             return jsonify({'error': 'ONU not found'}), 404
+        if onu.olt and not can_access_device(onu.olt):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
 
         data = request.get_json() or {}
         if data.get('unmap') or (data.get('latitude') is None and data.get('longitude') is None and 'unmap' in data):
@@ -437,7 +463,7 @@ def update_device_onu_location_alias(onu_id):
 def get_gis_fiber_routes():
     """Retrieve all registered fiber routes with polyline coordinates and health status."""
     try:
-        q = FiberRoute.query
+        q = apply_device_tenant_scope(FiberRoute.query, FiberRoute)
         status_filter = request.args.get('status')
         if status_filter and status_filter.upper() != 'ALL':
             q = q.filter(FiberRoute.status == status_filter.upper())
@@ -498,7 +524,11 @@ def create_gis_fiber_route():
             except (ValueError, TypeError):
                 total_length = 0.0
 
+        cur_user = get_current_authenticated_user()
+        caller_tenant = getattr(cur_user, 'tenant_id', None) if cur_user else None
+
         new_route = FiberRoute(
+            tenant_id=caller_tenant,
             route_code=route_code,
             name=name,
             start_device_id=data.get('start_device_id'),
@@ -548,6 +578,8 @@ def get_single_gis_fiber_route(route_id):
     """Retrieve details for a single fiber route."""
     try:
         route = FiberRoute.query.get_or_404(route_id)
+        if not can_access_device(route):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
         return jsonify({'success': True, 'route': route.to_dict()}), 200
     except Exception as e:
         return internal_error_response(e, "Failed to retrieve fiber route details")
@@ -560,6 +592,8 @@ def update_gis_fiber_route(route_id):
     """Update details, coordinates, or status of an existing fiber route."""
     try:
         route = FiberRoute.query.get_or_404(route_id)
+        if not can_access_device(route):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
         data = request.get_json() or {}
 
         if 'name' in data and data.get('name'):
@@ -637,6 +671,8 @@ def delete_gis_fiber_route(route_id):
     """Delete a fiber route record."""
     try:
         route = FiberRoute.query.get_or_404(route_id)
+        if not can_access_device(route):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
         r_name = route.name
         r_code = route.route_code
         db.session.delete(route)
@@ -661,7 +697,7 @@ def delete_gis_fiber_route(route_id):
 def get_gis_fiber_junctions():
     """Retrieve all splitters, joint closures, and fiber distribution nodes."""
     try:
-        junctions = FiberJunction.query.order_by(FiberJunction.created_at.desc()).all()
+        junctions = apply_device_tenant_scope(FiberJunction.query, FiberJunction).order_by(FiberJunction.created_at.desc()).all()
         return jsonify({
             'success': True,
             'total': len(junctions),
@@ -701,7 +737,11 @@ def create_gis_fiber_junction():
         if existing:
             return jsonify({'error': f"Junction code '{junction_code}' already exists"}), 400
 
+        cur_user = get_current_authenticated_user()
+        caller_tenant = getattr(cur_user, 'tenant_id', None) if cur_user else None
+
         new_junc = FiberJunction(
+            tenant_id=caller_tenant,
             junction_code=junction_code,
             name=name,
             junction_type=str(data.get('junction_type') or 'JOINT_CLOSURE'),
@@ -734,6 +774,8 @@ def update_gis_fiber_junction(junction_id):
     """Update details of a joint closure or splitter node."""
     try:
         junc = FiberJunction.query.get_or_404(junction_id)
+        if not can_access_device(junc):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
         data = request.get_json() or {}
 
         if 'name' in data and data.get('name'):
@@ -773,6 +815,8 @@ def delete_gis_fiber_junction(junction_id):
     """Delete a joint closure or splitter node."""
     try:
         junc = FiberJunction.query.get_or_404(junction_id)
+        if not can_access_device(junc):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
         j_name = junc.name
         db.session.delete(junc)
         db.session.commit()
@@ -827,6 +871,7 @@ def batch_import_gis_data():
                         route_code = f"FR-{uuid.uuid4().hex[:6].upper()}"
 
                     new_route = FiberRoute(
+                        tenant_id=getattr(get_current_authenticated_user(), 'tenant_id', None),
                         route_code=route_code,
                         name=route_name,
                         cable_type=cable_type,
@@ -872,6 +917,7 @@ def batch_import_gis_data():
                     node_code = f"FJ-{uuid.uuid4().hex[:6].upper()}"
 
                 new_junc = FiberJunction(
+                    tenant_id=getattr(get_current_authenticated_user(), 'tenant_id', None),
                     junction_code=node_code,
                     name=node_name,
                     junction_type=j_type,
@@ -908,12 +954,15 @@ def analyze_fiber_cuts():
     identifies severed optical paths, estimates distance to cut, and maps affected coordinates.
     """
     try:
-        olts = NetworkDevice.query.filter_by(device_type='olt', is_deleted=False).all()
+        olts = apply_device_tenant_scope(
+            NetworkDevice.query.filter_by(device_type='olt', is_deleted=False),
+            NetworkDevice,
+        ).all()
         incidents = []
         active_cuts_count = 0
         degraded_count = 0
 
-        all_routes = FiberRoute.query.all()
+        all_routes = apply_device_tenant_scope(FiberRoute.query, FiberRoute).all()
         routes_by_olt_pon = {}
         for r in all_routes:
             if r.olt_id and r.pon_port_id:

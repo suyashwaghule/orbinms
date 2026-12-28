@@ -166,7 +166,7 @@ class AlertsPage extends ConsumerWidget {
               ),
               AppButton(
                 label: 'Ask Orbi',
-                icon: Icons.auto_awesome_outlined,
+                leading: const OrbiLogoMark(size: 18),
                 variant: AppButtonVariant.ghost,
                 onPressed: () {
                   Navigator.of(context).pop();
@@ -229,7 +229,7 @@ class AlertsPage extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Ask Orbi about alerts',
                   constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
-                  icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+                  icon: const OrbiLogoMark(size: 24),
                   onPressed: () => unawaited(
                     context.push(
                       AppRoutes.assistant,

@@ -12,9 +12,9 @@ from app import create_app, db  # noqa: E402
 
 
 @pytest.fixture()
-def app():
-    """Create a fresh Flask app backed by in-memory SQLite for each test."""
-    flask_app = create_app('testing')
+def app(tmp_path):
+    """Create a fresh Flask app backed by in-memory SQLite and isolated walk storage for each test."""
+    flask_app = create_app({'TESTING': True, 'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:', 'SNMP_WALK_STORAGE_DIR': str(tmp_path / 'snmp_walks')})
     yield flask_app
     with flask_app.app_context():
         db.session.remove()

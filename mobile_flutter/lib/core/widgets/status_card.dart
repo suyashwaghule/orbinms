@@ -68,11 +68,13 @@ class CategoryIconTile extends StatelessWidget {
   const CategoryIconTile({
     super.key,
     required this.icon,
+    this.leading,
     this.size = 40,
     this.tone = OrbiTone.neutral,
   });
 
   final IconData icon;
+  final Widget? leading;
   final double size;
   final OrbiTone tone;
 
@@ -110,7 +112,9 @@ class CategoryIconTile extends StatelessWidget {
           color: bg,
           borderRadius: AppRadius.mdAll,
         ),
-        child: Icon(icon, size: size * 0.5, color: fg),
+        child: leading != null
+            ? Center(child: leading!)
+            : Icon(icon, size: size * 0.5, color: fg),
       ),
     );
   }

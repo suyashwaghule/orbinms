@@ -638,7 +638,7 @@ class _OrbiAssistantPageState extends ConsumerState<OrbiAssistantPage> {
                           padding: const EdgeInsets.all(AppSpace.x6),
                           children: [
                             const SizedBox(height: AppSpace.x8),
-                            Icon(Icons.auto_awesome_outlined, size: 42, color: c.accentText),
+                            const Center(child: OrbiLogoMark(size: 56)),
                             const SizedBox(height: AppSpace.x3),
                             Text(
                               'Ask Orbi about your network',
@@ -832,7 +832,7 @@ class _ThinkingBubbleState extends State<_ThinkingBubble>
           children: [
             FadeTransition(
               opacity: Tween<double>(begin: 0.35, end: 1.0).animate(_ctrl),
-              child: Icon(Icons.auto_awesome_rounded, size: 16, color: c.accentText),
+              child: const OrbiLogoMark(size: 18),
             ),
             const SizedBox(width: AppSpace.x2),
             Text('Orbi is thinking...', style: Theme.of(context).textTheme.bodySmall),

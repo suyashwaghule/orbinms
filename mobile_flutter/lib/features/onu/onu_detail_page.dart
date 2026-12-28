@@ -146,7 +146,7 @@ class _OnuDetailPageState extends ConsumerState<OnuDetailPage> {
             IconButton(
               tooltip: 'Ask Orbi about this ONU',
               constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
-              icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+              icon: const OrbiLogoMark(size: 24),
               onPressed: () => unawaited(
                 context.push(
                   AppRoutes.assistant,
@@ -350,7 +350,7 @@ class _OnuDetailPageState extends ConsumerState<OnuDetailPage> {
                               const SizedBox(height: AppSpace.x3),
                               AppButton(
                                 label: 'Ask Orbi AI',
-                                icon: Icons.auto_awesome_outlined,
+                                leading: const OrbiLogoMark(size: 18),
                                 variant: AppButtonVariant.ghost,
                                 onPressed: () => context.go('${AppRoutes.tools}?tool=assistant'),
                               ),

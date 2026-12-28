@@ -398,7 +398,7 @@
             border-bottom-color: #a855f7 !important;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 
 </head>
 
@@ -1062,7 +1062,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/common.js?v=2.7.6"></script>
     <script>
         function getAuthToken() {
             if (typeof auth !== 'undefined' && auth && auth.token) return auth.token;
@@ -1338,6 +1338,18 @@
             }
         }
 
+        function renderSwitchAccessBadges(s) {
+            const mp = (s && s.monitoring_profile) || {};
+            const isIcmp = String((s && s.discovery_protocol) || mp.discovery_protocol || 'SNMP').toUpperCase() === 'ICMP' || (s && s.monitoring_mode === 'icmp_only');
+            const method = (s && s.monitoring_method_label) || mp.method_label || (isIcmp ? 'Ping Only' : `SNMP${String((s && s.snmp_version) || 'v2c').toLowerCase()}`);
+            const ro = typeof (s && s.is_read_only) === 'boolean' ? s.is_read_only : !Boolean(s && s.write_privilege_enabled);
+            const accLbl = (s && s.access_level_label) || mp.access_label || (isIcmp ? 'Ping Only' : (ro ? 'Read-Only' : 'SNMP Write'));
+            const mBadge = `<span class="badge bg-light text-secondary border font-monospace" style="font-size:0.62rem;"><i class="bi ${isIcmp ? 'bi-broadcast' : 'bi-activity'} me-1"></i>${escapeHtml(method)}</span>`;
+            if (isIcmp) return mBadge;
+            const aCls = ro ? 'bg-secondary-subtle text-secondary border' : 'bg-info-subtle text-info-emphasis border border-info-subtle';
+            return `${mBadge}<span class="badge ${aCls}" style="font-size:0.62rem;"><i class="bi ${ro ? 'bi-eye' : 'bi-sliders'} me-1"></i>${escapeHtml(accLbl)}</span>`;
+        }
+
         function renderSwitches(list) {
             const gridContainer = document.getElementById('switchesGridContainer');
             const tableBody = document.getElementById('switchesTableBody');
@@ -1407,6 +1419,7 @@
                                     <div class="d-flex align-items-center gap-1.5 flex-wrap">
                                         <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">${escapeHtml(s.vendor || 'Cisco')} ${escapeHtml(s.model || '')}</span>
                                         <span class="badge ${s.support_tier === 'beta' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-success-subtle text-success border-success-subtle'} border" style="font-size: 0.62rem;"><i class="bi ${s.support_tier === 'beta' ? 'bi-lightning-charge' : 'bi-patch-check-fill'} me-1"></i>${escapeHtml(s.support_label || 'Verified')}</span>
+                                        ${renderSwitchAccessBadges(s)}
                                         ${s.serial_number ? `<span class="text-muted font-monospace" style="font-size: 0.68rem;">SN: ${escapeHtml(s.serial_number)}</span>` : ''}
                                     </div>
                                 </div>
@@ -1532,7 +1545,8 @@
                         </td>
                         <td>
                             <span class="fw-semibold text-dark">${escapeHtml(s.vendor || 'Cisco')}</span>
-                            <span class="badge ${s.support_tier === 'beta' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-success-subtle text-success border-success-subtle'} border ms-1" style="font-size: 0.62rem;"><i class="bi ${s.support_tier === 'beta' ? 'bi-lightning-charge' : 'bi-patch-check-fill'} me-1"></i>${escapeHtml(s.support_label || 'Verified')}</span><br>
+                            <span class="badge ${s.support_tier === 'beta' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-success-subtle text-success border-success-subtle'} border ms-1" style="font-size: 0.62rem;"><i class="bi ${s.support_tier === 'beta' ? 'bi-lightning-charge' : 'bi-patch-check-fill'} me-1"></i>${escapeHtml(s.support_label || 'Verified')}</span>
+                            <div class="d-flex align-items-center gap-1 mt-0.5">${renderSwitchAccessBadges(s)}</div>
                             <small class="text-muted font-monospace" style="font-size: 0.7rem;">${escapeHtml(s.model || '-')}</small>
                         </td>
                         <td><span class="role-pill">${escapeHtml(s.role || 'Access')}</span></td>

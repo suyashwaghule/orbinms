@@ -26,7 +26,6 @@ from app.monitoring.v2.scheduler import monitoring_scheduler
 from app.monitoring.v2.retention import retention_pruner
 from app.monitoring.v2.trap_receiver import snmp_trap_receiver
 from app.monitoring.v2.syslog_collector import syslog_collector
-from app.modules.auto_discovery import discovery_scheduler
 
 # Configure structured logging
 logging.basicConfig(
@@ -99,9 +98,11 @@ def main():
     logger.info("Starting V2 Data Retention Pruner (30-day rolling window)...")
     retention_pruner.start(app)
 
-    # 2b. Start Independent Auto Discovery Scheduler & Recover Interrupted Jobs
-    logger.info("Starting Auto Discovery Scheduler...")
-    discovery_scheduler.start(app)
+    # 2b. Auto Discovery Scheduler is disabled by default on cloud servers (opt-in via ENABLE_DISCOVERY_SCHEDULER=true)
+    if os.environ.get('ENABLE_DISCOVERY_SCHEDULER', '').lower() == 'true':
+        logger.info("Starting Auto Discovery Scheduler...")
+        from app.modules.auto_discovery import discovery_scheduler
+        discovery_scheduler.start(app)
 
     # 3. Start Real-Time SNMP Trap Receiver & Syslog Collector (opt-out via env)
     if os.environ.get('DISABLE_TRAP_RECEIVER', '').lower() != 'true':
@@ -176,6 +177,9 @@ def main():
     syslog_collector.stop()
     monitoring_scheduler.stop()
     retention_pruner.stop()
+    if os.environ.get('ENABLE_DISCOVERY_SCHEDULER', '').lower() == 'true':
+        from app.modules.auto_discovery import discovery_scheduler
+        discovery_scheduler.stop()
 
     logger.info("Joitex monitoring service V2 has shut down gracefully.")
     os._exit(0)

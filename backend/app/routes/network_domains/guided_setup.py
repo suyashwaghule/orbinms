@@ -26,6 +26,7 @@ from app.monitoring.v2.snmp_client import SNMPClient, SNMPv3Config
 from app.monitoring.v2.vendors import get_device_support_status
 from app.routes.auth_utils import (
     apply_device_tenant_scope,
+    can_access_device,
     get_current_authenticated_user,
     is_global_tenant_user,
     permission_required,
@@ -176,7 +177,10 @@ def _resolve_wizard_credentials(data: Dict[str, Any], user) -> Tuple[Dict[str, A
         "ssh_port": max(1, min(65535, ssh_port)),
         "ssh_username": ssh_username,
         "ssh_password": ssh_password,
-        "write_privilege_enabled": mode in ("snmp_rw", "snmp_cli") and bool(rw_comm or snmp_version == "v3"),
+        "write_privilege_enabled": (
+            (mode == "snmp_rw" and bool(rw_comm or snmp_version == "v3"))
+            or (mode == "snmp_cli" and bool(rw_comm or snmp_version == "v3" or ssh_password))
+        ),
     }
     return resolved, prof, None
 
@@ -423,6 +427,36 @@ def preflight_device_probe():
     creds, _, cred_err = _resolve_wizard_credentials(data, user)
     if cred_err:
         return jsonify({"success": False, "error": cred_err}), 404
+
+    if data.get("device_id") and not data.get("credential_profile_id"):
+        try:
+            dev_id = int(data["device_id"])
+            existing_dev = NetworkDevice.query.filter_by(id=dev_id, is_deleted=False).first()
+            if existing_dev and can_access_device(existing_dev):
+                cred_row = getattr(existing_dev, "credentials", None)
+                if not str(data.get("snmp_community") or "").strip():
+                    creds["snmp_community"] = (
+                        (getattr(cred_row, "community", None) if cred_row else None)
+                        or getattr(existing_dev, "snmp_community", None)
+                        or "public"
+                    )
+                if not str(data.get("snmp_rw_community") or "").strip():
+                    creds["snmp_rw_community"] = (
+                        (getattr(cred_row, "rw_community", None) if cred_row else None)
+                        or getattr(existing_dev, "snmp_rw_community", None)
+                        or ""
+                    )
+                if creds["snmp_version"] == "v3" and cred_row:
+                    if not creds["v3_username"]:
+                        creds["v3_username"] = cred_row.v3_username or ""
+                    if not creds["v3_auth_password"]:
+                        creds["v3_auth_password"] = cred_row.v3_auth_password or ""
+                    if not creds["v3_priv_password"]:
+                        creds["v3_priv_password"] = cred_row.v3_priv_password or ""
+                if not str(data.get("ssh_password") or "").strip():
+                    creds["ssh_password"] = getattr(existing_dev, "ssh_password", None) or ""
+        except (TypeError, ValueError):
+            pass
 
     mode = creds["monitoring_mode"]
     snmp_port = creds["snmp_port"]

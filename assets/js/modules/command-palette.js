@@ -194,7 +194,9 @@
             btn.addEventListener('click', () => {
                 const url = btn.getAttribute('data-pal-direct-url');
                 closePalette();
-                if (url && url !== '#') window.open(url, '_blank', 'noopener');
+                if (!url || url === '#') return;
+                if (url.includes('/portals/docs/')) window.open(url, '_blank', 'noopener');
+                else window.location.href = url;
             });
         });
 
@@ -213,7 +215,7 @@
                 const targetUrl = `/portals/network/${href}`;
                 const curFile = (window.location.pathname || '').split('/').pop().toLowerCase();
                 if (String(href || '').split('?')[0].toLowerCase() === curFile && !String(href || '').includes('?')) return;
-                window.open(targetUrl, '_blank', 'noopener');
+                window.location.href = targetUrl;
             });
         });
     }

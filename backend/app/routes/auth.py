@@ -9,10 +9,10 @@ from flask_jwt_extended import (
     unset_jwt_cookies
 )
 from .. import db, limiter
-from ..models import User, SystemSetting, IspTenant, UserActivationCode, CommandCenterAuditLog
+from ..models import User, SystemSetting, IspTenant, UserActivationCode, CommandCenterAuditLog, PasswordResetToken
 from ..services_notification import send_telegram_message, process_telegram_updates, ensure_telegram_schema
 from ..utils_time import now_ist, format_iso_ist
-from .auth_utils import admin_required, is_user_active, is_super_admin, is_tenant_subscription_active
+from .auth_utils import admin_required, is_user_active, is_super_admin, is_tenant_subscription_active, get_current_authenticated_user
 import bcrypt
 import time
 import secrets
@@ -24,8 +24,6 @@ from datetime import datetime, timedelta
 
 bp = Blueprint('auth', __name__)
 logger = logging.getLogger('auth')
-
-RESET_TOKENS = {}  # In-memory password reset token storage: token_hash -> {user_id, expires_at}
 
 @bp.route('/login', methods=['POST'])
 @limiter.limit("5 per minute")
@@ -237,19 +235,30 @@ def forgot_password():
     email = str(data.get('email', '')).strip().lower()
     
     # Generic timing-safe response to prevent user account enumeration
-    user = User.query.filter(User.email.ilike(email)).first()
+    user = User.query.filter(User.email.ilike(email), User.is_deleted == False).first()
     
     if user:
+        now = datetime.utcnow()
+        # Prune expired/used tokens for hygiene
+        try:
+            PasswordResetToken.query.filter(
+                (PasswordResetToken.expires_at < now) | (PasswordResetToken.used_at.isnot(None))
+            ).delete(synchronize_session=False)
+        except Exception:
+            db.session.rollback()
+
         raw_reset_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(raw_reset_token.encode('utf-8')).hexdigest()
-        RESET_TOKENS[token_hash] = {
-            'user_id': user.id,
-            'expires_at': datetime.utcnow() + timedelta(minutes=15)
-        }
-        
-        # In production, dispatch via secure outbound SMTP email.
-        # In development console log only - NEVER expose in HTTP response payload.
-        logger.info(f"[Auth Security] Password reset initiated for {user.email}. Development token: {raw_reset_token}")
+        db.session.add(PasswordResetToken(
+            token_hash=token_hash,
+            user_id=user.id,
+            expires_at=now + timedelta(minutes=15),
+        ))
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+        logger.info("[Auth Security] Password reset token generated for user_id=%s", user.id)
         
     return jsonify({
         "success": True,
@@ -270,24 +279,25 @@ def reset_password():
         return jsonify({"success": False, "message": "Password must be at least 8 characters long"}), 400
         
     token_hash = hashlib.sha256(reset_token.encode('utf-8')).hexdigest()
-    token_data = RESET_TOKENS.get(token_hash)
+    now = datetime.utcnow()
+    token_row = PasswordResetToken.query.filter_by(token_hash=token_hash).first()
     
-    if not token_data or token_data['expires_at'] < datetime.utcnow():
+    if not token_row or token_row.used_at is not None or token_row.expires_at < now:
         return jsonify({"success": False, "message": "Invalid or expired reset token"}), 400
         
-    user = db.session.get(User, token_data['user_id'])
-    if not user:
+    user = db.session.get(User, token_row.user_id)
+    if not user or getattr(user, 'is_deleted', False):
         return jsonify({"success": False, "message": "User not found"}), 404
         
     hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
     user.password_hash = hashed
+    token_row.used_at = now
     try:
         db.session.commit()
-    except Exception as e:
+    except Exception:
         db.session.rollback()
         return jsonify({"success": False, "message": "Failed to update password"}), 500
     
-    del RESET_TOKENS[token_hash]
     return jsonify({"success": True, "message": "Password reset successfully"}), 200
 
 @bp.route('/2fa/setup', methods=['POST'])
@@ -344,7 +354,7 @@ def verify_2fa():
 @bp.route('/register', methods=['POST'])
 @admin_required()
 def register():
-    """Administrative user registration endpoint guarded strictly by server-side RBAC."""
+    """Administrative user registration endpoint guarded strictly by server-side RBAC and tenant scope."""
     data = request.get_json() or {}
     email = (data.get('email') or '').strip().lower()
     password = str(data.get('password') or '').strip()
@@ -353,6 +363,20 @@ def register():
     
     if not email or not password or not name:
         return jsonify({"message": "Email, password, and name are required"}), 400
+
+    if role == 'super_admin':
+        return jsonify({"message": "Forbidden: cannot assign super_admin role"}), 403
+
+    caller = get_current_authenticated_user()
+    caller_tenant = getattr(caller, 'tenant_id', None) if caller else None
+    requested_tenant = (str(data.get('tenant_id')).strip() if data.get('tenant_id') else None)
+    if caller_tenant and requested_tenant and requested_tenant != caller_tenant:
+        return jsonify({"message": "Forbidden: cannot register users outside your company tenant"}), 403
+
+    target_tenant = caller_tenant if caller_tenant else requested_tenant
+    if caller_tenant and role in ('admin', 'system admin', 'administrator'):
+        # Tenant-scoped admins may create tenant admins only within their own tenant (already bound above)
+        pass
         
     if User.query.filter_by(email=email).first():
         return jsonify({"message": "User already exists"}), 400
@@ -364,9 +388,12 @@ def register():
         password_hash=hashed,
         name=name,
         role=role,
+        tenant_id=target_tenant,
         permissions=data.get('permissions', []),
         portals=data.get('portals', [role])
     )
+    if isinstance(data.get('allowed_sites'), list):
+        new_user.allowed_sites = data.get('allowed_sites')
     
     db.session.add(new_user)
     try:

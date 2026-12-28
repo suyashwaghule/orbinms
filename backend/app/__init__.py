@@ -58,6 +58,23 @@ def _rate_limit_key():
     return get_remote_address()
 
 
+def _resolve_socketio_message_queue():
+    """Return Redis URL for cross-process Socket.IO IPC only when explicitly configured and reachable."""
+    explicit = os.environ.get('SOCKETIO_MESSAGE_QUEUE', '').strip()
+    if explicit:
+        return explicit
+    redis_url = os.environ.get('REDIS_URL', '').strip()
+    if not redis_url:
+        return None
+    try:
+        import redis
+        client = redis.from_url(redis_url, socket_connect_timeout=0.5, socket_timeout=0.5)
+        client.ping()
+        return redis_url
+    except Exception:
+        return None
+
+
 db  = SQLAlchemy()
 jwt = JWTManager()
 limiter = Limiter(
@@ -65,8 +82,8 @@ limiter = Limiter(
     default_limits=["120 per minute", "2000 per hour"],
     storage_uri=os.environ.get('RATELIMIT_STORAGE_URI') or os.environ.get('REDIS_URL') or 'memory://',
 )
-migrate = Migrate()
 socketio = SocketIO(cors_allowed_origins="*", async_mode=_async_mode)
+migrate = Migrate()
 
 
 def create_app(config_override=None):
@@ -86,7 +103,6 @@ def create_app(config_override=None):
         if not (config_override and isinstance(config_override, dict) and 'SQLALCHEMY_DATABASE_URI' in config_override):
             app.config['TESTING'] = True
             app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
-    app.config['JWT_ACCESS_TOKEN_EXPIRES'] = 86400  # 24 Hours in seconds
 
     # ── Extensions ────────────────────────────────────────────────────────
     db.init_app(app)
@@ -106,7 +122,8 @@ def create_app(config_override=None):
         for mob_origin in ('http://localhost', 'https://localhost', 'capacitor://localhost', 'ionic://localhost'):
             if mob_origin not in allowed_origins:
                 allowed_origins.append(mob_origin)
-    socketio.init_app(app, cors_allowed_origins=allowed_origins)
+    mq_url = None if app.config.get('TESTING') else _resolve_socketio_message_queue()
+    socketio.init_app(app, cors_allowed_origins=allowed_origins, message_queue=mq_url)
     CORS(app, origins=allowed_origins, supports_credentials=True)
     # Apply ProxyFix outermost so both Socket.IO handshakes and Flask requests honor Nginx X-Forwarded-* headers
     if app.config.get('ENABLE_PROXY_FIX', True):
@@ -155,8 +172,9 @@ def create_app(config_override=None):
                     if tenant is not None and not tenant.is_subscription_active():
                         return False
             return True
-        except Exception:
-            return True
+        except Exception as exc:
+            logger.warning("[Auth] Token active user verification failed closed: %s", exc)
+            return False
 
     @jwt.token_verification_failed_loader
     def handle_token_verification_failed(_jwt_header, jwt_data):
@@ -204,8 +222,12 @@ def create_app(config_override=None):
                     'subscription_blocked': True,
                     'error': 'Company subscription is suspended or expired. Contact your OrbiNMS administrator.'
                 }), 403
-        except Exception:
-            return None
+        except Exception as exc:
+            logger.error("[TenantPrivacy] Privacy guard failed closed: %s", exc)
+            return jsonify({
+                'success': False,
+                'error': 'Authorization verification unavailable'
+            }), 503
 
     # ── HTTP Security Headers Middleware ──────────────────────────────────
     @app.after_request
@@ -440,26 +462,43 @@ def create_app(config_override=None):
         response.headers['Cache-Control'] = 'no-cache, must-revalidate'
         return response
 
+    _ROOT_PUBLIC_FILES = frozenset({
+        'index.html',
+        'select-portal.html',
+        'manifest.json',
+        'site.webmanifest',
+        'service-worker.js',
+        'favicon.ico',
+    })
+    _BLOCKED_PREFIXES = (
+        '.', 'backend/', 'deploy/', 'mibs/', 'mobile_flutter/', 'docs/', 'scripts/',
+    )
+    _BLOCKED_EXTENSIONS = (
+        '.env', '.db', '.sqlite', '.sqlite3', '.py', '.pyc', '.sh', '.yml', '.yaml',
+        '.toml', '.lock', '.lzb', '.bak', '.sql', '.log', '.md', '.txt', '.json', '.xml', '.map',
+    )
+
     @app.route('/<path:filename>')
     @limiter.exempt
     def serve_page(filename):
-        if filename.startswith('api/'):
+        norm_name = (filename or '').lstrip('/').replace('\\', '/')
+        lower_name = norm_name.lower()
+        if lower_name.startswith('api/'):
             return jsonify({
                 "success": False,
                 "error": "Endpoint Not Found",
-                "message": f"API route {request.method} /{filename} does not exist."
+                "message": f"API route {request.method} /{norm_name} does not exist."
             }), 404
-        full_path = os.path.join(PORTALS_DIR, filename)
-        root_path = os.path.join(ROOT_DIR, filename)
+        full_path = os.path.join(PORTALS_DIR, norm_name)
         if os.path.isfile(full_path):
-            response = send_from_directory(PORTALS_DIR, filename)
-        elif os.path.isfile(root_path):
-            response = send_from_directory(ROOT_DIR, filename)
-        elif filename.startswith('.well-known/') or filename.lower().endswith(('.txt', '.json', '.xml', '.map')):
+            response = send_from_directory(PORTALS_DIR, norm_name)
+        elif norm_name in _ROOT_PUBLIC_FILES and os.path.isfile(os.path.join(ROOT_DIR, norm_name)):
+            response = send_from_directory(ROOT_DIR, norm_name)
+        elif lower_name.startswith(_BLOCKED_PREFIXES) or lower_name.endswith(_BLOCKED_EXTENSIONS):
             return jsonify({
                 "success": False,
                 "error": "Not Found",
-                "message": f"Resource /{filename} does not exist."
+                "message": f"Resource /{norm_name} does not exist."
             }), 404
         else:
             serve_dir = ROOT_DIR if os.path.exists(os.path.join(ROOT_DIR, 'index.html')) else PORTALS_DIR
@@ -473,7 +512,11 @@ def create_app(config_override=None):
     from .routes.command_center  import command_center_bp
     from .routes.docs            import docs_bp
     from .routes.network         import network_bp
-    from .routes.network_domains import ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp, category_devices_bp, assistant_bp, guided_setup_bp
+    from .routes.network_domains import (
+        ipam_bp, gis_bp, ops_bp, enterprise_bp, mib_ops_bp,
+        category_devices_bp, assistant_bp, guided_setup_bp,
+        leased_lines_bp, services_bp,
+    )
     from .routes.notifications   import notifications_bp
     from .routes.mobile          import mobile_bp
     from .openapi                import openapi_bp
@@ -493,6 +536,8 @@ def create_app(config_override=None):
     app.register_blueprint(category_devices_bp, url_prefix='/api/network')
     app.register_blueprint(assistant_bp,        url_prefix='/api/network')
     app.register_blueprint(guided_setup_bp,     url_prefix='/api/network')
+    app.register_blueprint(leased_lines_bp,     url_prefix='/api/network')
+    app.register_blueprint(services_bp,         url_prefix='/api/network')
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     app.register_blueprint(mobile_bp,           url_prefix='/api/mobile')
     app.register_blueprint(auto_discovery_bp, url_prefix='/api/auto-discovery')
@@ -519,14 +564,37 @@ def create_app(config_override=None):
         except Exception as exc:
             scheduler_status = {"service_status": "UNAVAILABLE", "error": str(exc)}
 
+        # When web process runs with DISABLE_BACKGROUND_WORKERS=true, read external monitor heartbeat from PollerNode
+        mon_service_status = scheduler_status.get("service_status", "STOPPED")
+        mon_active_workers = scheduler_status.get("active_workers", 0)
+        mon_devices = scheduler_status.get("monitored_devices_count", scheduler_status.get("monitored_devices", 0))
+        external_poller = None
+        if mon_service_status != "RUNNING" and db_ok:
+            try:
+                from datetime import datetime, timedelta
+                from .models_network import PollerNode
+                cutoff = datetime.utcnow() - timedelta(seconds=120)
+                node = (
+                    PollerNode.query.filter(PollerNode.last_heartbeat >= cutoff)
+                    .order_by(PollerNode.last_heartbeat.desc())
+                    .first()
+                )
+                if node is not None:
+                    mon_service_status = "RUNNING"
+                    mon_active_workers = int(node.workers or 0)
+                    external_poller = node.node_id
+            except Exception:
+                pass
+
         payload = {
             "status": "ok" if db_ok else "degraded",
             "service": "orbinms",
             "database": "connected" if db_ok else "error",
             "monitoring": {
-                "service_status": scheduler_status.get("service_status", "STOPPED"),
-                "active_workers": scheduler_status.get("active_workers", 0),
-                "monitored_devices": scheduler_status.get("monitored_devices", 0)
+                "service_status": mon_service_status,
+                "active_workers": mon_active_workers,
+                "monitored_devices": mon_devices,
+                "poller_node_id": external_poller or scheduler_status.get("poller_node_id"),
             }
         }
         if db_error:
@@ -536,9 +604,34 @@ def create_app(config_override=None):
     @app.route('/metrics', methods=['GET'])
     @limiter.exempt
     def prometheus_metrics():
-        """Prometheus text-format telemetry and monitoring engine metrics."""
+        """Prometheus text-format telemetry metrics (loopback, token, or admin JWT)."""
         from flask import Response
         from .monitoring.v2.timeseries import render_prometheus_metrics
+
+        metrics_public = os.environ.get('METRICS_PUBLIC', 'false').lower() == 'true'
+        if not metrics_public:
+            authorized = False
+            expected_tok = os.environ.get('METRICS_TOKEN', '').strip()
+            req_tok = (request.headers.get('X-Metrics-Token') or '').strip()
+            if not req_tok:
+                auth_h = (request.headers.get('Authorization') or '').strip()
+                if auth_h.lower().startswith('bearer '):
+                    req_tok = auth_h[7:].strip()
+            if expected_tok and req_tok and req_tok == expected_tok:
+                authorized = True
+            elif (request.remote_addr or '') in ('127.0.0.1', '::1'):
+                authorized = True
+            else:
+                try:
+                    from .routes.auth_utils import get_current_authenticated_user, is_super_admin
+                    u = get_current_authenticated_user()
+                    if u is not None and (is_super_admin(u) or (getattr(u, 'role', '') or '').strip().lower() in ('admin', 'system admin', 'administrator')):
+                        authorized = True
+                except Exception:
+                    pass
+            if not authorized:
+                return jsonify({"success": False, "error": "Unauthorized metrics access"}), 401
+
         return Response(render_prometheus_metrics(), mimetype='text/plain; version=0.0.4; charset=utf-8')
 
     @app.route('/api/notifications/webhook/whatsapp', methods=['GET', 'POST'])
@@ -648,10 +741,11 @@ def create_app(config_override=None):
             try:
                 from .monitoring.v2.scheduler import monitoring_scheduler
                 from .monitoring.v2.retention import retention_pruner
-                from .modules.auto_discovery import discovery_scheduler
                 monitoring_scheduler.start(app)
                 retention_pruner.start(app)
-                discovery_scheduler.start(app)
+                if os.environ.get('ENABLE_DISCOVERY_SCHEDULER', '').lower() == 'true':
+                    from .modules.auto_discovery import discovery_scheduler
+                    discovery_scheduler.start(app)
                 from .monitoring.v2.leased_line_poller import start_leased_line_poller
                 start_leased_line_poller(app, 60)
             except Exception as we:

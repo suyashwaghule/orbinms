@@ -255,7 +255,7 @@
             overscroll-behavior: contain;
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 
 </head>
 
@@ -841,15 +841,18 @@
                         <!-- Dynamic Monitoring Credentials Section -->
                         <div class="border rounded p-3 mb-3">
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                <div class="small fw-bold text-uppercase text-muted" style="letter-spacing:0.05em;">Telemetry &amp; Credentials</div>
+                                <div>
+                                    <div class="small fw-bold text-uppercase text-muted" style="letter-spacing:0.05em;">1. How to Monitor (Telemetry)</div>
+                                    <div class="text-muted" style="font-size:0.72rem;">Choose whether OrbiNMS polls full SNMP metrics or checks Ping availability only.</div>
+                                </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <label class="small text-muted mb-0" for="monAuthMode">Method:</label>
-                                    <select class="form-select form-select-sm" id="monAuthMode" style="width:auto;" onchange="onMonitorAuthModeChange()">
+                                    <label class="small text-muted mb-0" for="monAuthMode">Monitoring Mode:</label>
+                                    <select class="form-select form-select-sm" id="monAuthMode" style="width:auto;" onchange="onMonitorAuthModeChange()" title="Pick Saved SNMP Profile, Custom SNMP, or Ping-Only monitoring">
                                         <option value="profile">Saved SNMP Profile</option>
                                         <option value="v2c">Custom SNMPv2c</option>
                                         <option value="v1">Custom SNMPv1</option>
                                         <option value="v3">Custom SNMPv3</option>
-                                        <option value="icmp_only">ICMP Ping Only (No SNMP)</option>
+                                        <option value="icmp_only">Ping Only (No SNMP)</option>
                                     </select>
                                 </div>
                             </div>
@@ -932,12 +935,15 @@
                         <!-- CLI / SSH / Provisioning Credentials (Adapts to Device Type) -->
                         <div class="border rounded p-3" id="monCliCredsWrap">
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="small fw-bold text-uppercase text-muted" id="monCliHeading" style="letter-spacing:0.05em;">CLI / SSH Credentials (Optional)</span>
+                                <div>
+                                    <span class="small fw-bold text-uppercase text-muted" id="monCliHeading" style="letter-spacing:0.05em;">2. CLI / SSH Credentials (Optional)</span>
+                                    <div class="text-muted" style="font-size:0.72rem;">Only needed if you plan to run SSH provisioning or config backups; leave blank for Read-Only SNMP.</div>
+                                </div>
                                 <span class="badge bg-light text-dark border" id="monCliBadge">Optional</span>
                             </div>
                             <div class="row g-2">
                                 <div class="col-md-3" id="monProtoWrap">
-                                    <label class="form-label small fw-semibold" for="monProtocol">Access Protocol</label>
+                                    <label class="form-label small fw-semibold" for="monProtocol" title="Primary management transport for CLI operations">CLI Transport</label>
                                     <select class="form-select form-select-sm" id="monProtocol">
                                         <option value="SNMP">SNMP</option>
                                         <option value="SSH">SSH</option>
@@ -982,7 +988,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/common.js?v=2.7.6"></script>
     <script src="../../assets/js/modules/module-subnav.js?v=1.0.0"></script>
     <script>document.addEventListener('DOMContentLoaded', function () { if (window.OrbiModuleSubnav) OrbiModuleSubnav.render('discoverySubnavMount', 'discovery', 'topology'); });</script>
     <script src="../../assets/js/modules/isometric-topology.js?v=1.0.0"></script>

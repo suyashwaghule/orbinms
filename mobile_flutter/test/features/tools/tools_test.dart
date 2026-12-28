@@ -12,6 +12,7 @@ import 'package:orbinms_mobile/features/tools/discovery_page.dart';
 import 'package:orbinms_mobile/features/tools/ipam_page.dart';
 import 'package:orbinms_mobile/features/tools/notifications_page.dart';
 import 'package:orbinms_mobile/features/tools/orbi_assistant_page.dart';
+import 'package:orbinms_mobile/features/tools/orbi_models.dart';
 import 'package:orbinms_mobile/features/tools/services_page.dart';
 import 'package:orbinms_mobile/features/tools/tools_hub_page.dart';
 import 'package:orbinms_mobile/features/tools/tools_repository.dart';
@@ -336,11 +337,18 @@ void main() {
   });
 
   testWidgets('OrbiAssistantPage sends prompt and renders fenced CLI block with safety pill', (tester) async {
-    when(() => repo.askOrbi(any(), cancelToken: any(named: 'cancelToken'))).thenAnswer(
-      (_) async => (
+    when(
+      () => repo.askOrbi(
+        any(),
+        context: any(named: 'context'),
+        sessionState: any(named: 'sessionState'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => const OrbiResponse(
         answer: 'Check OLT interface state:\n```cli\nshow interface gpon-olt 0/1/1\n```',
         interactionId: 'int-42',
-        suggestions: const <String>['Check optical power'],
+        suggestions: <String>['Check optical power'],
       ),
     );
 

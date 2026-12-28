@@ -197,7 +197,18 @@ class Scheduler:
         # Track last run timestamps per device: (device_id, task_type) -> float
         last_runs: Dict[Tuple[int, str], float] = {}
         triggered_digest_slots: set = set()
-        last_backup_date: Optional[str] = None
+        last_digest_cfg_at: float = 0.0
+        last_escalation_at: float = 0.0
+        last_backup_check_at: float = 0.0
+        last_heartbeat_at: float = 0.0
+        evening_digest_time = "21:00"
+        evening_enabled = True
+        morning_digest_time = "09:00"
+        morning_enabled = False
+
+        poller_site_scope = os.environ.get('POLLER_SITE_SCOPE', '').strip() or None
+        poller_tenant_scope = os.environ.get('POLLER_TENANT_SCOPE', '').strip() or None
+        poller_region = os.environ.get('POLLER_REGION', 'default').strip() or 'default'
 
         while not self._stop_event.is_set():
             try:
@@ -210,19 +221,18 @@ class Scheduler:
                 if len(triggered_digest_slots) > 20:
                     triggered_digest_slots = {s for s in triggered_digest_slots if s.startswith(today_str)}
 
-                # Dynamic Daily Operations Briefing Schedule (Evening & Morning)
-                try:
-                    from ...models import SystemSetting
-                    with app.app_context():
-                        evening_digest_time = str(SystemSetting.get_value("dailyDigestTime", "21:00") or "21:00").strip()
-                        evening_enabled = bool(SystemSetting.get_value("enableEveningDigest", True))
-                        morning_digest_time = str(SystemSetting.get_value("morningDigestTime", "09:00") or "09:00").strip()
-                        morning_enabled = bool(SystemSetting.get_value("enableMorningDigest", False))
-                except Exception:
-                    evening_digest_time = "21:00"
-                    evening_enabled = True
-                    morning_digest_time = "09:00"
-                    morning_enabled = False
+                # Dynamic Daily Operations Briefing Schedule (refreshed every 30s, not every 2s)
+                if now - last_digest_cfg_at >= 30.0:
+                    last_digest_cfg_at = now
+                    try:
+                        from ...models import SystemSetting
+                        with app.app_context():
+                            evening_digest_time = str(SystemSetting.get_value("dailyDigestTime", "21:00") or "21:00").strip()
+                            evening_enabled = bool(SystemSetting.get_value("enableEveningDigest", True))
+                            morning_digest_time = str(SystemSetting.get_value("morningDigestTime", "09:00") or "09:00").strip()
+                            morning_enabled = bool(SystemSetting.get_value("enableMorningDigest", False))
+                    except Exception:
+                        pass
 
                 briefing_to_run = None
                 evening_slot = f"{today_str}_evening_{evening_digest_time}"
@@ -249,36 +259,54 @@ class Scheduler:
                     except RuntimeError:
                         pass
 
-                # Periodic multi-tier unacknowledged alarm escalation sweep
-                def _run_escalation_sweep():
+                # Periodic multi-tier unacknowledged alarm escalation sweep (every 60s)
+                if now - last_escalation_at >= 60.0:
+                    last_escalation_at = now
+                    def _run_escalation_sweep():
+                        try:
+                            from .state_engine import StateEngine
+                            with app.app_context():
+                                StateEngine.check_alarm_escalations()
+                        except Exception as e:
+                            logger.debug(f"[Scheduler] Alarm escalation sweep notice: {e}")
                     try:
-                        from .state_engine import StateEngine
-                        with app.app_context():
-                            StateEngine.check_alarm_escalations()
-                    except Exception as e:
-                        logger.debug(f"[Scheduler] Alarm escalation sweep notice: {e}")
-                try:
-                    self.executor.submit(_run_escalation_sweep)
-                except RuntimeError:
-                    pass
+                        self.executor.submit(_run_escalation_sweep)
+                    except RuntimeError:
+                        pass
 
-                # Automated Midnight Tiered Database Backup & Retention Pruning (Daily, Weekly, Monthly)
-                def _run_backup_cycle():
+                # Automated Midnight Tiered Database Backup & Retention Pruning (checked every 60s)
+                if now - last_backup_check_at >= 60.0:
+                    last_backup_check_at = now
+                    def _run_backup_cycle():
+                        try:
+                            from ...services_backup import check_and_run_scheduled_backups
+                            check_and_run_scheduled_backups(app)
+                        except Exception as e:
+                            logger.error(f"[Scheduler Error] Automated midnight backup cycle failed: {e}", exc_info=True)
                     try:
-                        from ...services_backup import check_and_run_scheduled_backups
-                        check_and_run_scheduled_backups(app)
-                    except Exception as e:
-                        logger.error(f"[Scheduler Error] Automated midnight backup cycle failed: {e}", exc_info=True)
-                try:
-                    self.executor.submit(_run_backup_cycle)
-                except RuntimeError:
-                    pass
+                        self.executor.submit(_run_backup_cycle)
+                    except RuntimeError:
+                        pass
+
+                # Emit PollerNode heartbeat every 30s so web /api/healthz and HA views see live daemon health
+                if now - last_heartbeat_at >= 30.0:
+                    last_heartbeat_at = now
+                    try:
+                        self.coordinator.heartbeat(
+                            app,
+                            workers=self.max_workers,
+                            site_scope=poller_site_scope,
+                            region=poller_region,
+                            metrics={'monitored_devices': getattr(self, '_last_monitored_count', 0)},
+                        )
+                    except Exception:
+                        pass
 
                 devices = []
                 leased_lines = []
                 suspended_tenants = set()
 
-                # Query monitored devices and leased lines in quick scoped session
+                # Query active, non-deleted monitored devices and leased lines in quick scoped session
                 with app.app_context():
                     try:
                         try:
@@ -289,9 +317,10 @@ class Scheduler:
                         except Exception:
                             pass
 
-                        devices = db.session.query(
+                        dev_q = db.session.query(
                             NetworkDevice.id,
                             NetworkDevice.tenant_id,
+                            NetworkDevice.site,
                             NetworkDevice.capabilities,
                             NetworkDevice.is_monitored,
                             NetworkDevice.status,
@@ -302,18 +331,29 @@ class Scheduler:
                             NetworkDevice.pon_traffic_interval,
                             NetworkDevice.optical_interval
                         ).filter(
-                            or_(NetworkDevice.is_monitored.is_(True), NetworkDevice.is_monitored.is_(None))
-                        ).all()
+                            NetworkDevice.is_deleted.is_(False),
+                            or_(NetworkDevice.is_monitored.is_(True), NetworkDevice.is_monitored.is_(None)),
+                        )
+                        if poller_tenant_scope:
+                            dev_q = dev_q.filter(NetworkDevice.tenant_id == poller_tenant_scope)
+                        if poller_site_scope:
+                            dev_q = dev_q.filter(NetworkDevice.site == poller_site_scope)
+                        devices = dev_q.all()
                         self._last_monitored_count = len(devices)
 
-                        leased_lines = db.session.query(
+                        line_q = db.session.query(
                             LeasedLine.id,
+                            LeasedLine.tenant_id,
                             LeasedLine.status,
                             LeasedLine.health_interval,
                             LeasedLine.monitoring_enabled
                         ).filter(
-                            or_(LeasedLine.monitoring_enabled.is_(True), LeasedLine.monitoring_enabled.is_(None))
-                        ).all()
+                            LeasedLine.is_deleted.is_(False),
+                            or_(LeasedLine.monitoring_enabled.is_(True), LeasedLine.monitoring_enabled.is_(None)),
+                        )
+                        if poller_tenant_scope:
+                            line_q = line_q.filter(LeasedLine.tenant_id == poller_tenant_scope)
+                        leased_lines = line_q.all()
                     except Exception as e:
                         db.session.rollback()
                         logger.error(f"Error querying devices in scheduler: {e}")
@@ -322,6 +362,8 @@ class Scheduler:
 
                 # Dispatch automatic availability checks for Leased Lines
                 for line in leased_lines:
+                    if getattr(line, 'tenant_id', None) in suspended_tenants:
+                        continue
                     l_id = line.id
                     l_int = line.health_interval or 15
                     if line.status == 'OFFLINE':

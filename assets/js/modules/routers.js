@@ -80,6 +80,13 @@
             : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-lightning-charge me-1"></i>Beta</span>';
     }
 
+    function monitoringMethodBadge(r) {
+        const mp = r?.monitoring_profile || {};
+        const isIcmp = String(r?.discovery_protocol || mp.discovery_protocol || 'SNMP').toUpperCase() === 'ICMP' || r?.monitoring_mode === 'icmp_only';
+        const label = r?.monitoring_method_label || mp.method_label || (isIcmp ? 'Ping Only' : `SNMP${String(r?.snmp_version || 'v2c').toLowerCase()}`);
+        return `<span class="badge bg-light text-secondary border font-monospace" style="font-size:0.68rem;" title="${isIcmp ? 'ICMP Ping availability only' : `Monitored via ${esc(label)}`}">${esc(label)}</span>`;
+    }
+
     function updateKpis(routers) {
         const total = routers.length;
         const online = routers.filter((r) => String(r.status).toLowerCase() === 'online').length;
@@ -177,7 +184,7 @@
                                     <td><span class="badge bg-secondary bg-opacity-50">${esc(r.role || 'router')}</span></td>
                                     <td>${r.cpu_usage != null ? `${r.cpu_usage}%` : '-'} / ${r.memory_usage != null ? `${r.memory_usage}%` : '-'} / ${r.temperature != null ? `${r.temperature}C` : '-'}</td>
                                     <td>${statusBadge(r.status)}</td>
-                                    <td>${r.write_privilege_enabled ? '<span class="badge bg-info text-dark">RW</span>' : '<span class="badge bg-secondary">RO</span>'}</td>
+                                    <td><div class="d-flex align-items-center gap-1 flex-wrap">${monitoringMethodBadge(r)}${String(r.discovery_protocol || '').toUpperCase() === 'ICMP' ? '' : (r.write_privilege_enabled ? '<span class="badge bg-info text-dark">RW</span>' : '<span class="badge bg-secondary">RO</span>')}</div></td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
                                             <button class="btn btn-outline-primary" onclick="OrbiRouters.openInspector(${r.id})" title="Diagnostics"><i class="bi bi-sliders"></i></button>
@@ -203,9 +210,10 @@
                     </div>
                     <div class="d-flex flex-column align-items-end gap-1">
                         ${statusBadge(r.status)}
-                        <span class="badge ${r.write_privilege_enabled ? 'bg-info text-dark' : 'bg-secondary bg-opacity-50'}">
-                            ${r.write_privilege_enabled ? 'RW Enabled' : 'Read-Only'}
-                        </span>
+                        <div class="d-flex align-items-center gap-1">
+                            ${monitoringMethodBadge(r)}
+                            ${String(r.discovery_protocol || '').toUpperCase() === 'ICMP' ? '' : `<span class="badge ${r.write_privilege_enabled ? 'bg-info text-dark' : 'bg-secondary bg-opacity-50'}">${r.write_privilege_enabled ? 'RW Enabled' : 'Read-Only'}</span>`}
+                        </div>
                     </div>
                 </div>
                 <div class="small text-secondary mt-2">

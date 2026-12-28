@@ -39,7 +39,11 @@ def get_trap_status():
 def get_recent_traps_api():
     """Retrieve real-time decoded stream of recent persisted SNMP traps."""
     limit = min(max(int(request.args.get('limit', 100) or 100), 1), 500)
-    q = SNMPTrapEvent.query
+    scoped_ids_sq = apply_device_tenant_scope(
+        NetworkDevice.query.filter_by(is_deleted=False),
+        NetworkDevice,
+    ).with_entities(NetworkDevice.id).subquery()
+    q = SNMPTrapEvent.query.filter(SNMPTrapEvent.device_id.in_(db.session.query(scoped_ids_sq.c.id)))
     source_ip = (request.args.get('source_ip') or '').strip()
     if source_ip:
         q = q.filter(SNMPTrapEvent.source_ip == source_ip)
@@ -110,11 +114,15 @@ def create_maintenance_window():
 
     device_id = data.get('device_id')
     if device_id is not None:
-        db.session.get(NetworkDevice, int(device_id)) or (_ for _ in ()).throw(NotFound('Target device not found'))
+        dev_target = db.session.get(NetworkDevice, int(device_id))
+        if not dev_target or dev_target.is_deleted:
+            raise NotFound('Target device not found')
+        if not can_access_device(dev_target):
+            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
 
-    user_id = get_jwt_identity()
-    user_obj = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
+    cur_user = get_current_authenticated_user()
     win = MaintenanceWindow(
+        tenant_id=getattr(cur_user, 'tenant_id', None) if cur_user else None,
         device_id=int(device_id) if device_id is not None else None,
         site=(str(data.get('site')).strip() if data.get('site') else None),
         title=title[:150],
@@ -123,7 +131,7 @@ def create_maintenance_window():
         end_time=end_dt,
         is_active=bool(data.get('is_active', True)),
         suppress_alerts=bool(data.get('suppress_alerts', True)),
-        created_by=user_obj.name if user_obj else 'Operator',
+        created_by=cur_user.name if cur_user else 'Operator',
     )
     db.session.add(win)
     db.session.commit()
@@ -136,6 +144,8 @@ def create_maintenance_window():
 def delete_maintenance_window(win_id):
     """Cancel and soft-delete a scheduled maintenance window."""
     win = MaintenanceWindow.query.filter_by(id=win_id, is_deleted=False).first_or_404()
+    if not can_access_device(win):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     win.is_deleted = True
     win.is_active = False
     win.deleted_at = datetime.utcnow()
@@ -149,6 +159,8 @@ def delete_maintenance_window(win_id):
 def set_device_upstream_parent(id):
     """Assign upstream parent_device_id for Root Cause Dependency Suppression (with cycle check)."""
     dev = NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if not can_access_device(dev):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     data = request.get_json() or {}
     parent_id = data.get('parent_device_id')
 
@@ -164,6 +176,8 @@ def set_device_upstream_parent(id):
     parent = NetworkDevice.query.filter_by(id=parent_id, is_deleted=False).first()
     if not parent:
         return jsonify({'error': 'Upstream parent device not found'}), 404
+    if not can_access_device(parent):
+        return jsonify({'error': 'Forbidden: parent device outside company tenant scope'}), 403
 
     # Cycle guard across ancestor chain
     curr = parent
@@ -186,6 +200,8 @@ def trigger_live_ssh_config_backup(id):
     """Pull live running configuration over Paramiko SSH and compute unified diff against prior snapshot."""
     from app.monitoring.v2.config_backup import ConfigBackupManager
     dev = NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if not can_access_device(dev):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     data = request.get_json(silent=True) or {}
     user_id = get_jwt_identity()
     user_obj = db.session.get(User, int(user_id)) if user_id and str(user_id).isdigit() else None
@@ -202,7 +218,9 @@ def trigger_live_ssh_config_backup(id):
 @jwt_required()
 def list_device_config_snapshots(id):
     """List captured SSH configuration snapshots for a device."""
-    NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    dev = NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if not can_access_device(dev):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     snaps = (
         DeviceConfigSnapshot.query.filter_by(device_id=id)
         .order_by(DeviceConfigSnapshot.created_at.desc(), DeviceConfigSnapshot.id.desc())
@@ -216,6 +234,9 @@ def list_device_config_snapshots(id):
 @jwt_required()
 def get_device_config_snapshot_detail(id, snap_id):
     """Return full configuration text and unified diff for a specific snapshot."""
+    dev = NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if not can_access_device(dev):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     snap = DeviceConfigSnapshot.query.filter_by(id=snap_id, device_id=id).first_or_404()
     return jsonify({'success': True, 'snapshot': snap.to_dict(include_config=True)}), 200
 
@@ -225,6 +246,9 @@ def get_device_config_snapshot_detail(id, snap_id):
 def diff_device_config_snapshots(id):
     """Compute unified diff between two configuration snapshot IDs (from_id -> to_id)."""
     from app.monitoring.v2.config_backup import compute_unified_diff
+    dev = NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if not can_access_device(dev):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     from_id = request.args.get('from_id', type=int)
     to_id = request.args.get('to_id', type=int)
     if not from_id or not to_id:
@@ -259,7 +283,11 @@ def get_syslog_status():
 def get_recent_syslog_messages():
     """Retrieve recent parsed Syslog messages with optional device/severity/search filters."""
     limit = min(max(int(request.args.get('limit', 100) or 100), 1), 500)
-    q = SyslogMessage.query
+    scoped_ids_sq = apply_device_tenant_scope(
+        NetworkDevice.query.filter_by(is_deleted=False),
+        NetworkDevice,
+    ).with_entities(NetworkDevice.id).subquery()
+    q = SyslogMessage.query.filter(SyslogMessage.device_id.in_(db.session.query(scoped_ids_sq.c.id)))
     device_id = request.args.get('device_id', type=int)
     if device_id:
         q = q.filter(SyslogMessage.device_id == device_id)
@@ -279,7 +307,9 @@ def get_recent_syslog_messages():
 def get_device_metrics_rollup(id):
     """Query bucketed min/avg/max time-series metrics (TimescaleDB continuous aggregates or SQLite fallback)."""
     from app.monitoring.v2.timeseries import query_device_metric_rollup
-    NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    dev = NetworkDevice.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if not can_access_device(dev):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     metric_type = str(request.args.get('metric_type', 'cpu') or 'cpu').strip()
     bucket_minutes = request.args.get('bucket_minutes', default=5, type=int)
     hours = request.args.get('hours', default=24, type=int)

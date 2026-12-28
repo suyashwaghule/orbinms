@@ -504,6 +504,41 @@ def _normalize_vendor_token(value: Optional[str]) -> str:
     return (value or "").strip().lower().replace("-", "").replace(" ", "").replace("/", "")
 
 
+def find_known_vendor_profile(
+    vendor: Optional[str] = None,
+    sys_object_id: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """Return a matching declarative vendor profile without falling back to any default vendor."""
+    v_norm = _normalize_vendor_token(vendor)
+    oid = (sys_object_id or "").strip().lstrip(".")
+
+    if oid:
+        if (oid == "1.3.6.1.4.1.37950" or oid.startswith("1.3.6.1.4.1.37950.")) and "vsol" not in v_norm:
+            return VENDOR_PROFILES["syrotech"]
+        candidates: List[tuple[int, Dict[str, Any]]] = []
+        for prof in VENDOR_PROFILES.values():
+            for pfx in prof.get("sys_object_id_prefixes", []):
+                if oid == pfx or oid.startswith(pfx + "."):
+                    candidates.append((len(pfx), prof))
+        if candidates:
+            candidates.sort(key=lambda item: item[0], reverse=True)
+            return candidates[0][1]
+
+    if v_norm:
+        if "syro" in v_norm:
+            return VENDOR_PROFILES["syrotech"]
+        if "vsol" in v_norm:
+            return VENDOR_PROFILES["vsol"]
+        if "zhone" in v_norm or "dzs" in v_norm:
+            return VENDOR_PROFILES["zhone"]
+        for key, prof in VENDOR_PROFILES.items():
+            prof_norm = _normalize_vendor_token(prof["vendor"])
+            if key in v_norm or (prof_norm and prof_norm in v_norm):
+                return prof
+
+    return None
+
+
 def get_device_support_status(
     vendor: Optional[str] = None,
     device_type: Optional[str] = None,
@@ -514,7 +549,6 @@ def get_device_support_status(
     dt = (device_type or "").strip().lower()
     dc = (device_category or "").strip().lower()
     v_norm = _normalize_vendor_token(vendor)
-    oid = (sys_object_id or "").strip().lstrip(".")
 
     standard_categories = {
         "switch", "router", "mikrotik_ccr", "core_router", "edge_router", "bras",
@@ -530,34 +564,7 @@ def get_device_support_status(
             "profile_key": "mikrotik" if ("mikrotik" in v_norm or "mikrotik" in dt or "ccr" in dt) else None,
         }
 
-    # Check if vendor or sysObjectID explicitly matches a known profile
-    matched_prof: Optional[Dict[str, Any]] = None
-    if oid:
-        if (oid == "1.3.6.1.4.1.37950" or oid.startswith("1.3.6.1.4.1.37950.")) and "vsol" not in v_norm:
-            matched_prof = VENDOR_PROFILES["syrotech"]
-        else:
-            candidates: List[tuple[int, Dict[str, Any]]] = []
-            for prof in VENDOR_PROFILES.values():
-                for pfx in prof.get("sys_object_id_prefixes", []):
-                    if oid == pfx or oid.startswith(pfx + "."):
-                        candidates.append((len(pfx), prof))
-            if candidates:
-                candidates.sort(key=lambda item: item[0], reverse=True)
-                matched_prof = candidates[0][1]
-
-    if matched_prof is None and v_norm:
-        if "syro" in v_norm:
-            matched_prof = VENDOR_PROFILES["syrotech"]
-        elif "vsol" in v_norm:
-            matched_prof = VENDOR_PROFILES["vsol"]
-        elif "zhone" in v_norm or "dzs" in v_norm:
-            matched_prof = VENDOR_PROFILES["zhone"]
-        else:
-            for key, prof in VENDOR_PROFILES.items():
-                prof_norm = _normalize_vendor_token(prof["vendor"])
-                if key in v_norm or (prof_norm and prof_norm in v_norm):
-                    matched_prof = prof
-                    break
+    matched_prof = find_known_vendor_profile(vendor=vendor, sys_object_id=sys_object_id)
 
     if matched_prof is not None:
         tier = matched_prof.get("support_tier", "beta")

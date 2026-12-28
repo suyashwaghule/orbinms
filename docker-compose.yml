@@ -44,6 +44,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:-orbinms-replace-this-with-32-plus-char-secret-key}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-orbinms-replace-this-jwt-32-plus-char-secret-key}
       SQLALCHEMY_DATABASE_URI: postgresql://${POSTGRES_USER:-orbinms}:${POSTGRES_PASSWORD:-orbinms_dev_change_me}@db:5432/${POSTGRES_DB:-orbinms}
+      REDIS_URL: redis://redis:6379/0
+      SOCKETIO_MESSAGE_QUEUE: redis://redis:6379/0
+      RATELIMIT_STORAGE_URI: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/0
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5000,http://127.0.0.1:5000}
@@ -75,6 +78,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:-orbinms-replace-this-with-32-plus-char-secret-key}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-orbinms-replace-this-jwt-32-plus-char-secret-key}
       SQLALCHEMY_DATABASE_URI: postgresql://${POSTGRES_USER:-orbinms}:${POSTGRES_PASSWORD:-orbinms_dev_change_me}@db:5432/${POSTGRES_DB:-orbinms}
+      REDIS_URL: redis://redis:6379/0
+      SOCKETIO_MESSAGE_QUEUE: redis://redis:6379/0
+      DISTRIBUTED_POLLING: "true"
       AUTO_RUN_MIGRATIONS: "false"
       IS_STANDALONE_MONITOR: "true"
       DISABLE_BACKGROUND_WORKERS: "true"

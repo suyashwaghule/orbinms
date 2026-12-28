@@ -173,7 +173,7 @@ class _DowntimePageState extends ConsumerState<DowntimePage> {
           IconButton(
             tooltip: 'Ask Orbi about downtime',
             constraints: const BoxConstraints(minWidth: AppSpace.tapMin, minHeight: AppSpace.tapMin),
-            icon: const Icon(Icons.auto_awesome_outlined, size: 20),
+            icon: const OrbiLogoMark(size: 24),
             onPressed: () => unawaited(
               context.push(
                 AppRoutes.assistant,

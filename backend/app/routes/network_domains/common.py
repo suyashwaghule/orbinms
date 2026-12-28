@@ -1,4 +1,4 @@
-"""Shared validation, pagination, CSV safety, and error helpers for network domain blueprints."""
+"""Shared validation, pagination, CSV safety, tenant-guard, and error helpers for network domain blueprints."""
 
 import ipaddress
 import logging
@@ -7,6 +7,68 @@ from flask import jsonify, request
 from werkzeug.exceptions import HTTPException
 
 logger = logging.getLogger("orbinms.network")
+
+
+def register_network_tenant_guard(bp):
+    """Attach centralized JSON media-type check + URL-arg tenant/IDOR guard to a /api/network blueprint."""
+
+    @bp.before_request
+    def _guard_network_blueprint():
+        if request.method == "OPTIONS":
+            return None
+        if request.method in ("POST", "PUT", "PATCH"):
+            if request.content_length and request.content_length > 0:
+                c_type = request.headers.get("Content-Type", "")
+                if c_type and not any(
+                    allowed in c_type.lower()
+                    for allowed in ("application/json", "multipart/form-data", "application/x-www-form-urlencoded")
+                ):
+                    return jsonify({"error": "Unsupported Media Type: Content-Type must be application/json", "status": 415}), 415
+
+        view_args = request.view_args or {}
+        if not view_args:
+            return None
+        from app import db
+        from app.models_network import LeasedLine, NetworkDevice, NetworkIncident, OLTAlarm, OLTOnu
+        from app.routes.auth_utils import can_access_device, get_current_authenticated_user
+
+        user = get_current_authenticated_user()
+        if user is None:
+            return None
+
+        path = (request.path or "").lower()
+        target_dev_id = view_args.get("olt_id") or view_args.get("device_id")
+        if target_dev_id is not None:
+            dev = db.session.get(NetworkDevice, target_dev_id)
+            if dev and not can_access_device(dev, user=user):
+                return jsonify({"error": "Forbidden: outside company tenant scope"}), 403
+        if "alarm_id" in view_args:
+            alarm = db.session.get(OLTAlarm, view_args["alarm_id"])
+            if alarm and alarm.olt_id:
+                dev = db.session.get(NetworkDevice, alarm.olt_id)
+                if dev and not can_access_device(dev, user=user):
+                    return jsonify({"error": "Forbidden: outside company tenant scope"}), 403
+        if "line_id" in view_args:
+            line = db.session.get(LeasedLine, view_args["line_id"])
+            if line and not can_access_device(line, user=user):
+                return jsonify({"error": "Forbidden: outside company tenant scope"}), 403
+        if "id" in view_args and isinstance(view_args["id"], int):
+            rec_id = view_args["id"]
+            if "/onus/" in path:
+                onu = db.session.get(OLTOnu, rec_id)
+                if onu and onu.olt_id:
+                    dev = db.session.get(NetworkDevice, onu.olt_id)
+                    if dev and not can_access_device(dev, user=user):
+                        return jsonify({"error": "Forbidden: outside company tenant scope"}), 403
+            elif "/incidents/" in path:
+                inc = db.session.get(NetworkIncident, rec_id)
+                if inc and not can_access_device(inc, user=user):
+                    return jsonify({"error": "Forbidden: outside company tenant scope"}), 403
+            elif any(seg in path for seg in ("/olts/", "/switches/", "/servers/", "/mikrotik-ccr/", "/services/", "/devices/", "/audit-logs")):
+                dev = db.session.get(NetworkDevice, rec_id)
+                if dev and not can_access_device(dev, user=user):
+                    return jsonify({"error": "Forbidden: outside company tenant scope"}), 403
+        return None
 
 
 def generate_error_id() -> str:

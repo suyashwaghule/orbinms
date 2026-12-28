@@ -163,3 +163,111 @@ def test_one_time_snmp_walk_submission_upload_and_live(app, client, admin_header
         preserved = OltSnmpWalkSubmission.query.filter_by(vendor="Dasan").first()
         assert preserved is not None
         assert preserved.olt_id is None
+
+
+def test_unknown_vendor_oid_fallback_and_unlimited_bulk_walk_gz_storage(app, client, admin_headers):
+    """Verify unknown vendors walk 1.3.6.1.4.1, bulk_walk removes 5k/10k/50k caps, and walks store as .txt.gz."""
+    from app.routes.network_domains.mib_ops import _infer_olt_enterprise_oid, _execute_live_walk_to_submission
+    from app.utils.walk_storage import GZ_MARKER_PREFIX, resolve_walk_gz_path
+
+    with app.app_context():
+        unknown_olt = NetworkDevice(
+            name="OptiLink-NewOLT",
+            ip_address="10.88.1.50",
+            device_type="gpon_olt",
+            device_category="olt",
+            vendor="OptiLink",
+            model="OP-G16",
+            snmp_community="opti_secret_ro",
+        )
+        known_olt = NetworkDevice(
+            name="Huawei-Known-OLT",
+            ip_address="10.88.1.51",
+            device_type="gpon_olt",
+            device_category="olt",
+            vendor="Huawei",
+            model="MA5800",
+            snmp_community="hw_ro",
+        )
+        db.session.add_all([unknown_olt, known_olt])
+        db.session.commit()
+
+        # Unknown vendor without sysObjectID MUST NOT default to syrotech (3902)
+        assert _infer_olt_enterprise_oid(unknown_olt) == "1.3.6.1.4.1"
+        # Known vendor without live sysObjectID still resolves its catalog PEN
+        assert _infer_olt_enterprise_oid(known_olt) == "1.3.6.1.4.1.2011"
+        # Live sysObjectID overrides vendor fallback
+        assert _infer_olt_enterprise_oid(unknown_olt, sys_object_id="1.3.6.1.4.1.99999.1.2") == "1.3.6.1.4.1.99999"
+
+        unknown_id = unknown_olt.id
+        known_id = known_olt.id
+
+    # Simulate a 55,000-line enterprise walk via GETBULK (exceeds old 5k, 10k, and 50k limits)
+    seen_calls = []
+
+    def _fake_bulk_walk(self, ip, community=None, base_oid="1.3.6.1.2.1.1", max_rows=None, **_kw):
+        seen_calls.append((base_oid, max_rows))
+        if base_oid == "1.3.6.1.2.1.1":
+            return [("1.3.6.1.2.1.1.1.0", "OptiLink OP-G16 GPON")]
+        return [
+            (f"1.3.6.1.4.1.99999.1.1.{i}", f"val_{i}")
+            for i in range(1, 55001)
+        ]
+
+    with patch("app.routes.network_domains.mib_ops.SNMPClient.bulk_walk", _fake_bulk_walk):
+        resp = client.post(
+            f"/api/network/olts/{unknown_id}/snmp-walk-submit",
+            headers=admin_headers,
+            json={"mode": "live", "isp_name": "OptiISP"},
+        )
+
+    assert resp.status_code == 201
+    data = resp.get_json()
+    assert data["submission"]["oid_count"] == 55001
+    assert data["submission"]["enterprise_oid"] == "1.3.6.1.4.1.99999"
+    # Verify enterprise walk was invoked with max_rows=None (unlimited) on 1.3.6.1.4.1
+    assert ("1.3.6.1.4.1", None) in seen_calls
+
+    with app.app_context():
+        sub = OltSnmpWalkSubmission.query.filter_by(olt_id=unknown_id).first()
+        assert sub is not None
+        assert sub.walk_payload.startswith(GZ_MARKER_PREFIX)
+        gz_path = resolve_walk_gz_path(sub.walk_payload)
+        assert gz_path is not None
+        lines, truncated = sub.iter_preview_lines(limit=200)
+        assert len(lines) == 200
+        assert truncated is True
+
+    # Download streams full uncompressed 55,001 lines cleanly
+    dl_resp = client.get(f"/api/network/olts/{unknown_id}/snmp-walk-submission?download=1", headers=admin_headers)
+    assert dl_resp.status_code == 200
+    downloaded_lines = dl_resp.data.decode("utf-8").splitlines()
+    assert len(downloaded_lines) == 55001
+    assert downloaded_lines[-1] == ".1.3.6.1.4.1.99999.1.1.55000 = val_55000"
+
+    # Verify background worker path completes a capturing placeholder to submitted
+    with app.app_context():
+        bg_sub = OltSnmpWalkSubmission(
+            olt_id=known_id,
+            olt_name="Huawei-Known-OLT",
+            vendor="Huawei",
+            enterprise_oid="1.3.6.1.4.1.2011",
+            oid_count=0,
+            walk_source="live_olt",
+            walk_payload="",
+            walk_sha256="pending",
+            status="capturing",
+        )
+        db.session.add(bg_sub)
+        db.session.commit()
+        bg_sub_id = bg_sub.id
+
+    with patch("app.routes.network_domains.mib_ops.SNMPClient.bulk_walk", _fake_bulk_walk):
+        _execute_live_walk_to_submission(app, bg_sub_id, known_id)
+
+    with app.app_context():
+        refreshed = db.session.get(OltSnmpWalkSubmission, bg_sub_id)
+        assert refreshed is not None
+        assert refreshed.status == "submitted"
+        assert refreshed.oid_count == 55001
+        assert refreshed.walk_payload.startswith(GZ_MARKER_PREFIX)

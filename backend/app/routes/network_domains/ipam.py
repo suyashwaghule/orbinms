@@ -10,12 +10,23 @@ from sqlalchemy.exc import IntegrityError
 
 from app import db, limiter
 from app.models_network import IPPool, IPSubPool, IPAllocation
-from app.routes.auth_utils import permission_required, apply_device_tenant_scope, get_current_authenticated_user
+from app.routes.auth_utils import permission_required, apply_device_tenant_scope, can_access_device, get_current_authenticated_user
 from app.utils_time import safe_isoformat
 from .common import validate_id_range
 
 logger = logging.getLogger(__name__)
 ipam_bp = Blueprint("network_ipam", __name__)
+
+def _current_tenant_id():
+    u = get_current_authenticated_user()
+    return getattr(u, 'tenant_id', None) if u else None
+
+
+def _check_pool_access(pool):
+    if not can_access_device(pool):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+    return None
+
 
 @ipam_bp.route('/ipam/pools', methods=['GET'])
 @jwt_required()
@@ -43,7 +54,8 @@ def create_ip_pool():
         type=data.get('pool_type', 'public'),
         total_ips=total_ips,
         used_ips=0,
-        description=data.get('description')
+        description=data.get('description'),
+        tenant_id=_current_tenant_id(),
     )
     db.session.add(pool)
     try:
@@ -59,6 +71,9 @@ def create_ip_pool():
 def get_ip_pool(id):
     """Retrieve single IP pool by ID."""
     pool = IPPool.query.get_or_404(id)
+    denied = _check_pool_access(pool)
+    if denied:
+        return denied
     return jsonify(pool.to_dict()), 200
 
 @ipam_bp.route('/ipam/pools/<int:id>', methods=['PUT'])
@@ -67,6 +82,9 @@ def get_ip_pool(id):
 def update_ip_pool(id):
     """Update IP pool attributes."""
     pool = IPPool.query.get_or_404(id)
+    denied = _check_pool_access(pool)
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     if 'name' in data and data['name']:
         pool.name = data['name'].strip()
@@ -101,6 +119,9 @@ def update_ip_pool(id):
 def delete_ip_pool(id):
     """Safely decommission and delete an IP pool if unused."""
     pool = IPPool.query.get_or_404(id)
+    denied = _check_pool_access(pool)
+    if denied:
+        return denied
     active_allocs = IPAllocation.query.filter_by(pool_id=pool.id, status='active').count()
     if active_allocs > 0:
         return jsonify({'error': f'Cannot delete pool with {active_allocs} active allocations. Release allocated IPs first.'}), 400
@@ -121,6 +142,9 @@ def get_ip_pool_ips(id):
     """List all individual host IPs in a parent pool, detailing sub-pool mapping & allocations."""
     import ipaddress
     pool = IPPool.query.get_or_404(id)
+    denied = _check_pool_access(pool)
+    if denied:
+        return denied
     try:
         net = ipaddress.ip_network(pool.cidr, strict=False)
     except Exception as e:
@@ -265,7 +289,8 @@ def get_ip_sub_pools():
     """List sub-pools with optional filter by pool_id or purpose."""
     pool_id = request.args.get('pool_id', type=int)
     purpose = request.args.get('purpose')
-    query = IPSubPool.query
+    scoped_pool_ids = apply_device_tenant_scope(IPPool.query, IPPool).with_entities(IPPool.id).subquery()
+    query = IPSubPool.query.filter(IPSubPool.pool_id.in_(db.session.query(scoped_pool_ids.c.id)))
     if pool_id:
         query = query.filter_by(pool_id=pool_id)
     if purpose:
@@ -289,6 +314,9 @@ def create_ip_sub_pool():
         return jsonify({'error': 'Parent Pool, Sub-pool Name, and CIDR are required'}), 400
 
     parent_pool = IPPool.query.get_or_404(pool_id)
+    denied = _check_pool_access(parent_pool)
+    if denied:
+        return denied
 
     try:
         parent_net = ipaddress.ip_network(parent_pool.cidr, strict=False)
@@ -330,6 +358,7 @@ def create_ip_sub_pool():
 
     sub_pool = IPSubPool(
         pool_id=parent_pool.id,
+        tenant_id=parent_pool.tenant_id or _current_tenant_id(),
         name=name,
         cidr=str(sub_net),
         purpose=purpose,
@@ -367,6 +396,9 @@ def create_ip_sub_pool():
 def get_ip_sub_pool(id):
     """Retrieve single sub-pool details."""
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     return jsonify(sub_pool.to_dict()), 200
 
 @ipam_bp.route('/ipam/sub-pools/<int:id>', methods=['PUT'])
@@ -375,6 +407,9 @@ def get_ip_sub_pool(id):
 def update_ip_sub_pool(id):
     """Update sub-pool attributes (name, purpose, gateway, vlan, description)."""
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     if 'name' in data and data['name']:
         sub_pool.name = data['name'].strip()
@@ -403,6 +438,9 @@ def update_ip_sub_pool(id):
 def delete_ip_sub_pool(id):
     """Delete sub-pool and release or remove its allocations."""
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     try:
         allocs = IPAllocation.query.filter_by(sub_pool_id=sub_pool.id).all()
         for a in allocs:
@@ -426,6 +464,9 @@ def get_sub_pool_ips(id):
     """
     import ipaddress
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     try:
         sub_net = ipaddress.ip_network(sub_pool.cidr, strict=False)
     except Exception as e:
@@ -641,6 +682,9 @@ def assign_sub_pool_ip(id):
     """Assign or update plain-text information for an individual host IP in this sub-pool."""
     import ipaddress
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     ip_addr = (data.get('ip_address') or '').strip()
     assigned_to = (data.get('assigned_to') or '').strip()
@@ -692,13 +736,14 @@ def assign_sub_pool_ip(id):
     parsed_amt = parsed_amount if is_cust else 0.0
     parsed_exp = parsed_expiry if is_cust else None
 
-    existing = IPAllocation.query.filter_by(ip_address=ip_addr).first()
+    existing = IPAllocation.query.filter_by(pool_id=sub_pool.pool_id, ip_address=ip_addr).first()
     if existing and existing.status in ('active', 'reserved') and existing.sub_pool_id and existing.sub_pool_id != sub_pool.id:
         return jsonify({'error': f'IP Address {ip_addr} is already allocated in another sub-pool'}), 400
 
     if existing:
         existing.sub_pool_id = sub_pool.id
         existing.pool_id = sub_pool.pool_id
+        existing.tenant_id = sub_pool.tenant_id or (sub_pool.parent_pool.tenant_id if sub_pool.parent_pool else _current_tenant_id())
         existing.assigned_to = assigned_to
         existing.customer_name = cust_name
         existing.customer_phone = cust_phone
@@ -715,6 +760,7 @@ def assign_sub_pool_ip(id):
         alloc = IPAllocation(
             pool_id=sub_pool.pool_id,
             sub_pool_id=sub_pool.id,
+            tenant_id=sub_pool.tenant_id or (sub_pool.parent_pool.tenant_id if sub_pool.parent_pool else _current_tenant_id()),
             ip_address=ip_addr,
             customer_name=cust_name,
             customer_phone=cust_phone,
@@ -781,6 +827,9 @@ def assign_sub_pool_ip(id):
 def release_sub_pool_ip(id, ip):
     """Release an IP in this sub-pool back to available."""
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     alloc = IPAllocation.query.filter_by(sub_pool_id=sub_pool.id, ip_address=ip.strip()).first()
     if not alloc:
         alloc = IPAllocation.query.filter_by(pool_id=sub_pool.pool_id, ip_address=ip.strip()).first()
@@ -818,6 +867,9 @@ def batch_assign_sub_pool_ips(id):
     """Assign one or multiple host IPs in this sub-pool to an OLT, Switch, Server, Customer, or Task."""
     import ipaddress
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     ip_addresses = data.get('ip_addresses') or []
     if isinstance(ip_addresses, str):
@@ -874,7 +926,7 @@ def batch_assign_sub_pool_ips(id):
         except Exception as e:
             return jsonify({'error': f'Invalid IP Address {ip_addr}: {str(e)}'}), 400
 
-        existing = IPAllocation.query.filter_by(ip_address=ip_addr).first()
+        existing = IPAllocation.query.filter_by(pool_id=sub_pool.pool_id, ip_address=ip_addr).first()
         if existing and existing.status in ('active', 'reserved') and existing.sub_pool_id and existing.sub_pool_id != sub_pool.id:
             return jsonify({'error': f'IP Address {ip_addr} is already allocated in another sub-pool'}), 400
 
@@ -893,6 +945,7 @@ def batch_assign_sub_pool_ips(id):
         if existing:
             existing.sub_pool_id = sub_pool.id
             existing.pool_id = sub_pool.pool_id
+            existing.tenant_id = sub_pool.tenant_id or (sub_pool.parent_pool.tenant_id if sub_pool.parent_pool else _current_tenant_id())
             existing.assigned_to = assigned_to
             existing.customer_name = cust_name
             existing.customer_phone = cust_phone
@@ -908,6 +961,7 @@ def batch_assign_sub_pool_ips(id):
             alloc = IPAllocation(
                 pool_id=sub_pool.pool_id,
                 sub_pool_id=sub_pool.id,
+                tenant_id=sub_pool.tenant_id or (sub_pool.parent_pool.tenant_id if sub_pool.parent_pool else _current_tenant_id()),
                 ip_address=ip_addr,
                 customer_name=cust_name,
                 customer_phone=cust_phone,
@@ -978,6 +1032,9 @@ def batch_release_sub_pool_ips(id):
     if not validate_id_range(id):
         return jsonify({'error': 'Invalid ID parameter range'}), 400
     sub_pool = IPSubPool.query.get_or_404(id)
+    denied = _check_pool_access(sub_pool.parent_pool or sub_pool)
+    if denied:
+        return denied
     data = request.get_json(silent=True) or {}
     ip_addresses = data.get('ip_addresses') or []
     if isinstance(ip_addresses, str):
@@ -1040,8 +1097,12 @@ def batch_release_allocations():
     if not ids:
         return jsonify({'error': 'No allocation IDs provided for bulk release'}), 400
 
-    # Single bulk query (Defect 464)
-    allocs = IPAllocation.query.filter(IPAllocation.id.in_(ids), IPAllocation.status == 'active').all()
+    scoped_pool_ids = apply_device_tenant_scope(IPPool.query, IPPool).with_entities(IPPool.id).subquery()
+    allocs = IPAllocation.query.filter(
+        IPAllocation.id.in_(ids),
+        IPAllocation.pool_id.in_(db.session.query(scoped_pool_ids.c.id)),
+        IPAllocation.status == 'active',
+    ).all()
     pool_ids_affected = set()
     for alloc in allocs:
         alloc.status = 'released'
@@ -1069,7 +1130,13 @@ def batch_release_allocations():
 @ipam_bp.route('/ipam/allocations', methods=['GET'])
 @jwt_required()
 def get_ip_allocations():
-    allocations = IPAllocation.query.order_by(IPAllocation.assigned_at.desc()).all()
+    scoped_pool_ids = apply_device_tenant_scope(IPPool.query, IPPool).with_entities(IPPool.id).subquery()
+    allocations = (
+        IPAllocation.query
+        .filter(IPAllocation.pool_id.in_(db.session.query(scoped_pool_ids.c.id)))
+        .order_by(IPAllocation.assigned_at.desc())
+        .all()
+    )
     return jsonify([a.to_dict() for a in allocations])
 
 @ipam_bp.route('/ipam/available-ips', methods=['GET'])
@@ -1083,16 +1150,24 @@ def get_available_ips():
         limit_param = request.args.get('limit', type=int)
         max_limit = limit_param if (limit_param and limit_param > 0) else 50000
 
+        base_pools_q = apply_device_tenant_scope(IPPool.query, IPPool)
         if pool_id_filter:
-            pools = IPPool.query.filter_by(id=pool_id_filter).all()
+            pools = base_pools_q.filter_by(id=pool_id_filter).all()
         else:
-            pools = IPPool.query.order_by(IPPool.id.asc()).all()
+            pools = base_pools_q.order_by(IPPool.id.asc()).all()
 
-        allocations = IPAllocation.query.filter(IPAllocation.status.in_(['active', 'reserved'])).all()
+        pool_ids = [p.id for p in pools]
+        if not pool_ids:
+            return jsonify([]), 200
+
+        allocations = IPAllocation.query.filter(
+            IPAllocation.pool_id.in_(pool_ids),
+            IPAllocation.status.in_(['active', 'reserved'])
+        ).all()
         allocated_ips = set(a.ip_address for a in allocations)
 
         # Also collect all gateways from sub-pools and pools so they are not misclassified as available host IPs
-        sub_pools = IPSubPool.query.all()
+        sub_pools = IPSubPool.query.filter(IPSubPool.pool_id.in_(pool_ids)).all()
         for sp in sub_pools:
             if sp.gateway:
                 allocated_ips.add(sp.gateway.strip())
@@ -1146,6 +1221,9 @@ def allocate_ip():
         return jsonify({'error': 'Pool ID and IP Address are required'}), 400
 
     pool = IPPool.query.get_or_404(pool_id)
+    denied = _check_pool_access(pool)
+    if denied:
+        return denied
     ccr_name = (data.get('ccr_name') or data.get('nas_address') or '').strip()
     customer_name = (data.get('customer_name') or data.get('assigned_to') or 'Manual Allocation').strip()
     customer_phone = (data.get('customer_phone') or data.get('phone') or '').strip()
@@ -1170,12 +1248,13 @@ def allocate_ip():
     # Atomic transaction execution with nested transaction guard (Defect 453)
     try:
         with db.session.begin_nested():
-            existing = IPAllocation.query.filter_by(ip_address=ip_addr, status='active').first()
+            existing = IPAllocation.query.filter_by(pool_id=pool.id, ip_address=ip_addr, status='active').first()
             if existing:
                 return jsonify({'error': f'IP Address {ip_addr} is already actively allocated'}), 409
 
             alloc = IPAllocation(
                 pool_id=pool.id,
+                tenant_id=pool.tenant_id or _current_tenant_id(),
                 ip_address=ip_addr,
                 customer_name=customer_name,
                 customer_phone=customer_phone,
@@ -1221,6 +1300,9 @@ def allocate_ip():
 @permission_required('network:write')
 def release_ip_allocation(id):
     alloc = IPAllocation.query.get_or_404(id)
+    denied = _check_pool_access(alloc.pool or alloc)
+    if denied:
+        return denied
     if alloc.status == 'active':
         alloc.status = 'released'
         if alloc.pool and alloc.pool.used_ips > 0:

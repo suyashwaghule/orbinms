@@ -3471,7 +3471,7 @@ window.openOrbiQuickPalette = function () {
     if (!s) {
         s = document.createElement('script');
         s.id = 'orbiActionsPaletteScript';
-        s.src = '/assets/js/modules/command-palette.js?v=1.0.4';
+        s.src = '/assets/js/modules/command-palette.js?v=1.0.5';
         head.appendChild(s);
     }
     s.addEventListener('load', function () {
@@ -3523,10 +3523,6 @@ function initOrbiAppLauncher() {
         brandLink.className = 'orbi-ribbon-brand';
         brandLink.title = 'NOC Home (Dashboard)';
         brandLink.setAttribute('aria-label', 'OrbiNMS Dashboard');
-        if (activeTarget !== 'dashboard.html') {
-            brandLink.target = '_blank';
-            brandLink.rel = 'noopener';
-        }
         brandLink.innerHTML = '<img src="/assets/images/orbinms-icon-64.png" alt="OrbiNMS" width="18" height="18">';
 
         const triggerBtn = document.createElement('button');
@@ -3587,7 +3583,7 @@ function initOrbiAppLauncher() {
                             ${visibleItems.map(it => {
                                 const clean = (it.href || '').split('?')[0].split('/').pop().toLowerCase();
                                 const isAct = !it.external && clean === activeTarget;
-                                const openNewTab = it.external || !isAct;
+                                const openNewTab = Boolean(it.external);
                                 return `<a href="${it.href}" class="orbi-launchpad-card${isAct ? ' active' : ''}"${openNewTab ? ' target="_blank" rel="noopener"' : ''}>
                                     <i class="bi ${it.icon}"></i><span>${it.label}</span>
                                 </a>`;
@@ -3649,6 +3645,39 @@ function initOrbiAppLauncher() {
                 closeLaunchpad();
             }
         });
+
+        // Persistent Top Module Bar alongside All Apps (eliminates navigation guesswork)
+        if (!document.getElementById('orbiPinnedModuleBar')) {
+            const PINNED_MODULES = [
+                { href: 'dashboard.html', icon: 'bi-speedometer2', label: 'Dashboard' },
+                { href: 'olt-details.html', icon: 'bi-hdd-network', label: 'OLTs' },
+                { href: 'switches.html', icon: 'bi-hdd-stack', label: 'Switches' },
+                { href: 'routers.html', icon: 'bi-signpost-split', label: 'Routers' },
+                { href: 'auto-discovery.html', icon: 'bi-radar', label: 'Discovery' },
+                { href: 'ip-management.html', icon: 'bi-diagram-3', label: 'IPAM' },
+                { href: 'gis-map.html', icon: 'bi-geo-alt', label: 'Fiber GIS' },
+                { href: 'alerts.html', icon: 'bi-bell', label: 'Alerts' },
+                { href: 'admin-hub.html', icon: 'bi-sliders2-vertical', label: 'Settings' }
+            ];
+            const canCheck = typeof window.auth !== 'undefined' && typeof window.auth.canAccessPage === 'function';
+            const visibleLinks = PINNED_MODULES.filter(m => !canCheck || window.auth.canAccessPage('network', m.href));
+            if (visibleLinks.length) {
+                const bar = document.createElement('nav');
+                bar.id = 'orbiPinnedModuleBar';
+                bar.className = 'orbi-pinned-nav';
+                bar.setAttribute('aria-label', 'Primary Network Modules');
+                bar.innerHTML = visibleLinks.map(m => {
+                    const isAct = m.href.toLowerCase() === activeTarget;
+                    return `<a href="${m.href}" class="orbi-pinned-nav-link${isAct ? ' active' : ''}"${isAct ? ' aria-current="page"' : ''}>
+                        <i class="bi ${m.icon}"></i><span>${m.label}</span>
+                    </a>`;
+                }).join('') + `<button type="button" class="orbi-pinned-nav-link orbi-pinned-nav-more" id="orbiPinnedMoreBtn" title="Browse all OrbiNMS modules (Alt+A)">
+                    <i class="bi bi-grid-3x3-gap"></i><span>More</span>
+                </button>`;
+                header.insertAdjacentElement('afterend', bar);
+                document.getElementById('orbiPinnedMoreBtn')?.addEventListener('click', () => openLaunchpad());
+            }
+        }
     } catch (_) { }
 }
 

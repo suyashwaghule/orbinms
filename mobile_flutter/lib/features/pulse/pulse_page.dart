@@ -299,6 +299,7 @@ class PulsePage extends ConsumerWidget {
             _QuickActionItem(
               label: 'Orbi AI',
               icon: Icons.auto_awesome_outlined,
+              iconWidget: const OrbiLogoMark(size: 26),
               color: const Color(0xFF9333EA),
               onTap: () => unawaited(context.push(AppRoutes.assistant)),
             ),
@@ -907,12 +908,14 @@ class _QuickActionItem {
   const _QuickActionItem({
     required this.label,
     required this.icon,
+    this.iconWidget,
     required this.color,
     required this.onTap,
   });
 
   final String label;
   final IconData icon;
+  final Widget? iconWidget;
   final Color color;
   final VoidCallback onTap;
 }
@@ -957,7 +960,9 @@ class _QuickActionsGrid extends StatelessWidget {
                     color: a.color.withValues(alpha: c.isDark ? 0.22 : 0.12),
                     borderRadius: AppRadius.mdAll,
                   ),
-                  child: Icon(a.icon, size: 20, color: a.color),
+                  child: a.iconWidget != null
+                      ? Center(child: a.iconWidget!)
+                      : Icon(a.icon, size: 20, color: a.color),
                 ),
                 const SizedBox(height: 6),
                 Text(

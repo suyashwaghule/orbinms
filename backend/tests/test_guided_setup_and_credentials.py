@@ -208,3 +208,167 @@ def test_unified_guided_device_creation_with_profile_and_autowalk(app, client):
         assert sub.walk_source == 'auto_registration'
         assert 'wiz_ro' not in sub.walk_payload
         assert 'wiz_rw' not in sub.walk_payload
+
+
+def test_device_monitoring_profile_serialization_across_modes(app, client, admin_headers):
+    with app.app_context():
+        ping_dev = NetworkDevice(
+            name='OLT-PingOnly',
+            ip_address='10.80.1.1',
+            device_type='gpon_olt',
+            vendor='SyROtech',
+            discovery_protocol='ICMP',
+            write_privilege_enabled=False,
+        )
+        ro_dev = NetworkDevice(
+            name='OLT-SnmpRO',
+            ip_address='10.80.1.2',
+            device_type='gpon_olt',
+            vendor='SyROtech',
+            snmp_version='v2c',
+            snmp_community='ro_comm',
+            discovery_protocol='SNMP',
+            write_privilege_enabled=False,
+        )
+        rw_dev = NetworkDevice(
+            name='OLT-SnmpRW',
+            ip_address='10.80.1.3',
+            device_type='gpon_olt',
+            vendor='SyROtech',
+            snmp_version='v3',
+            discovery_protocol='SNMP',
+            snmp_rw_community='rw_comm',
+            write_privilege_enabled=True,
+        )
+        ssh_dev = NetworkDevice(
+            name='OLT-SnmpSSH',
+            ip_address='10.80.1.4',
+            device_type='gpon_olt',
+            vendor='SyROtech',
+            snmp_version='v2c',
+            snmp_community='ro_comm',
+            discovery_protocol='SNMP',
+            ssh_username='admin',
+            ssh_password='ssh_secret_value',
+            write_privilege_enabled=True,
+        )
+        db.session.add_all([ping_dev, ro_dev, rw_dev, ssh_dev])
+        db.session.commit()
+
+        d_ping = ping_dev.to_dict()
+        assert d_ping['monitoring_mode'] == 'icmp_only'
+        assert d_ping['monitoring_method_label'] == 'Ping Only'
+        assert d_ping['access_level'] == 'icmp_only'
+        assert d_ping['is_read_only'] is True
+
+        d_ro = ro_dev.to_dict()
+        assert d_ro['monitoring_mode'] == 'snmp_ro'
+        assert d_ro['monitoring_method_label'] == 'SNMPv2c'
+        assert d_ro['access_level'] == 'read_only'
+        assert d_ro['access_level_label'] == 'Read-Only'
+        assert d_ro['is_read_only'] is True
+
+        d_rw = rw_dev.to_dict()
+        assert d_rw['monitoring_mode'] == 'snmp_rw'
+        assert d_rw['monitoring_method_label'] == 'SNMPv3'
+        assert d_rw['access_level'] == 'snmp_rw'
+        assert d_rw['access_level_label'] == 'SNMP Write'
+        assert d_rw['is_read_only'] is False
+
+        d_ssh = ssh_dev.to_dict()
+        assert d_ssh['monitoring_mode'] == 'snmp_cli'
+        assert d_ssh['access_level'] == 'ssh_cli'
+        assert d_ssh['access_level_label'] == 'SSH CLI'
+        assert d_ssh['has_ssh_password'] is True
+        assert d_ssh['is_read_only'] is False
+        assert 'ssh_secret_value' not in str(d_ssh)
+
+    # Also verify guided-devices enables write_privilege_enabled for snmp_cli with SSH password only
+    with patch('app.routes.network_domains.guided_setup.SNMPClient.test_full_connectivity', return_value={'summary_status': 'ONLINE', 'snmp_online': True, 'icmp_latency_ms': 2.0}):
+        cli_resp = client.post('/api/network/guided-devices', json={
+            'name': 'OLT-CLI-OnlyWrite',
+            'ip_address': '10.80.1.9',
+            'device_type': 'gpon_olt',
+            'vendor': 'SyROtech',
+            'monitoring_mode': 'snmp_cli',
+            'snmp_version': 'v2c',
+            'snmp_community': 'ro_comm',
+            'ssh_port': 22,
+            'ssh_username': 'admin',
+            'ssh_password': 'olt_ssh_password',
+        }, headers=admin_headers)
+    assert cli_resp.status_code == 201
+    dev_json = cli_resp.get_json()['device']
+    assert dev_json['write_privilege_enabled'] is True
+    assert dev_json['monitoring_mode'] == 'snmp_cli'
+    assert dev_json['access_level'] == 'ssh_cli'
+    assert dev_json['is_read_only'] is False
+
+
+def test_consolidated_olt_edit_mode_and_preflight_device_fallback(app, client, admin_headers):
+    # Create an SNMP Read-Only OLT first
+    with patch('app.routes.network_domains.guided_setup.SNMPClient.test_full_connectivity', return_value={'summary_status': 'ONLINE', 'snmp_online': True, 'icmp_latency_ms': 2.5}), \
+         patch('app.routes.network_domains.guided_setup.trigger_one_time_olt_walk_async'):
+        create_r = client.post('/api/network/guided-devices', json={
+            'name': 'EditModal-OLT',
+            'ip_address': '10.85.1.10',
+            'device_type': 'gpon_olt',
+            'vendor': 'SyROtech',
+            'monitoring_mode': 'snmp_ro',
+            'snmp_version': 'v2c',
+            'snmp_community': 'secret_ro_1',
+        }, headers=admin_headers)
+    assert create_r.status_code == 201
+    olt_id = create_r.get_json()['device']['id']
+    assert create_r.get_json()['device']['is_read_only'] is True
+
+    # Upgrade to SNMP + SSH via PUT /api/network/olts/<id> while leaving RO community blank (must preserve)
+    put_r = client.put(f'/api/network/olts/{olt_id}', json={
+        'name': 'EditModal-OLT',
+        'ip_address': '10.85.1.10',
+        'device_type': 'gpon_olt',
+        'vendor': 'SyROtech',
+        'monitoring_mode': 'snmp_cli',
+        'write_privilege_enabled': True,
+        'snmp_rw_community': 'secret_rw_1',
+        'ssh_port': 2222,
+        'ssh_username': 'nocops',
+        'ssh_password': 'secret_ssh_1',
+    }, headers=admin_headers)
+    assert put_r.status_code == 200
+    updated = put_r.get_json()
+    assert updated['monitoring_mode'] == 'snmp_cli'
+    assert updated['access_level'] == 'snmp_rw_and_ssh'
+    assert updated['has_rw_community'] is True
+    assert updated['has_ssh_password'] is True
+    assert updated['ssh_port'] == 2222
+    assert updated['is_read_only'] is False
+
+    # Preflight test with device_id and blank password fields resolves stored secrets cleanly
+    with patch('app.routes.network_domains.guided_setup.SNMPClient.ping', return_value=(True, 1.5)), \
+         patch('app.routes.network_domains.guided_setup.probe_and_classify_host', return_value={'snmp_reachable': True, 'vendor': 'SyROtech', 'category': 'olt', 'device_type': 'gpon_olt', 'sys_name': 'EditModal-OLT'}) as mock_probe, \
+         patch('app.routes.network_domains.guided_setup.SNMPClient.get_single', return_value=(True, '1.3.6.1.2.1.1.5.0', 'EditModal-OLT', None)) as mock_rw, \
+         patch('app.routes.network_domains.guided_setup._check_tcp_port', return_value=True):
+        probe_r = client.post('/api/network/preflight-probe', json={
+            'device_id': olt_id,
+            'ip_address': '10.85.1.10',
+            'monitoring_mode': 'snmp_cli',
+            'snmp_version': 'v2c',
+            'snmp_port': 161,
+            'ssh_port': 2222,
+        }, headers=admin_headers)
+    assert probe_r.status_code == 200
+    pj = probe_r.get_json()
+    assert pj['snmp_online'] is True
+    assert pj['rw_ok'] is True
+    assert pj['ssh_ok'] is True
+    assert mock_probe.call_args.kwargs['community'] == 'secret_ro_1'
+    assert mock_rw.call_args.kwargs['community'] == 'secret_rw_1'
+
+    # Switch back to Ping Only via consolidated edit endpoint
+    ping_r = client.put(f'/api/network/olts/{olt_id}', json={
+        'monitoring_mode': 'icmp_only',
+    }, headers=admin_headers)
+    assert ping_r.status_code == 200
+    assert ping_r.get_json()['monitoring_mode'] == 'icmp_only'
+    assert ping_r.get_json()['is_read_only'] is True

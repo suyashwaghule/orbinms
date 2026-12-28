@@ -475,22 +475,22 @@ def enforce_store_access(target_store_id):
 
 
 def is_global_tenant_user(user) -> bool:
-    """True only for legacy unscoped admins without tenant_id/allowed_sites; false for super_admin and company-scoped users."""
+    """True only for legacy unscoped admins without tenant_id/allowed_sites; false for super_admin, company-scoped users, and non-admin operators."""
     if not user:
-        return True
+        return False
     if is_super_admin(user):
         return False
     has_tenant = bool(getattr(user, 'tenant_id', None))
     has_sites = bool(getattr(user, 'allowed_sites', None))
     if has_tenant or has_sites:
         return False
-    role_name = (user.role or '').strip().lower()
+    role_name = (getattr(user, 'role', '') or '').strip().lower()
     if role_name in ('admin', 'system admin', 'administrator'):
         return True
     perms = get_user_effective_permissions(user)
     if '*' in perms or 'all' in perms:
         return True
-    return True
+    return False
 
 
 def apply_device_tenant_scope(query, model_cls=None, user=None):

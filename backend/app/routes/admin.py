@@ -2,7 +2,14 @@ from flask import Blueprint, jsonify, request, send_from_directory, current_app,
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db, limiter
 from app.models import User, Role, SystemSetting, NotificationRule, NotificationLog, AuditLog
-from app.routes.auth_utils import admin_required, get_current_authenticated_user, has_permission, is_user_active
+from app.routes.auth_utils import (
+    admin_required,
+    apply_device_tenant_scope,
+    can_access_device,
+    get_current_authenticated_user,
+    has_permission,
+    is_user_active,
+)
 from app.services_notification import (
     verify_telegram_bot,
     detect_telegram_chats,
@@ -25,6 +32,17 @@ from datetime import datetime, timedelta
 logger = logging.getLogger(__name__)
 
 bp = Blueprint('admin', __name__)
+
+
+def _require_global_admin_or_403():
+    """Block tenant-scoped company admins from platform-wide settings, shared roles, or full-DB backups."""
+    caller = get_current_authenticated_user()
+    if caller and getattr(caller, 'tenant_id', None):
+        return jsonify({
+            'success': False,
+            'error': 'Forbidden: Global platform settings and full-database backups are restricted to platform administration.'
+        }), 403
+    return None
 
 
 def log_audit(user_id, user_name, action, module, record_id, old_val=None, new_val=None, ip=None):
@@ -84,6 +102,9 @@ def get_role(id):
 @bp.route('/roles', methods=['POST'])
 @admin_required()
 def create_role():
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         data = request.json or {}
         name = str(data.get('name', '')).strip()
@@ -109,6 +130,9 @@ def create_role():
 @bp.route('/roles/<int:id>', methods=['PUT'])
 @admin_required()
 def update_role(id):
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         role = Role.query.get_or_404(id)
         data = request.json or {}
@@ -138,6 +162,9 @@ def update_role(id):
 @bp.route('/roles/<int:id>', methods=['DELETE'])
 @admin_required()
 def delete_role(id):
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         role = Role.query.get_or_404(id)
         if role.is_system:
@@ -324,8 +351,14 @@ def create_user():
 @bp.route('/users/<int:id>/reset-password', methods=['POST', 'PUT', 'PATCH'])
 @admin_required()
 def admin_reset_user_password(id):
-    """Admin endpoint to reset any user's password"""
+    """Admin endpoint to reset a user's password within tenant scope."""
+    current_user = get_current_authenticated_user()
     user = User.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if (user.role or '').strip().lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden'}), 403
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+    if caller_tenant and user.tenant_id != caller_tenant:
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     data = request.json or {}
     
     new_password = str(data.get('password', '')).strip()
@@ -368,6 +401,8 @@ def update_user(id):
             return jsonify({'error': 'Email is already in use by another user'}), 400
         user.email = email
     if 'role' in data and data['role']:
+        if str(data['role']).strip().lower() == 'super_admin':
+            return jsonify({'error': 'Forbidden: cannot assign super_admin role'}), 403
         user.role = data['role']
     elif 'portals' in data and isinstance(data['portals'], list):
         if 'admin' in [str(p).strip().lower() for p in data['portals']]:
@@ -495,8 +530,14 @@ def delete_user(id):
 @bp.route('/users/<int:id>/portals', methods=['PATCH', 'PUT'])
 @admin_required()
 def update_user_portals(id):
-    """Update portal access for a user"""
+    """Update portal access for a user within tenant scope."""
+    current_user = get_current_authenticated_user()
     user = User.query.filter_by(id=id, is_deleted=False).first_or_404()
+    if (user.role or '').strip().lower() == 'super_admin':
+        return jsonify({'error': 'Forbidden'}), 403
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+    if caller_tenant and user.tenant_id != caller_tenant:
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     data = request.json
     
     if 'portals' not in data:
@@ -527,10 +568,15 @@ def update_user_portals(id):
 @bp.route('/stats', methods=['GET'])
 @admin_required()
 def get_stats():
-    total = User.query.filter_by(is_deleted=False).count()
-    active = User.query.filter(User.is_deleted == False, User.is_active == True).count()
-    inactive = User.query.filter(User.is_deleted == False, User.is_active == False).count()
-    online = 1 # Active session indicator
+    current_user = get_current_authenticated_user()
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+    base_q = User.query.filter_by(is_deleted=False).filter(func.lower(func.coalesce(User.role, '')) != 'super_admin')
+    if caller_tenant:
+        base_q = base_q.filter(User.tenant_id == caller_tenant)
+    total = base_q.count()
+    active = base_q.filter(User.is_active == True).count()
+    inactive = base_q.filter(User.is_active == False).count()
+    online = 1  # Active session indicator
     
     return jsonify({
         'total': total,
@@ -545,19 +591,23 @@ from app.models_network import IPPool
 @bp.route('/ip-pools', methods=['GET'])
 @admin_required()
 def admin_get_pools():
-    pools = IPPool.query.all()
+    pools = apply_device_tenant_scope(IPPool.query, IPPool).all()
     return jsonify([p.to_dict() for p in pools])
 
 @bp.route('/ip-pools/<int:id>', methods=['GET'])
 @admin_required()
 def admin_get_pool(id):
     pool = IPPool.query.get_or_404(id)
+    if not can_access_device(pool):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     return jsonify(pool.to_dict())
 
 @bp.route('/ip-pools', methods=['POST'])
 @admin_required()
 def admin_create_pool():
     data = request.json
+    current_user = get_current_authenticated_user()
+    caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
     cidr = data.get('cidr', '10.0.0.0/24')
     total_ips = 254
     if '/' in cidr:
@@ -574,7 +624,8 @@ def admin_create_pool():
         type=data.get('type') or data.get('pool_type', 'public'),
         total_ips=total_ips,
         used_ips=0,
-        description=data.get('description')
+        description=data.get('description'),
+        tenant_id=caller_tenant,
     )
     db.session.add(pool)
     try:
@@ -589,6 +640,8 @@ def admin_create_pool():
 @admin_required()
 def admin_update_pool(id):
     pool = IPPool.query.get_or_404(id)
+    if not can_access_device(pool):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     data = request.json or {}
     
     if 'name' in data and data['name']:
@@ -626,6 +679,8 @@ def admin_update_pool(id):
 @admin_required()
 def admin_delete_pool(id):
     pool = IPPool.query.get_or_404(id)
+    if not can_access_device(pool):
+        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
     db.session.delete(pool)
     try:
         db.session.commit()
@@ -644,7 +699,15 @@ def admin_get_audit_logs():
         from app.models import AuditLog
         from sqlalchemy import or_
 
+        current_user = get_current_authenticated_user()
+        caller_tenant = getattr(current_user, 'tenant_id', None) if current_user else None
+
         q = AuditLog.query
+        if caller_tenant:
+            tenant_user_ids = [
+                u.id for u in User.query.with_entities(User.id).filter_by(tenant_id=caller_tenant, is_deleted=False).all()
+            ]
+            q = q.filter(AuditLog.user_id.in_(tenant_user_ids)) if tenant_user_ids else q.filter(False)
 
         action = request.args.get('action')
         if action:
@@ -833,6 +896,9 @@ def get_all_settings_merged():
 @admin_required()
 def get_settings():
     """Retrieve system settings grouped by category or for a specific category."""
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         category = request.args.get('category')
         merged, records = get_all_settings_merged()
@@ -859,6 +925,9 @@ def update_settings():
     Persist administrative system settings to the database.
     Emits an immutable AuditLog entry for every setting key modified.
     """
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         data = request.json or {}
         category = data.get('category', 'general')
@@ -1309,6 +1378,9 @@ def test_whatsapp():
 @admin_required()
 def get_telegram_settings():
     """Retrieve Telegram bot integration configuration and departmental group IDs."""
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     ensure_telegram_schema()
     raw_token = str(SystemSetting.get_value('telegramBotToken', '') or '').strip()
     masked_token = (raw_token[:6] + '••••••••' + raw_token[-4:]) if len(raw_token) > 10 else ('••••••••' if raw_token else '')
@@ -1332,6 +1404,9 @@ def get_telegram_settings():
 @admin_required()
 def save_telegram_settings():
     """Persist Telegram bot integration configuration."""
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     ensure_telegram_schema()
     try:
         data = request.get_json() or {}
@@ -2265,6 +2340,9 @@ def create_database_backup():
     Generate an instantaneous, point-in-time point-of-truth snapshot of the database.
     Supports optional JSON {"tier": "manual" | "daily" | "weekly" | "monthly"}.
     """
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     current_user_id = get_jwt_identity()
     user = User.query.get(int(current_user_id)) if current_user_id else None
     user_name = user.name if user else 'Administrator'
@@ -2355,6 +2433,9 @@ def update_briefing_schedule():
 @admin_required()
 def list_database_backups():
     """List all available database snapshots with tier classification and retention status."""
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         from app.services_backup import list_backups_with_retention
         entries = list_backups_with_retention()
@@ -2375,6 +2456,9 @@ def prune_database_backups_route():
     Enforce retention rules: Prune daily backups older than 14 days and weekly backups
     older than 60 days (2 months). Monthly backups are NEVER deleted (perpetual).
     """
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         current_user_id = get_jwt_identity()
         user = User.query.get(int(current_user_id)) if current_user_id else None
@@ -2398,6 +2482,9 @@ def prune_database_backups_route():
 @admin_required()
 def download_database_backup(filename):
     """Securely download a database snapshot with strict path-traversal prevention."""
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         backups_dir = get_backups_dir()
         if '..' in filename or '/' in filename or '\\' in filename:
@@ -2438,6 +2525,9 @@ def download_database_backup(filename):
 @admin_required()
 def delete_database_backup(filename):
     """Delete a database snapshot from disk with audit tracking."""
+    blocked = _require_global_admin_or_403()
+    if blocked:
+        return blocked
     try:
         backups_dir = get_backups_dir()
         if '..' in filename or '/' in filename or '\\' in filename:

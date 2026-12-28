@@ -40,6 +40,18 @@ class Config:
                 "FATAL SECURITY CONFIGURATION: Insecure or default JWT_SECRET_KEY in production. "
                 "Refusing to boot. Generate a strong cryptographic key (minimum 32 characters) in .env."
             )
+        if not os.environ.get('CREDENTIAL_ENCRYPTION_KEY', '').strip():
+            if os.environ.get('REQUIRE_SEPARATE_CREDENTIAL_KEY', 'false').lower() == 'true':
+                raise RuntimeError(
+                    "FATAL SECURITY CONFIGURATION: CREDENTIAL_ENCRYPTION_KEY must be set separately from SECRET_KEY in production."
+                )
+            import logging as _cfg_log
+            _cfg_log.getLogger(__name__).warning(
+                "SECURITY NOTICE: CREDENTIAL_ENCRYPTION_KEY is not set; deriving credential key from SECRET_KEY. "
+                "Set an independent Fernet CREDENTIAL_ENCRYPTION_KEY in .env to decouple session signing from device secrets."
+            )
+
+    CREDENTIAL_ENCRYPTION_KEY = os.environ.get('CREDENTIAL_ENCRYPTION_KEY', '').strip() or None
 
     _raw_db_uri = os.environ.get('SQLALCHEMY_DATABASE_URI') or 'sqlite:///networkeye.db'
     if _raw_db_uri.startswith('sqlite:///') and not _raw_db_uri.startswith('sqlite:////'):
@@ -53,15 +65,14 @@ class Config:
         SQLALCHEMY_DATABASE_URI = _raw_db_uri
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Maximum Request Payload Size (16MB Protection against DoS)
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+    # Maximum Request Payload Size (64MB for full uncompressed OLT SNMP walk uploads)
+    MAX_CONTENT_LENGTH = 64 * 1024 * 1024
 
     # Prevent static asset caching issues in development
     SEND_FILE_MAX_AGE_DEFAULT = 0
 
-    # JWT Cookie & Session Hardening (headers checked first so Bearer clients aren't treated as ambient cookies)
-    JWT_TOKEN_LOCATION = ['headers', 'cookies', 'query_string']
-    JWT_QUERY_STRING_NAME = 'token'
+    # JWT Cookie & Session Hardening (headers checked first; query_string disabled to prevent URL/log token leaks)
+    JWT_TOKEN_LOCATION = ['headers', 'cookies']
     JWT_COOKIE_SECURE = IS_PRODUCTION
     JWT_COOKIE_SAMESITE = os.environ.get('JWT_COOKIE_SAMESITE', 'Lax')
     JWT_COOKIE_CSRF_PROTECT = os.environ.get('JWT_COOKIE_CSRF_PROTECT', 'true').lower() != 'false'

@@ -6,7 +6,7 @@ import secrets
 from datetime import datetime, timedelta
 from typing import Optional
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, jsonify, request, stream_with_context
 from flask_jwt_extended import jwt_required
 from sqlalchemy import func
 
@@ -145,12 +145,15 @@ def get_command_center_overview():
     )
     walk_counts = dict(
         db.session.query(OltSnmpWalkSubmission.tenant_id, func.count(OltSnmpWalkSubmission.id))
-        .filter(OltSnmpWalkSubmission.is_deleted == False)
+        .filter(OltSnmpWalkSubmission.is_deleted == False, OltSnmpWalkSubmission.status != "capturing")
         .group_by(OltSnmpWalkSubmission.tenant_id)
         .all()
     )
 
-    total_walks = OltSnmpWalkSubmission.query.filter_by(is_deleted=False).count()
+    total_walks = OltSnmpWalkSubmission.query.filter(
+        OltSnmpWalkSubmission.is_deleted == False,
+        OltSnmpWalkSubmission.status != "capturing",
+    ).count()
     profiles = list_vendor_profiles()
     olt_profiles = [p for p in profiles if any(t in ("olt", "gpon_olt", "epon_olt") for t in (p.get("device_types") or []))]
 
@@ -208,7 +211,7 @@ def list_companies():
     )
     walk_counts = dict(
         db.session.query(OltSnmpWalkSubmission.tenant_id, func.count(OltSnmpWalkSubmission.id))
-        .filter(OltSnmpWalkSubmission.is_deleted == False)
+        .filter(OltSnmpWalkSubmission.is_deleted == False, OltSnmpWalkSubmission.status != "capturing")
         .group_by(OltSnmpWalkSubmission.tenant_id)
         .all()
     )
@@ -567,7 +570,10 @@ def list_command_center_snmp_walks():
     vendor_filter = (request.args.get("vendor") or "").strip()
     search_q = (request.args.get("q") or "").strip().lower()
 
-    q = OltSnmpWalkSubmission.query.filter_by(is_deleted=False)
+    q = OltSnmpWalkSubmission.query.filter(
+        OltSnmpWalkSubmission.is_deleted == False,
+        OltSnmpWalkSubmission.status != "capturing",
+    )
     if tenant_filter:
         q = q.filter(OltSnmpWalkSubmission.tenant_id == tenant_filter)
     if vendor_filter:
@@ -596,12 +602,14 @@ def download_command_center_snmp_walk(sub_id: int):
     sub = OltSnmpWalkSubmission.query.filter_by(id=sub_id, is_deleted=False).first()
     if not sub:
         return jsonify({"success": False, "error": "SNMP walk submission not found"}), 404
+    if sub.status == "capturing":
+        return jsonify({"success": False, "capturing": True, "error": "SNMP walk capture is still in progress."}), 409
 
     tenant_slug = re.sub(r"[^a-z0-9_-]+", "_", (sub.tenant_id or "isp").lower()).strip("_") or "isp"
     vendor_slug = re.sub(r"[^a-z0-9_-]+", "_", (sub.vendor or "unknown").lower()).strip("_") or "unknown"
     fname = f"orbi_walk_{sub.id}_{tenant_slug}_{vendor_slug}.txt"
     return Response(
-        sub.walk_payload or "",
+        stream_with_context(sub.stream_chunks()),
         mimetype="text/plain; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{fname}"'},
     )
@@ -614,12 +622,12 @@ def preview_command_center_snmp_walk(sub_id: int):
     sub = OltSnmpWalkSubmission.query.filter_by(id=sub_id, is_deleted=False).first()
     if not sub:
         return jsonify({"success": False, "error": "SNMP walk submission not found"}), 404
-    lines = (sub.walk_payload or "").splitlines()[:200]
+    lines, has_more = sub.iter_preview_lines(limit=200)
     return jsonify({
         "success": True,
         "submission": sub.to_dict(include_payload=False),
         "preview_lines": lines,
-        "truncated": (sub.oid_count or len(lines)) > len(lines),
+        "truncated": bool(has_more or (sub.oid_count or len(lines)) > len(lines)),
     }), 200
 
 
@@ -630,7 +638,7 @@ def get_command_center_vendor_catalog():
     profiles = list_vendor_profiles()
     walk_counts = dict(
         db.session.query(func.lower(OltSnmpWalkSubmission.vendor), func.count(OltSnmpWalkSubmission.id))
-        .filter(OltSnmpWalkSubmission.is_deleted == False)
+        .filter(OltSnmpWalkSubmission.is_deleted == False, OltSnmpWalkSubmission.status != "capturing")
         .group_by(func.lower(OltSnmpWalkSubmission.vendor))
         .all()
     )

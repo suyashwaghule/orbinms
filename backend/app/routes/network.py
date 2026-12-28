@@ -21,7 +21,7 @@ from app.routes.auth_utils import (
 from app.crypto_utils import encrypt_credential, decrypt_credential
 
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import or_, and_, func
+from sqlalchemy import or_, and_, func, case
 from app import db, socketio, limiter
 from app.models import User
 from app.models_network import (
@@ -30,7 +30,8 @@ from app.models_network import (
     OLTAuditLog, IPPool, IPSubPool, IPAllocation, NetworkIncident,
     ONUOpticalMetric, ONUEvent, LeasedLine, DeviceInterfaceState,
     DeviceMetricHistory, InterfaceMetricHistory, ONUDowntimeLog, OLTMacOfflineLog,
-    FiberJunction, FiberRoute, ONUTrafficMetric, OLTPonPerfMetric, OltSnmpWalkSubmission, safe_round, safe_float, safe_int
+    FiberJunction, FiberRoute, ONUTrafficMetric, OLTPonPerfMetric, OltSnmpWalkSubmission,
+    DeviceWriteAuditLog, safe_round, safe_float, safe_int
 )
 from app.utils_network import parse_host_and_port, format_host_and_port
 from app.utils_time import now_ist, safe_isoformat
@@ -130,11 +131,86 @@ def network_options_preflight(dummy=''):
 
 @network_bp.before_request
 def validate_network_request():
+    if request.method == 'OPTIONS':
+        return None
     if request.method in ('POST', 'PUT', 'PATCH'):
         if request.content_length and request.content_length > 0:
             c_type = request.headers.get('Content-Type', '')
             if c_type and not any(allowed in c_type.lower() for allowed in ('application/json', 'multipart/form-data', 'application/x-www-form-urlencoded')):
                 return jsonify({'error': 'Unsupported Media Type: Content-Type must be application/json', 'status': 415}), 415
+
+    # Centralized tenant/site IDOR guard for parameterized routes
+    view_args = request.view_args or {}
+    if view_args:
+        user = get_current_authenticated_user()
+        if user is not None:
+            path = (request.path or '').lower()
+            target_dev_id = view_args.get('olt_id') or view_args.get('device_id')
+            if target_dev_id is not None:
+                dev = db.session.get(NetworkDevice, target_dev_id)
+                if dev and not can_access_device(dev, user=user):
+                    return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+            if 'alarm_id' in view_args:
+                alarm = db.session.get(OLTAlarm, view_args['alarm_id'])
+                if alarm and alarm.olt_id:
+                    dev = db.session.get(NetworkDevice, alarm.olt_id)
+                    if dev and not can_access_device(dev, user=user):
+                        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+            if 'line_id' in view_args:
+                line = db.session.get(LeasedLine, view_args['line_id'])
+                if line and not can_access_device(line, user=user):
+                    return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+            if 'id' in view_args and isinstance(view_args['id'], int):
+                rec_id = view_args['id']
+                if '/onus/' in path:
+                    onu = db.session.get(OLTOnu, rec_id)
+                    if onu and onu.olt_id:
+                        dev = db.session.get(NetworkDevice, onu.olt_id)
+                        if dev and not can_access_device(dev, user=user):
+                            return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+                elif '/incidents/' in path:
+                    inc = db.session.get(NetworkIncident, rec_id)
+                    if inc and not can_access_device(inc, user=user):
+                        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+                elif any(seg in path for seg in ('/olts/', '/switches/', '/servers/', '/mikrotik-ccr/', '/services/', '/devices/', '/audit-logs')):
+                    dev = db.session.get(NetworkDevice, rec_id)
+                    if dev and not can_access_device(dev, user=user):
+                        return jsonify({'error': 'Forbidden: outside company tenant scope'}), 403
+
+
+def _scoped_device_ids_subquery():
+    return apply_device_tenant_scope(
+        NetworkDevice.query.filter(NetworkDevice.is_deleted == False),
+        NetworkDevice,
+    ).with_entities(NetworkDevice.id).subquery()
+
+
+def _aggregate_scoped_onu_stats(scoped_ids_sq):
+    """Compute ONU counts and optical health buckets in SQL instead of loading all ONU rows into Python."""
+    onu_filter = and_(
+        OLTOnu.is_deleted == False,
+        OLTOnu.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
+    )
+    row = db.session.query(
+        func.count(OLTOnu.id),
+        func.sum(case((func.upper(func.coalesce(OLTOnu.status, '')) == 'ONLINE', 1), else_=0)),
+        func.sum(case((func.upper(func.coalesce(OLTOnu.status, '')).in_(['LOS', 'DYING_GASP']), 1), else_=0)),
+        func.sum(case((and_(OLTOnu.rx_power_dbm.isnot(None), OLTOnu.rx_power_dbm >= -24.0, OLTOnu.rx_power_dbm <= -8.0), 1), else_=0)),
+        func.sum(case((and_(OLTOnu.rx_power_dbm.isnot(None), or_(and_(OLTOnu.rx_power_dbm >= -27.0, OLTOnu.rx_power_dbm < -24.0), and_(OLTOnu.rx_power_dbm > -8.0, OLTOnu.rx_power_dbm <= -5.0))), 1), else_=0)),
+        func.sum(case((and_(OLTOnu.rx_power_dbm.isnot(None), or_(OLTOnu.rx_power_dbm < -27.0, OLTOnu.rx_power_dbm > -5.0)), 1), else_=0)),
+    ).filter(onu_filter).first()
+    total = int((row[0] if row else 0) or 0)
+    online = int((row[1] if row else 0) or 0)
+    los = int((row[2] if row else 0) or 0)
+    return {
+        'total_onus': total,
+        'online_onus': online,
+        'offline_onus': max(0, total - online),
+        'los_onus': los,
+        'opt_normal': int((row[3] if row else 0) or 0),
+        'opt_warning': int((row[4] if row else 0) or 0),
+        'opt_critical': int((row[5] if row else 0) or 0),
+    }
 
 @network_bp.after_request
 def add_security_and_cache_headers(response):
@@ -157,13 +233,15 @@ def get_noc_summary():
     """
     try:
         # 1. Hardware Devices from Database Ground Truth (Tenant/Site Scoped)
-        all_devices = apply_device_tenant_scope(NetworkDevice.query, NetworkDevice).all()
+        dev_q = apply_device_tenant_scope(NetworkDevice.query.filter(NetworkDevice.is_deleted == False), NetworkDevice)
+        all_devices = dev_q.all()
+        scoped_ids_sq = dev_q.with_entities(NetworkDevice.id).subquery()
         olts = [d for d in all_devices if (d.device_type or '').lower() in ['olt', 'epon_olt', 'gpon_olt']]
         routers = [d for d in all_devices if (d.device_type or '').lower() in ['router', 'mikrotik', 'mikrotik_ccr', 'ccr']]
         switches = [d for d in all_devices if (d.device_type or '').lower() == 'switch']
         servers = [d for d in all_devices if (d.device_type or '').lower() == 'server']
 
-        leased_lines = LeasedLine.query.all()
+        leased_lines = apply_device_tenant_scope(LeasedLine.query.filter(LeasedLine.is_deleted == False), LeasedLine).all()
 
         # OLT status categorization
         total_olts = len(olts)
@@ -177,29 +255,21 @@ def get_noc_summary():
         degraded_devices = sum(1 for d in all_devices if d.status in ['DEGRADED', 'MAINTENANCE', 'SNMP_UNAVAILABLE', 'PING_UNAVAILABLE']) + sum(1 for l in leased_lines if l.status in ['DEGRADED', 'MAINTENANCE'])
         offline_devices = sum(1 for d in all_devices if d.status == 'OFFLINE') + sum(1 for l in leased_lines if l.status == 'OFFLINE')
 
-        # 2. Genuine Subscriber ONU Optical Power & Status Ground Truth
-        all_onus = OLTOnu.query.all()
-        total_onus = len(all_onus)
-        online_onus = sum(1 for o in all_onus if (o.status or '').upper() == 'ONLINE')
-        los_onus = sum(1 for o in all_onus if (o.status or '').upper() in ['LOS', 'DYING_GASP'])
-        offline_onus = total_onus - online_onus
+        # 2. Genuine Subscriber ONU Optical Power & Status Ground Truth (SQL-aggregated, tenant-scoped)
+        onu_stats = _aggregate_scoped_onu_stats(scoped_ids_sq)
+        total_onus = onu_stats['total_onus']
+        online_onus = onu_stats['online_onus']
+        los_onus = onu_stats['los_onus']
+        offline_onus = onu_stats['offline_onus']
+        opt_normal = onu_stats['opt_normal']
+        opt_warning = onu_stats['opt_warning']
+        opt_critical = onu_stats['opt_critical']
 
-        # Accurate Optical Power Classification
-        opt_normal = 0
-        opt_warning = 0
-        opt_critical = 0
-        for o in all_onus:
-            rx = o.rx_power_dbm
-            if rx is not None:
-                if -24.0 <= rx <= -8.0:
-                    opt_normal += 1
-                elif (-27.0 <= rx < -24.0) or (-8.0 < rx <= -5.0):
-                    opt_warning += 1
-                elif rx < -27.0 or rx > -5.0:
-                    opt_critical += 1
-
-        # 3. Active Incident / Alarm Ground Truth
-        active_alarms = OLTAlarm.query.filter_by(is_resolved=False).count()
+        # 3. Active Incident / Alarm Ground Truth (Tenant Scoped)
+        active_alarms = OLTAlarm.query.filter(
+            OLTAlarm.is_resolved == False,
+            OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id))
+        ).count()
 
         # 4. Overall Network Health Score (Genuine, unpadded)
         if total_devices > 0:
@@ -207,8 +277,8 @@ def get_noc_summary():
         else:
             health_score = 100.0
 
-        # 5. IPAM Subnets & IP Allocations Ground Truth
-        pools = IPPool.query.all()
+        # 5. IPAM Subnets & IP Allocations Ground Truth (Tenant Scoped)
+        pools = apply_device_tenant_scope(IPPool.query, IPPool).all()
         total_ips = sum(getattr(p, 'total_ips', 0) or 0 for p in pools)
         used_ips = sum(getattr(p, 'used_ips', 0) or 0 for p in pools)
 
@@ -386,13 +456,21 @@ def create_olt():
         if not name or not ip_address:
             return jsonify({'error': 'OLT Name and IP Address are required.'}), 400
 
-        # If an OLT with this exact endpoint (IP, SNMP port, and Management TCP port) already exists, update and reconnect it seamlessly (Upsert)
+        # If an OLT with this exact endpoint (IP, SNMP port, and Management TCP port) already exists in this tenant, update and reconnect it seamlessly (Upsert)
         if management_port is None:
             mgmt_filter = NetworkDevice.management_port.is_(None)
         else:
             mgmt_filter = (NetworkDevice.management_port == management_port)
 
+        user_obj_for_scope = get_current_authenticated_user()
+        if user_obj_for_scope and not is_global_tenant_user(user_obj_for_scope):
+            lookup_tenant = getattr(user_obj_for_scope, 'tenant_id', None)
+        else:
+            lookup_tenant = data.get('tenant_id') or (getattr(user_obj_for_scope, 'tenant_id', None) if user_obj_for_scope else None)
+
         existing = NetworkDevice.query.filter(
+            NetworkDevice.is_deleted == False,
+            NetworkDevice.tenant_id == lookup_tenant,
             or_(NetworkDevice.ip_address == ip_address, func.trim(NetworkDevice.ip_address) == ip_address),
             NetworkDevice.snmp_port == snmp_port,
             mgmt_filter
@@ -599,6 +677,8 @@ def create_olt():
         else:
             mgmt_filter = (NetworkDevice.management_port == management_port)
         existing = NetworkDevice.query.filter(
+            NetworkDevice.is_deleted == False,
+            NetworkDevice.tenant_id == explicit_tenant,
             or_(NetworkDevice.ip_address == ip_address, func.trim(NetworkDevice.ip_address) == ip_address),
             NetworkDevice.snmp_port == snmp_port,
             mgmt_filter
@@ -849,6 +929,8 @@ def update_olt(id):
             mgmt_filter = (NetworkDevice.management_port == target_mgmt_port)
 
         existing = NetworkDevice.query.filter(
+            NetworkDevice.is_deleted == False,
+            NetworkDevice.tenant_id == olt.tenant_id,
             or_(NetworkDevice.ip_address == target_ip, func.trim(NetworkDevice.ip_address) == target_ip),
             NetworkDevice.snmp_port == target_snmp_port,
             mgmt_filter,
@@ -881,12 +963,60 @@ def update_olt(id):
             raw_ver = cand_ver
             olt.snmp_version = raw_ver
 
+    raw_rw_comm = None
+    if 'snmp_rw_community' in data:
+        cand_rw = str(data['snmp_rw_community'] or '').strip()
+        if cand_rw and not any(c in '•*' for c in cand_rw):
+            raw_rw_comm = cand_rw
+            olt.snmp_rw_community = raw_rw_comm
+
+    # Monitoring Mode / Write Privilege / SSH CLI synchronization
+    mon_mode = str(data.get('monitoring_mode') or '').strip().lower()
+    if mon_mode == 'icmp_only':
+        olt.discovery_protocol = 'ICMP'
+        olt.write_privilege_enabled = False
+    elif mon_mode in ('snmp_ro', 'snmp_rw', 'snmp_cli'):
+        olt.discovery_protocol = 'SNMP'
+        if mon_mode == 'snmp_ro':
+            olt.write_privilege_enabled = False
+        elif 'write_privilege_enabled' in data:
+            olt.write_privilege_enabled = bool(data['write_privilege_enabled'])
+        else:
+            olt.write_privilege_enabled = True
+    else:
+        if 'discovery_protocol' in data and data['discovery_protocol']:
+            olt.discovery_protocol = str(data['discovery_protocol']).strip().upper()[:20]
+        if 'write_privilege_enabled' in data:
+            olt.write_privilege_enabled = bool(data['write_privilege_enabled'])
+
+    if 'ssh_port' in data and data.get('ssh_port') not in (None, ''):
+        try:
+            sp_val = int(data['ssh_port'])
+            if not (1 <= sp_val <= 65535):
+                return jsonify({'error': 'SSH port must be between 1 and 65535'}), 400
+            olt.ssh_port = sp_val
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Invalid SSH port'}), 400
+    if 'ssh_username' in data:
+        u_val = str(data.get('ssh_username') or '').strip()
+        if u_val:
+            olt.ssh_username = u_val[:100]
+    if 'ssh_password' in data:
+        s_pwd = str(data.get('ssh_password') or '')
+        if s_pwd and not any(c in '•*' for c in s_pwd):
+            olt.ssh_password = s_pwd
+
     if olt.credentials:
         if raw_comm:
             olt.credentials.community = raw_comm
+        if raw_rw_comm:
+            olt.credentials.rw_community = raw_rw_comm
         if raw_ver:
             olt.credentials.snmp_version = raw_ver
         if 'v3_username' in data: olt.credentials.v3_username = str(data['v3_username'] or '').strip()
+        if 'v3_auth_proto' in data and data['v3_auth_proto']: olt.credentials.v3_auth_proto = str(data['v3_auth_proto']).strip()
+        if 'v3_priv_proto' in data and data['v3_priv_proto']: olt.credentials.v3_priv_proto = str(data['v3_priv_proto']).strip()
+        if 'v3_sec_level' in data and data['v3_sec_level']: olt.credentials.v3_sec_level = str(data['v3_sec_level']).strip()
         if 'v3_auth_password' in data and data['v3_auth_password']: olt.credentials.v3_auth_password = data['v3_auth_password']
         if 'v3_priv_password' in data and data['v3_priv_password']: olt.credentials.v3_priv_password = data['v3_priv_password']
     else:
@@ -894,6 +1024,7 @@ def update_olt(id):
             olt_id=olt.id,
             snmp_version=raw_ver or olt.snmp_version or 'v2c',
             community=raw_comm or olt.snmp_community or 'public',
+            rw_community=raw_rw_comm or getattr(olt, 'snmp_rw_community', None) or None,
             v3_username=str(data.get('v3_username', '') or '').strip(),
             v3_auth_proto=data.get('v3_auth_proto', 'SHA'),
             v3_auth_password=data.get('v3_auth_password', ''),
@@ -913,9 +1044,22 @@ def update_olt(id):
         user_name=operator_name,
         action='OLT edited',
         olt_id=olt.id,
-        details=f"Updated configuration for OLT '{olt.name}'"
+        details=f"Updated configuration for OLT '{olt.name}'" + (f" (mode={mon_mode})" if mon_mode else "")
     )
     db.session.add(audit)
+    if mon_mode or 'write_privilege_enabled' in data or raw_rw_comm or ('ssh_password' in data and data['ssh_password']):
+        db.session.add(DeviceWriteAuditLog(
+            device_id=olt.id,
+            device_name=olt.name,
+            device_ip=olt.ip_address,
+            user_id=operator_id,
+            user_name=operator_name,
+            transport='snmp_rw' if mon_mode != 'snmp_cli' else 'ssh_cli',
+            operation='olt_access_config_updated',
+            target_oid=f"{olt.ip_address}:{target_snmp_port}",
+            new_value=f"mode={mon_mode or olt.discovery_protocol}, write_privilege={olt.write_privilege_enabled}",
+            status='success',
+        ))
 
     try:
         db.session.commit()
@@ -1361,6 +1505,8 @@ def duplicate_olt(id):
         mgmt_filter = (NetworkDevice.management_port == target_mgmt_port)
 
     existing = NetworkDevice.query.filter(
+        NetworkDevice.is_deleted == False,
+        NetworkDevice.tenant_id == olt.tenant_id,
         or_(NetworkDevice.ip_address == new_ip, func.trim(NetworkDevice.ip_address) == new_ip),
         NetworkDevice.snmp_port == target_snmp_port,
         mgmt_filter
@@ -1483,6 +1629,8 @@ def import_olts_csv():
             mgmt_filter = (NetworkDevice.management_port == mgmt_port)
 
         if NetworkDevice.query.filter(
+            NetworkDevice.is_deleted == False,
+            NetworkDevice.tenant_id == tenant_val,
             or_(NetworkDevice.ip_address == ip, func.trim(NetworkDevice.ip_address) == ip),
             NetworkDevice.snmp_port == snmp_port,
             mgmt_filter
@@ -2263,7 +2411,8 @@ def get_global_mac_table():
         page = request.args.get('page', 1, type=int)
         per_page = min(request.args.get('per_page', request.args.get('limit', 50), type=int), 200)
 
-        query = OLTPonMacEntry.query
+        scoped_ids_sq = _scoped_device_ids_subquery()
+        query = OLTPonMacEntry.query.filter(OLTPonMacEntry.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
 
         if olt_id:
             query = query.filter(OLTPonMacEntry.olt_id == olt_id)
@@ -2303,8 +2452,14 @@ def get_global_mac_table():
         pagination = query.order_by(OLTPonMacEntry.last_seen.desc()).paginate(page=page, per_page=per_page, error_out=False)
 
         items = [e.to_dict() for e in pagination.items]
-        active_count = OLTPonMacEntry.query.filter_by(status='ACTIVE').count()
-        stale_count = OLTPonMacEntry.query.filter_by(status='STALE').count()
+        active_count = OLTPonMacEntry.query.filter(
+            OLTPonMacEntry.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
+            OLTPonMacEntry.status == 'ACTIVE'
+        ).count()
+        stale_count = OLTPonMacEntry.query.filter(
+            OLTPonMacEntry.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
+            OLTPonMacEntry.status == 'STALE'
+        ).count()
 
         return jsonify({
             'total': total,
@@ -2407,7 +2562,8 @@ def get_alarms(id=None):
     """Retrieve active and historical alarms with severity filters, defaulting to active alarms."""
     if id and not validate_id_range(id):
         return jsonify({'error': 'Invalid ID parameter range'}), 400
-    query = OLTAlarm.query
+    scoped_ids_sq = _scoped_device_ids_subquery()
+    query = OLTAlarm.query.filter(OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
     if id:
         query = query.filter_by(olt_id=id)
 
@@ -2545,8 +2701,9 @@ def get_olt_downtime_history(id):
 @network_bp.route('/olts/downtime-history', methods=['GET'])
 @jwt_required()
 def get_fleet_olt_downtime_history():
-    """Retrieve historical OLT up/down records across all OLTs."""
-    q = OLTDowntimeLog.query
+    """Retrieve historical OLT up/down records across all tenant-scoped OLTs."""
+    scoped_ids_sq = _scoped_device_ids_subquery()
+    q = OLTDowntimeLog.query.filter(OLTDowntimeLog.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
     status = request.args.get('status')
     if status:
         q = q.filter(OLTDowntimeLog.status == status.lower())
@@ -2642,8 +2799,9 @@ def get_olt_onu_downtime_history(id):
 @network_bp.route('/onus/downtime-history', methods=['GET'])
 @jwt_required()
 def get_fleet_onu_downtime_history():
-    """Retrieve fleet-wide historical up/down logs for all ONUs."""
-    q = ONUDowntimeLog.query
+    """Retrieve fleet-wide historical up/down logs for all tenant-scoped ONUs."""
+    scoped_ids_sq = _scoped_device_ids_subquery()
+    q = ONUDowntimeLog.query.filter(ONUDowntimeLog.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
     status = request.args.get('status')
     if status:
         q = q.filter(ONUDowntimeLog.status == status.lower())
@@ -2710,8 +2868,11 @@ def get_olt_mac_offline_history(id):
 @jwt_required()
 def get_fleet_mac_offline_history():
     """Retrieve fleet-wide historical logs of offline MAC addresses with device constraint check."""
+    scoped_ids_sq = _scoped_device_ids_subquery()
     # Join NetworkDevice to eliminate partial rows from deleted devices (Defect 441)
-    q = OLTMacOfflineLog.query.join(NetworkDevice, OLTMacOfflineLog.olt_id == NetworkDevice.id)
+    q = OLTMacOfflineLog.query.join(NetworkDevice, OLTMacOfflineLog.olt_id == NetworkDevice.id).filter(
+        NetworkDevice.id.in_(db.session.query(scoped_ids_sq.c.id))
+    )
     status = request.args.get('status')
     if status:
         q = q.filter(OLTMacOfflineLog.status == status.lower())
@@ -2736,25 +2897,36 @@ def get_fleet_mac_offline_history():
 @jwt_required()
 def get_active_outages():
     """Retrieve all active mass power outages and OLT downtime incidents enriched with optical context (Defect 442)."""
-    incidents = NetworkIncident.query.filter(
+    scoped_ids_sq = _scoped_device_ids_subquery()
+    incidents = apply_device_tenant_scope(NetworkIncident.query, NetworkIncident).filter(
         NetworkIncident.status.in_(['active', 'open', 'investigating'])
     ).order_by(NetworkIncident.started_at.desc()).all()
 
     outage_alarms = OLTAlarm.query.filter(
         OLTAlarm.is_resolved == False,
+        OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
         OLTAlarm.alarm_type.in_(['MASS_POWER_OUTAGE', 'MASS_POWER_OUTAGE_OLT', 'OLT_OFFLINE', 'FIBER_CUT'])
     ).order_by(OLTAlarm.created_at.desc()).all()
 
     # Calculate real-time optical power context for affected areas (Defect 442)
-    avg_rx_dbm = db.session.query(func.avg(OLTOnu.rx_power_dbm)).filter(OLTOnu.rx_power_dbm.isnot(None), OLTOnu.status == 'ONLINE').scalar()
-    critical_optical_count = OLTOnu.query.filter(or_(OLTOnu.rx_power_dbm < -27.0, OLTOnu.rx_power_dbm > -5.0)).count()
-    warning_optical_count = OLTOnu.query.filter(
+    scoped_onu_base = OLTOnu.query.filter(
+        OLTOnu.is_deleted == False,
+        OLTOnu.olt_id.in_(db.session.query(scoped_ids_sq.c.id))
+    )
+    avg_rx_dbm = db.session.query(func.avg(OLTOnu.rx_power_dbm)).filter(
+        OLTOnu.is_deleted == False,
+        OLTOnu.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
+        OLTOnu.rx_power_dbm.isnot(None),
+        OLTOnu.status == 'ONLINE'
+    ).scalar()
+    critical_optical_count = scoped_onu_base.filter(or_(OLTOnu.rx_power_dbm < -27.0, OLTOnu.rx_power_dbm > -5.0)).count()
+    warning_optical_count = scoped_onu_base.filter(
         or_(
             and_(OLTOnu.rx_power_dbm >= -27.0, OLTOnu.rx_power_dbm < -24.0),
             and_(OLTOnu.rx_power_dbm <= -5.0, OLTOnu.rx_power_dbm > -8.0)
         )
     ).count()
-    total_los_count = OLTOnu.query.filter_by(status='LOS').count()
+    total_los_count = scoped_onu_base.filter_by(status='LOS').count()
 
     optical_context = {
         'average_rx_power_dbm': round(float(avg_rx_dbm), 2) if avg_rx_dbm is not None else None,
@@ -4603,9 +4775,11 @@ def configure_onu_catv(id, olt_id=None):
 @network_bp.route('/onus/top-problems', methods=['GET'])
 @jwt_required()
 def get_top_problem_onus():
-    """Retrieve top problematic ONUs across the network for fast troubleshooting."""
-    # Degraded optical power or LOS or high outages
+    """Retrieve top problematic ONUs across the tenant's network for fast troubleshooting."""
+    scoped_ids_sq = _scoped_device_ids_subquery()
     problem_onus = OLTOnu.query.filter(
+        OLTOnu.is_deleted == False,
+        OLTOnu.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
         (OLTOnu.status == 'LOS') |
         (OLTOnu.rx_power_dbm < -24.0) |
         (OLTOnu.outages_count > 3)
@@ -4617,7 +4791,11 @@ def get_top_problem_onus():
 @jwt_required()
 def get_top_problem_pons():
     """Retrieve top problem PON ports (high offline % or mass LOS)."""
-    pons = OLTPonPort.query.filter(OLTPonPort.registered_onus > 0).all()
+    scoped_ids_sq = _scoped_device_ids_subquery()
+    pons = OLTPonPort.query.filter(
+        OLTPonPort.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
+        OLTPonPort.registered_onus > 0
+    ).all()
     problem_pons = []
     for p in pons:
         off_pct = round((p.offline_onus / float(p.registered_onus)) * 100, 1) if p.registered_onus else 0
@@ -4652,7 +4830,15 @@ def get_worker_status_api():
 def get_dashboard_summary():
     """Unified network dashboard summary metrics."""
     try:
-        olts = NetworkDevice.query.filter(NetworkDevice.device_type.in_(['olt', 'epon_olt', 'gpon_olt'])).all()
+        olt_q = apply_device_tenant_scope(
+            NetworkDevice.query.filter(
+                NetworkDevice.is_deleted == False,
+                NetworkDevice.device_type.in_(['olt', 'epon_olt', 'gpon_olt'])
+            ),
+            NetworkDevice,
+        )
+        olts = olt_q.all()
+        scoped_ids_sq = _scoped_device_ids_subquery()
         total_olts = len(olts)
         online = sum(1 for o in olts if o.status == 'ONLINE')
         offline = sum(1 for o in olts if o.status == 'OFFLINE')
@@ -4660,20 +4846,22 @@ def get_dashboard_summary():
         snmp_unavail = sum(1 for o in olts if o.status == 'SNMP_UNAVAILABLE')
         maintenance = sum(1 for o in olts if o.status == 'MAINTENANCE')
 
-        onus = OLTOnu.query.all()
-        total_onus = len(onus)
-        online_onus = sum(1 for o in onus if o.status == 'ONLINE')
-        offline_onus = sum(1 for o in onus if o.status != 'ONLINE')
-        los_onus = sum(1 for o in onus if o.status == 'LOS')
+        onu_stats = _aggregate_scoped_onu_stats(scoped_ids_sq)
+        total_onus = onu_stats['total_onus']
+        online_onus = onu_stats['online_onus']
+        offline_onus = onu_stats['offline_onus']
+        los_onus = onu_stats['los_onus']
+        opt_normal = onu_stats['opt_normal']
+        opt_warning = onu_stats['opt_warning']
+        opt_critical = onu_stats['opt_critical']
 
-        opt_normal = sum(1 for o in onus if o.optical_health == 'normal')
-        opt_warning = sum(1 for o in onus if o.optical_health == 'warning')
-        opt_critical = sum(1 for o in onus if o.optical_health == 'critical')
-
-        active_alarms = OLTAlarm.query.filter_by(is_resolved=False).count()
+        active_alarms = OLTAlarm.query.filter(
+            OLTAlarm.is_resolved == False,
+            OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id))
+        ).count()
 
         # IP Pool stats
-        pools = IPPool.query.all()
+        pools = apply_device_tenant_scope(IPPool.query, IPPool).all()
         total_ips = sum(p.total_ips for p in pools)
         used_ips = sum(p.used_ips for p in pools)
 
@@ -4806,7 +4994,9 @@ def create_switch():
         if not name or not clean_ip:
             return jsonify({'error': 'Switch Name and IP Address are required.'}), 400
 
-        existing = NetworkDevice.query.filter_by(ip_address=clean_ip, snmp_port=snmp_port, management_port=mgmt_port).first()
+        user_obj = get_current_authenticated_user()
+        caller_tenant = getattr(user_obj, 'tenant_id', None) if user_obj else None
+        existing = NetworkDevice.query.filter_by(ip_address=clean_ip, snmp_port=snmp_port, management_port=mgmt_port, tenant_id=caller_tenant, is_deleted=False).first()
         if existing:
             disp = f"{clean_ip}:{snmp_port}" if snmp_port != 161 else clean_ip
             return jsonify({'error': f'Device with endpoint {disp} already exists ({existing.name}).'}), 400
@@ -4835,7 +5025,6 @@ def create_switch():
             initial_status = requested_status
             initial_latency = 0.0
 
-        user_obj = get_current_authenticated_user()
         switch = NetworkDevice(
             name=name,
             ip_address=clean_ip,
@@ -4897,6 +5086,8 @@ def update_switch(id):
             target_snmp = port_from_ip
 
     dup = NetworkDevice.query.filter(
+        NetworkDevice.is_deleted == False,
+        NetworkDevice.tenant_id == sw.tenant_id,
         NetworkDevice.ip_address == target_ip,
         NetworkDevice.snmp_port == target_snmp,
         NetworkDevice.management_port == target_mgmt,
@@ -5411,12 +5602,13 @@ def create_server():
         if not name or not clean_ip:
             return jsonify({'error': 'Server Name and Primary IP Address are required.'}), 400
 
-        existing = NetworkDevice.query.filter_by(ip_address=clean_ip, snmp_port=snmp_port, management_port=mgmt_port).first()
+        user_obj = get_current_authenticated_user()
+        caller_tenant = getattr(user_obj, 'tenant_id', None) if user_obj else None
+        existing = NetworkDevice.query.filter_by(ip_address=clean_ip, snmp_port=snmp_port, management_port=mgmt_port, tenant_id=caller_tenant, is_deleted=False).first()
         if existing:
             disp = f"{clean_ip}:{mgmt_port}" if mgmt_port != 22 else clean_ip
             return jsonify({'error': f'Device with endpoint {disp} already exists ({existing.name}).'}), 400
 
-        user_obj = get_current_authenticated_user()
         server = NetworkDevice(
             name=name,
             ip_address=clean_ip,
@@ -5477,6 +5669,8 @@ def update_server(id):
             target_mgmt = port_from_ip
 
     dup = NetworkDevice.query.filter(
+        NetworkDevice.is_deleted == False,
+        NetworkDevice.tenant_id == srv.tenant_id,
         NetworkDevice.ip_address == target_ip,
         NetworkDevice.snmp_port == target_snmp,
         NetworkDevice.management_port == target_mgmt,
@@ -5653,13 +5847,16 @@ def ping_all_servers():
 @network_bp.route('/incidents', methods=['GET'])
 @jwt_required()
 def get_incidents():
-    incidents = NetworkIncident.query.order_by(NetworkIncident.started_at.desc()).all()
+    incidents = apply_device_tenant_scope(NetworkIncident.query, NetworkIncident).order_by(NetworkIncident.started_at.desc()).all()
     return jsonify([i.to_dict() for i in incidents])
 
 @network_bp.route('/purge-mock-data', methods=['POST'])
 @admin_required()
 def purge_mock_data():
-    """Explicitly purge all mock telemetry, ONUs, PON ports, and fake alarms."""
+    """Explicitly purge all mock telemetry, ONUs, PON ports, and fake alarms (global admin only)."""
+    caller = get_current_authenticated_user()
+    if caller and getattr(caller, 'tenant_id', None):
+        return jsonify({'error': 'Forbidden: Global mock data purge is restricted to platform administration'}), 403
     try:
         from ..models_network import (
             ONUOpticalMetric, ONUEvent, OLTOnu, OLTAlarm, OLTEvent,
@@ -5718,17 +5915,37 @@ def get_monitoring_service_status_api():
 
         now = datetime.utcnow()
         recent_threshold = now - timedelta(seconds=180)
-        recent_device_poll = NetworkDevice.query.filter(NetworkDevice.last_polled_at >= recent_threshold).first()
-        recent_line_poll = LeasedLine.query.filter(LeasedLine.last_polled_at >= recent_threshold).first()
+        recent_device_poll = apply_device_tenant_scope(
+            NetworkDevice.query.filter(NetworkDevice.is_deleted == False, NetworkDevice.last_polled_at >= recent_threshold),
+            NetworkDevice,
+        ).first()
+        recent_line_poll = apply_device_tenant_scope(
+            LeasedLine.query.filter(LeasedLine.is_deleted == False, LeasedLine.last_polled_at >= recent_threshold),
+            LeasedLine,
+        ).first()
+        active_poller_node = None
+        try:
+            from app.models_network import PollerNode
+            hb_cutoff = now - timedelta(seconds=120)
+            active_poller_node = (
+                PollerNode.query.filter(PollerNode.last_heartbeat >= hb_cutoff)
+                .order_by(PollerNode.last_heartbeat.desc())
+                .first()
+            )
+        except Exception:
+            pass
+
         is_active = (
             sched_status.get('service_status') == 'RUNNING' or
             sched_status.get('active_workers', 0) > 0 or
+            bool(active_poller_node) or
             bool(recent_device_poll) or
             bool(recent_line_poll)
         )
 
         return jsonify({
             **sched_status,
+            'poller_node': active_poller_node.to_dict() if active_poller_node else None,
             'service_status': 'RUNNING' if is_active else 'STOPPED',
             'scheduler_status': 'RUNNING' if is_active else 'IDLE',
             'engine_status': 'ACTIVE' if is_active else 'IDLE',
@@ -5899,8 +6116,8 @@ def ping_all_fleet_devices():
     from concurrent.futures import ThreadPoolExecutor
 
     try:
-        devices = NetworkDevice.query.all()
-        lines = LeasedLine.query.all()
+        devices = apply_device_tenant_scope(NetworkDevice.query.filter(NetworkDevice.is_deleted == False), NetworkDevice).all()
+        lines = apply_device_tenant_scope(LeasedLine.query.filter(LeasedLine.is_deleted == False), LeasedLine).all()
 
         results_dev = {}
         results_lines = {}
@@ -6007,7 +6224,7 @@ def list_monitored_devices_api():
     try:
         device_type = request.args.get('type')
         status = request.args.get('status')
-        query = NetworkDevice.query
+        query = apply_device_tenant_scope(NetworkDevice.query.filter(NetworkDevice.is_deleted == False), NetworkDevice)
         if device_type:
             query = query.filter(func.lower(NetworkDevice.device_type) == device_type.lower())
         if status:
@@ -6072,228 +6289,41 @@ def get_monitoring_debug_log_api():
     """Retrieve recent monitoring task execution history for troubleshooting."""
     try:
         limit = min(int(request.args.get('limit', 50)), 150)
-        recent_events = OLTEvent.query.order_by(OLTEvent.created_at.desc()).limit(limit).all()
+        scoped_ids_sq = _scoped_device_ids_subquery()
+        recent_events = (
+            OLTEvent.query
+            .filter(OLTEvent.olt_id.in_(db.session.query(scoped_ids_sq.c.id)))
+            .order_by(OLTEvent.created_at.desc())
+            .limit(limit)
+            .all()
+        )
         return jsonify({'items': [e.to_dict() for e in recent_events]}), 200
     except Exception as e:
         logger.error(f"[Monitoring Error] debug-log failed: {e}", exc_info=True)
         return jsonify({'error': 'Failed to retrieve debug log', 'message': 'Internal Server Error'}), 500
 
-# ==============================================================================
-# ENTERPRISE LEASED LINES ENDPOINTS
-# ==============================================================================
-
-@network_bp.route('/leased-lines', methods=['GET'])
-@jwt_required()
-def list_leased_lines():
-    """List all enterprise leased lines with their health, latency, and throughput metrics."""
-    try:
-        lines = LeasedLine.query.order_by(LeasedLine.created_at.desc()).all()
-        # Automatically probe any unpolled leased line so live ICMP status is immediate
-        unpolled = [l for l in lines if l.last_polled_at is None or l.status in ('PENDING', 'UNKNOWN')]
-        if unpolled or request.args.get('auto_ping') == 'true':
-            target_list = lines if request.args.get('auto_ping') == 'true' else unpolled
-            from flask import current_app
-            app_obj = current_app._get_current_object()
-            from concurrent.futures import ThreadPoolExecutor
-            with ThreadPoolExecutor(max_workers=min(10, len(target_list) or 1)) as ex:
-                list(ex.map(lambda item: Collector.poll_leased_line(app_obj, item.id), target_list))
-            lines = LeasedLine.query.order_by(LeasedLine.created_at.desc()).all()
-
-        return jsonify({'items': [l.to_dict() for l in lines], 'total': len(lines)}), 200
-    except Exception as e:
-        logger.error(f"[LeasedLine Error] list_leased_lines failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to list leased lines', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/leased-lines', methods=['POST'])
-@jwt_required()
-@permission_required('network:write')
-def create_leased_line():
-    """Register a new enterprise leased line circuit."""
-    data = request.get_json() or {}
-    try:
-        name = (data.get('name') or '').strip()
-        circuit_id = (data.get('circuit_id') or '').strip()
-        if not name or not circuit_id:
-            return jsonify({'error': 'Circuit Name and Circuit ID are required'}), 400
-
-        if LeasedLine.query.filter_by(circuit_id=circuit_id).first():
-            return jsonify({'error': f"Circuit ID '{circuit_id}' is already registered"}), 409
-
-        # Parse bandwidth
-        bw_raw = data.get('bandwidth_mbps') or data.get('bandwidth') or 100
-        try:
-            bw_mbps = int(''.join(c for c in str(bw_raw) if c.isdigit()) or 100)
-        except Exception:
-            bw_mbps = 100
-
-        customer_name = (data.get('customer_name') or data.get('customer') or '').strip()
-        if not customer_name:
-            customer_name = name
-
-        line = LeasedLine(
-            name=name,
-            circuit_id=circuit_id,
-            provider=(data.get('provider') or 'Tata Teleservices').strip(),
-            customer_name=customer_name,
-            bandwidth_mbps=bw_mbps,
-            endpoint_a=(data.get('endpoint_a') or 'Joitex Baner Hub').strip(),
-            endpoint_b=(data.get('endpoint_b') or 'Customer Location').strip(),
-            endpoint_device_id=data.get('endpoint_device_id'),
-            ip_address=(data.get('ip_address') or '').strip(),
-            port_name=(data.get('port_name') or 'sfp-sfpplus1').strip(),
-            snmp_community=(data.get('snmp_community') or 'public').strip(),
-            monitoring_enabled=bool(data.get('monitoring_enabled', True)),
-            icmp_enabled=bool(data.get('icmp_enabled', True)),
-            snmp_enabled=bool(data.get('snmp_enabled', False)),
-            health_interval=int(data.get('health_interval', 15)),
-            notes=(data.get('notes') or '').strip(),
-            status='UNKNOWN'
-        )
-        db.session.add(line)
-        db.session.commit()
-        return jsonify({'success': True, 'item': line.to_dict()}), 201
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[LeasedLine Error] create_leased_line failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to create leased line', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/leased-lines/<int:line_id>', methods=['GET'])
-@jwt_required()
-def get_leased_line(line_id):
-    """Retrieve single leased line circuit details."""
-    line = LeasedLine.query.get_or_404(line_id)
-    return jsonify(line.to_dict()), 200
-
-@network_bp.route('/leased-lines/<int:line_id>', methods=['PUT'])
-@jwt_required()
-@permission_required('network:write')
-def update_leased_line(line_id):
-    """Update enterprise leased line circuit configuration."""
-    line = LeasedLine.query.get_or_404(line_id)
-    data = request.get_json() or {}
-    try:
-        for field in ['name', 'provider', 'endpoint_a', 'endpoint_b',
-                      'ip_address', 'port_name', 'snmp_community', 'notes']:
-            if field in data:
-                setattr(line, field, str(data[field]).strip())
-        if 'customer_name' in data:
-            line.customer_name = str(data['customer_name']).strip()
-        elif 'customer' in data:
-            line.customer_name = str(data['customer']).strip()
-        if 'bandwidth_mbps' in data:
-            try: line.bandwidth_mbps = int(data['bandwidth_mbps'])
-            except Exception: pass
-        elif 'bandwidth' in data:
-            try:
-                line.bandwidth_mbps = int(''.join(c for c in str(data['bandwidth']) if c.isdigit()) or 100)
-            except Exception:
-                pass
-        if 'endpoint_device_id' in data:
-            line.endpoint_device_id = data['endpoint_device_id']
-        if 'monitoring_enabled' in data:
-            line.monitoring_enabled = bool(data['monitoring_enabled'])
-        if 'icmp_enabled' in data:
-            line.icmp_enabled = bool(data['icmp_enabled'])
-        if 'snmp_enabled' in data:
-            line.snmp_enabled = bool(data['snmp_enabled'])
-        if 'health_interval' in data:
-            line.health_interval = int(data['health_interval'])
-
-        db.session.commit()
-        return jsonify({'success': True, 'item': line.to_dict()}), 200
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[LeasedLine Error] update_leased_line failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to update leased line', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/leased-lines/<int:line_id>', methods=['DELETE'])
-@jwt_required()
-@admin_required()
-def delete_leased_line(line_id):
-    """Delete an enterprise leased line circuit."""
-    line = LeasedLine.query.get_or_404(line_id)
-    try:
-        db.session.delete(line)
-        db.session.commit()
-        return jsonify({'success': True, 'message': 'Leased line deleted successfully'}), 200
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[LeasedLine Error] delete_leased_line failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to delete leased line', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/leased-lines/<int:line_id>/poll', methods=['POST'])
-@jwt_required()
-@permission_required('network:read')
-def poll_leased_line(line_id):
-    """Trigger on-demand synchronous health poll for a leased line circuit."""
-    line = LeasedLine.query.get_or_404(line_id)
-    try:
-        from flask import current_app
-        Collector.poll_leased_line(current_app._get_current_object(), line.id)
-        db.session.refresh(line)
-        return jsonify({
-            'success': True,
-            'item': line.to_dict(),
-            'name': line.name or line.circuit_id,
-            'circuit_id': line.circuit_id,
-            'status': line.status,
-            'latency_ms': line.latency_ms
-        }), 200
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[LeasedLine Error] poll_leased_line failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to poll leased line', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/leased-lines/ping-all', methods=['POST', 'GET'])
-@limiter.limit("60 per minute")
-@jwt_required()
-@permission_required('network:read')
-def ping_all_leased_lines():
-    """Ping all enterprise leased lines in parallel and update live statuses."""
-    from concurrent.futures import ThreadPoolExecutor
-    lines = LeasedLine.query.filter_by(monitoring_enabled=True).all()
-    if not lines:
-        lines = LeasedLine.query.all()
-    if not lines:
-        return jsonify({'success': True, 'total': 0, 'online': 0, 'offline': 0, 'items': []}), 200
-
-    from flask import current_app
-    app_obj = current_app._get_current_object()
-
-    def _probe_line(lid):
-        try:
-            return Collector.poll_leased_line(app_obj, lid)
-        except Exception:
-            return None
-
-    with ThreadPoolExecutor(max_workers=min(20, len(lines) or 1)) as executor:
-        futures = [executor.submit(_probe_line, l.id) for l in lines]
-        for f in futures:
-            try: f.result(timeout=4.0)
-            except Exception: pass
-
-    refreshed = LeasedLine.query.order_by(LeasedLine.created_at.desc()).all()
-    online_count = sum(1 for l in refreshed if (l.status or '').upper() == 'ONLINE')
-    offline_count = sum(1 for l in refreshed if (l.status or '').upper() != 'ONLINE')
-    return jsonify({
-        'success': True,
-        'total': len(refreshed),
-        'online': online_count,
-        'offline': offline_count,
-        'items': [l.to_dict() for l in refreshed]
-    }), 200
-
-
+# (Enterprise Leased Lines routes extracted to app.routes.network_domains.leased_lines)
 
 @network_bp.route('/stats', methods=['GET'])
 @jwt_required()
 def get_network_stats():
     """Retrieve NOC stats including active incidents, alerts today, and device health."""
     try:
-        active_incidents = NetworkIncident.query.filter(NetworkIncident.status != 'resolved').count()
-        alerts_today = OLTAlarm.query.filter(OLTAlarm.created_at >= datetime.utcnow().replace(hour=0, minute=0, second=0)).count()
-        total_olts = NetworkDevice.query.filter(NetworkDevice.device_type.in_(['olt', 'epon_olt', 'gpon_olt'])).count()
-        online_olts = NetworkDevice.query.filter(NetworkDevice.device_type.in_(['olt', 'epon_olt', 'gpon_olt']), NetworkDevice.status == 'ONLINE').count()
+        scoped_ids_sq = _scoped_device_ids_subquery()
+        active_incidents = apply_device_tenant_scope(NetworkIncident.query, NetworkIncident).filter(NetworkIncident.status != 'resolved').count()
+        alerts_today = OLTAlarm.query.filter(
+            OLTAlarm.olt_id.in_(db.session.query(scoped_ids_sq.c.id)),
+            OLTAlarm.created_at >= datetime.utcnow().replace(hour=0, minute=0, second=0)
+        ).count()
+        olt_base = apply_device_tenant_scope(
+            NetworkDevice.query.filter(
+                NetworkDevice.is_deleted == False,
+                NetworkDevice.device_type.in_(['olt', 'epon_olt', 'gpon_olt'])
+            ),
+            NetworkDevice,
+        )
+        total_olts = olt_base.count()
+        online_olts = olt_base.filter(NetworkDevice.status == 'ONLINE').count()
         
         return jsonify({
             'kpi': {
@@ -6334,7 +6364,9 @@ def create_incident():
                 return jsonify({'error': 'Incident resolution time cannot precede start time'}), 400
 
         status_val = data.get('status', 'resolved' if resolved_at else 'active')
+        cur_user = get_current_authenticated_user()
         new_inc = NetworkIncident(
+            tenant_id=getattr(cur_user, 'tenant_id', None) if cur_user else None,
             incident_number=inc_num,
             title=data.get('title', 'Network Outage'),
             device_name=data.get('device_name', ''),
@@ -6506,12 +6538,13 @@ def create_mikrotik_ccr():
         if not name or not clean_ip:
             return jsonify({'error': 'Router Name and Management IP Address are required.'}), 400
 
-        existing = NetworkDevice.query.filter_by(ip_address=clean_ip, snmp_port=snmp_port, management_port=mgmt_port).first()
+        user_obj = get_current_authenticated_user()
+        caller_tenant = getattr(user_obj, 'tenant_id', None) if user_obj else None
+        existing = NetworkDevice.query.filter_by(ip_address=clean_ip, snmp_port=snmp_port, management_port=mgmt_port, tenant_id=caller_tenant, is_deleted=False).first()
         if existing:
             disp = f"{clean_ip}:{mgmt_port}" if mgmt_port != 8291 else clean_ip
             return jsonify({'error': f'Device with endpoint {disp} already exists ({existing.name}).'}), 400
 
-        user_obj = get_current_authenticated_user()
         router = NetworkDevice(
             name=name,
             ip_address=clean_ip,
@@ -6604,6 +6637,8 @@ def update_mikrotik_ccr(id):
             target_mgmt = port_from_ip
 
     dup = NetworkDevice.query.filter(
+        NetworkDevice.is_deleted == False,
+        NetworkDevice.tenant_id == router.tenant_id,
         NetworkDevice.ip_address == target_ip,
         NetworkDevice.snmp_port == target_snmp,
         NetworkDevice.management_port == target_mgmt,
@@ -6793,414 +6828,7 @@ def ping_all_mikrotik_ccrs():
         'devices': [r.to_dict() for r in routers]
     }), 200
 
-# ===========================================================================
-# External Transit & Cloud Services (Google, Microsoft, Cloudflare, Akamai, BGP/HE.net)
-# ===========================================================================
-
-@network_bp.route('/services', methods=['GET'])
-@jwt_required()
-def get_services():
-    """Retrieve list of external cloud & transit services monitored on ping basis."""
-    try:
-        query = NetworkDevice.query.filter(func.lower(NetworkDevice.device_type) == 'service')
-
-        status = request.args.get('status')
-        if status:
-            query = query.filter(func.upper(NetworkDevice.status) == status.upper())
-
-        search = request.args.get('search')
-        if search:
-            query = query.filter(
-                (NetworkDevice.name.ilike(f"%{search}%")) |
-                (NetworkDevice.ip_address.ilike(f"%{search}%")) |
-                (NetworkDevice.role.ilike(f"%{search}%")) |
-                (NetworkDevice.vendor.ilike(f"%{search}%")) |
-                (NetworkDevice.location.ilike(f"%{search}%"))
-            )
-
-        sort_by = request.args.get('sort_by', 'id')
-        sort_dir = request.args.get('sort_dir', 'asc')
-        col = getattr(NetworkDevice, sort_by, NetworkDevice.id)
-        query = query.order_by(col.desc() if sort_dir == 'desc' else col.asc())
-
-        services = query.all()
-        return jsonify([s.to_dict() for s in services]), 200
-    except Exception as e:
-        logger.error(f"[Services Error] get_cloud_services_list failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to retrieve cloud services due to an internal server error', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/services/seed-defaults', methods=['POST'])
-@jwt_required()
-@permission_required('network:write')
-def seed_default_services():
-    """Optional admin endpoint to load the 5 standard cloud monitors if empty."""
-    try:
-        default_services = [
-            NetworkDevice(
-                name="Google DNS & Cloud",
-                ip_address="8.8.8.8",
-                device_type="service",
-                vendor="Google",
-                model="Google Anycast Edge",
-                role="Public DNS & Cloud Reachability",
-                management_port=53,
-                location="Global Anycast (AS15169)",
-                site="Google Edge Mumbai / Global",
-                status="ONLINE",
-                last_response_time_ms=32.0,
-                description="Primary Google Anycast DNS and transit reachability test.",
-                created_at=datetime.utcnow()
-            ),
-            NetworkDevice(
-                name="Microsoft Azure Cloud",
-                ip_address="4.2.2.2",
-                device_type="service",
-                vendor="Microsoft",
-                model="Azure Global Anycast",
-                role="Enterprise Cloud & Transit",
-                management_port=53,
-                location="Global Anycast (AS8075)",
-                site="Microsoft Central India / Global",
-                status="ONLINE",
-                last_response_time_ms=54.0,
-                description="Microsoft Level3/Azure Anycast DNS and cloud backbone gateway.",
-                created_at=datetime.utcnow()
-            ),
-            NetworkDevice(
-                name="Cloudflare Anycast",
-                ip_address="1.1.1.1",
-                device_type="service",
-                vendor="Cloudflare",
-                model="Cloudflare 1.1.1.1 / Warp",
-                role="Global CDN & Recursive DNS",
-                management_port=53,
-                location="Global Edge (AS13335)",
-                site="Cloudflare Edge Mumbai",
-                status="ONLINE",
-                last_response_time_ms=6.0,
-                description="Ultra-fast global recursive resolver and edge CDN routing.",
-                created_at=datetime.utcnow()
-            ),
-            NetworkDevice(
-                name="Akamai Edge CDN",
-                ip_address="akamai.com",
-                device_type="service",
-                vendor="Akamai",
-                model="Akamai Intelligent Platform",
-                role="Global Content Delivery Network",
-                management_port=443,
-                location="Global Edge (AS20940)",
-                site="Akamai Edge Mumbai",
-                status="ONLINE",
-                last_response_time_ms=140.0,
-                description="Global content distribution network and edge security delivery.",
-                created_at=datetime.utcnow()
-            ),
-            NetworkDevice(
-                name="Hurricane Electric (BGP / HE.net)",
-                ip_address="216.218.130.2",
-                device_type="service",
-                vendor="HE.net",
-                model="BGP Route Server / Looking Glass",
-                role="Tier 1 BGP Transit Backbone",
-                management_port=23,
-                location="Fremont, CA (AS6939 Peering)",
-                site="Hurricane Electric Global Core",
-                status="ONLINE",
-                last_response_time_ms=145.0,
-                description="Tier 1 BGP transit backbone, global IPv6/IPv4 peering reachability.",
-                created_at=datetime.utcnow()
-            )
-        ]
-        added = []
-        for s in default_services:
-            if not NetworkDevice.query.filter_by(ip_address=s.ip_address, device_type='service').first():
-                db.session.add(s)
-                added.append(s.name)
-        db.session.commit()
-        return jsonify({'success': True, 'added': added}), 200
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Services Error] seed_default_services failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to seed default services due to an internal server error', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/services', methods=['POST'])
-@jwt_required()
-@permission_required('network:write')
-def create_service():
-    """Register a new external transit or cloud service."""
-    try:
-        data = request.get_json(silent=True) or {}
-        name = (data.get('name') or '').strip()
-        ip_address = (data.get('ip_address') or data.get('host') or '').strip()
-
-        if not name or not ip_address:
-            return jsonify({'error': 'Service Name and Host/IP are required.'}), 400
-
-        existing = NetworkDevice.query.filter_by(ip_address=ip_address).first()
-        if existing:
-            return jsonify({'error': f'Service with host {ip_address} already exists ({existing.name}).'}), 400
-
-        service = NetworkDevice(
-            name=name,
-            ip_address=ip_address,
-            device_type='service',
-            vendor=(data.get('vendor') or 'Generic').strip(),
-            model=(data.get('model') or '').strip(),
-            role=(data.get('role') or 'Cloud Transit / Service').strip(),
-            management_port=int(data.get('management_port', 443) or 443),
-            location=(data.get('location') or '').strip(),
-            site=(data.get('site') or '').strip(),
-            status=(data.get('status') or 'ONLINE').upper(),
-            description=(data.get('description') or '').strip(),
-            created_at=datetime.utcnow()
-        )
-        db.session.add(service)
-        db.session.commit()
-        return jsonify(service.to_dict()), 201
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Services Error] create_service failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to create service due to an internal server error', 'message': 'Internal Server Error'}), 500
-
-@network_bp.route('/services/<int:id>', methods=['GET'])
-@jwt_required()
-def get_service(id):
-    service = NetworkDevice.query.filter_by(id=id, device_type='service').first_or_404()
-    return jsonify(service.to_dict()), 200
-
-@network_bp.route('/services/<int:id>', methods=['PUT'])
-@jwt_required()
-@permission_required('network:write')
-def update_service(id):
-    service = NetworkDevice.query.filter_by(id=id, device_type='service').first_or_404()
-    data = request.get_json(silent=True) or {}
-    if 'name' in data and data['name']:
-        service.name = data['name'].strip()
-    if 'ip_address' in data and data['ip_address']:
-        new_ip = data['ip_address'].strip()
-        if new_ip != service.ip_address:
-            dup = NetworkDevice.query.filter_by(ip_address=new_ip).first()
-            if dup:
-                return jsonify({'error': f'Service with host {new_ip} already exists'}), 400
-            service.ip_address = new_ip
-    if 'vendor' in data:
-        service.vendor = data['vendor'].strip()
-    if 'model' in data:
-        service.model = data['model'].strip()
-    if 'role' in data:
-        service.role = data['role'].strip()
-    if 'management_port' in data:
-        service.management_port = int(data['management_port'] or 443)
-    if 'location' in data:
-        service.location = data['location'].strip()
-    if 'site' in data:
-        service.site = data['site'].strip()
-    if 'status' in data:
-        service.status = data['status'].upper()
-    if 'description' in data:
-        service.description = data['description'].strip()
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Network Error] update_service commit failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to update service'}), 500
-    return jsonify(service.to_dict()), 200
-
-@network_bp.route('/services/<int:id>', methods=['DELETE'])
-@jwt_required()
-@permission_required('network:write')
-def delete_service(id):
-    service = NetworkDevice.query.filter_by(id=id, device_type='service').first_or_404()
-    db.session.delete(service)
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        logger.error(f"[Network Error] delete_service commit failed: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to delete service'}), 500
-    return jsonify({'success': True, 'message': f'Service "{service.name}" deleted successfully'}), 200
-
-@network_bp.route('/services/<int:id>/ping', methods=['POST'])
-@jwt_required()
-@permission_required('network:read')
-def ping_service(id):
-    """Test reachability and response latency of an external service via ICMP & TCP."""
-    service = NetworkDevice.query.filter_by(id=id, device_type='service').first_or_404()
-    host = service.ip_address.strip()
-    port = service.management_port or 443
-
-    # 1. Try ICMP Ping
-    icmp_ok, icmp_ms, icmp_msg = SNMPClient.ping_icmp(host, timeout_ms=1500)
-
-    # 2. If ICMP blocked, check TCP port
-    tcp_ok, tcp_ms, tcp_msg = (False, 0.0, '')
-    if not icmp_ok:
-        tcp_ok, tcp_ms, tcp_msg = SNMPClient.check_tcp_port(host, port=port, timeout=1.5)
-
-    is_online = icmp_ok or tcp_ok
-    latency = icmp_ms if icmp_ok else (tcp_ms if tcp_ok else 0.0)
-
-    now = datetime.utcnow()
-    service.last_polled_at = now
-    service.last_response_time_ms = latency
-
-    alert_triggered = False
-
-    if is_online:
-        service.status = 'ONLINE'
-        service.last_online_at = now
-        service.consecutive_failures = 0
-        service.consecutive_successes = (service.consecutive_successes or 0) + 1
-        service.last_packet_loss = 0.0
-    else:
-        service.status = 'OFFLINE'
-        service.last_offline_at = now
-        service.consecutive_failures = (service.consecutive_failures or 0) + 1
-        service.consecutive_successes = 0
-        service.last_packet_loss = 100.0
-
-        # Trigger notification flag
-        alert_triggered = True
-        try:
-            incident = NetworkIncident(
-                incident_number=f"INC-SRV-{int(time.time())}",
-                title=f"Service DOWN Alert: {service.name}",
-                description=f"Ping check to {service.name} ({service.ip_address}) timed out. Packet loss 100%.",
-                severity="critical",
-                status="open",
-                affected_devices=service.name,
-                started_at=now
-            )
-            db.session.add(incident)
-        except Exception:
-            db.session.rollback()
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': 'Failed to save service status'}), 500
-    return jsonify({
-        'success': True,
-        'online': is_online,
-        'status': service.status,
-        'latency_ms': latency,
-        'alert_triggered': alert_triggered,
-        'message': f"{service.name} is {'ONLINE (' + str(latency) + 'ms)' if is_online else 'DOWN / OFFLINE'}",
-        'service': service.to_dict()
-    }), 200
-
-@network_bp.route('/services/ping-all', methods=['POST', 'GET'])
-@limiter.limit("10 per minute")
-@jwt_required()
-@permission_required('network:read')
-def ping_all_services():
-    """Ping all external services in parallel and return real-time statuses and down alerts."""
-    from concurrent.futures import ThreadPoolExecutor
-
-    services = NetworkDevice.query.filter_by(device_type='service').all()
-    if not services:
-        return jsonify({'success': True, 'total': 0, 'online': 0, 'offline': 0, 'services': [], 'down_services': []}), 200
-
-    def _probe_service(srv_id, host, port):
-        icmp_ok, icmp_ms, _ = SNMPClient.ping_icmp(host, timeout_ms=1500)
-        tcp_ok, tcp_ms, _ = (False, 0.0, '') if icmp_ok else SNMPClient.check_tcp_port(host, port=port or 443, timeout=1.5)
-        is_online = icmp_ok or tcp_ok
-        latency = icmp_ms if icmp_ok else (tcp_ms if tcp_ok else 0.0)
-        return srv_id, is_online, latency
-
-    futures = []
-    with ThreadPoolExecutor(max_workers=min(10, len(services) or 1)) as executor:
-        for s in services:
-            futures.append(executor.submit(_probe_service, s.id, s.ip_address.strip(), s.management_port or 443))
-
-    results_map = {}
-    for f in futures:
-        try:
-            srv_id, is_online, latency = f.result(timeout=4.5)
-            results_map[srv_id] = (is_online, latency)
-        except Exception:
-            pass
-
-    online_count = 0
-    offline_count = 0
-    down_services = []
-    now = datetime.utcnow()
-
-    for s in services:
-        if s.id in results_map:
-            is_online, latency = results_map[s.id]
-            s.last_polled_at = now
-            s.last_response_time_ms = latency
-            if is_online:
-                s.status = 'ONLINE'
-                s.last_online_at = now
-                s.consecutive_failures = 0
-                s.last_packet_loss = 0.0
-                online_count += 1
-            else:
-                s.status = 'OFFLINE'
-                s.last_offline_at = now
-                s.consecutive_failures = (s.consecutive_failures or 0) + 1
-                s.last_packet_loss = 100.0
-                offline_count += 1
-                down_services.append(s.name)
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': 'Failed to save service ping statuses'}), 500
-    return jsonify({
-        'success': True,
-        'total': len(services),
-        'online': online_count,
-        'offline': offline_count,
-        'down_services': down_services,
-        'services': [s.to_dict() for s in services]
-    }), 200
-
-@network_bp.route('/services/<int:id>/simulate-down', methods=['POST'])
-@jwt_required()
-@permission_required('network:write')
-def simulate_service_down(id):
-    """Simulate a service going DOWN to test in-app alert, sound, and push notification."""
-    service = NetworkDevice.query.filter_by(id=id, device_type='service').first_or_404()
-    service.status = 'OFFLINE'
-    service.last_response_time_ms = 0.0
-    service.last_packet_loss = 100.0
-    service.last_offline_at = datetime.utcnow()
-    service.consecutive_failures = (service.consecutive_failures or 0) + 1
-
-    try:
-        incident = NetworkIncident(
-            incident_number=f"INC-SIM-{int(time.time())}",
-            title=f"[SIMULATED] Service DOWN: {service.name}",
-            description=f"Simulated outage triggered for testing operator alert notification.",
-            severity="critical",
-            status="open",
-            affected_devices=service.name,
-            started_at=datetime.utcnow()
-        )
-        db.session.add(incident)
-    except Exception:
-        db.session.rollback()
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': 'Failed to update simulated outage'}), 500
-    return jsonify({
-        'success': True,
-        'status': 'OFFLINE',
-        'alert_triggered': True,
-        'message': f"SIMULATION: {service.name} marked as DOWN! Notification broadcast triggered.",
-        'service': service.to_dict()
-    }), 200
+# (External Transit & Cloud Services routes extracted to app.routes.network_domains.services)
 
 # ===========================================================================
 # 8. Device Reboot, Encrypted Configuration Backup & Audit Logs (Defects 458, 460, 461)
@@ -7311,9 +6939,15 @@ def get_network_audit_logs(id=None):
     """Retrieve paginated audit logs for network operations with mandatory JWT and Admin authorization (Defect 461)."""
     if id and not validate_id_range(id):
         return jsonify({'error': 'Invalid ID parameter range'}), 400
-    q = OLTAuditLog.query
+    scoped_ids_sq = _scoped_device_ids_subquery()
+    q = OLTAuditLog.query.filter(
+        or_(
+            OLTAuditLog.olt_id.is_(None),
+            OLTAuditLog.olt_id.in_(db.session.query(scoped_ids_sq.c.id))
+        )
+    )
     if id:
-        q = q.filter_by(olt_id=id)
+        q = q.filter(OLTAuditLog.olt_id == id)
 
     action = request.args.get('action')
     if action:

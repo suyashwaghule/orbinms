@@ -40,7 +40,7 @@
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../../assets/css/tokens.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 </head>
 
 <body data-portal="network" class="admin-hub-body">
@@ -145,7 +145,7 @@
 
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js?v=2.6.5"></script>
-    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/common.js?v=2.7.6"></script>
     <script>
         (function () {
             'use strict';
@@ -166,6 +166,7 @@
                     items: [
                         { id: 'operators', section: 'settings', file: 'settings.html', tab: '#tab-users', icon: 'bi-people', label: 'Operators', desc: 'Create, edit, suspend, and manage administrator and operator accounts.' },
                         { id: 'roles-rbac', section: 'settings', file: 'settings.html', tab: '#tab-roles', icon: 'bi-shield-check', label: 'Roles & RBAC', desc: 'Control granular page visibility, read-only scopes, and RW permissions.' },
+                        { id: 'credential-vault', section: 'discovery-scanner', file: 'discovery-scanner.html', tab: null, action: 'vault', icon: 'bi-safe', label: 'Credential Vault', desc: 'Manage reusable encrypted SNMP RO/RW and SSH credential profiles for all devices.' },
                         { id: 'sso', section: 'settings', file: 'settings.html', tab: '#tab-sso', icon: 'bi-key', label: 'SSO Integration', desc: 'Connect external identity providers and single sign-on API settings.' },
                         { id: 'audit-logs', section: 'settings', file: 'settings.html', tab: '#tab-audit', icon: 'bi-journal-text', label: 'Audit Logs', desc: 'Inspect immutable operator login, policy, and device write audit trails.' }
                     ]
@@ -378,6 +379,10 @@
                 }
 
                 var item = entry.item;
+                if (item.action === 'vault' && typeof window.openOrbiVaultManager === 'function') {
+                    window.openOrbiVaultManager();
+                    return;
+                }
                 activeItem = item;
 
                 document.getElementById('hubBreadcrumb').textContent = entry.groupLabel;

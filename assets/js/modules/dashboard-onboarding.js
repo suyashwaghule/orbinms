@@ -38,10 +38,16 @@
             const parts = [];
 
             const shortLabelMap = {
-                vault_or_ports: 'Vault',
-                first_device: 'Add Device',
-                verify_telemetry: 'Verify',
-                alerts_mobile: 'Alerts'
+                vault_or_ports: '1. Save Credentials',
+                first_device: '2. Add Device',
+                verify_telemetry: '3. Verify Data',
+                alerts_mobile: '4. Alerts'
+            };
+            const stepTitleMap = {
+                vault_or_ports: 'Save reusable SNMP/SSH secrets in the Credential Vault (optional)',
+                first_device: 'Run the Guided Setup Wizard to add your first OLT, router, or switch',
+                verify_telemetry: 'Inspect live telemetry, optical power, or discovered devices',
+                alerts_mobile: 'Set up Telegram, WhatsApp, email, or mobile push alerts'
             };
 
             if (!allDone && !dismissed) {
@@ -51,7 +57,7 @@
                             <span class="badge rounded-pill tabnum" style="background:var(--noc-violet-soft); color:var(--noc-violet); font-size:0.7rem;">Setup ${esc(data.completed_count)}/${esc(data.total_steps)}</span>
                             <div class="d-flex flex-wrap align-items-center gap-1">
                                 ${(data.steps || []).map((st, idx) => `
-                                    <button type="button" class="btn btn-sm py-0 px-2 d-inline-flex align-items-center gap-1 rounded-pill ${st.completed ? 'btn-outline-success' : 'btn-outline-secondary'}" data-onboard-step="${esc(st.id)}" style="font-size:0.71rem; height:24px;">
+                                    <button type="button" class="btn btn-sm py-0 px-2 d-inline-flex align-items-center gap-1 rounded-pill ${st.completed ? 'btn-outline-success' : 'btn-outline-secondary'}" data-onboard-step="${esc(st.id)}" title="${esc(stepTitleMap[st.id] || st.label || '')}" style="font-size:0.71rem; height:24px;">
                                         <i class="bi ${st.completed ? 'bi-check-circle-fill' : 'bi-circle'}" style="font-size:0.66rem;"></i>
                                         <span>${esc(shortLabelMap[st.id] || ('Step ' + (idx + 1)))}</span>
                                     </button>

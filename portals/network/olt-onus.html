@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 </head>
 <body data-portal="network">
     <div class="sidebar-overlay"></div>
@@ -215,6 +215,9 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="alert alert-warning py-2 small d-none mb-2" id="authOnuReadOnlyAlert">
+                        <i class="bi bi-lock-fill me-1"></i><strong>Read-Only Monitoring Mode:</strong> Enable SNMP Write or SSH access in <a href="olt-tools.html#rw" id="authOnuUnlockLink" class="alert-link">OLT Tools</a> before authorizing new ONUs.
+                    </div>
                     <div class="row g-2 mb-2">
                         <div class="col-6">
                             <label class="form-label small fw-semibold mb-1">PON Port</label>
@@ -257,11 +260,12 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js" defer></script>
-    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.1" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.6" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.3" defer></script>
     <script src="../../assets/js/modules/filter-drawer.js?v=1.0.0" defer></script>
     <script>
         let currentOltId = '';
+        let currentOlt = null;
         let currentMode = 'onu';
         let currentStatus = 'ALL';
         let currentPonFilter = '';
@@ -334,8 +338,9 @@
                 });
             }
 
-            await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId) => {
+            await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId, oltObj) => {
                 currentOltId = oltId;
+                currentOlt = oltObj;
                 await loadAllForOlt();
             });
 
@@ -632,7 +637,29 @@
             document.getElementById('authPonNum').value = String(ponNum || 1);
             document.getElementById('authSerial').value = sn;
             document.getElementById('authOnuIdx').value = '';
-            document.getElementById('authSshFallbackLink').href = `olt-tools.html?id=${encodeURIComponent(currentOltId)}#ssh`;
+            const sshLink = document.getElementById('authSshFallbackLink');
+            if (sshLink) sshLink.href = `olt-tools.html?id=${encodeURIComponent(currentOltId)}#ssh`;
+            const unlockLink = document.getElementById('authOnuUnlockLink');
+            if (unlockLink) unlockLink.href = `olt-tools.html?id=${encodeURIComponent(currentOltId)}#rw`;
+            const summary = (currentOlt && window.OrbiOltSubnav) ? OrbiOltSubnav.getMonitoringSummary(currentOlt) : { isReadOnly: false, canSshCli: false };
+            const userReadOnly = Boolean(window.OrbiOltSubnav && typeof OrbiOltSubnav.isCurrentUserReadOnly === 'function' && OrbiOltSubnav.isCurrentUserReadOnly());
+            const locked = Boolean(summary.isReadOnly || userReadOnly);
+            const alertEl = document.getElementById('authOnuReadOnlyAlert');
+            if (alertEl) {
+                alertEl.classList.toggle('d-none', !locked);
+                if (userReadOnly) {
+                    alertEl.innerHTML = '<i class="bi bi-person-lock me-1"></i><strong>Read-Only Operator Account:</strong> Your user role does not have permission to authorize new ONUs.';
+                } else if (summary.isReadOnly) {
+                    alertEl.innerHTML = `<i class="bi bi-lock-fill me-1"></i><strong>Read-Only Monitoring Mode:</strong> Enable SNMP Write or SSH access in <a href="olt-tools.html?id=${encodeURIComponent(currentOltId)}#rw" id="authOnuUnlockLink" class="alert-link">OLT Tools</a> before authorizing new ONUs.`;
+                }
+            }
+            if (sshLink) sshLink.classList.toggle('d-none', !summary.canSshCli || userReadOnly);
+            const subBtn = document.getElementById('btnAuthorizeSubmit');
+            if (subBtn) {
+                subBtn.disabled = locked;
+                if (locked) subBtn.title = userReadOnly ? 'Disabled: your operator role is Read-Only' : 'Disabled: OLT is in Read-Only monitoring mode';
+                else subBtn.removeAttribute('title');
+            }
             bootstrap.Modal.getOrCreateInstance(document.getElementById('authOnuModal')).show();
         }
 

@@ -647,7 +647,7 @@
             .noc-donut-row { flex-direction: column; gap: 0.65rem; }
         }
     </style>
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 </head>
 <body data-portal="network">
     <!-- Main Dashboard Shell -->
@@ -695,7 +695,7 @@
 
             <!-- ROW 1: 6 Minimal KPI Tiles Utilizing Full-Width Canvas -->
             <section class="noc-kpi-row" aria-label="Key Network Metrics">
-                <a href="auto-discovery.html" target="_blank" rel="noopener" class="noc-kpi">
+                <a href="auto-discovery.html" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-layers"></i></span>
                         <div>
@@ -706,7 +706,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiDevicesPct">--%</span>
                 </a>
 
-                <a href="onu-operations.html" target="_blank" rel="noopener" class="noc-kpi">
+                <a href="onu-operations.html" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-people"></i></span>
                         <div>
@@ -717,7 +717,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiSubsPct">--%</span>
                 </a>
 
-                <a href="olt-details.html" target="_blank" rel="noopener" class="noc-kpi">
+                <a href="olt-details.html" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-activity"></i></span>
                         <div>
@@ -728,7 +728,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiOptPct">--</span>
                 </a>
 
-                <a href="ip-management.html" target="_blank" rel="noopener" class="noc-kpi">
+                <a href="ip-management.html" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-diagram-3"></i></span>
                         <div>
@@ -739,7 +739,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiIpamPct">--%</span>
                 </a>
 
-                <a href="leased-lines.html" target="_blank" rel="noopener" class="noc-kpi">
+                <a href="leased-lines.html" class="noc-kpi">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico"><i class="bi bi-broadcast-pin"></i></span>
                         <div>
@@ -750,7 +750,7 @@
                     <span class="noc-kpi-badge tabnum" id="kpiLinksBadge">--</span>
                 </a>
 
-                <a href="alerts.html" target="_blank" rel="noopener" class="noc-kpi" id="kpiAlarmCard">
+                <a href="alerts.html" class="noc-kpi" id="kpiAlarmCard">
                     <div class="noc-kpi-left">
                         <span class="noc-kpi-ico is-ok" id="kpiAlarmIco"><i class="bi bi-shield-check" id="kpiAlarmGlyph"></i></span>
                         <div>
@@ -821,22 +821,22 @@
                 <div class="noc-card">
                     <div class="noc-card-head">
                         <h2 class="noc-card-title">OLT &amp; Access</h2>
-                        <a href="olt-details.html" target="_blank" rel="noopener" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
+                        <a href="olt-details.html" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="noc-pipe-strip">
-                        <a href="olt-details.html" target="_blank" rel="noopener" class="noc-pipe-node">
+                        <a href="olt-details.html" class="noc-pipe-node">
                             <span class="noc-pipe-dot" id="dotFlowOlt"></span>
                             <span class="text-muted">OLT</span>
                             <strong class="tabnum" id="flowOltCount">--</strong>
                         </a>
                         <i class="bi bi-chevron-right noc-pipe-arrow"></i>
-                        <a href="olt-details.html" target="_blank" rel="noopener" class="noc-pipe-node">
+                        <a href="olt-details.html" class="noc-pipe-node">
                             <span class="noc-pipe-dot" id="dotFlowPon"></span>
                             <span class="text-muted">PON</span>
                             <strong class="tabnum" id="flowPonCount">--</strong>
                         </a>
                         <i class="bi bi-chevron-right noc-pipe-arrow"></i>
-                        <a href="onu-operations.html" target="_blank" rel="noopener" class="noc-pipe-node">
+                        <a href="onu-operations.html" class="noc-pipe-node">
                             <span class="noc-pipe-dot" id="dotFlowOnu"></span>
                             <span class="text-muted">ONU</span>
                             <strong class="tabnum" id="flowOnuCount">--</strong>
@@ -893,7 +893,7 @@
                             <button type="button" class="noc-seg-btn active" data-feed="alarms">Alarms <span class="tabnum" id="alarmsHeadCount">(0)</span></button>
                             <button type="button" class="noc-seg-btn" data-feed="events">Events</button>
                         </div>
-                        <a href="alerts.html" target="_blank" rel="noopener" class="noc-view-link" id="feedViewAll">All <i class="bi bi-arrow-right"></i></a>
+                        <a href="alerts.html" class="noc-view-link" id="feedViewAll">All <i class="bi bi-arrow-right"></i></a>
                     </div>
                     <div class="noc-alarms-stack" id="activeAlarmsStack">
                         <div class="orbi-skel orbi-skel-line" style="height:42px; border-radius:10px;"></div>
@@ -941,7 +941,7 @@
                     <div>
                         <div class="noc-card-head" style="margin-bottom:0.35rem;">
                             <h2 class="noc-card-title">IPAM &amp; Optical Power Tiers</h2>
-                            <a href="ip-management.html" target="_blank" rel="noopener" class="noc-view-link">IPAM <i class="bi bi-arrow-right"></i></a>
+                            <a href="ip-management.html" class="noc-view-link">IPAM <i class="bi bi-arrow-right"></i></a>
                         </div>
                         <div class="d-flex justify-content-between align-items-baseline" style="font-size:0.74rem;">
                             <span style="color:var(--noc-ink-2); font-weight:600;">Allocated IPv4 Space</span>
@@ -973,7 +973,7 @@
                     <div>
                         <div class="noc-card-head" style="margin-bottom:0.4rem;">
                             <h2 class="noc-card-title">WAN / Leased Circuits</h2>
-                            <a href="leased-lines.html" target="_blank" rel="noopener" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
+                            <a href="leased-lines.html" class="noc-view-link">All <i class="bi bi-arrow-right"></i></a>
                         </div>
                         <div class="noc-olt-list" id="leasedLinesWidget">
                             <div class="py-2 text-center" style="font-size:0.74rem; color:var(--noc-ink-3);">Loading circuits...</div>
@@ -987,7 +987,7 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/auth.js"></script>
     <script src="../../assets/js/portal-switcher.js"></script>
-    <script src="../../assets/js/common.js?v=2.7.4"></script>
+    <script src="../../assets/js/common.js?v=2.7.6"></script>
     <script>
         auth.protectPage(['network', 'admin']);
 
@@ -1382,7 +1382,7 @@
                 const pct = g.total ? Math.round((g.up / g.total) * 100) : 0;
                 const fillCls = g.up === 0 ? 'crit' : (g.up < g.total ? 'warn' : '');
                 rows.push(`
-                    <a href="${href}" target="_blank" rel="noopener" class="noc-fbar-row">
+                    <a href="${href}" class="noc-fbar-row">
                         <span class="text-truncate">${lbl}</span>
                         <div class="noc-fbar-track"><div class="noc-fbar-fill ${fillCls}" style="width:${pct}%"></div></div>
                         <span class="tabnum">${g.up}/${g.total}</span>
@@ -1414,7 +1414,7 @@
                 const pillTxt = ok ? 'Online' : (st.charAt(0) + st.slice(1).toLowerCase().replace(/_/g, ' '));
                 const cpuStr = o.cpu_usage != null ? ` · ${Math.round(o.cpu_usage)}% CPU` : '';
                 return `
-                <a href="olt-details.html?id=${o.id}" target="_blank" rel="noopener" class="noc-olt-row">
+                <a href="olt-details.html?id=${o.id}" class="noc-olt-row">
                     <div class="d-flex align-items-center gap-2 min-w-0">
                         <i class="bi bi-hdd-network" style="color:var(--noc-ink-3); font-size:0.86rem;"></i>
                         <span class="noc-olt-name" title="${escapeHtml(o.name)}">${escapeHtml(o.name)}</span>
@@ -1755,7 +1755,7 @@
                 const temp = d.temperature != null ? `${Math.round(d.temperature)}C` : '-';
                 const ping = d.last_response_time_ms != null ? `${Number(d.last_response_time_ms).toFixed(1)} ms` : '-';
                 const route = resolveDeviceRoute(d);
-                return `<tr onclick="window.open('${route}', '_blank', 'noopener')">
+                return `<tr onclick="window.location.href='${route}'">
                     <td>
                         <div class="fw-semibold text-truncate" style="max-width:190px;">${escapeHtml(d.name)}</div>
                         <div class="mono text-muted" style="font-size:0.66rem;">${escapeHtml(d.ip_address || '-')}</div>
@@ -1800,7 +1800,7 @@
                     ? `${Number(l.rx_rate_mbps || 0).toFixed(1)}/${Number(l.tx_rate_mbps || 0).toFixed(1)}M`
                     : `${l.bandwidth_mbps || 0}M`;
                 const lat = l.latency_ms ? `${Number(l.latency_ms).toFixed(1)}ms` : '-';
-                return `<a href="leased-lines.html" target="_blank" rel="noopener" class="noc-olt-row">
+                return `<a href="leased-lines.html" class="noc-olt-row">
                     <div class="d-flex align-items-center gap-2 min-w-0">
                         <i class="bi bi-broadcast-pin" style="color:var(--noc-ink-3); font-size:0.84rem;"></i>
                         <span class="noc-olt-name" title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</span>
@@ -1819,6 +1819,6 @@
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
     </script>
-    <script src="/assets/js/modules/dashboard-onboarding.js?v=1.0.3" defer></script>
+    <script src="/assets/js/modules/dashboard-onboarding.js?v=1.0.4" defer></script>
 </body>
 </html>

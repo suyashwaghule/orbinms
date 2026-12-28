@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
-    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.6">
+    <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 </head>
 <body data-portal="network">
     <div class="sidebar-overlay"></div>
@@ -67,12 +67,21 @@
         <main class="content">
             <nav id="oltSubnavMount"></nav>
 
+            <!-- Active OLT Monitoring & Access Summary -->
+            <div id="oltAccessStatusBanner" class="alert alert-light border shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 small">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="fw-bold text-dark" id="oltBannerName">Selected OLT</span>
+                    <span id="oltBannerBadges" class="d-inline-flex align-items-center gap-1"></span>
+                    <span class="text-muted" id="oltBannerExplain">Checking monitoring method and write permissions...</span>
+                </div>
+            </div>
+
             <!-- Section Jump Bar -->
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <a href="#alarmsSection" class="btn btn-sm btn-outline-secondary"><i class="bi bi-bell me-1"></i>Alarms &amp; Downtime</a>
-                <a href="#walk" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-arrow-up me-1"></i>One-Time SNMP Walk</a>
-                <a href="#rw" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-lock me-1"></i>SNMP RW Controls</a>
-                <a href="#ssh" class="btn btn-sm btn-outline-secondary"><i class="bi bi-terminal me-1"></i>SSH CLI Provisioning</a>
+                <a href="#walk" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Vendor Profile Walk</a>
+                <a href="#rw" id="jumpRwBtn" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-lock me-1"></i>SNMP Write Controls</a>
+                <a href="#ssh" id="jumpSshBtn" class="btn btn-sm btn-outline-secondary"><i class="bi bi-terminal me-1"></i>SSH CLI Provisioning</a>
             </div>
 
             <!-- 1. ALARMS & DOWNTIME -->
@@ -111,35 +120,35 @@
                 </div>
             </section>
 
-            <!-- 2. ONE-TIME SNMP WALK -->
+            <!-- 2. VENDOR PROFILE SNMP WALK (OPTIONAL) -->
             <section id="walk" class="card border-0 shadow-sm mb-3">
                 <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up text-primary me-1"></i>One-Time OLT SNMP Walk Submission</h6>
-                        <div class="small text-muted">Submit read-only MIB walk once per OLT to verify vendor OIDs and promote Beta models.</div>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up text-primary me-1"></i>Vendor Profile SNMP Walk <span class="badge bg-light text-secondary border ms-1" style="font-size:0.65rem;">Optional / Beta OLTs</span></h6>
+                        <div class="small text-muted">Optionally share a read-only MIB snapshot once for Beta or new OLT models so OrbiNMS can map vendor-specific ONU and optical counters.</div>
                     </div>
                     <button type="button" class="btn btn-sm btn-outline-success d-none" id="btnDownloadWalk" onclick="downloadWalk()"><i class="bi bi-download me-1"></i>Download Submitted .txt</button>
                 </div>
                 <div class="card-body">
                     <div id="walkAlreadyBox" class="alert alert-success d-none mb-0">
-                        <strong>SNMP Walk Submitted (1x Limit Reached):</strong> <span id="walkMetaText">--</span>
+                        <strong>Vendor Profile Walk Submitted:</strong> <span id="walkMetaText">--</span>
                     </div>
                     <div id="walkFormBox">
                         <div class="p-2 rounded border bg-body-tertiary small mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <strong>CLI Helper Command</strong>
+                                <strong>CLI Helper Command <span class="text-muted fw-normal">(run on a Linux host if capturing manually)</span></strong>
                                 <button type="button" class="btn btn-xs btn-outline-secondary" onclick="copyWalkCli()">Copy</button>
                             </div>
                             <code id="walkCliPreview" class="user-select-all">snmpwalk -v2c -c &lt;RO_COMMUNITY&gt; -On -Cc -t 3 -r 2 &lt;OLT_IP&gt; 1.3.6.1.4.1 &gt; olt_walk.txt</code>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="walkIspName" placeholder="ISP / Organization (Optional)"></div>
-                            <div class="col-md-5"><input type="file" class="form-control form-control-sm" id="walkFileInput" accept=".txt,.log,.walk" onchange="loadWalkFile(this)"></div>
-                            <div class="col-md-3 d-flex justify-content-end align-items-center"><span class="badge bg-secondary-subtle text-secondary font-monospace" id="walkCountPill">0 OIDs</span></div>
+                            <div class="col-md-5"><input type="file" class="form-control form-control-sm" id="walkFileInput" accept=".txt,.log,.walk,.gz" onchange="loadWalkFile(this)"></div>
+                            <div class="col-md-3 d-flex justify-content-end align-items-center"><span class="badge bg-secondary-subtle text-secondary font-monospace" id="walkCountPill" title="Number of SNMP OID lines detected in the pasted or uploaded walk">0 Entries</span></div>
                         </div>
                         <textarea class="form-control form-control-sm font-monospace mb-2" id="walkTextInput" rows="4" oninput="updateWalkCount()" placeholder="Paste .1.3.6.1... walk output here"></textarea>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-primary" onclick="submitWalk('live')"><i class="bi bi-broadcast me-1"></i>Auto-Capture Live Walk (Once)</button>
+                            <button type="button" class="btn btn-sm btn-primary" onclick="submitWalk('live')" title="Automatically reads the OLT MIB tree over read-only SNMP"><i class="bi bi-broadcast me-1"></i>Capture Live Walk from OLT</button>
                             <button type="button" class="btn btn-sm btn-outline-primary" onclick="submitWalk('upload')"><i class="bi bi-cloud-upload me-1"></i>Submit Pasted / Uploaded Walk</button>
                         </div>
                     </div>
@@ -148,30 +157,47 @@
 
             <!-- 3. GUARDED SNMP RW CONTROLS -->
             <section id="rw" class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white py-2">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-shield-lock text-warning me-1"></i>Guarded OLT SNMP Read-Write Controls</h6>
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-shield-lock text-warning me-1"></i>Guarded OLT SNMP Read-Write Controls</h6>
+                        <span class="badge bg-secondary-subtle text-secondary border" id="rwModePill">Read-Only</span>
+                    </div>
+                    <button type="button" class="btn btn-xs btn-outline-primary d-none" id="btnUnlockRwPanel" onclick="toggleRwUnlock(true)">Configure SNMP Write</button>
                 </div>
                 <div class="card-body small">
+                    <div id="rwLockedNotice" class="alert alert-secondary d-none mb-0 py-2 px-3 justify-content-between align-items-center flex-wrap gap-2">
+                        <span><i class="bi bi-eye me-1"></i><strong>Read-Only Monitoring Active:</strong> SNMP Write (SET) is disabled on this OLT. Enable an RW community if you need remote port or identity changes.</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="toggleRwUnlock(true)">Enable SNMP Write</button>
+                    </div>
+                    <div id="rwInteractiveBody">
                     <div class="row g-2 mb-3 p-2 border rounded bg-light-subtle align-items-end">
                         <div class="col-md-5"><label class="form-label mb-1">Encrypted RW Community</label><input type="password" class="form-control form-control-sm" id="oltRwCommunity" placeholder="Leave blank to keep existing"></div>
                         <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="oltRwEnabled"><label class="form-check-label" for="oltRwEnabled">Enable Write Privilege</label></div></div>
                         <div class="col-md-3 text-end"><button type="button" class="btn btn-sm btn-outline-primary" onclick="saveRwCreds()">Save Creds</button></div>
                     </div>
                     <div class="row g-2 mb-2">
-                        <div class="col-md-4"><select class="form-select form-select-sm" id="oltRwIdField"><option value="sysName">sysName</option><option value="sysLocation">sysLocation</option><option value="sysContact">sysContact</option></select></div>
+                        <div class="col-md-4"><select class="form-select form-select-sm" id="oltRwIdField" title="Standard SNMP MIB-II system identity field"><option value="sysName">Device Hostname (sysName)</option><option value="sysLocation">Site Location (sysLocation)</option><option value="sysContact">Admin Contact (sysContact)</option></select></div>
                         <div class="col-md-5"><input class="form-control form-control-sm" id="oltRwIdValue" placeholder="OLT-CORE-01"></div>
-                        <div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-warning" onclick="applyIdentityRw(true)">Dry-Run</button><button type="button" class="btn btn-sm btn-danger" onclick="applyIdentityRw(false)">Apply</button></div>
+                        <div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-warning" onclick="applyIdentityRw(true)" title="Test and preview SNMP SET OID without changing the OLT">Preview</button><button type="button" class="btn btn-sm btn-danger" onclick="applyIdentityRw(false)">Apply</button></div>
                     </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-md-4"><input type="number" class="form-control form-control-sm" id="oltRwIfIdx" placeholder="PON / Uplink ifIndex (e.g. 1)"></div>
-                        <div class="col-md-5"><select class="form-select form-select-sm" id="oltRwIfAdmin"><option value="up">up (1)</option><option value="down">down (2)</option></select></div>
-                        <div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-warning" onclick="applyPortRw(true)">Dry-Run</button><button type="button" class="btn btn-sm btn-danger" onclick="applyPortRw(false)">Apply</button></div>
+                    <div class="row g-2 mb-3 align-items-center">
+                        <div class="col-md-5">
+                            <div class="d-flex gap-1">
+                                <select class="form-select form-select-sm" id="oltRwIfSelect" onchange="syncRwPortSelection(this.value)" title="Select a discovered PON or Uplink port by name">
+                                    <option value="">Select Port (or enter Index)...</option>
+                                </select>
+                                <input type="number" class="form-control form-control-sm font-monospace" id="oltRwIfIdx" style="max-width:110px;" placeholder="Index" title="Numeric interface index (ifIndex)">
+                            </div>
+                        </div>
+                        <div class="col-md-4"><select class="form-select form-select-sm" id="oltRwIfAdmin"><option value="up">Enable Port (up)</option><option value="down">Disable Port (down)</option></select></div>
+                        <div class="col-md-3 d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-warning" onclick="applyPortRw(true)" title="Test and preview port state change without applying it">Preview</button><button type="button" class="btn btn-sm btn-danger" onclick="applyPortRw(false)">Apply</button></div>
                     </div>
                     <pre class="p-2 bg-dark text-light rounded mb-2" id="oltRwOut" style="min-height:60px;max-height:130px;overflow:auto;">Ready.</pre>
                     <table class="table table-sm mb-0">
                         <thead><tr><th>Time</th><th>Operation</th><th>Change</th><th>Status</th></tr></thead>
                         <tbody id="oltRwAuditBody"></tbody>
                     </table>
+                    </div>
                 </div>
             </section>
 
@@ -180,11 +206,17 @@
                 <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
                         <h6 class="mb-0 fw-bold"><i class="bi bi-terminal text-primary me-1"></i>OLT SSH CLI Provisioning</h6>
-                        <span class="badge bg-primary-subtle text-primary border font-monospace" id="oltSshDialectBadge">Detecting...</span>
+                        <span class="badge bg-primary-subtle text-primary border font-monospace" id="oltSshDialectBadge" title="CLI command syntax used when OrbiNMS connects over SSH">CLI Profile: Detecting...</span>
                         <span class="badge bg-secondary-subtle text-secondary border" id="oltSshCredStatus">Checking...</span>
                     </div>
+                    <button type="button" class="btn btn-xs btn-outline-primary d-none" id="btnUnlockSshPanel" onclick="toggleSshUnlock(true)">Set Up SSH Access</button>
                 </div>
                 <div class="card-body small">
+                    <div id="sshLockedNotice" class="alert alert-secondary d-none mb-0 py-2 px-3 justify-content-between align-items-center flex-wrap gap-2">
+                        <span><i class="bi bi-terminal me-1"></i><strong>SSH Provisioning Not Configured:</strong> This OLT is monitored via SNMP only. SSH CLI provisioning is hidden until SSH credentials and write privilege are enabled.</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="toggleSshUnlock(true)">Set Up SSH Provisioning</button>
+                    </div>
+                    <div id="sshInteractiveBody">
                     <div class="row g-2 mb-3 p-2 border rounded bg-light-subtle align-items-end">
                         <div class="col-md-2"><label class="form-label mb-1">SSH Port</label><input type="number" class="form-control form-control-sm font-monospace" id="oltSshPort" value="22"></div>
                         <div class="col-md-2"><label class="form-label mb-1">Username</label><input type="text" class="form-control form-control-sm font-monospace" id="oltSshUsername" value="admin"></div>
@@ -209,16 +241,17 @@
                         <div class="col-md-2"><input type="number" class="form-control form-control-sm font-monospace" id="oltSshPonPort" value="1" placeholder="PON Port"></div>
                         <div class="col-md-3"><input type="text" class="form-control form-control-sm font-monospace" id="oltSshSerial" placeholder="Serial HWTC..."></div>
                         <div class="col-md-3 d-flex justify-content-end gap-1">
-                            <button type="button" class="btn btn-sm btn-outline-warning" onclick="runSsh(true)">Dry-Run CLI</button>
+                            <button type="button" class="btn btn-sm btn-outline-warning" onclick="runSsh(true)" title="Preview exact CLI commands without sending them to the OLT">Preview Commands</button>
                             <button type="button" class="btn btn-sm btn-primary" onclick="runSsh(false)">Execute</button>
                         </div>
                     </div>
                     <textarea class="form-control form-control-sm font-monospace mb-2" id="oltSshCustomCommands" rows="2" placeholder="Optional custom CLI commands (used when Action = Custom CLI Sequence)"></textarea>
-                    <pre class="p-2 bg-dark text-light rounded mb-2" id="oltSshOutputPre" style="min-height:70px;max-height:160px;overflow:auto;">Ready. Click Dry-Run CLI to preview commands.</pre>
+                    <pre class="p-2 bg-dark text-light rounded mb-2" id="oltSshOutputPre" style="min-height:70px;max-height:160px;overflow:auto;">Ready. Click Preview Commands to inspect CLI output safely.</pre>
                     <table class="table table-sm mb-0">
                         <thead><tr><th>Time</th><th>Operation</th><th>Commands</th><th>Status</th></tr></thead>
                         <tbody id="oltSshAuditBody"></tbody>
                     </table>
+                    </div>
                 </div>
             </section>
         </main>
@@ -227,8 +260,8 @@
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js" defer></script>
-    <script src="../../assets/js/common.js?v=2.7.4" defer></script>
-    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.1" defer></script>
+    <script src="../../assets/js/common.js?v=2.7.6" defer></script>
+    <script src="../../assets/js/modules/olt-subnav.js?v=1.0.3" defer></script>
     <script>
         let currentOltId = '';
         let currentOlt = null;
@@ -243,9 +276,107 @@
             });
         });
 
+        let rwManualUnlock = false;
+        let sshManualUnlock = false;
+
+        function toggleRwUnlock(show) {
+            rwManualUnlock = Boolean(show);
+            syncAccessModeUi();
+        }
+
+        function toggleSshUnlock(show) {
+            sshManualUnlock = Boolean(show);
+            syncAccessModeUi();
+        }
+
+        function syncAccessModeUi() {
+            if (!currentOlt) return;
+            const summary = OrbiOltSubnav.getMonitoringSummary(currentOlt);
+            const userReadOnly = typeof OrbiOltSubnav.isCurrentUserReadOnly === 'function' && OrbiOltSubnav.isCurrentUserReadOnly();
+            document.getElementById('oltBannerName').textContent = currentOlt.name || 'OLT';
+            document.getElementById('oltBannerBadges').innerHTML = OrbiOltSubnav.renderMonitoringBadges(currentOlt, { compact: false })
+                + (userReadOnly ? '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning" style="font-size:0.68rem;padding:2px 7px;" title="Your operator role is Read-Only"><i class="bi bi-person-lock me-1"></i>Your Role: Read-Only</span>' : '');
+            document.getElementById('oltBannerExplain').textContent = userReadOnly
+                ? 'Your account has Read-Only permissions. You can view alarms and diagnostics, while device configuration changes are disabled for your role.'
+                : (summary.isIcmpOnly
+                    ? 'Availability-only via Ping (ICMP). SNMP telemetry, RW controls, and SSH provisioning are inactive.'
+                    : (summary.isReadOnly
+                        ? `Monitored via ${summary.methodLabel} (UDP/${summary.snmpPort}) in Read-Only mode. Write controls and SSH provisioning are locked.`
+                        : `Monitored via ${summary.methodLabel} (UDP/${summary.snmpPort}) with ${summary.accessLabel} enabled.`));
+
+            const rwPill = document.getElementById('rwModePill');
+            if (rwPill) {
+                rwPill.textContent = summary.canSnmpWrite ? 'Write Enabled' : 'Read-Only';
+                rwPill.className = summary.canSnmpWrite
+                    ? 'badge bg-info-subtle text-info-emphasis border border-info-subtle'
+                    : 'badge bg-secondary-subtle text-secondary border';
+            }
+            const rwEnabledChk = document.getElementById('oltRwEnabled');
+            if (rwEnabledChk && !rwManualUnlock) rwEnabledChk.checked = Boolean(currentOlt.write_privilege_enabled);
+
+            const showRw = (!userReadOnly && (summary.canSnmpWrite || rwManualUnlock || window.location.hash === '#rw'));
+            const rwNotice = document.getElementById('rwLockedNotice');
+            if (rwNotice) {
+                rwNotice.classList.toggle('d-none', showRw);
+                rwNotice.classList.toggle('d-flex', !showRw);
+                const rwMsgEl = rwNotice.querySelector('span');
+                const rwUnlockBtn = rwNotice.querySelector('button');
+                if (userReadOnly) {
+                    if (rwMsgEl) rwMsgEl.innerHTML = '<i class="bi bi-person-lock me-1"></i><strong>Read-Only Operator Account:</strong> Your user role does not have permission to modify device settings or send SNMP Write commands.';
+                    if (rwUnlockBtn) rwUnlockBtn.classList.add('d-none');
+                } else {
+                    if (rwMsgEl) rwMsgEl.innerHTML = '<i class="bi bi-eye me-1"></i><strong>Read-Only Monitoring Active:</strong> SNMP Write (SET) is disabled on this OLT. Enable an RW community if you need remote port or identity changes.';
+                    if (rwUnlockBtn) rwUnlockBtn.classList.remove('d-none');
+                }
+            }
+            document.getElementById('rwInteractiveBody')?.classList.toggle('d-none', !showRw);
+            document.getElementById('btnUnlockRwPanel')?.classList.toggle('d-none', showRw || userReadOnly);
+
+            const showSsh = (!userReadOnly && (summary.canSshCli || summary.sshConfigured || sshManualUnlock || window.location.hash === '#ssh'));
+            const sshNotice = document.getElementById('sshLockedNotice');
+            if (sshNotice) {
+                sshNotice.classList.toggle('d-none', showSsh);
+                sshNotice.classList.toggle('d-flex', !showSsh);
+                const sshMsgEl = sshNotice.querySelector('span');
+                const sshUnlockBtn = sshNotice.querySelector('button');
+                if (userReadOnly) {
+                    if (sshMsgEl) sshMsgEl.innerHTML = '<i class="bi bi-person-lock me-1"></i><strong>Read-Only Operator Account:</strong> Your user role cannot configure SSH credentials or execute OLT CLI commands.';
+                    if (sshUnlockBtn) sshUnlockBtn.classList.add('d-none');
+                } else {
+                    if (sshMsgEl) sshMsgEl.innerHTML = '<i class="bi bi-terminal me-1"></i><strong>SSH Provisioning Not Configured:</strong> This OLT is monitored via SNMP only. SSH CLI provisioning is hidden until SSH credentials and write privilege are enabled.';
+                    if (sshUnlockBtn) sshUnlockBtn.classList.remove('d-none');
+                }
+            }
+            document.getElementById('sshInteractiveBody')?.classList.toggle('d-none', !showSsh);
+            document.getElementById('btnUnlockSshPanel')?.classList.toggle('d-none', showSsh || userReadOnly);
+        }
+
+        function syncRwPortSelection(val) {
+            const idxEl = document.getElementById('oltRwIfIdx');
+            if (idxEl && val) idxEl.value = val;
+        }
+
+        async function loadPortSelectorOptions() {
+            const sel = document.getElementById('oltRwIfSelect');
+            if (!sel || !currentOltId) return;
+            try {
+                const res = await fetch(`/api/network/olts/${currentOltId}/interfaces`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                if (!res.ok) return;
+                const d = await res.json();
+                const ifaces = d.interfaces || [];
+                sel.innerHTML = '<option value="">Select Port (or enter Index)...</option>' + ifaces
+                    .filter(i => i.if_index != null)
+                    .map(i => `<option value="${OrbiOltSubnav.esc(i.if_index)}">${OrbiOltSubnav.esc(i.name || ('Port ' + i.if_index))} (ifIndex ${OrbiOltSubnav.esc(i.if_index)})</option>`)
+                    .join('');
+            } catch (_) { }
+        }
+
         async function loadAllTools() {
             if (!currentOltId) return;
-            await Promise.all([loadAlarms(), loadDowntime(), loadWalkStatus(), loadRwAudit(), loadSshMeta()]);
+            rwManualUnlock = false;
+            sshManualUnlock = false;
+            syncAccessModeUi();
+            await Promise.all([loadAlarms(), loadDowntime(), loadWalkStatus(), loadRwAudit(), loadSshMeta(), loadPortSelectorOptions()]);
         }
 
         async function loadAlarms() {
@@ -289,7 +420,10 @@
             } catch (_) { }
         }
 
+        let walkPollTimer = null;
+
         async function loadWalkStatus() {
+            if (walkPollTimer) { clearTimeout(walkPollTimer); walkPollTimer = null; }
             if (currentOlt) {
                 const vLow = (currentOlt.vendor || '').toLowerCase();
                 const ent = (vLow.includes('v-sol') || vLow.includes('vsol') || vLow.includes('syrotech')) ? '1.3.6.1.4.1.37950' : (vLow.includes('huawei') ? '1.3.6.1.4.1.2011' : (vLow.includes('zte') ? '1.3.6.1.4.1.3902' : '1.3.6.1.4.1'));
@@ -299,12 +433,20 @@
                 const res = await fetch(`/api/network/olts/${currentOltId}/snmp-walk-submission`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
                 const d = await res.json();
                 const done = res.ok && d.already_submitted && d.submission;
-                document.getElementById('walkAlreadyBox').classList.toggle('d-none', !done);
+                const isCapturing = Boolean(done && (d.capturing || d.submission.status === 'capturing'));
+                const box = document.getElementById('walkAlreadyBox');
+                box.classList.toggle('d-none', !done);
+                box.classList.toggle('alert-info', isCapturing);
+                box.classList.toggle('alert-success', !isCapturing);
                 document.getElementById('walkFormBox').classList.toggle('d-none', done);
-                document.getElementById('btnDownloadWalk').classList.toggle('d-none', !done);
-                if (done) {
+                document.getElementById('btnDownloadWalk').classList.toggle('d-none', !done || isCapturing);
+                if (isCapturing) {
+                    box.innerHTML = '<strong>SNMP Walk Capture In Progress:</strong> <span id="walkMetaText">Reading OLT SNMP MIB table in the background... Large OLTs may take 30-90 seconds.</span>';
+                    walkPollTimer = setTimeout(loadWalkStatus, 2500);
+                } else if (done) {
                     const s = d.submission;
-                    document.getElementById('walkMetaText').textContent = `${s.oid_count || 0} OIDs (${s.walk_source}) at ${(s.created_at || '').slice(0, 19).replace('T', ' ')}`;
+                    box.innerHTML = '<strong>Vendor Profile Walk Submitted:</strong> <span id="walkMetaText"></span>';
+                    document.getElementById('walkMetaText').textContent = `${s.oid_count || 0} entries (${s.walk_source}) at ${(s.created_at || '').slice(0, 19).replace('T', ' ')}`;
                 }
             } catch (_) { }
         }
@@ -312,20 +454,36 @@
         function copyWalkCli() { navigator.clipboard?.writeText(document.getElementById('walkCliPreview').textContent || ''); window.Toast?.info?.('CLI copied'); }
         function updateWalkCount() {
             const cnt = (document.getElementById('walkTextInput').value || '').split(/\r?\n/).filter(l => l.trim().startsWith('.1.3.6.1') || l.trim().startsWith('1.3.6.1')).length;
-            document.getElementById('walkCountPill').textContent = `${cnt} OIDs`;
+            document.getElementById('walkCountPill').textContent = `${cnt} Entries`;
         }
         function loadWalkFile(inp) {
             const f = inp.files && inp.files[0]; if (!f) return;
+            if (f.name.toLowerCase().endsWith('.gz')) {
+                document.getElementById('walkTextInput').value = '';
+                document.getElementById('walkCountPill').textContent = `${Math.max(1, Math.round(f.size / 1024))} KB (.gz)`;
+                return;
+            }
             const r = new FileReader();
             r.onload = () => { document.getElementById('walkTextInput').value = String(r.result || ''); updateWalkCount(); };
             r.readAsText(f);
         }
         async function submitWalk(mode) {
-            const payload = { mode, isp_name: document.getElementById('walkIspName').value.trim() };
-            if (mode === 'upload') payload.walk_text = document.getElementById('walkTextInput').value || '';
-            const res = await fetch(`/api/network/olts/${currentOltId}/snmp-walk-submit`, {
-                method: 'POST', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify(payload)
-            });
+            const ispName = document.getElementById('walkIspName').value.trim();
+            const fileEl = document.getElementById('walkFileInput');
+            const pickedFile = fileEl && fileEl.files && fileEl.files[0];
+            let fetchOpts;
+            if (mode === 'upload' && pickedFile && (pickedFile.name.toLowerCase().endsWith('.gz') || pickedFile.size > 2 * 1024 * 1024)) {
+                const fd = new FormData();
+                fd.append('mode', 'upload');
+                fd.append('isp_name', ispName);
+                fd.append('file', pickedFile);
+                fetchOpts = { method: 'POST', headers: OrbiOltSubnav.authHeaders(), credentials: 'include', body: fd };
+            } else {
+                const payload = { mode, isp_name: ispName };
+                if (mode === 'upload') payload.walk_text = document.getElementById('walkTextInput').value || '';
+                fetchOpts = { method: 'POST', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify(payload) };
+            }
+            const res = await fetch(`/api/network/olts/${currentOltId}/snmp-walk-submit`, fetchOpts);
             const d = await res.json();
             if (res.ok) { window.Toast?.success?.(d.message || 'Walk submitted'); await loadWalkStatus(); }
             else window.Toast?.error?.(d.error || 'Submission failed');
@@ -345,7 +503,17 @@
                 method: 'PUT', headers: OrbiOltSubnav.authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify(payload)
             });
             const d = await res.json();
-            if (res.ok) window.Toast?.success?.('RW credentials updated'); else window.Toast?.error?.(d.error || 'Failed');
+            if (res.ok) {
+                if (currentOlt) {
+                    currentOlt.write_privilege_enabled = Boolean(d.write_privilege_enabled);
+                    if (typeof d.has_rw_community === 'boolean') currentOlt.has_rw_community = d.has_rw_community;
+                    delete currentOlt.monitoring_profile;
+                    delete currentOlt.is_read_only;
+                    OrbiOltSubnav.updateActiveOltContext(currentOlt);
+                    syncAccessModeUi();
+                }
+                window.Toast?.success?.('RW credentials updated');
+            } else window.Toast?.error?.(d.error || 'Failed');
         }
         async function applyIdentityRw(dry) {
             const res = await fetch(`/api/network/olts/${currentOltId}/rw/system-identity`, {
@@ -393,8 +561,16 @@
                     document.getElementById('oltSshPort').value = cfg.ssh_port || 22;
                     document.getElementById('oltSshUsername').value = cfg.ssh_username || 'admin';
                     document.getElementById('oltSshWritePrivilege').checked = Boolean(cfg.write_privilege_enabled);
-                    document.getElementById('oltSshDialectBadge').textContent = `${cfg.vendor} (${cfg.dialect})`;
-                    document.getElementById('oltSshCredStatus').textContent = cfg.has_ssh_password ? 'Password Stored' : 'Password Not Set';
+                    document.getElementById('oltSshDialectBadge').textContent = `CLI Profile: ${cfg.vendor} (${cfg.dialect})`;
+                    document.getElementById('oltSshCredStatus').textContent = cfg.has_ssh_password ? 'SSH Password Stored' : 'SSH Password Not Set';
+                    if (currentOlt) {
+                        currentOlt.has_ssh_password = Boolean(cfg.has_ssh_password);
+                        currentOlt.write_privilege_enabled = Boolean(cfg.write_privilege_enabled);
+                        delete currentOlt.monitoring_profile;
+                        delete currentOlt.is_read_only;
+                        OrbiOltSubnav.updateActiveOltContext(currentOlt);
+                        syncAccessModeUi();
+                    }
                 }
             } catch (_) { }
         }

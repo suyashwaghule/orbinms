@@ -63,6 +63,13 @@
             : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-lightning-charge me-1"></i>Beta</span>';
     }
 
+    function monitoringMethodBadge(d) {
+        const mp = d?.monitoring_profile || {};
+        const isIcmp = String(d?.discovery_protocol || mp.discovery_protocol || 'SNMP').toUpperCase() === 'ICMP' || d?.monitoring_mode === 'icmp_only';
+        const label = d?.monitoring_method_label || mp.method_label || (isIcmp ? 'Ping Only' : `SNMP${String(d?.snmp_version || 'v2c').toLowerCase()}`);
+        return `<span class="badge bg-light text-secondary border font-monospace" style="font-size:0.68rem;" title="${isIcmp ? 'ICMP Ping availability only' : `Monitored via ${esc(label)}`}">${esc(label)}</span>`;
+    }
+
     function formatUptime(sec) {
         const s = Number(sec);
         if (!Number.isFinite(s) || s <= 0) return '-';
@@ -168,7 +175,7 @@
                                     <td><span class="badge bg-secondary bg-opacity-50">${esc(d.role || state.cfg.defaultRole)}</span></td>
                                     <td>${d.cpu_usage != null ? `${d.cpu_usage}%` : '-'} / ${d.memory_usage != null ? `${d.memory_usage}%` : '-'} / ${d.temperature != null ? `${d.temperature}C` : '-'}</td>
                                     <td>${statusBadge(d.status)}</td>
-                                    <td>${d.write_privilege_enabled ? '<span class="badge bg-info text-dark">RW</span>' : '<span class="badge bg-secondary">RO</span>'}</td>
+                                    <td><div class="d-flex align-items-center gap-1 flex-wrap">${monitoringMethodBadge(d)}${String(d.discovery_protocol || '').toUpperCase() === 'ICMP' ? '' : (d.write_privilege_enabled ? '<span class="badge bg-info text-dark">RW</span>' : '<span class="badge bg-secondary">RO</span>')}</div></td>
                                     <td class="text-end">
                                         <div class="btn-group btn-group-sm">
                                             <button class="btn btn-outline-primary" onclick="OrbiCategoryDevices.openInspector(${d.id})" title="Diagnostics"><i class="bi bi-sliders"></i></button>
@@ -194,9 +201,10 @@
                     </div>
                     <div class="d-flex flex-column align-items-end gap-1">
                         ${statusBadge(d.status)}
-                        <span class="badge ${d.write_privilege_enabled ? 'bg-info text-dark' : 'bg-secondary bg-opacity-50'}">
-                            ${d.write_privilege_enabled ? 'RW Enabled' : 'Read-Only'}
-                        </span>
+                        <div class="d-flex align-items-center gap-1">
+                            ${monitoringMethodBadge(d)}
+                            ${String(d.discovery_protocol || '').toUpperCase() === 'ICMP' ? '' : `<span class="badge ${d.write_privilege_enabled ? 'bg-info text-dark' : 'bg-secondary bg-opacity-50'}">${d.write_privilege_enabled ? 'RW Enabled' : 'Read-Only'}</span>`}
+                        </div>
                     </div>
                 </div>
                 <div class="small text-secondary mt-2">

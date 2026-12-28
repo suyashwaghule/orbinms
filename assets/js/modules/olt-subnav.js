@@ -80,6 +80,148 @@
         });
     }
 
+    function isCurrentUserReadOnly() {
+        try {
+            const u = (global.auth && typeof global.auth.getCurrentUser === 'function')
+                ? global.auth.getCurrentUser()
+                : (global.auth && global.auth.currentUser);
+            if (!u) return false;
+            const role = String(u.role || '').toLowerCase().trim();
+            if (['viewer', 'readonly', 'read_only', 'auditor', 'guest'].includes(role)) return true;
+            if (Array.isArray(u.permissions) && u.permissions.length > 0) {
+                const canWrite = u.permissions.some(p => {
+                    const s = String(p || '').toLowerCase();
+                    return s === '*' || s === 'admin' || s === 'network:write' || s === 'network:*';
+                });
+                return !canWrite;
+            }
+            return false;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function getMonitoringSummary(dev) {
+        const d = dev || {};
+        const mp = d.monitoring_profile || {};
+        const proto = String(d.discovery_protocol || mp.discovery_protocol || 'SNMP').toUpperCase();
+        const isIcmpOnly = proto === 'ICMP' || d.monitoring_mode === 'icmp_only' || mp.mode === 'icmp_only';
+        const snmpVer = String(d.snmp_version || 'v2c').toUpperCase().replace(/^SNMP/i, '');
+        const methodLabel = d.monitoring_method_label || mp.method_label || (isIcmpOnly ? 'Ping Only' : `SNMP${snmpVer.toLowerCase()}`);
+
+        const caps = mp.capabilities || {};
+        const writeEnabled = Boolean(d.write_privilege_enabled);
+        const canSnmpWrite = typeof caps.snmp_rw === 'boolean'
+            ? caps.snmp_rw
+            : (!isIcmpOnly && writeEnabled && (Boolean(d.has_rw_community) || snmpVer.toLowerCase() === 'v3'));
+        const sshConfigured = typeof caps.ssh_configured === 'boolean'
+            ? caps.ssh_configured
+            : Boolean(d.has_ssh_password);
+        const canSshCli = typeof caps.ssh_cli === 'boolean'
+            ? caps.ssh_cli
+            : (writeEnabled && sshConfigured);
+
+        let accessLevel = d.access_level || mp.access_level;
+        let accessLabel = d.access_level_label || mp.access_label;
+        if (!accessLevel) {
+            if (isIcmpOnly) accessLevel = 'icmp_only';
+            else if (canSnmpWrite && canSshCli) accessLevel = 'snmp_rw_and_ssh';
+            else if (canSshCli) accessLevel = 'ssh_cli';
+            else if (canSnmpWrite) accessLevel = 'snmp_rw';
+            else accessLevel = 'read_only';
+        }
+        if (!accessLabel) {
+            accessLabel = accessLevel === 'icmp_only' ? 'Ping Only'
+                : accessLevel === 'snmp_rw_and_ssh' ? 'SNMP Write + SSH'
+                : accessLevel === 'ssh_cli' ? 'SSH CLI'
+                : accessLevel === 'snmp_rw' ? 'SNMP Write'
+                : 'Read-Only';
+        }
+
+        const isReadOnly = typeof d.is_read_only === 'boolean'
+            ? d.is_read_only
+            : !(canSnmpWrite || canSshCli);
+
+        return {
+            isIcmpOnly,
+            snmpVer,
+            snmpPort: d.snmp_port || 161,
+            methodLabel,
+            accessLevel,
+            accessLabel,
+            isReadOnly,
+            canSnmpWrite,
+            canSshCli,
+            sshConfigured
+        };
+    }
+
+    function renderMonitoringBadges(dev, opts) {
+        const s = getMonitoringSummary(dev);
+        const compact = Boolean(opts && opts.compact);
+        const sizeStyle = compact ? 'font-size:0.60rem;padding:1px 5px;' : 'font-size:0.68rem;padding:2px 7px;';
+        const methodTitle = s.isIcmpOnly
+            ? 'Monitored via ICMP Ping availability only (no SNMP metrics)'
+            : `Monitored via ${s.methodLabel} on UDP port ${s.snmpPort}`;
+        const methodCls = s.isIcmpOnly
+            ? 'bg-secondary-subtle text-secondary border'
+            : 'bg-light text-secondary border';
+        const methodIcon = s.isIcmpOnly ? 'bi-broadcast' : 'bi-activity';
+
+        let accessHtml = '';
+        if (!s.isIcmpOnly) {
+            const accessCls = s.isReadOnly
+                ? 'bg-secondary-subtle text-secondary border'
+                : (s.canSshCli ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-info-subtle text-info-emphasis border border-info-subtle');
+            const accessIcon = s.isReadOnly ? 'bi-eye' : (s.canSshCli ? 'bi-terminal' : 'bi-sliders');
+            const accessTitle = s.isReadOnly
+                ? 'Read-Only monitoring: configuration writes and SSH provisioning are disabled'
+                : `Write access enabled: ${s.accessLabel}`;
+            accessHtml = `<span class="badge ${accessCls} d-inline-flex align-items-center gap-1 fw-semibold" style="${sizeStyle}" title="${esc(accessTitle)}"><i class="bi ${accessIcon}"></i><span>${esc(s.accessLabel)}</span></span>`;
+        }
+
+        return `<span class="badge ${methodCls} font-monospace d-inline-flex align-items-center gap-1" style="${sizeStyle}" title="${esc(methodTitle)}"><i class="bi ${methodIcon}"></i><span>${esc(s.methodLabel)}</span></span>${accessHtml}`;
+    }
+
+    function updateActiveOltContext(oltObj) {
+        const host = document.querySelector('.orbi-olt-subnav');
+        if (!host) return;
+        const s = getMonitoringSummary(oltObj);
+
+        const metaEl = host.querySelector('.orbi-subnav-meta');
+        if (metaEl) {
+            let pillWrap = metaEl.querySelector('#oltSubnavModeBadges');
+            if (!pillWrap) {
+                pillWrap = document.createElement('span');
+                pillWrap.id = 'oltSubnavModeBadges';
+                pillWrap.className = 'd-inline-flex align-items-center gap-1 me-2';
+                metaEl.insertBefore(pillWrap, metaEl.firstChild);
+            }
+            pillWrap.innerHTML = oltObj ? renderMonitoringBadges(oltObj, { compact: false }) : '';
+        }
+
+        const userReadOnly = isCurrentUserReadOnly();
+        const writeTab = host.querySelector('[data-olt-tab="write"]');
+        if (writeTab) {
+            let lockIcon = writeTab.querySelector('.orbi-write-lock-badge');
+            if ((oltObj && s.isReadOnly) || userReadOnly) {
+                if (!lockIcon) {
+                    lockIcon = document.createElement('span');
+                    lockIcon.className = 'orbi-write-lock-badge badge bg-secondary-subtle text-secondary border ms-1';
+                    lockIcon.style.cssText = 'font-size:0.58rem;padding:1px 4px;';
+                    lockIcon.textContent = 'RO';
+                    writeTab.appendChild(lockIcon);
+                }
+                writeTab.title = userReadOnly
+                    ? 'Your operator role is Read-Only — remote ONU configuration changes are disabled'
+                    : 'This OLT is in Read-Only mode — write controls are locked until RW/SSH is enabled';
+            } else if (lockIcon) {
+                lockIcon.remove();
+                writeTab.removeAttribute('title');
+            }
+        }
+    }
+
     function render(containerOrId, activeKey, oltId) {
         const host = typeof containerOrId === 'string'
             ? document.getElementById(containerOrId)
@@ -88,8 +230,12 @@
         const idVal = oltId !== undefined ? oltId : getRequestedOltId();
         host.className = 'orbi-subnav orbi-olt-subnav';
         host.setAttribute('aria-label', 'OLT Workspace Navigation');
+        const backAllHtml = activeKey !== 'fleet'
+            ? `<a href="olt-details.html" class="orbi-subnav-link" title="Back to All OLTs Fleet Catalog"><i class="bi bi-grid-3x2-gap"></i><span>All OLTs</span></a>`
+            : '';
         host.innerHTML = `
             <div class="orbi-subnav-tabs">
+                ${backAllHtml}
                 ${OLT_TABS.map((t) => `
                     <a href="${esc(buildTabUrl(t.href, idVal))}" data-olt-tab="${esc(t.key)}" data-base-href="${esc(t.href)}" class="orbi-subnav-link${t.key === activeKey ? ' active' : ''}">
                         <i class="bi ${esc(t.icon)}"></i>
@@ -149,11 +295,13 @@
                     global.history.replaceState({}, '', u.pathname + u.search + u.hash);
                 } catch (_) { }
                 const obj = olts.find((x) => String(x.id) === String(nextId)) || null;
+                updateActiveOltContext(obj);
                 if (typeof onSelect === 'function') await onSelect(nextId, obj, olts);
             };
         }
 
         const activeObj = olts.find((x) => String(x.id) === activeId) || olts[0];
+        updateActiveOltContext(activeObj);
         if (typeof onSelect === 'function') await onSelect(activeId, activeObj, olts);
         return { olts, activeId };
     }
@@ -201,6 +349,10 @@
         getRequestedOltId,
         setActiveOltId,
         initStandaloneOltSelector,
+        isCurrentUserReadOnly,
+        getMonitoringSummary,
+        renderMonitoringBadges,
+        updateActiveOltContext,
         authHeaders,
         esc,
         formatBytes,
