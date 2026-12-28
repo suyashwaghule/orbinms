@@ -1182,12 +1182,23 @@ class SyrotechAdapter(GenericAdapter):
                         pass
 
         is_epon = self._is_epon_chassis()
-        sn = data.get(SYRO_OIDS['serial_number']) or getattr(self.device, 'serial_number', '') or ''
-        model = data.get(SYRO_OIDS['model']) or getattr(self.device, 'model', '') or ''
-        fw = data.get(SYRO_OIDS['firmware_version']) or getattr(self.device, 'firmware_version', '') or ''
-        hw = data.get(SYRO_OIDS['hardware_version']) or getattr(self.device, 'hardware_version', '') or ''
-        mac = data.get(SYRO_OIDS['mac_address']) or getattr(self.device, 'mac_address', '') or ''
-        name = data.get(SYRO_OIDS['sys_name']) or getattr(self.device, 'name', '') or ''
+        sn = decode_telecom_string(data.get(SYRO_OIDS['serial_number']) or getattr(self.device, 'serial_number', '') or '')
+        model_raw = data.get(SYRO_OIDS['model']) or getattr(self.device, 'model', '') or ''
+        model = decode_telecom_string(model_raw)
+        if model:
+            m_mix = re.match(r'^([A-Za-z]{2,})([0-9A-Fa-f]{4,})$', model.strip())
+            if m_mix and len(m_mix.group(2)) % 2 == 0:
+                try:
+                    tail_txt = bytes.fromhex(m_mix.group(2)).rstrip(b'\x00').decode('ascii')
+                    if tail_txt and all(32 <= ord(ch) <= 126 for ch in tail_txt):
+                        model = m_mix.group(1) + tail_txt
+                except Exception:
+                    pass
+        fw = decode_telecom_string(data.get(SYRO_OIDS['firmware_version']) or getattr(self.device, 'firmware_version', '') or '')
+        hw = decode_telecom_string(data.get(SYRO_OIDS['hardware_version']) or getattr(self.device, 'hardware_version', '') or '')
+        mac_raw = data.get(SYRO_OIDS['mac_address']) or getattr(self.device, 'mac_address', '') or ''
+        mac = self.extract_mac_address(mac_raw) or sanitize_telecom_text(mac_raw)
+        name = decode_telecom_string(data.get(SYRO_OIDS['sys_name']) or getattr(self.device, 'name', '') or '')
 
         # Fallback to standard MIB-II sysDescr, sysName if enterprise scalars are blank
         if not fw or not name or not sn:
@@ -3311,11 +3322,14 @@ class SyrotechAdapter(GenericAdapter):
         base_serial_clean = SYRO_OIDS['epon_sfp_serial'].lstrip('.')
 
         for oid_str, raw_tx in tx_rows:
-            # Defect 58: Robust port index extraction via _parse_oid_index
-            p_parsed, _ = self._parse_oid_index(oid_str, base_tx)
+            # Defect 58: Robust port index extraction (prefer single scalar 1..64 index before multi-part parser)
             o_clean = oid_str.lstrip('.')
             tail = o_clean.split(base_tx.lstrip('.') + '.')[-1]
-            p_id = p_parsed if (p_parsed and 1 <= p_parsed <= 64) else (int(tail) if tail.isdigit() else len(sfps) + 1)
+            if tail.isdigit() and 1 <= int(tail) <= 64:
+                p_id = int(tail)
+            else:
+                p_parsed, _ = self._parse_oid_index(oid_str, base_tx)
+                p_id = p_parsed if (p_parsed and 1 <= p_parsed <= 64) else (int(tail) if tail.isdigit() else len(sfps) + 1)
             tx_pwr = _parse_optical_dbm(raw_tx)
             raw_temp = temp_rows.get(f"{base_temp_clean}.{tail}")
             raw_volt = volt_rows.get(f"{base_volt_clean}.{tail}")
@@ -3324,11 +3338,12 @@ class SyrotechAdapter(GenericAdapter):
             raw_wavelen = wavelen_rows.get(f"{base_wavelen_clean}.{tail}")
             raw_serial = serial_rows.get(f"{base_serial_clean}.{tail}")
 
-            # Defect 59: Accurate voltage scaling (microvolts / millivolts / volts)
+            # Defect 59: Accurate voltage scaling (microvolts / millivolts / volts), decoding colon-hex strings
             volt_v = None
-            if raw_volt:
+            if raw_volt is not None:
                 try:
-                    m_v = re.search(r'[-+]?\d+(?:\.\d+)?', str(raw_volt))
+                    dec_volt = decode_telecom_string(raw_volt)
+                    m_v = re.search(r'[-+]?\d+(?:\.\d+)?', dec_volt)
                     if m_v:
                         v_num = float(m_v.group(0))
                         if v_num > 100000: v_num /= 1000000.0
@@ -3337,11 +3352,12 @@ class SyrotechAdapter(GenericAdapter):
                 except Exception:
                     pass
 
-            # Defect 60: Accurate laser bias current scaling (microamps / 10uA / mA)
+            # Defect 60: Accurate laser bias current scaling (microamps / 10uA / mA), decoding colon-hex strings
             bias_ma = None
-            if raw_bias:
+            if raw_bias is not None:
                 try:
-                    m_b = re.search(r'[-+]?\d+(?:\.\d+)?', str(raw_bias))
+                    dec_bias = decode_telecom_string(raw_bias)
+                    m_b = re.search(r'[-+]?\d+(?:\.\d+)?', dec_bias)
                     if m_b:
                         b_num = float(m_b.group(0))
                         if b_num > 1000: b_num /= 1000.0
@@ -3384,9 +3400,12 @@ class SyrotechAdapter(GenericAdapter):
             ctc_tx_rows = self.snmp.bulk_walk(self.ip_address, self.community, SYRO_OIDS['ctc_sfp_tx'], port=self.port, max_rows=64)
             if ctc_tx_rows:
                 for oid_str, raw_tx in ctc_tx_rows:
-                    p_parsed, _ = self._parse_oid_index(oid_str, SYRO_OIDS['ctc_sfp_tx'])
-                    tail = oid_str.split(SYRO_OIDS['ctc_sfp_tx'] + '.')[-1]
-                    p_id = p_parsed if (p_parsed and 1 <= p_parsed <= 64) else (int(tail) if tail.isdigit() else len(sfps) + 1)
+                    tail = oid_str.lstrip('.').split(SYRO_OIDS['ctc_sfp_tx'].lstrip('.') + '.')[-1]
+                    if tail.isdigit() and 1 <= int(tail) <= 64:
+                        p_id = int(tail)
+                    else:
+                        p_parsed, _ = self._parse_oid_index(oid_str, SYRO_OIDS['ctc_sfp_tx'])
+                        p_id = p_parsed if (p_parsed and 1 <= p_parsed <= 64) else (int(tail) if tail.isdigit() else len(sfps) + 1)
                     sfps.append({
                         'pon_index': p_id,
                         'name': f"EPON0/{p_id}" if is_epon else f"GPON0/{p_id}",

@@ -6,6 +6,9 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 
 ## [Unreleased] - 2026-12-28
 ### Changed
+- **SyROtech `V1600G0` Live Walk Alignment (`backend/app/monitoring/v2/vendors/syrotech.py`):**
+  - Fixed `get_sfp_transceivers()` scalar 1-part PON port index parsing (`pon_index` 1..4 instead of `1` repeated) and colon-hex bias/voltage decoding (`31:31:2e:36:35:34` -> `11.65 mA`).
+  - Decoded hex-encoded `hardware_version` (`56:32:2e:31:2e:34` -> `V2.1.4`) and mixed ASCII/hex `model` (`GPON2D4F4C54` -> `GPON-OLT`) in `get_system_info()` while keeping `mac_address` formatted via `extract_mac_address()`.
 - **Strict Open-OLT -> Open-ONU Navigation & Fleet Sub-Navbar Hiding (`assets/js/modules/{olt-subnav,command-palette}.js`, `assets/js/pages/{olt-details,onu-operations}.js`, `portals/network/{olt-details,onu-operations,olt-onus,olt-macs,olt-optics,olt-tools,dashboard,auto-discovery}.html`, `service-worker.js`):**
   - Hidden `#oltSubnavMount` (`OrbiOltSubnav`) on OLT Management Fleet Overview (`olt-details.html` when no specific OLT is opened) so operators see only the Fleet KPI cards and added OLT cards/table until an OLT is clicked/opened.
   - Enforced explicit URL OLT selection (`?id=` / `?olt_id=`) in `OrbiOltSubnav.initStandaloneOltSelector()` across `olt-onus.html`, `olt-macs.html`, `olt-optics.html`, `olt-tools.html`, and `onu-operations.html`, rendering `#orbiRequireOltGate` / `#onuRequireOltGate` whenever no OLT has been opened; removed common direct shortcuts to `onu-operations.html` from `dashboard.html`, `auto-discovery.html`, and `command-palette.js`.
