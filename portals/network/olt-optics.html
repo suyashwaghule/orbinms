@@ -101,6 +101,10 @@
                             <tbody id="sfpTransceiverTbody"><tr><td colspan="10" class="text-center py-4 text-muted">Loading SFP DDM diagnostics...</td></tr></tbody>
                         </table>
                     </div>
+                    <div class="p-3 border-top">
+                        <div class="small fw-semibold mb-1"><i class="bi bi-bar-chart text-primary me-1"></i>PON SFP Optical Tx (dBm), Bias Current (mA) &amp; Temperature (C)</div>
+                        <div style="height:200px;position:relative;"><canvas id="ponSfpBarChart"></canvas></div>
+                    </div>
                 </div>
             </div>
 
@@ -188,7 +192,7 @@
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js" defer></script>
     <script src="../../assets/js/common.js?v=2.7.6" defer></script>
-    <script src="../../assets/js/modules/olt-telemetry-charts.js?v=1.1.1" defer></script>
+    <script src="../../assets/js/modules/olt-telemetry-charts.js?v=1.2.0" defer></script>
     <script src="../../assets/js/modules/olt-subnav.js?v=1.0.4" defer></script>
     <script>
         let currentOltId = '';
@@ -279,6 +283,9 @@
 
                 if (window.OrbiOltCharts) {
                     window.OrbiOltCharts.setTokenProvider(() => window.auth && window.auth.token);
+                    if (typeof window.OrbiOltCharts.renderPonSfpBarChart === 'function') {
+                        window.OrbiOltCharts.renderPonSfpBarChart(sfps);
+                    }
                     window.OrbiOltCharts.loadPonPerfCharts(currentOltId);
                 }
                 if (notify) window.Toast?.success?.('Optics telemetry refreshed');

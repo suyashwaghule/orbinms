@@ -10,6 +10,7 @@
     const state = {
         charts: {},
         onuTimeframe: '24h',
+        onuOpticalTimeframe: '24h',
         onuUsageGranularity: 'hourly',
         ponTimeframe: '24h',
         ponIndex: 'all',
@@ -931,10 +932,330 @@
         state.tokenProvider = fn;
     }
 
+    function renderOnuOpticalChart(opticalPayload, warnLimit = -27) {
+        const history = opticalPayload?.history || [];
+        const hasValues = history.some(
+            (h) => h.rx_power_dbm !== null && h.rx_power_dbm !== undefined ||
+                h.tx_power_dbm !== null && h.tx_power_dbm !== undefined ||
+                h.olt_rx_power_dbm !== null && h.olt_rx_power_dbm !== undefined
+        );
+        if (!history.length || !hasValues) {
+            destroyChart('onuOptical');
+            setEmptyState('onuOpticalChart', 'No ONU optical Rx / Tx power samples recorded for this timeframe yet.');
+            return;
+        }
+        setEmptyState('onuOpticalChart', null);
+        const tf = opticalPayload?.timeframe || state.onuOpticalTimeframe;
+        const labels = history.map((h) => formatIstTimestamp(h.created_at, tf));
+        const opts = buildBaseLineOptions('Optical Power (dBm)');
+        opts.scales.y.beginAtZero = false;
+        opts.scales.y.suggestedMin = -35;
+        opts.scales.y.suggestedMax = 5;
+        opts.scales.y.ticks.callback = (v) => `${Number(v).toFixed(0)} dBm`;
+        opts.plugins.tooltip.callbacks = {
+            label: (ctx) => ctx.parsed.y !== null && ctx.parsed.y !== undefined
+                ? `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)} dBm`
+                : ''
+        };
+        const ptR = history.length <= 20 ? 2.5 : 0;
+        const datasets = [
+            {
+                label: 'ONU Rx Power (dBm)',
+                data: history.map((h) => h.rx_power_dbm ?? null),
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2,
+                pointRadius: ptR,
+                pointHoverRadius: 5
+            },
+            {
+                label: 'ONU Tx Power (dBm)',
+                data: history.map((h) => h.tx_power_dbm ?? null),
+                borderColor: '#10b981',
+                backgroundColor: 'transparent',
+                fill: false,
+                tension: 0.25,
+                borderWidth: 2,
+                pointRadius: ptR,
+                pointHoverRadius: 5
+            },
+            {
+                label: `Warning Limit (${warnLimit} dBm)`,
+                data: history.map(() => warnLimit),
+                borderColor: 'rgba(245, 158, 11, 0.65)',
+                borderDash: [5, 5],
+                fill: false,
+                borderWidth: 1.3,
+                pointRadius: 0
+            }
+        ];
+        if (history.some((h) => h.olt_rx_power_dbm !== null && h.olt_rx_power_dbm !== undefined)) {
+            datasets.splice(2, 0, {
+                label: 'OLT Rx Power (dBm)',
+                data: history.map((h) => h.olt_rx_power_dbm ?? null),
+                borderColor: '#8304f3',
+                backgroundColor: 'transparent',
+                fill: false,
+                tension: 0.25,
+                borderWidth: 1.8,
+                pointRadius: ptR,
+                pointHoverRadius: 5
+            });
+        }
+        createOrUpdateChart('onuOptical', 'onuOpticalChart', {
+            type: 'line',
+            data: { labels, datasets },
+            options: opts
+        });
+    }
+
+    async function loadOnuOpticalChart(onuId, timeframe) {
+        const targetId = onuId || state.lastOnuId || global.activeOnuId;
+        if (!targetId) return null;
+        state.lastOnuId = targetId;
+        if (timeframe) state.onuOpticalTimeframe = timeframe;
+        setActiveButtons('#onuOpticalTimeframeGroup', 'data-tf', state.onuOpticalTimeframe);
+        const token = getAuthToken();
+        try {
+            const url = `/api/network/onus/${encodeURIComponent(targetId)}/optical-history?timeframe=${encodeURIComponent(state.onuOpticalTimeframe)}`;
+            const res = await fetch(url, {
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+                credentials: 'include'
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const isEpon = String(data?.current?.pon_name || '').toUpperCase().startsWith('EPON');
+            renderOnuOpticalChart(data, isEpon ? -25 : -27);
+            renderOnuLaserHealthChart(data);
+            return data;
+        } catch (err) {
+            console.warn('ONU optical history chart load failed:', err);
+            return null;
+        }
+    }
+
+    function renderOltHealthCharts(history, timeframe = '24h') {
+        const rows = Array.isArray(history) ? history : [];
+        if (!rows.length) {
+            destroyChart('oltCpuMem');
+            destroyChart('oltTempLatency');
+            setEmptyState('oltCpuMemChart', 'No OLT CPU/Memory history recorded for this timeframe yet.');
+            setEmptyState('oltTempLatencyChart', 'No OLT Temperature/Latency history recorded for this timeframe yet.');
+            return;
+        }
+        setEmptyState('oltCpuMemChart', null);
+        setEmptyState('oltTempLatencyChart', null);
+
+        const labels = rows.map((h) => formatIstTimestamp(h.created_at, timeframe));
+        const ptR = rows.length <= 20 ? 2.5 : 0;
+
+        const optsCpu = buildBaseLineOptions('Usage (%)');
+        optsCpu.scales.y.suggestedMax = 100;
+        optsCpu.scales.y.ticks.callback = (v) => `${Math.round(v)}%`;
+        optsCpu.plugins.tooltip.callbacks = {
+            label: (ctx) => ctx.parsed.y != null ? `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(1)}%` : ''
+        };
+        createOrUpdateChart('oltCpuMem', 'oltCpuMemChart', {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'CPU Load (%)',
+                        data: rows.map((h) => h.cpu_usage ?? null),
+                        borderColor: '#8304f3',
+                        backgroundColor: 'rgba(131, 4, 243, 0.14)',
+                        fill: true,
+                        tension: 0.25,
+                        borderWidth: 2,
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: 'Memory Usage (%)',
+                        data: rows.map((h) => h.memory_usage ?? null),
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.10)',
+                        fill: true,
+                        tension: 0.25,
+                        borderWidth: 2,
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
+                    }
+                ]
+            },
+            options: optsCpu
+        });
+
+        const colors = themeColors();
+        const optsTemp = buildBaseLineOptions('Temp (C)', {
+            yLatency: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                grace: '15%',
+                title: { display: true, text: 'Latency (ms)', color: colors.tick, font: { size: 10 } },
+                ticks: { color: colors.tick, maxTicksLimit: 5, font: { size: 10 }, callback: (v) => `${Math.round(v)}ms` },
+                grid: { drawOnChartArea: false }
+            }
+        });
+        optsTemp.scales.y.ticks.callback = (v) => `${Math.round(v)}C`;
+        optsTemp.plugins.tooltip.callbacks = {
+            label: (ctx) => {
+                const v = ctx.parsed.y;
+                if (v == null) return '';
+                return ctx.datasetIndex === 0
+                    ? `${ctx.dataset.label}: ${Number(v).toFixed(1)} C`
+                    : `${ctx.dataset.label}: ${Number(v).toFixed(2)} ms`;
+            }
+        };
+        createOrUpdateChart('oltTempLatency', 'oltTempLatencyChart', {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'Chassis Temp (C)',
+                        data: rows.map((h) => (h.temperature != null && h.temperature > 0 && h.temperature < 100) ? h.temperature : null),
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.10)',
+                        fill: false,
+                        tension: 0.25,
+                        borderWidth: 2,
+                        yAxisID: 'y',
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: 'ICMP Latency (ms)',
+                        data: rows.map((h) => h.response_time_ms ?? null),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.10)',
+                        fill: false,
+                        tension: 0.25,
+                        borderWidth: 2,
+                        yAxisID: 'yLatency',
+                        pointRadius: ptR,
+                        pointHoverRadius: 5
+                    }
+                ]
+            },
+            options: optsTemp
+        });
+    }
+
+    function renderPonLoadChart(ports) {
+        const list = Array.isArray(ports) ? ports : [];
+        if (!list.length) {
+            destroyChart('oltPonLoad');
+            setEmptyState('oltPonLoadChart', 'No PON ports discovered yet.');
+            return;
+        }
+        setEmptyState('oltPonLoadChart', null);
+        const labels = list.map((p, idx) => p.name || `PON ${p.port_id || idx + 1}`);
+        const onlineData = list.map((p) => Number(p.online_onus ?? p.active_onus ?? 0));
+        const offlineData = list.map((p) => {
+            const reg = Number(p.registered_onus ?? p.total_onus ?? 0);
+            const onl = Number(p.online_onus ?? p.active_onus ?? 0);
+            return Math.max(0, reg - onl);
+        });
+        const opts = buildBaseLineOptions('ONUs');
+        opts.scales.x.stacked = true;
+        opts.scales.y.stacked = true;
+        createOrUpdateChart('oltPonLoad', 'oltPonLoadChart', {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'Online ONUs',
+                        data: onlineData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderRadius: 4,
+                        maxBarThickness: 28
+                    },
+                    {
+                        label: 'Offline / LOS ONUs',
+                        data: offlineData,
+                        backgroundColor: 'rgba(239, 68, 68, 0.72)',
+                        borderRadius: 4,
+                        maxBarThickness: 28
+                    }
+                ]
+            },
+            options: opts
+        });
+    }
+
+    function renderPonSfpBarChart(sfps) {
+        const list = Array.isArray(sfps) ? sfps : [];
+        if (!list.length) {
+            destroyChart('ponSfpBar');
+            setEmptyState('ponSfpBarChart', 'No PON SFP optical DDM readings returned.');
+            return;
+        }
+        setEmptyState('ponSfpBarChart', null);
+        const labels = list.map((s, idx) => s.name || `PON0/${s.pon_index || idx + 1}`);
+        const colors = themeColors();
+        const opts = buildBaseLineOptions('Tx (dBm) / Bias (mA)', {
+            yTemp: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                grace: '15%',
+                title: { display: true, text: 'Temp (C)', color: colors.tick, font: { size: 10 } },
+                ticks: { color: colors.tick, maxTicksLimit: 5, font: { size: 10 }, callback: (v) => `${Math.round(v)}C` },
+                grid: { drawOnChartArea: false }
+            }
+        });
+        createOrUpdateChart('ponSfpBar', 'ponSfpBarChart', {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: 'SFP Tx Power (dBm)',
+                        data: list.map((s) => s.tx_power_dbm ?? null),
+                        backgroundColor: 'rgba(131, 4, 243, 0.82)',
+                        borderRadius: 4,
+                        yAxisID: 'y',
+                        maxBarThickness: 24
+                    },
+                    {
+                        label: 'Bias Current (mA)',
+                        data: list.map((s) => s.bias_current_ma ?? null),
+                        backgroundColor: 'rgba(14, 165, 233, 0.78)',
+                        borderRadius: 4,
+                        yAxisID: 'y',
+                        maxBarThickness: 24
+                    },
+                    {
+                        label: 'Temperature (C)',
+                        data: list.map((s) => s.temperature_c ?? null),
+                        type: 'line',
+                        borderColor: '#f59e0b',
+                        backgroundColor: '#f59e0b',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        yAxisID: 'yTemp'
+                    }
+                ]
+            },
+            options: opts
+        });
+    }
+
     global.OrbiOltCharts = {
+        renderOnuOpticalChart,
+        loadOnuOpticalChart,
         loadOnuTrafficCharts,
         renderOnuLaserHealthChart,
         loadPonPerfCharts,
+        renderOltHealthCharts,
+        renderPonLoadChart,
+        renderPonSfpBarChart,
         updateTheme,
         setTokenProvider
     };

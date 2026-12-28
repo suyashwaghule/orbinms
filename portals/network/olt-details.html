@@ -1012,6 +1012,55 @@
                             </div>
                         </div>
 
+                        <!-- Row 2B: OLT Health History & PON Capacity Charts -->
+                        <div class="row g-3 mb-3" id="oltHealthChartsRow">
+                            <div class="col-12 col-xl-4">
+                                <div class="overview-panel-card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-1">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-cpu text-primary fs-6"></i>
+                                            <strong class="text-dark">OLT CPU &amp; Memory History</strong>
+                                        </div>
+                                        <div class="btn-group btn-group-xs" id="oltHealthTimeframeGroup" role="group">
+                                            <button type="button" class="btn btn-outline-secondary py-0 px-1.5" style="font-size:0.68rem;" onclick="loadHealthMetrics('1h', this)">1H</button>
+                                            <button type="button" class="btn btn-outline-secondary py-0 px-1.5" style="font-size:0.68rem;" onclick="loadHealthMetrics('6h', this)">6H</button>
+                                            <button type="button" class="btn btn-primary active py-0 px-1.5" style="font-size:0.68rem;" onclick="loadHealthMetrics('24h', this)">24H</button>
+                                            <button type="button" class="btn btn-outline-secondary py-0 px-1.5" style="font-size:0.68rem;" onclick="loadHealthMetrics('7d', this)">7D</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-2 position-relative" style="height: 205px;">
+                                        <canvas id="oltCpuMemChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-xl-4">
+                                <div class="overview-panel-card h-100">
+                                    <div class="card-header">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-thermometer-half text-warning fs-6"></i>
+                                            <strong class="text-dark">Temperature &amp; ICMP Latency</strong>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-2 position-relative" style="height: 205px;">
+                                        <canvas id="oltTempLatencyChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-xl-4">
+                                <div class="overview-panel-card h-100">
+                                    <div class="card-header">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-bar-chart-steps text-success fs-6"></i>
+                                            <strong class="text-dark">PON Port ONU Density</strong>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-2 position-relative" style="height: 205px;">
+                                        <canvas id="oltPonLoadChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Collapsible Deep Hardware Specifications Accordion -->
                         <div class="accordion mb-3" id="devBasicAccordion">
                             <div class="accordion-item border rounded-3 overflow-hidden bg-white shadow-sm">
@@ -1428,7 +1477,7 @@
     <script src="../../assets/js/common.js?v=2.7.6"></script>
     <script src="../../assets/js/modules/olt-subnav.js?v=1.0.4"></script>
     <script src="/assets/js/pages/olt-details.js?v=1.0.0"></script>
-    <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.1.1"></script>
+    <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.2.0"></script>
     <script src="/assets/js/modules/filter-drawer.js?v=1.0.0"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

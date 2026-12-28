@@ -257,10 +257,135 @@
         </div>
     </div>
 
+    <!-- ONU Telemetry & Historical Graphs Modal (5 Restored Charts) -->
+    <div class="modal fade" id="onuTelemetryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header py-2.5 bg-light">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <i class="bi bi-graph-up-arrow text-primary fs-5"></i>
+                            <h6 class="modal-title fw-bold mb-0" id="onuGraphsModalTitle">ONU Telemetry &amp; Historical Graphs</h6>
+                            <span class="badge bg-success-subtle text-success border font-monospace" id="onuGraphsModalStatus">ONLINE</span>
+                        </div>
+                        <small class="text-muted font-monospace" id="onuGraphsModalSub">--</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="#" id="onuGraphsWriteBtn" class="btn btn-sm btn-primary fw-semibold">
+                            <i class="bi bi-sliders me-1"></i>Open in Write Center
+                        </a>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body p-3">
+                    <!-- KPI Strip -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6 col-md-2">
+                            <div class="p-2 border rounded bg-light-subtle">
+                                <div class="text-muted" style="font-size:0.68rem;">Live Download</div>
+                                <div class="fw-bold font-monospace small" id="onuKpiDownMbps">0.00 Mbps</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="p-2 border rounded bg-light-subtle">
+                                <div class="text-muted" style="font-size:0.68rem;">Live Upload</div>
+                                <div class="fw-bold font-monospace small" id="onuKpiUpMbps">0.00 Mbps</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-2 border rounded bg-light-subtle">
+                                <div class="text-muted" style="font-size:0.68rem;">Peak Burst (D / U)</div>
+                                <div class="fw-bold font-monospace small" id="onuKpiPeakMbps">0.00 / 0.00 Mbps</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="p-2 border rounded bg-light-subtle">
+                                <div class="text-muted" style="font-size:0.68rem;">Packet Rate (Rx / Tx)</div>
+                                <div class="fw-bold font-monospace small" id="onuKpiPps">0 / 0 pps</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <div class="p-2 border rounded bg-light-subtle">
+                                <div class="text-muted" style="font-size:0.68rem;">Window Usage</div>
+                                <div class="fw-bold font-monospace small" id="onuKpiTotalUsage">0.0 MB</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeframe & Granularity Controls -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="small fw-semibold text-muted">Traffic Window:</span>
+                            <div class="btn-group btn-group-sm" id="onuTrafficTimeframeGroup" role="group">
+                                <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, '1h')">1H</button>
+                                <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, '6h')">6H</button>
+                                <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, '24h')">24H</button>
+                                <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, '7d')">7D</button>
+                                <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, '30d')">30D</button>
+                            </div>
+                            <span class="small fw-semibold text-muted ms-2">Usage:</span>
+                            <div class="btn-group btn-group-sm" id="onuUsageGranularityGroup" role="group">
+                                <button type="button" class="btn btn-primary active" data-gran="hourly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, null, 'hourly')">Hourly</button>
+                                <button type="button" class="btn btn-outline-secondary" data-gran="daily" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, null, 'daily')">Daily</button>
+                                <button type="button" class="btn btn-outline-secondary" data-gran="monthly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeModalOnuId, null, 'monthly')">Monthly</button>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="small fw-semibold text-muted">Optical Window:</span>
+                            <div class="btn-group btn-group-sm" id="onuOpticalTimeframeGroup" role="group">
+                                <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeModalOnuId, '1h')">1H</button>
+                                <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeModalOnuId, '6h')">6H</button>
+                                <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeModalOnuId, '24h')">24H</button>
+                                <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeModalOnuId, '7d')">7D</button>
+                                <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeModalOnuId, '30d')">30D</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All 5 Restored ONU Graph Canvases -->
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="border rounded p-2">
+                                <div class="small fw-semibold mb-1"><i class="bi bi-activity text-danger me-1"></i>Optical Power History (ONU Rx / ONU Tx / OLT Rx dBm)</div>
+                                <div style="height:210px;position:relative;"><canvas id="onuOpticalChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="border rounded p-2">
+                                <div class="small fw-semibold mb-1"><i class="bi bi-graph-up text-primary me-1"></i>Live Internet Speed &amp; Peak Burst Overlay (Mbps)</div>
+                                <div style="height:210px;position:relative;"><canvas id="onuSpeedChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="border rounded p-2">
+                                <div class="small fw-semibold mb-1"><i class="bi bi-bar-chart text-success me-1"></i>Subscriber Data Usage Volume (GB)</div>
+                                <div style="height:210px;position:relative;"><canvas id="onuUsageChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="border rounded p-2">
+                                <div class="small fw-semibold mb-1"><i class="bi bi-lightning-charge text-info me-1"></i>Packet Rate (PPS + Peak PPS)</div>
+                                <div style="height:200px;position:relative;"><canvas id="onuPpsChart"></canvas></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="border rounded p-2">
+                                <div class="small fw-semibold mb-1"><i class="bi bi-thermometer-half text-warning me-1"></i>Transceiver Laser Health (Temp C / Bias mA / Voltage V)</div>
+                                <div style="height:200px;position:relative;"><canvas id="onuLaserHealthChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/assets/vendor/chartjs/chart.min.js" defer></script>
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js" defer></script>
     <script src="../../assets/js/common.js?v=2.7.6" defer></script>
+    <script src="../../assets/js/modules/olt-telemetry-charts.js?v=1.2.0" defer></script>
     <script src="../../assets/js/modules/olt-subnav.js?v=1.0.4" defer></script>
     <script src="../../assets/js/modules/filter-drawer.js?v=1.0.0" defer></script>
     <script>
@@ -277,6 +402,40 @@
         let allOnus = [];
         let filteredOnus = [];
         let macEntries = [];
+        let activeModalOnuId = null;
+
+        async function openOnuGraphsModal(onuId) {
+            if (!onuId) return;
+            activeModalOnuId = onuId;
+            const onu = (allOnus || []).find(o => String(o.id || o.onu_index) === String(onuId)) || {};
+            const onuTag = onu.onu_id || `PON0/${onu.pon_num || onu.pon_index || 1}:${onu.onu_index || onuId}`;
+            const subName = onu.descriptions || onu.customer_name || onu.name || onuTag;
+            const st = String(onu.status || 'UNKNOWN').toUpperCase();
+            document.getElementById('onuGraphsModalTitle').textContent = `${onuTag} — ${subName}`;
+            document.getElementById('onuGraphsModalSub').textContent = `Serial: ${onu.serial_number || '-'} | Model: ${onu.model || '-'} | Rx: ${onu.rx_power_dbm != null ? Number(onu.rx_power_dbm).toFixed(2) + ' dBm' : '--'}`;
+            const stBadge = document.getElementById('onuGraphsModalStatus');
+            if (stBadge) {
+                stBadge.textContent = st;
+                stBadge.className = st === 'ONLINE'
+                    ? 'badge bg-success-subtle text-success border border-success font-monospace'
+                    : 'badge bg-danger-subtle text-danger border border-danger font-monospace';
+            }
+            const writeBtn = document.getElementById('onuGraphsWriteBtn');
+            if (writeBtn) {
+                writeBtn.href = `onu-operations.html?id=${encodeURIComponent(currentOltId)}&onu_id=${encodeURIComponent(onuId)}`;
+            }
+            const modalEl = document.getElementById('onuTelemetryModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+            if (window.OrbiOltCharts) {
+                window.OrbiOltCharts.setTokenProvider(() => (window.auth && window.auth.token) || '');
+                await Promise.all([
+                    window.OrbiOltCharts.loadOnuOpticalChart(onuId, '24h'),
+                    window.OrbiOltCharts.loadOnuTrafficCharts(onuId, '24h', 'hourly')
+                ]);
+            }
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
@@ -516,7 +675,10 @@
                     <td class="text-end font-monospace small ${rxCls}">${OrbiOltSubnav.esc(rx)}</td>
                     <td class="text-end font-monospace small text-muted">${OrbiOltSubnav.esc(tx)}</td>
                     <td class="text-end font-monospace small">${OrbiOltSubnav.esc(dn)} / ${OrbiOltSubnav.esc(up)}</td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-xs btn-outline-info py-0 px-2 me-1" style="font-size:0.70rem;" onclick="openOnuGraphsModal('${OrbiOltSubnav.esc(o.id || o.onu_index)}')" title="View ONU Optical, Speed, Usage, PPS &amp; Laser Health Graphs">
+                            <i class="bi bi-graph-up me-1"></i>Graphs
+                        </button>
                         <a href="${writeUrl}" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size:0.70rem;"><i class="bi bi-sliders me-1"></i>Write Config</a>
                     </td>
                 </tr>`;

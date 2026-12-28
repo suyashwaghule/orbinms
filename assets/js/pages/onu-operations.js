@@ -403,6 +403,18 @@ async function onOnuChange() {
 
     await loadActiveOnuMetadata();
     await fetchLiveConfig(true);
+    if (currentActiveSection === 'telemetry') {
+        loadOnuWriteTelemetryGraphs();
+    }
+}
+
+async function loadOnuWriteTelemetryGraphs() {
+    if (!activeOnuId || !window.OrbiOltCharts) return;
+    window.OrbiOltCharts.setTokenProvider(() => (typeof auth !== 'undefined' && auth.token) ? auth.token : '');
+    await Promise.all([
+        window.OrbiOltCharts.loadOnuOpticalChart(activeOnuId),
+        window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId)
+    ]);
 }
 
 async function reloadTargetOnuData() {
@@ -1940,6 +1952,12 @@ const SECTION_CONFIG = {
         color: 'text-info',
         windows: ['windowDeepInspector']
     },
+    'telemetry': {
+        title: 'ONU Historical Telemetry & Performance Graphs',
+        icon: 'bi-graph-up-arrow',
+        color: 'text-primary',
+        windows: ['windowTelemetry']
+    },
     'lifecycle': {
         title: 'Window 1: Lifecycle Controls & Emergency Data Plane Operations',
         icon: 'bi-power',
@@ -1996,7 +2014,7 @@ const SECTION_CONFIG = {
     }
 };
 
-const SECTION_ORDER = ['deep-inspector', 'autofind', 'wifi', 'wan', 'dhcp', 'lan', 'speed', 'catv', 'lifecycle', 'security'];
+const SECTION_ORDER = ['deep-inspector', 'telemetry', 'autofind', 'wifi', 'wan', 'dhcp', 'lan', 'speed', 'catv', 'lifecycle', 'security'];
 let currentActiveSection = 'deep-inspector';
 
 function selectConfigSection(sectionKey, updateHistory = true) {
@@ -2018,7 +2036,7 @@ function selectConfigSection(sectionKey, updateHistory = true) {
     });
 
     // 2. Display ONLY the selected Window full-width as its own isolated page view
-    const allWindowIds = ['windowDeepInspector', 'windowLifecycle', 'windowLanPorts', 'windowWifi', 'windowWan', 'windowDhcp', 'windowSpeed', 'windowSecurity', 'windowCatv', 'windowAutoFind'];
+    const allWindowIds = ['windowDeepInspector', 'windowTelemetry', 'windowLifecycle', 'windowLanPorts', 'windowWifi', 'windowWan', 'windowDhcp', 'windowSpeed', 'windowSecurity', 'windowCatv', 'windowAutoFind'];
     const activeWindowIds = SECTION_CONFIG[sectionKey].windows;
 
     allWindowIds.forEach(wId => {
@@ -2061,7 +2079,12 @@ function selectConfigSection(sectionKey, updateHistory = true) {
         }
     }
 
-    // 4. Update URL for clean shareable links & browser back/forward navigation
+    // 4. Auto-load historical graphs when switching to Telemetry Graphs view
+    if (sectionKey === 'telemetry' && activeOnuId) {
+        loadOnuWriteTelemetryGraphs();
+    }
+
+    // 5. Update URL for clean shareable links & browser back/forward navigation
     if (updateHistory) {
         try {
             const url = new URL(window.location);

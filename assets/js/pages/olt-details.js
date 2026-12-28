@@ -897,6 +897,9 @@ function renderOverviewCharts(data = {}) {
                 }
             });
         }
+        if (window.OrbiOltCharts && typeof window.OrbiOltCharts.renderPonLoadChart === 'function') {
+            window.OrbiOltCharts.renderPonLoadChart(sortedChartPorts);
+        }
     } catch (errBar) {
         console.error('Error rendering Bar chart:', errBar);
     }
@@ -2491,6 +2494,9 @@ async function loadHealthMetrics(timeframe = '24h', btn = null) {
         if (!res.ok) return;
         const data = await res.json();
         const history = data.history || [];
+        if (window.OrbiOltCharts && typeof window.OrbiOltCharts.renderOltHealthCharts === 'function') {
+            window.OrbiOltCharts.renderOltHealthCharts(history, timeframe);
+        }
 
         if (data.current) {
             const isOnline = (data.current.status || '').toUpperCase() === 'ONLINE';

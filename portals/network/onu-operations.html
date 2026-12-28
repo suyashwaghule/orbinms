@@ -570,7 +570,7 @@
                     <aside class="orbi-local-rail" id="onuConfigLeftRail" aria-label="ONU Write Center Window Pages">
                         <div class="orbi-local-rail-head">
                             <span class="orbi-local-rail-heading"><i class="bi bi-layout-sidebar text-primary"></i>Write Center Pages</span>
-                            <span class="orbi-local-rail-badge">10 Views</span>
+                            <span class="orbi-local-rail-badge">11 Views</span>
                         </div>
                         <div class="orbi-local-rail-groups-wrap">
                             <div class="orbi-local-rail-group">
@@ -579,6 +579,11 @@
                                     onclick="selectConfigSection('deep-inspector')" title="Full hardware, optical, and live settings summary from the OLT">
                                     <span class="orbi-local-rail-btn-label"><i class="bi bi-display text-info"></i><span>Full ONU Summary</span></span>
                                     <span class="orbi-local-rail-meta"><span class="orbi-local-rail-badge">W0</span></span>
+                                </button>
+                                <button type="button" class="orbi-local-rail-btn" data-section="telemetry" data-requires-rw="false"
+                                    onclick="selectConfigSection('telemetry')" title="Historical Optical, Speed, Data Usage, PPS &amp; Laser Health Graphs">
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-graph-up-arrow text-primary"></i><span>Telemetry Graphs</span></span>
+                                    <span class="orbi-local-rail-meta"><span class="orbi-local-rail-badge">Charts</span></span>
                                 </button>
                                 <button type="button" class="orbi-local-rail-btn" data-section="autofind" data-requires-rw="true"
                                     onclick="selectConfigSection('autofind')" title="Unassigned Auto-Find Discovery Queue &amp; Onboarding">
@@ -666,9 +671,97 @@
                         </div>
 
                         <!-- =========================================================
-                             SEPARATE PAGES FOR EACH OPERATION WINDOW (W0 - W9)
+                             SEPARATE PAGES FOR EACH OPERATION WINDOW (W0 - W9 + TELEMETRY)
                              ========================================================= -->
                         <div class="row g-3">
+                            <!-- TELEMETRY GRAPHS PAGE (ALL 5 PER-ONU CHARTS) -->
+                            <div class="col-12" id="windowTelemetry" style="display: none;">
+                                <div class="window-card">
+                                    <div class="window-card-header">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-graph-up-arrow text-primary fs-5"></i>
+                                            <div>
+                                                <h6 class="window-card-title mb-0">ONU Historical Telemetry &amp; Performance Graphs</h6>
+                                                <small class="text-muted" style="font-size:0.72rem;">Live optical Rx/Tx, internet speed &amp; burst Mbps, data usage GB, packet rate PPS, and laser health</small>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadOnuWriteTelemetryGraphs()">
+                                            <i class="bi bi-arrow-clockwise me-1"></i>Refresh Charts
+                                        </button>
+                                    </div>
+                                    <div class="window-card-body">
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-6 col-md-2"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.68rem;">Live Download</div><div class="fw-bold font-monospace small" id="onuKpiDownMbps">0.00 Mbps</div></div></div>
+                                            <div class="col-6 col-md-2"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.68rem;">Live Upload</div><div class="fw-bold font-monospace small" id="onuKpiUpMbps">0.00 Mbps</div></div></div>
+                                            <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.68rem;">Peak Burst (D / U)</div><div class="fw-bold font-monospace small" id="onuKpiPeakMbps">0.00 / 0.00 Mbps</div></div></div>
+                                            <div class="col-6 col-md-3"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.68rem;">Packet Rate (Rx / Tx)</div><div class="fw-bold font-monospace small" id="onuKpiPps">0 / 0 pps</div></div></div>
+                                            <div class="col-12 col-md-2"><div class="p-2 border rounded bg-light-subtle"><div class="text-muted" style="font-size:0.68rem;">Window Usage</div><div class="fw-bold font-monospace small" id="onuKpiTotalUsage">0.0 MB</div></div></div>
+                                        </div>
+
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <span class="small fw-semibold text-muted">Traffic Window:</span>
+                                                <div class="btn-group btn-group-sm" id="onuTrafficTimeframeGroup" role="group">
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '1h')">1H</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '6h')">6H</button>
+                                                    <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '24h')">24H</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '7d')">7D</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, '30d')">30D</button>
+                                                </div>
+                                                <span class="small fw-semibold text-muted ms-2">Usage:</span>
+                                                <div class="btn-group btn-group-sm" id="onuUsageGranularityGroup" role="group">
+                                                    <button type="button" class="btn btn-primary active" data-gran="hourly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'hourly')">Hourly</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-gran="daily" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'daily')">Daily</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-gran="monthly" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuTrafficCharts(activeOnuId, null, 'monthly')">Monthly</button>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <span class="small fw-semibold text-muted">Optical Window:</span>
+                                                <div class="btn-group btn-group-sm" id="onuOpticalTimeframeGroup" role="group">
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="1h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeOnuId, '1h')">1H</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="6h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeOnuId, '6h')">6H</button>
+                                                    <button type="button" class="btn btn-primary active" data-tf="24h" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeOnuId, '24h')">24H</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="7d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeOnuId, '7d')">7D</button>
+                                                    <button type="button" class="btn btn-outline-secondary" data-tf="30d" onclick="window.OrbiOltCharts && window.OrbiOltCharts.loadOnuOpticalChart(activeOnuId, '30d')">30D</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <div class="border rounded p-2">
+                                                    <div class="small fw-semibold mb-1"><i class="bi bi-activity text-danger me-1"></i>Optical Power History (ONU Rx / ONU Tx / OLT Rx dBm)</div>
+                                                    <div style="height:220px;position:relative;"><canvas id="onuOpticalChart"></canvas></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <div class="border rounded p-2">
+                                                    <div class="small fw-semibold mb-1"><i class="bi bi-graph-up text-primary me-1"></i>Live Internet Speed &amp; Peak Burst Overlay (Mbps)</div>
+                                                    <div style="height:215px;position:relative;"><canvas id="onuSpeedChart"></canvas></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <div class="border rounded p-2">
+                                                    <div class="small fw-semibold mb-1"><i class="bi bi-bar-chart text-success me-1"></i>Subscriber Data Usage Volume (GB)</div>
+                                                    <div style="height:215px;position:relative;"><canvas id="onuUsageChart"></canvas></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <div class="border rounded p-2">
+                                                    <div class="small fw-semibold mb-1"><i class="bi bi-lightning-charge text-info me-1"></i>Packet Rate (PPS + Peak PPS)</div>
+                                                    <div style="height:205px;position:relative;"><canvas id="onuPpsChart"></canvas></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <div class="border rounded p-2">
+                                                    <div class="small fw-semibold mb-1"><i class="bi bi-thermometer-half text-warning me-1"></i>Transceiver Laser Health (Temp C / Bias mA / Voltage V)</div>
+                                                    <div style="height:205px;position:relative;"><canvas id="onuLaserHealthChart"></canvas></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                     <!-- WINDOW 0: SyROtech OLT Ground Truth & Preconfigured Deep Inspector -->
                     <div class="col-12" id="windowDeepInspector" style="display: none;">
                         <div class="window-card">
@@ -2094,13 +2187,15 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    <script src="/assets/vendor/chartjs/chart.min.js" defer></script>
     <!-- Custom Application JS -->
     <script src="../../assets/js/auth.js" defer></script>
     <script src="../../assets/js/portal-switcher.js"></script>
     <script src="../../assets/js/common.js?v=2.7.6" defer></script>
+    <script src="/assets/js/modules/olt-telemetry-charts.js?v=1.2.0" defer></script>
     <script src="../../assets/js/modules/olt-subnav.js?v=1.0.4" defer></script>
 
-    <script src="/assets/js/pages/onu-operations.js?v=1.0.2" defer></script>
+    <script src="/assets/js/pages/onu-operations.js?v=1.0.3" defer></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 

@@ -5,6 +5,12 @@ All notable repository milestones on `main` (`https://github.com/suyashwaghule/o
 ---
 
 ## [Unreleased] - 2026-12-28
+### Added
+- **Restored All 5 Per-ONU Graphs & OLT Health/PON/SFP Charts (`assets/js/modules/olt-telemetry-charts.js`, `assets/js/pages/{olt-details,onu-operations}.js`, `portals/network/{olt-onus,onu-operations,olt-details,olt-optics}.html`, `service-worker.js`):**
+  - Added `loadOnuOpticalChart()`, `renderOltHealthCharts()`, `renderPonLoadChart()`, and `renderPonSfpBarChart()` to `OrbiOltCharts` (`olt-telemetry-charts.js?v=1.2.0`).
+  - Restored all 5 per-ONU historical graphs (`onuOpticalChart`, `onuSpeedChart`, `onuUsageChart`, `onuPpsChart`, `onuLaserHealthChart`) in `olt-onus.html` (`#onuTelemetryModal` opened via per-row `Graphs` button) and as a dedicated `Telemetry Graphs` page in `onu-operations.html`'s Left Side Nav Bar (`11 Views`).
+  - Added `OLT CPU & Memory History`, `Temperature & ICMP Latency`, and `PON Port ONU Density` charts to `olt-details.html`, plus `PON SFP Optical Tx / Bias / Temperature` chart to `olt-optics.html`; bumped Service Worker to `orbinms-v79`.
+
 ### Changed
 - **SyROtech `V1600G0` Live Walk Alignment (`backend/app/monitoring/v2/vendors/syrotech.py`):**
   - Fixed `get_sfp_transceivers()` scalar 1-part PON port index parsing (`pon_index` 1..4 instead of `1` repeated) and colon-hex bias/voltage decoding (`31:31:2e:36:35:34` -> `11.65 mA`).
