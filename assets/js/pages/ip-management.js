@@ -1551,7 +1551,7 @@ function filterSubPoolHostTable() {
             }
 
             const amountHtml = isAssigned ?
-                `<span class="badge bg-success-subtle text-success border border-success font-monospace fw-bold fs-6">ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹${Number(ip.amount || 0).toFixed(2)}</span>` :
+                `<span class="badge bg-success-subtle text-success border border-success font-monospace fw-bold fs-6">â‚¹${Number(ip.amount || 0).toFixed(2)}</span>` :
                 `<span class="text-muted">-</span>`;
 
             let expiryHtml = `<span class="text-muted">-</span>`;

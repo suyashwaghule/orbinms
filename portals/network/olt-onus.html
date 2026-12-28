@@ -271,6 +271,7 @@
         let currentPonFilter = '';
         let onlyWeakRx = false;
         let onuFilterDrawer = null;
+        const _autoOnuPollDone = {};
         let currentPage = 1;
         let allPons = [];
         let allOnus = [];
@@ -425,6 +426,20 @@
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 allOnus = data.items || data.onus || data.data || (Array.isArray(data) ? data : []);
+                if (!allOnus.length && !_autoOnuPollDone[currentOltId] && currentOlt && String(currentOlt.status || '').toUpperCase() === 'ONLINE') {
+                    _autoOnuPollDone[currentOltId] = true;
+                    try {
+                        if (tbody) tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Discovering ONUs from live OLT hardware...</td></tr>';
+                        const pRes = await fetch(`/api/network/olts/${currentOltId}/poll?sync=true`, { method: 'POST', headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                        if (pRes.ok) {
+                            const r2 = await fetch(`/api/network/olts/${currentOltId}/onus`, { headers: OrbiOltSubnav.authHeaders(), credentials: 'include' });
+                            if (r2.ok) {
+                                const d2 = await r2.json();
+                                allOnus = d2.items || d2.onus || d2.data || (Array.isArray(d2) ? d2 : []);
+                            }
+                        }
+                    } catch (_) { }
+                }
                 const onlineCnt = allOnus.filter(o => String(o.status || '').toUpperCase() === 'ONLINE').length;
                 document.getElementById('tabOnuCount').textContent = `${onlineCnt}/${allOnus.length}`;
                 applyOnuFilters(true);

@@ -15,17 +15,16 @@ def test_14_olt_vendor_profiles_and_support_badges():
     assert len(olt_profiles) == 14
 
     by_key = {p["key"]: p for p in olt_profiles}
-    assert by_key["syrotech"]["support_tier"] == "verified"
     assert by_key["vsol"]["support_tier"] == "verified"
 
     for beta_key in (
-        "huawei", "zte", "bdcom", "cdata", "dasan", "fiberhome",
+        "syrotech", "huawei", "zte", "bdcom", "cdata", "dasan", "fiberhome",
         "nokia", "calix", "zhone", "raisecom", "ubiquiti", "zyxel",
     ):
         assert by_key[beta_key]["support_tier"] == "beta"
         assert by_key[beta_key]["support_label"] == "Beta"
 
-    assert get_device_support_status(vendor="SyROtech", device_type="gpon_olt")["support_tier"] == "verified"
+    assert get_device_support_status(vendor="SyROtech", device_type="gpon_olt")["support_tier"] == "beta"
     assert get_device_support_status(vendor="V-SOL", device_type="gpon_olt")["support_tier"] == "verified"
     assert get_device_support_status(vendor="Dasan", device_type="gpon_olt")["support_tier"] == "beta"
     assert get_device_support_status(vendor="UnknownOLT", device_type="gpon_olt")["support_tier"] == "beta"

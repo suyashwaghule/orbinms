@@ -850,6 +850,11 @@ class Collector:
             _db_save_with_retry(Storage.save_pons, app, device_id, pons)
             _db_save_with_retry(Storage.save_onus, app, device_id, onus)
 
+            try:
+                cls.poll_mac_table(app, device_id, snmp_client=client)
+            except Exception as mac_err:
+                logger.debug(f"[Collector] #{device_id} discovery MAC walk note: {mac_err}")
+
             # Defect 232: only save optical if metadata committed successfully
             if metadata_committed and opt_metrics:
                 try:
@@ -959,6 +964,10 @@ class Collector:
                 label, _ = _timed('traffic', cls.poll_traffic, app, device_id, client)
                 return label, True
 
+            def _run_macs():
+                label, mac_res = _timed('macs', cls.poll_mac_table, app, device_id, None, client)
+                return label, mac_res
+
             # Defect 235/246: bounded executor with device_id in prefix for thread dump legibility
             # Execute sub-tasks in 3 non-competing phases to protect OLT embedded CPU from SNMP packet drop
             try:
@@ -971,50 +980,54 @@ class Collector:
                         pool.submit(_run_health),
                         pool.submit(_run_pons),
                     ]
-                    for future in as_completed(p1_futures, timeout=25):
-                        try:
-                            key, value = future.result()
-                            results[key] = value
-                        except Exception as exc:
-                            logger.warning(
-                                f"[Collector] #{device_id} phase 1 sub-task failed: {exc}",
-                                exc_info=True
-                            )
+                    try:
+                        for future in as_completed(p1_futures, timeout=25):
+                            try:
+                                key, value = future.result()
+                                results[key] = value
+                            except Exception as exc:
+                                logger.warning(
+                                    f"[Collector] #{device_id} phase 1 sub-task failed: {exc}",
+                                    exc_info=True
+                                )
+                    except FuturesTimeoutError:
+                        logger.warning(f"[Collector] #{device_id} poll_full_sync Phase 1 timed out at 25s; continuing.")
 
-                    # Phase 2: Core ONU state & optical discovery (isolated to eliminate packet drop)
+                    # Phase 2: Core ONU discovery (isolated per-phase timeout so Phase 3 still runs)
                     p2_futures = [
                         pool.submit(_run_onus),
                     ]
-                    for future in as_completed(p2_futures, timeout=45):
-                        try:
-                            key, value = future.result()
-                            results[key] = value
-                        except Exception as exc:
-                            logger.warning(
-                                f"[Collector] #{device_id} phase 2 ONU sub-task failed: {exc}",
-                                exc_info=True
-                            )
+                    try:
+                        for future in as_completed(p2_futures, timeout=75):
+                            try:
+                                key, value = future.result()
+                                results[key] = value
+                            except Exception as exc:
+                                logger.warning(
+                                    f"[Collector] #{device_id} phase 2 ONU sub-task failed: {exc}",
+                                    exc_info=True
+                                )
+                    except FuturesTimeoutError:
+                        logger.warning(f"[Collector] #{device_id} poll_full_sync Phase 2 (ONUs) timed out at 75s; continuing to Phase 3.")
 
-                    # Phase 3: Secondary telemetry (optical cache persistence & traffic counters)
+                    # Phase 3: Optical diagnostics, traffic counters & PON MAC forwarding table
                     p3_futures = [
                         pool.submit(_run_optical),
                         pool.submit(_run_traffic),
+                        pool.submit(_run_macs),
                     ]
-                    for future in as_completed(p3_futures, timeout=25):
-                        try:
-                            key, value = future.result()
-                            results[key] = value
-                        except Exception as exc:
-                            logger.warning(
-                                f"[Collector] #{device_id} phase 3 sub-task failed: {exc}",
-                                exc_info=True
-                            )
-            except FuturesTimeoutError:
-                # Defect 249: watchdog fired — log and continue with partial results
-                logger.error(
-                    f"[Collector] #{device_id} poll_full_sync watchdog timeout "
-                    f"({_POLL_FULL_SYNC_TIMEOUT_S}s) — partial results returned."
-                )
+                    try:
+                        for future in as_completed(p3_futures, timeout=45):
+                            try:
+                                key, value = future.result()
+                                results[key] = value
+                            except Exception as exc:
+                                logger.warning(
+                                    f"[Collector] #{device_id} phase 3 sub-task failed: {exc}",
+                                    exc_info=True
+                                )
+                    except FuturesTimeoutError:
+                        logger.warning(f"[Collector] #{device_id} poll_full_sync Phase 3 timed out at 45s.")
             except Exception as exc:
                 logger.error(f"[Collector] #{device_id} poll executor error: {exc}", exc_info=True)
 

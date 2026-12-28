@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
     <link rel="stylesheet" href="../css/tokens.css?v=2.6.1">
-    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.0">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.1">
     <link rel="stylesheet" href="../../assets/css/orbi-theme.css?v=1.0.7">
 </head>
 <body data-portal="network">
@@ -76,52 +76,120 @@
                 </div>
             </div>
 
-            <!-- Section Jump Bar -->
-            <div class="d-flex flex-wrap gap-2 mb-3">
-                <a href="#alarmsSection" class="btn btn-sm btn-outline-secondary"><i class="bi bi-bell me-1"></i>Alarms &amp; Downtime</a>
-                <a href="#walk" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Vendor Profile Walk</a>
-                <a href="#rw" id="jumpRwBtn" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-lock me-1"></i>SNMP Write Controls</a>
-                <a href="#ssh" id="jumpSshBtn" class="btn btn-sm btn-outline-secondary"><i class="bi bi-terminal me-1"></i>SSH CLI Provisioning</a>
-            </div>
-
-            <!-- 1. ALARMS & DOWNTIME -->
-            <section id="alarmsSection" class="row g-3 mb-3">
-                <div class="col-lg-7">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0 fw-bold"><i class="bi bi-bell text-warning me-1"></i>Active OLT Alarms</h6>
-                            <span class="badge bg-light text-dark border font-monospace" id="oltAlarmsCountBadge">0 alarms</span>
+            <!-- Workspace-Local Left Side Nav Bar + Separate Isolated Pages for Alarms & OLT Tools -->
+            <div class="orbi-local-workspace">
+                <aside class="orbi-local-rail" id="oltToolsLeftRail" aria-label="Alarms and OLT Tool Pages">
+                    <div class="orbi-local-rail-head">
+                        <span class="orbi-local-rail-heading"><i class="bi bi-layout-sidebar text-primary"></i>Alarms &amp; Tools</span>
+                        <span class="orbi-local-rail-badge">5 Views</span>
+                    </div>
+                    <div class="orbi-local-rail-groups-wrap">
+                        <div class="orbi-local-rail-group">
+                            <div class="orbi-local-rail-title">Faults &amp; Uptime</div>
+                            <button type="button" class="orbi-local-rail-btn active" data-tool-section="alarms" data-requires-rw="false"
+                                onclick="selectToolSection('alarms')">
+                                <span class="orbi-local-rail-btn-label"><i class="bi bi-bell text-warning"></i><span>Active OLT Alarms</span></span>
+                                <span class="orbi-local-rail-meta">
+                                    <span class="orbi-local-rail-badge" id="navAlarmsCountBadge">0</span>
+                                </span>
+                            </button>
+                            <button type="button" class="orbi-local-rail-btn" data-tool-section="downtime" data-requires-rw="false"
+                                onclick="selectToolSection('downtime')">
+                                <span class="orbi-local-rail-btn-label"><i class="bi bi-clock-history text-danger"></i><span>Downtime Timeline</span></span>
+                                <span class="orbi-local-rail-meta">
+                                    <span class="orbi-local-rail-badge" id="navDowntimeCountBadge">0</span>
+                                </span>
+                            </button>
                         </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive" style="max-height:320px;overflow:auto;">
-                                <table class="table table-hover align-middle mb-0 network-tech-table">
-                                    <thead><tr><th>Code</th><th>Severity</th><th>Message</th><th>Raised</th><th class="text-end">Action</th></tr></thead>
-                                    <tbody id="oltAlarmsTbody"><tr><td colspan="5" class="text-center py-4 text-muted">Loading alarms...</td></tr></tbody>
-                                </table>
-                            </div>
+                        <div class="orbi-local-rail-group">
+                            <div class="orbi-local-rail-title">MIB &amp; Diagnostics</div>
+                            <button type="button" class="orbi-local-rail-btn" data-tool-section="walk" data-requires-rw="false"
+                                onclick="selectToolSection('walk')">
+                                <span class="orbi-local-rail-btn-label"><i class="bi bi-file-earmark-arrow-up text-primary"></i><span>Vendor Profile Walk</span></span>
+                                <span class="orbi-local-rail-meta">
+                                    <span class="orbi-local-rail-badge" id="navWalkStatusBadge">Ready</span>
+                                </span>
+                            </button>
+                        </div>
+                        <div class="orbi-local-rail-group">
+                            <div class="orbi-local-rail-title">Write &amp; CLI Provisioning</div>
+                            <button type="button" class="orbi-local-rail-btn" data-tool-section="rw" data-requires-rw="true"
+                                onclick="selectToolSection('rw')">
+                                <span class="orbi-local-rail-btn-label"><i class="bi bi-shield-lock text-warning"></i><span>SNMP Write (RW)</span></span>
+                                <span class="orbi-local-rail-meta">
+                                    <i class="bi bi-lock-fill orbi-local-rail-lock d-none" id="navRwLockIcon"></i>
+                                    <span class="orbi-local-rail-badge" id="navRwStatusBadge">RO</span>
+                                </span>
+                            </button>
+                            <button type="button" class="orbi-local-rail-btn" data-tool-section="ssh" data-requires-rw="true"
+                                onclick="selectToolSection('ssh')">
+                                <span class="orbi-local-rail-btn-label"><i class="bi bi-terminal text-primary"></i><span>SSH CLI Provisioning</span></span>
+                                <span class="orbi-local-rail-meta">
+                                    <i class="bi bi-lock-fill orbi-local-rail-lock d-none" id="navSshLockIcon"></i>
+                                    <span class="orbi-local-rail-badge" id="navSshStatusBadge">Setup</span>
+                                </span>
+                            </button>
                         </div>
                     </div>
-                </div>
-                <div class="col-lg-5">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history text-danger me-1"></i>OLT Downtime Timeline</h6>
-                            <span class="badge bg-light text-dark border font-monospace" id="oltDowntimeCountBadge">0</span>
+                </aside>
+
+                <div class="orbi-local-main">
+                    <!-- Active Tool Page Context Header -->
+                    <div id="activeToolBanner" class="orbi-local-page-head">
+                        <div class="d-flex align-items-center gap-2 flex-wrap" id="toolBannerTitle">
+                            <i class="bi bi-bell text-warning fs-5"></i>
+                            <span class="fw-bold">Active OLT Alarms</span>
                         </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive" style="max-height:320px;overflow:auto;">
-                                <table class="table table-hover align-middle mb-0 network-tech-table">
-                                    <thead><tr><th>Status</th><th>Started</th><th>Duration</th><th>Cause</th></tr></thead>
-                                    <tbody id="oltDowntimeTbody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading timeline...</td></tr></tbody>
-                                </table>
-                            </div>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Tool Pager">
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2 font-monospace"
+                                id="toolBannerBtnPrev" title="Previous Tool Page">
+                                <i class="bi bi-chevron-left me-1"></i>Prev
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary py-1 px-2 font-monospace"
+                                id="toolBannerBtnNext" title="Next Tool Page">
+                                Next<i class="bi bi-chevron-right ms-1"></i>
+                            </button>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- 2. VENDOR PROFILE SNMP WALK (OPTIONAL) -->
-            <section id="walk" class="card border-0 shadow-sm mb-3">
+                    <!-- 1. ACTIVE OLT ALARMS (ISOLATED PAGE) -->
+                    <section id="toolSectionAlarms" class="mb-3">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-bell text-warning me-1"></i>Active OLT Alarms</h6>
+                                <span class="badge bg-light text-dark border font-monospace" id="oltAlarmsCountBadge">0 alarms</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive" style="max-height:540px;overflow:auto;">
+                                    <table class="table table-hover align-middle mb-0 network-tech-table">
+                                        <thead><tr><th>Code</th><th>Severity</th><th>Message</th><th>Raised</th><th class="text-end">Action</th></tr></thead>
+                                        <tbody id="oltAlarmsTbody"><tr><td colspan="5" class="text-center py-4 text-muted">Loading alarms...</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. OLT DOWNTIME TIMELINE (ISOLATED PAGE) -->
+                    <section id="toolSectionDowntime" class="mb-3" style="display:none;">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history text-danger me-1"></i>OLT Downtime Timeline</h6>
+                                <span class="badge bg-light text-dark border font-monospace" id="oltDowntimeCountBadge">0</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive" style="max-height:540px;overflow:auto;">
+                                    <table class="table table-hover align-middle mb-0 network-tech-table">
+                                        <thead><tr><th>Status</th><th>Started</th><th>Duration</th><th>Cause</th></tr></thead>
+                                        <tbody id="oltDowntimeTbody"><tr><td colspan="4" class="text-center py-4 text-muted">Loading timeline...</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+            <!-- 3. VENDOR PROFILE SNMP WALK (OPTIONAL) -->
+            <section id="walk" class="card border-0 shadow-sm mb-3" style="display:none;">
                 <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
                         <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up text-primary me-1"></i>Vendor Profile SNMP Walk <span class="badge bg-light text-secondary border ms-1" style="font-size:0.65rem;">Optional / Beta OLTs</span></h6>
@@ -155,8 +223,8 @@
                 </div>
             </section>
 
-            <!-- 3. GUARDED SNMP RW CONTROLS -->
-            <section id="rw" class="card border-0 shadow-sm mb-3">
+            <!-- 4. GUARDED SNMP RW CONTROLS -->
+            <section id="rw" class="card border-0 shadow-sm mb-3" style="display:none;">
                 <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
                         <h6 class="mb-0 fw-bold"><i class="bi bi-shield-lock text-warning me-1"></i>Guarded OLT SNMP Read-Write Controls</h6>
@@ -201,8 +269,8 @@
                 </div>
             </section>
 
-            <!-- 4. OLT SSH CLI PROVISIONING -->
-            <section id="ssh" class="card border-0 shadow-sm mb-3">
+            <!-- 5. OLT SSH CLI PROVISIONING -->
+            <section id="ssh" class="card border-0 shadow-sm mb-3" style="display:none;">
                 <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
                         <h6 class="mb-0 fw-bold"><i class="bi bi-terminal text-primary me-1"></i>OLT SSH CLI Provisioning</h6>
@@ -254,6 +322,8 @@
                     </div>
                 </div>
             </section>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -265,10 +335,84 @@
     <script>
         let currentOltId = '';
         let currentOlt = null;
+        let currentToolSection = 'alarms';
+
+        const TOOL_SECTIONS = {
+            alarms: { title: 'Active OLT Alarms & SNMP Traps', icon: 'bi-bell', color: 'text-warning', elId: 'toolSectionAlarms' },
+            downtime: { title: 'OLT Reachability & Downtime Timeline', icon: 'bi-clock-history', color: 'text-danger', elId: 'toolSectionDowntime' },
+            walk: { title: 'Vendor Profile SNMP Walk Capture', icon: 'bi-file-earmark-arrow-up', color: 'text-primary', elId: 'walk' },
+            rw: { title: 'Guarded OLT SNMP Read-Write (RW) Controls', icon: 'bi-shield-lock', color: 'text-warning', elId: 'rw' },
+            ssh: { title: 'OLT SSH CLI Provisioning & Credentials', icon: 'bi-terminal', color: 'text-primary', elId: 'ssh' }
+        };
+        const TOOL_ORDER = ['alarms', 'downtime', 'walk', 'rw', 'ssh'];
+
+        function resolveInitialToolSection() {
+            const sp = new URLSearchParams(window.location.search);
+            const q = (sp.get('section') || '').toLowerCase().trim();
+            const h = (window.location.hash || '').replace('#', '').toLowerCase().trim();
+            const candidate = q || h;
+            if (candidate === 'alarmssection' || candidate === 'alarms') return 'alarms';
+            if (candidate === 'downtime') return 'downtime';
+            if (candidate === 'walk') return 'walk';
+            if (candidate === 'rw') return 'rw';
+            if (candidate === 'ssh') return 'ssh';
+            return 'alarms';
+        }
+
+        function selectToolSection(sectionKey, updateHistory = true) {
+            let key = String(sectionKey || 'alarms').toLowerCase().replace('#', '').trim();
+            if (key === 'alarmssection') key = 'alarms';
+            if (!TOOL_SECTIONS[key]) key = 'alarms';
+
+            const prevKey = currentToolSection;
+            currentToolSection = key;
+
+            document.querySelectorAll('#oltToolsLeftRail .orbi-local-rail-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tool-section') === key);
+            });
+
+            TOOL_ORDER.forEach(k => {
+                const el = document.getElementById(TOOL_SECTIONS[k].elId);
+                if (el) el.style.display = (k === key) ? '' : 'none';
+            });
+
+            const cfg = TOOL_SECTIONS[key];
+            const idx = TOOL_ORDER.indexOf(key);
+            const prevSec = idx > 0 ? TOOL_ORDER[idx - 1] : TOOL_ORDER[TOOL_ORDER.length - 1];
+            const nextSec = idx < TOOL_ORDER.length - 1 ? TOOL_ORDER[idx + 1] : TOOL_ORDER[0];
+
+            const titleEl = document.getElementById('toolBannerTitle');
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="bi ${cfg.icon} ${cfg.color} fs-5"></i><span class="fw-bold">${cfg.title}</span><span class="badge bg-secondary-subtle text-secondary ms-1 small">Page ${idx + 1} of ${TOOL_ORDER.length}</span>`;
+            }
+            const btnPrev = document.getElementById('toolBannerBtnPrev');
+            const btnNext = document.getElementById('toolBannerBtnNext');
+            if (btnPrev) {
+                btnPrev.onclick = () => selectToolSection(prevSec);
+                btnPrev.title = `Previous: ${TOOL_SECTIONS[prevSec].title}`;
+            }
+            if (btnNext) {
+                btnNext.onclick = () => selectToolSection(nextSec);
+                btnNext.title = `Next: ${TOOL_SECTIONS[nextSec].title}`;
+            }
+
+            if (updateHistory) {
+                try {
+                    const url = new URL(window.location);
+                    url.searchParams.set('section', key);
+                    url.hash = '';
+                    if (prevKey !== key) window.history.pushState({ section: key }, '', url);
+                    else window.history.replaceState({ section: key }, '', url);
+                } catch (_) { }
+            }
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (typeof auth !== 'undefined' && auth.protectPage) auth.protectPage(['network', 'admin']);
             OrbiOltSubnav.render('oltSubnavMount', 'tools');
+            selectToolSection(resolveInitialToolSection(), false);
+            window.addEventListener('popstate', () => selectToolSection(resolveInitialToolSection(), false));
+            window.addEventListener('hashchange', () => selectToolSection(resolveInitialToolSection(), false));
             await OrbiOltSubnav.initStandaloneOltSelector('oltTargetSelect', async (oltId, oltObj) => {
                 currentOltId = oltId;
                 currentOlt = oltObj;
@@ -349,6 +493,16 @@
             }
             document.getElementById('sshInteractiveBody')?.classList.toggle('d-none', !showSsh);
             document.getElementById('btnUnlockSshPanel')?.classList.toggle('d-none', showSsh || userReadOnly);
+
+            const navRwBadge = document.getElementById('navRwStatusBadge');
+            const navRwLock = document.getElementById('navRwLockIcon');
+            if (navRwBadge) navRwBadge.textContent = summary.canSnmpWrite ? 'RW' : 'RO';
+            if (navRwLock) navRwLock.classList.toggle('d-none', !userReadOnly && summary.canSnmpWrite);
+
+            const navSshBadge = document.getElementById('navSshStatusBadge');
+            const navSshLock = document.getElementById('navSshLockIcon');
+            if (navSshBadge) navSshBadge.textContent = (summary.canSshCli || summary.sshConfigured) ? 'SSH' : 'Setup';
+            if (navSshLock) navSshLock.classList.toggle('d-none', !userReadOnly && (summary.canSshCli || summary.sshConfigured));
         }
 
         function syncRwPortSelection(val) {
@@ -386,6 +540,8 @@
                 if (!res.ok) return;
                 const alarms = await res.json();
                 document.getElementById('oltAlarmsCountBadge').textContent = `${alarms.length} alarms`;
+                const navAlarmsBadge = document.getElementById('navAlarmsCountBadge');
+                if (navAlarmsBadge) navAlarmsBadge.textContent = String(alarms.length);
                 tb.innerHTML = alarms.length ? alarms.map(a => `<tr>
                     <td><code class="small">${OrbiOltSubnav.esc(a.alarm_code || a.alarm_type || 'SYS_ALARM')}</code></td>
                     <td><span class="badge bg-${String(a.severity || '').toLowerCase() === 'critical' ? 'danger' : 'warning text-dark'} text-uppercase">${OrbiOltSubnav.esc(a.severity || 'INFO')}</span></td>
@@ -411,6 +567,8 @@
                 const data = await res.json();
                 const recs = data.history || data.records || (Array.isArray(data) ? data : []);
                 document.getElementById('oltDowntimeCountBadge').textContent = `${recs.length}`;
+                const navDtBadge = document.getElementById('navDowntimeCountBadge');
+                if (navDtBadge) navDtBadge.textContent = String(recs.length);
                 tb.innerHTML = recs.length ? recs.map(r => `<tr>
                     <td><span class="badge bg-${r.restored_at || r.ended_at ? 'secondary' : 'danger'}">${r.restored_at || r.ended_at ? 'Resolved' : 'Down'}</span></td>
                     <td class="font-monospace small">${OrbiOltSubnav.formatDateTime(r.started_at)}</td>
@@ -442,11 +600,18 @@
                 document.getElementById('btnDownloadWalk').classList.toggle('d-none', !done || isCapturing);
                 if (isCapturing) {
                     box.innerHTML = '<strong>SNMP Walk Capture In Progress:</strong> <span id="walkMetaText">Reading OLT SNMP MIB table in the background... Large OLTs may take 30-90 seconds.</span>';
+                    const navWalkBadge = document.getElementById('navWalkStatusBadge');
+                    if (navWalkBadge) navWalkBadge.textContent = 'Running';
                     walkPollTimer = setTimeout(loadWalkStatus, 2500);
                 } else if (done) {
                     const s = d.submission;
                     box.innerHTML = '<strong>Vendor Profile Walk Submitted:</strong> <span id="walkMetaText"></span>';
                     document.getElementById('walkMetaText').textContent = `${s.oid_count || 0} entries (${s.walk_source}) at ${(s.created_at || '').slice(0, 19).replace('T', ' ')}`;
+                    const navWalkBadge = document.getElementById('navWalkStatusBadge');
+                    if (navWalkBadge) navWalkBadge.textContent = 'Done';
+                } else {
+                    const navWalkBadge = document.getElementById('navWalkStatusBadge');
+                    if (navWalkBadge) navWalkBadge.textContent = 'Ready';
                 }
             } catch (_) { }
         }

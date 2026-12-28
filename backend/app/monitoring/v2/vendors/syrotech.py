@@ -1565,7 +1565,7 @@ class SyrotechAdapter(GenericAdapter):
 
         return []
 
-    def _discover_gpon_onus_for_branch(self, branch: str) -> List[Dict[str, Any]]:
+    def _discover_gpon_onus_for_branch(self, branch: str, include_heavy: bool = True) -> List[Dict[str, Any]]:
         """Walk GPON tables under the specified MIB branch and return discovered ONUs."""
         if branch.endswith('.6.1.1'):
             base_state = f"{branch}.1.1.5"
@@ -1596,6 +1596,12 @@ class SyrotechAdapter(GenericAdapter):
             base_hw_mac = f"{branch}.2"
             base_unauth = f"{branch}.10.1"
 
+        # Fast-probe core ONU presence before walking all metadata tables on this branch
+        has_state = self._safe_probe(base_state, timeout=1.5, retries=1)
+        has_auth_sn = self._safe_probe(base_auth_sn, timeout=1.5, retries=1)
+        if not has_state and not has_auth_sn:
+            return []
+
         tables_to_walk = [
             ('state', base_state),
             ('detail_desc', base_detail_desc),
@@ -1608,11 +1614,13 @@ class SyrotechAdapter(GenericAdapter):
             ('detail_model', base_detail_model),
             ('detail_ver', base_detail_version),
             ('vendor', base_detail_vendor),
-            ('mac', base_hw_mac),
             ('unauth', base_unauth),
         ]
+        if base_hw_mac and self._safe_probe(base_hw_mac, timeout=0.8, retries=1):
+            tables_to_walk.append(('mac', base_hw_mac))
+
         walk_results = {}
-        with ThreadPoolExecutor(max_workers=2) as executor:
+        with ThreadPoolExecutor(max_workers=4) as executor:
             future_to_key = {
                 executor.submit(
                     self.snmp.bulk_walk,
@@ -1620,10 +1628,10 @@ class SyrotechAdapter(GenericAdapter):
                     self.community,
                     oid,
                     port=self.port,
-                    timeout=4.0,
-                    retries=2,
-                    max_repetitions=15,
-                    max_rows=1000
+                    timeout=2.5,
+                    retries=1,
+                    max_repetitions=20,
+                    max_rows=2000
                 ): key
                 for key, oid in tables_to_walk
             }
@@ -1634,33 +1642,23 @@ class SyrotechAdapter(GenericAdapter):
                 except Exception:
                     walk_results[key] = []
 
-        # Resilient sequential GETNEXT fallback: SyROtech OLTs sometimes drop concurrent GETBULK
-        # packets or reject GETBULK on string tables (descriptions/models), leaving them empty.
+        # Resilient sequential GETNEXT fallback ONLY when both primary identity/state bulk_walks failed
         oid_by_key = dict(tables_to_walk)
-        fallback_keys = (
-            ('auth_sn', 4.0, 2),
-            ('state', 6.0, 3),
-            ('desc', 4.0, 2),
-            ('detail_desc', 4.0, 2),
-            ('auth_pname', 4.0, 2),
-            ('model', 4.0, 2),
-            ('detail_model', 4.0, 2),
-            ('detail_ver', 4.0, 2),
-        )
-        for key, fb_timeout, fb_retries in fallback_keys:
-            if not walk_results.get(key) and oid_by_key.get(key):
-                try:
-                    walk_results[key] = self.snmp.walk(
-                        self.ip_address,
-                        self.community,
-                        oid_by_key[key],
-                        port=self.port,
-                        timeout=fb_timeout,
-                        retries=fb_retries,
-                        max_rows=1000
-                    )
-                except Exception:
-                    pass
+        if not walk_results.get('auth_sn') and not walk_results.get('state'):
+            for key, fb_timeout, fb_retries in (('auth_sn', 3.5, 1), ('state', 4.0, 2)):
+                if not walk_results.get(key) and oid_by_key.get(key):
+                    try:
+                        walk_results[key] = self.snmp.walk(
+                            self.ip_address,
+                            self.community,
+                            oid_by_key[key],
+                            port=self.port,
+                            timeout=fb_timeout,
+                            retries=fb_retries,
+                            max_rows=2000
+                        )
+                    except Exception:
+                        pass
 
         raw_state_rows = walk_results.get('state', [])
         raw_detail_desc_rows = walk_results.get('detail_desc', [])
@@ -1853,42 +1851,43 @@ class SyrotechAdapter(GenericAdapter):
                 'mac_address': mac_map.get((pon_port_num, onu_idx))
             })
 
-        # Enrich discovered GPON ONUs with optical DDM metrics
-        try:
-            opt_metrics = self.get_optical_metrics()
-            if opt_metrics:
-                opt_map = {}
-                for m in opt_metrics:
-                    p = m.get('pon_port_num')
-                    o = m.get('onu_index')
-                    sn = (m.get('serial_number') or '').upper()
-                    if p and o:
-                        opt_map[(p, o)] = m
-                    if sn:
-                        opt_map[sn] = m
-                for o in onus:
-                    p = o.get('pon_port_num')
-                    idx = o.get('onu_index')
-                    sn = (o.get('serial_number') or '').upper()
-                    m = opt_map.get((p, idx)) or opt_map.get(sn)
-                    if m:
-                        if m.get('rx_power_dbm') is not None:
-                            o['rx_power_dbm'] = m['rx_power_dbm']
-                        if m.get('tx_power_dbm') is not None:
-                            o['tx_power_dbm'] = m['tx_power_dbm']
-                        if m.get('olt_rx_power_dbm') is not None:
-                            o['olt_rx_power_dbm'] = m['olt_rx_power_dbm']
-                        if m.get('temperature') is not None and o.get('temperature') is None:
-                            o['temperature'] = m['temperature']
-                        if m.get('voltage') is not None and o.get('voltage') is None:
-                            o['voltage'] = m['voltage']
-                        if m.get('distance_m') is not None and o.get('distance_m') is None:
-                            o['distance_m'] = m['distance_m']
-                    o['vendor_raw_status'] = o.get('status', 'OFFLINE')
-        except Exception as e:
-            logger.debug(f"GPON optical metrics enrichment note: {e}")
+        if include_heavy:
+            # Enrich discovered GPON ONUs with optical DDM metrics
+            try:
+                opt_metrics = self.get_optical_metrics()
+                if opt_metrics:
+                    opt_map = {}
+                    for m in opt_metrics:
+                        p = m.get('pon_port_num')
+                        o = m.get('onu_index')
+                        sn = (m.get('serial_number') or '').upper()
+                        if p and o:
+                            opt_map[(p, o)] = m
+                        if sn:
+                            opt_map[sn] = m
+                    for o in onus:
+                        p = o.get('pon_port_num')
+                        idx = o.get('onu_index')
+                        sn = (o.get('serial_number') or '').upper()
+                        m = opt_map.get((p, idx)) or opt_map.get(sn)
+                        if m:
+                            if m.get('rx_power_dbm') is not None:
+                                o['rx_power_dbm'] = m['rx_power_dbm']
+                            if m.get('tx_power_dbm') is not None:
+                                o['tx_power_dbm'] = m['tx_power_dbm']
+                            if m.get('olt_rx_power_dbm') is not None:
+                                o['olt_rx_power_dbm'] = m['olt_rx_power_dbm']
+                            if m.get('temperature') is not None and o.get('temperature') is None:
+                                o['temperature'] = m['temperature']
+                            if m.get('voltage') is not None and o.get('voltage') is None:
+                                o['voltage'] = m['voltage']
+                            if m.get('distance_m') is not None and o.get('distance_m') is None:
+                                o['distance_m'] = m['distance_m']
+                        o['vendor_raw_status'] = o.get('status', 'OFFLINE')
+            except Exception as e:
+                logger.debug(f"GPON optical metrics enrichment note: {e}")
 
-        self._enrich_onus_with_traffic(onus, is_epon=False)
+            self._enrich_onus_with_traffic(onus, is_epon=False)
         return onus
 
     def _discover_ctc_onus(self) -> List[Dict[str, Any]]:
@@ -1938,7 +1937,7 @@ class SyrotechAdapter(GenericAdapter):
             })
         return onus
 
-    def discover_onus(self) -> List[Dict[str, Any]]:
+    def discover_onus(self, include_heavy: bool = True) -> List[Dict[str, Any]]:
         """Perform structural discovery of all provisioned ONUs across GPON or EPON."""
         if not self.is_snmp_responsive():
             return []
@@ -1969,7 +1968,7 @@ class SyrotechAdapter(GenericAdapter):
             gpon_branches_to_try.insert(0, active_b)
 
         for branch in gpon_branches_to_try:
-            gpon_onus = self._discover_gpon_onus_for_branch(branch)
+            gpon_onus = self._discover_gpon_onus_for_branch(branch, include_heavy=include_heavy)
             if gpon_onus:
                 self._gpon_branch = branch
                 return gpon_onus
@@ -2833,7 +2832,7 @@ class SyrotechAdapter(GenericAdapter):
 
     def get_onu_status(self) -> List[Dict[str, Any]]:
         """Fast ONU operational status polling (Online/Offline/LOS)."""
-        return self.discover_onus()
+        return self.discover_onus(include_heavy=False)
 
     def get_optical_metrics(self, force_refresh: bool = False) -> List[Dict[str, Any]]:
         """Query optical power diagnostics across GPON or EPON ONUs with concurrent stampede deduplication."""

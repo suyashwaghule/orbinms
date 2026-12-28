@@ -6445,7 +6445,7 @@ async function loadOltVendorOptions() {
     if (_oltVendorProfilesLoaded) return;
     _oltVendorProfilesLoaded = true;
     const fallbackVendors = [
-        { vendor: 'SyROtech', support_label: 'Verified' },
+        { vendor: 'SyROtech', support_label: 'Beta' },
         { vendor: 'V-SOL', support_label: 'Verified' },
         { vendor: 'Huawei', support_label: 'Beta' },
         { vendor: 'ZTE', support_label: 'Beta' },

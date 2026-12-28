@@ -392,6 +392,14 @@ def get_olts():
                 o_dict['total_onus'] = live_total
                 o_dict['online_onus'] = live_on
                 o_dict['offline_onus'] = max(0, live_total - live_on)
+            elif (o_dict.get('total_onus') or 0) == 0:
+                port_rows = OLTPonPort.query.filter_by(olt_id=o.id).all()
+                port_tot = sum(int(p.registered_onus or 0) for p in port_rows)
+                port_on = sum(int(p.online_onus or 0) for p in port_rows)
+                if port_tot > 0:
+                    o_dict['total_onus'] = port_tot
+                    o_dict['online_onus'] = min(port_tot, port_on)
+                    o_dict['offline_onus'] = max(0, port_tot - o_dict['online_onus'])
             items.append(o_dict)
 
         return jsonify({

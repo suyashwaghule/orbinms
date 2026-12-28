@@ -24,12 +24,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Initialize Subsystem Config Section from URL parameter ?section=... or hash
     const urlParams = new URLSearchParams(window.location.search);
-    const qSection = urlParams.get('section') || window.location.hash.replace('#', '').replace('window', '').toLowerCase();
-    selectConfigSection(qSection || 'all', false);
+    const qSection = urlParams.get('section') || window.location.hash.replace('#', '').replace(/^window/i, '').toLowerCase();
+    selectConfigSection(qSection || 'deep-inspector', false);
 
     window.addEventListener('popstate', () => {
         const p = new URLSearchParams(window.location.search);
-        const s = p.get('section') || 'all';
+        const s = p.get('section') || window.location.hash.replace('#', '').replace(/^window/i, '').toLowerCase() || 'deep-inspector';
         selectConfigSection(s, false);
     });
 });
@@ -63,7 +63,7 @@ async function loadOlts() {
             }
 
             select.innerHTML = allOlts.map(o => `
-                <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${escapeHtml(o.vendor || 'SyROtech')}</option>
+                <option value="${o.id}">${escapeHtml(o.name)} (${escapeHtml(o.ip_address)}) - ${escapeHtml(o.vendor || 'SyROtech')}</option>
             `).join('');
 
             // Check URL parameter ?olt_id= or ?id= (fallback to OrbiOltSubnav active OLT)
@@ -158,6 +158,10 @@ function applyOltReadOnlyGate() {
         btn.disabled = writeDisabled;
         if (writeDisabled) btn.setAttribute('title', 'Locked: OLT is in Read-Only monitoring mode');
     });
+
+    document.querySelectorAll('#onuConfigLeftRail .orbi-local-rail-btn[data-requires-rw="true"] .orbi-local-rail-lock').forEach(ico => {
+        ico.classList.toggle('d-none', !writeDisabled);
+    });
 }
 
 async function syncHeaderOltToDeck(val) {
@@ -207,7 +211,7 @@ async function onOltChange() {
                 const onuTag = o.onu_id || `${prefix}${pNum}:${o.onu_index}`;
                 const sn = o.serial_number || o.info || '-';
                 const desc = o.descriptions || o.customer_name || o.name || onuTag;
-                return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
+                return `<option value="${o.id || o.onu_index}">${escapeHtml(onuTag)} - ${escapeHtml(desc)} [${escapeHtml(sn)}] (${isOnline ? 'Online' : 'Offline'})</option>`;
             }).join('');
 
             // Check URL parameter ?onu_id=
@@ -606,7 +610,7 @@ function renderPreconfiguredWifi(switches = [], ssids = []) {
                         <span class="text-muted">Security: <span class="font-monospace text-secondary">${escapeHtml(auth)}</span></span>
                         <span class="d-inline-flex align-items-center">
                             <span class="text-muted me-1">Key:</span>
-                            <code class="font-monospace fw-bold" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
+                            <code class="font-monospace fw-bold" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                             <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(passVal)}', this)" title="Show/Hide WPA Passphrase">
                                 <i class="bi bi-eye"></i>
                             </button>
@@ -649,7 +653,7 @@ function renderPreconfiguredWan(wanConnections = []) {
                 <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                 <td>
                     <span class="d-inline-flex align-items-center">
-                        <code class="font-monospace small" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
+                        <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                         <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide PPPoE Password">
                             <i class="bi bi-eye"></i>
                         </button>
@@ -877,7 +881,7 @@ function renderDeepInspector(d, json = {}) {
     if (oltRxEl) oltRxEl.textContent = (meta.olt_rx_power_dbm !== null && meta.olt_rx_power_dbm !== undefined) ? `${parseFloat(meta.olt_rx_power_dbm).toFixed(2)} dBm` : '-';
 
     const tempEl = document.getElementById('deepTemp');
-    if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '-';
+    if (tempEl) tempEl.textContent = (meta.temperature !== null && meta.temperature !== undefined) ? `${parseFloat(meta.temperature).toFixed(1)} Â°C` : '-';
 
     const voltEl = document.getElementById('deepVoltage');
     if (voltEl) voltEl.textContent = (meta.voltage !== null && meta.voltage !== undefined) ? `${parseFloat(meta.voltage).toFixed(2)} V` : '-';
@@ -914,7 +918,7 @@ function renderDeepInspector(d, json = {}) {
                         <td><code class="text-primary font-monospace small">${escapeHtml(user)}</code></td>
                         <td>
                             <span class="d-inline-flex align-items-center">
-                                <code class="font-monospace small" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
+                                <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                                 <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Password">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -972,7 +976,7 @@ function renderDeepInspector(d, json = {}) {
                         <td><span class="font-monospace small text-muted">${escapeHtml(auth)}</span></td>
                         <td>
                             <span class="d-inline-flex align-items-center">
-                                <code class="font-monospace small" id="${passId}">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</code>
+                                <code class="font-monospace small" id="${passId}">â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</code>
                                 <button type="button" class="btn btn-link btn-xs p-0 ms-1 text-secondary" onclick="toggleDeepSecret('${passId}', '${escapeForAttr(pass)}', this)" title="Show/Hide Passphrase">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -1075,7 +1079,7 @@ function renderDeepInspector(d, json = {}) {
 function toggleDeepSecret(elementId, realSecret, btnElement) {
     const el = document.getElementById(elementId);
     if (!el) return;
-    const isMasked = el.textContent.trim() === 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢';
+    const isMasked = el.textContent.trim() === 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
     if (isMasked) {
         el.textContent = realSecret || '(None)';
         el.classList.add('text-danger', 'fw-bold');
@@ -1084,7 +1088,7 @@ function toggleDeepSecret(elementId, realSecret, btnElement) {
             btnElement.title = 'Hide Passphrase';
         }
     } else {
-        el.textContent = 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢';
+        el.textContent = 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢';
         el.classList.remove('text-danger', 'fw-bold');
         if (btnElement) {
             btnElement.innerHTML = '<i class="bi bi-eye"></i>';
@@ -1770,99 +1774,90 @@ async function submitAuthorizeOnu() {
    Executive Multi-Config Section Navigation Controller
    ========================================================================== */
 const SECTION_CONFIG = {
-    'all': {
-        title: 'All Configuration Subsystems (Consolidated Overview)',
-        icon: 'bi-grid-fill',
-        color: 'text-secondary',
-        windows: ['windowLifecycle', 'windowLanPorts', 'windowWifi', 'windowWan', 'windowDhcp', 'windowSpeed', 'windowSecurity', 'windowCatv', 'windowAutoFind']
-    },
     'deep-inspector': {
-        title: 'Full ONU Hardware & Live OLT Summary',
+        title: 'Window 0: Full ONU Hardware & Live OLT Summary',
         icon: 'bi-display',
         color: 'text-info',
         windows: ['windowDeepInspector']
     },
     'lifecycle': {
-        title: 'Lifecycle Controls & Emergency Data Plane Operations',
+        title: 'Window 1: Lifecycle Controls & Emergency Data Plane Operations',
         icon: 'bi-power',
         color: 'text-danger',
         windows: ['windowLifecycle']
     },
+    'lan': {
+        title: 'Window 2: UNI LAN Ethernet Ports & Speed Negotiation',
+        icon: 'bi-ethernet',
+        color: 'text-primary',
+        windows: ['windowLanPorts']
+    },
     'wifi': {
-        title: 'Wi-Fi (WLAN) 2.4 / 5 GHz SSID & Security Settings',
+        title: 'Window 3: Wi-Fi (WLAN) 2.4 / 5 GHz SSID & Security Settings',
         icon: 'bi-wifi',
         color: 'text-success',
         windows: ['windowWifi']
     },
     'wan': {
-        title: 'WAN IP, PPPoE Credentials & VLAN Uplink Routing',
+        title: 'Window 4: WAN IP, PPPoE Credentials & VLAN Uplink Routing',
         icon: 'bi-hdd-network',
         color: 'text-info',
         windows: ['windowWan']
     },
-    'lan': {
-        title: 'UNI LAN Ethernet Ports & Speed Negotiation',
-        icon: 'bi-ethernet',
-        color: 'text-primary',
-        windows: ['windowLanPorts']
-    },
     'dhcp': {
-        title: 'LAN DHCP Server & Local Subnet Routing',
+        title: 'Window 5: LAN DHCP Server & Local Subnet Routing',
         icon: 'bi-diagram-3',
         color: 'text-warning',
         windows: ['windowDhcp']
     },
     'speed': {
-        title: 'Bandwidth Rate-Limiting & Traffic Policing QoS',
+        title: 'Window 6: Bandwidth Rate-Limiting & Traffic Policing QoS',
         icon: 'bi-speedometer2',
         color: 'text-danger',
         windows: ['windowSpeed']
     },
     'security': {
-        title: 'Hardware Lock & MAC Anti-Spoof Port Security',
+        title: 'Window 7: Hardware Lock & MAC Anti-Spoof Port Security',
         icon: 'bi-shield-lock',
-        color: 'text-dark',
+        color: 'text-secondary',
         windows: ['windowSecurity']
     },
     'catv': {
-        title: 'RF CATV Video Overlay Optical Output Control',
+        title: 'Window 8: RF CATV Video Overlay Optical Output Control',
         icon: 'bi-tv',
         color: 'text-purple',
         windows: ['windowCatv']
     },
     'autofind': {
-        title: 'Unassigned Auto-Find Discovery Queue & Zero-Touch Onboarding',
+        title: 'Window 9: Unassigned Auto-Find Discovery Queue & Zero-Touch Onboarding',
         icon: 'bi-inbox',
         color: 'text-primary',
         windows: ['windowAutoFind']
     }
 };
 
-const SECTION_ORDER = ['deep-inspector', 'lifecycle', 'wifi', 'wan', 'lan', 'dhcp', 'speed', 'security', 'catv', 'autofind'];
-let currentActiveSection = 'all';
+const SECTION_ORDER = ['deep-inspector', 'autofind', 'wifi', 'wan', 'dhcp', 'lan', 'speed', 'catv', 'lifecycle', 'security'];
+let currentActiveSection = 'deep-inspector';
 
 function selectConfigSection(sectionKey, updateHistory = true) {
-    if (!sectionKey) sectionKey = 'all';
-    sectionKey = sectionKey.toLowerCase().replace('#', '').replace('window', '');
+    if (!sectionKey || sectionKey === 'all') sectionKey = 'deep-inspector';
+    sectionKey = String(sectionKey).toLowerCase().replace('#', '').replace(/^window/, '');
     if (sectionKey === 'lanports') sectionKey = 'lan';
-    if (sectionKey === 'deepinspector') sectionKey = 'deep-inspector';
+    if (sectionKey === 'deepinspector' || sectionKey === 'all') sectionKey = 'deep-inspector';
 
     if (!SECTION_CONFIG[sectionKey]) {
-        sectionKey = 'all';
+        sectionKey = 'deep-inspector';
     }
+    const prevActive = currentActiveSection;
     currentActiveSection = sectionKey;
 
-    // 1. Update tab active states in top nav bar
-    document.querySelectorAll('#configNavTabs .config-tab-btn').forEach(btn => {
+    // 1. Update active state in Left Side Nav Bar (and any legacy tab buttons)
+    document.querySelectorAll('#onuConfigLeftRail .orbi-local-rail-btn, #configNavTabs .config-tab-btn').forEach(btn => {
         const sec = btn.getAttribute('data-section');
-        if (sec === sectionKey) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
-        }
+        btn.classList.toggle('active', sec === sectionKey);
     });
 
-    // 2. Hide or Show Windows
+    // 2. Display ONLY the selected Window full-width as its own isolated page view
     const allWindowIds = ['windowDeepInspector', 'windowLifecycle', 'windowLanPorts', 'windowWifi', 'windowWan', 'windowDhcp', 'windowSpeed', 'windowSecurity', 'windowCatv', 'windowAutoFind'];
     const activeWindowIds = SECTION_CONFIG[sectionKey].windows;
 
@@ -1871,17 +1866,7 @@ function selectConfigSection(sectionKey, updateHistory = true) {
         if (!el) return;
         if (activeWindowIds.includes(wId)) {
             el.style.display = '';
-            if (sectionKey === 'all') {
-                // Restore default multi-card grid sizing
-                if (wId === 'windowLifecycle' || wId === 'windowAutoFind' || wId === 'windowDeepInspector') {
-                    el.className = 'col-12';
-                } else {
-                    el.className = 'col-lg-6';
-                }
-            } else {
-                // In dedicated section view, expand full width for maximum usability
-                el.className = 'col-12';
-            }
+            el.className = 'col-12';
         } else {
             el.style.display = 'none';
         }
@@ -1890,53 +1875,49 @@ function selectConfigSection(sectionKey, updateHistory = true) {
     // 3. Update Section Context Header Banner
     const banner = document.getElementById('activeSectionBanner');
     if (banner) {
-        if (sectionKey === 'all') {
-            banner.style.display = 'none';
-        } else {
-            banner.style.display = 'flex';
-            const cfg = SECTION_CONFIG[sectionKey];
-            const idx = SECTION_ORDER.indexOf(sectionKey);
-            const prevSec = idx > 0 ? SECTION_ORDER[idx - 1] : SECTION_ORDER[SECTION_ORDER.length - 1];
-            const nextSec = idx < SECTION_ORDER.length - 1 ? SECTION_ORDER[idx + 1] : SECTION_ORDER[0];
+        banner.style.display = 'flex';
+        const cfg = SECTION_CONFIG[sectionKey];
+        const idx = SECTION_ORDER.indexOf(sectionKey);
+        const prevSec = idx > 0 ? SECTION_ORDER[idx - 1] : SECTION_ORDER[SECTION_ORDER.length - 1];
+        const nextSec = idx < SECTION_ORDER.length - 1 ? SECTION_ORDER[idx + 1] : SECTION_ORDER[0];
 
-            const titleEl = document.getElementById('bannerSectionTitle');
-            if (titleEl) {
-                titleEl.innerHTML = `
-                    <i class="bi ${cfg.icon} ${cfg.color} me-1.5 fs-5"></i>
-                    <span class="fw-bold">${cfg.title}</span>
-                    <span class="badge bg-secondary-subtle text-secondary ms-2 small">Section ${idx + 1} of ${SECTION_ORDER.length}</span>
-                `;
-            }
-            const btnPrev = document.getElementById('bannerBtnPrev');
-            const btnNext = document.getElementById('bannerBtnNext');
-            if (btnPrev) {
-                btnPrev.onclick = () => selectConfigSection(prevSec);
-                btnPrev.title = `Previous: ${SECTION_CONFIG[prevSec].title}`;
-            }
-            if (btnNext) {
-                btnNext.onclick = () => selectConfigSection(nextSec);
-                btnNext.title = `Next: ${SECTION_CONFIG[nextSec].title}`;
-            }
+        const titleEl = document.getElementById('bannerSectionTitle');
+        if (titleEl) {
+            titleEl.innerHTML = `
+                <i class="bi ${cfg.icon} ${cfg.color} fs-5"></i>
+                <span class="fw-bold">${cfg.title}</span>
+                <span class="badge bg-secondary-subtle text-secondary ms-1 small">Page ${idx + 1} of ${SECTION_ORDER.length}</span>
+            `;
+        }
+        const btnPrev = document.getElementById('bannerBtnPrev');
+        const btnNext = document.getElementById('bannerBtnNext');
+        if (btnPrev) {
+            btnPrev.onclick = () => selectConfigSection(prevSec);
+            btnPrev.title = `Previous: ${SECTION_CONFIG[prevSec].title}`;
+        }
+        if (btnNext) {
+            btnNext.onclick = () => selectConfigSection(nextSec);
+            btnNext.title = `Next: ${SECTION_CONFIG[nextSec].title}`;
         }
     }
 
-    // 4. Update URL without full page reload
+    // 4. Update URL for clean shareable links & browser back/forward navigation
     if (updateHistory) {
         try {
             const url = new URL(window.location);
-            if (sectionKey === 'all') {
-                url.searchParams.delete('section');
+            url.searchParams.set('section', sectionKey);
+            if (prevActive !== sectionKey) {
+                window.history.pushState({ section: sectionKey }, '', url);
             } else {
-                url.searchParams.set('section', sectionKey);
+                window.history.replaceState({ section: sectionKey }, '', url);
             }
-            window.history.replaceState({}, '', url);
         } catch (_) { }
     }
 }
 
 // Backward-compatible highlight / section jumper
 function highlightWindow(windowId) {
-    const cleanKey = (windowId || '').toLowerCase().replace('window', '');
+    const cleanKey = (windowId || '').toLowerCase().replace(/^window/, '');
     if (cleanKey === 'deepinspector') {
         selectConfigSection('deep-inspector');
     } else if (SECTION_CONFIG[cleanKey]) {
@@ -1944,7 +1925,7 @@ function highlightWindow(windowId) {
     } else if (cleanKey === 'lanports') {
         selectConfigSection('lan');
     } else {
-        selectConfigSection('all');
+        selectConfigSection('deep-inspector');
     }
     const target = document.getElementById(windowId);
     if (target) {

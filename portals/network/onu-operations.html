@@ -42,6 +42,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../../assets/css/style.css?v=2.6.1">
     <link rel="stylesheet" href="../../assets/css/dashboard.css?v=2.6.5">
+    <link rel="stylesheet" href="../../assets/css/olt-shared.css?v=1.0.1">
     <style>
         /* =========================================================
            Executive Modular Window Styles for Write Operations
@@ -545,96 +546,110 @@
                     </a>
                 </div>
 
-                <!-- Executive Top Navigation Bar: Multi-Config Subsystem Tabs -->
-                <div class="window-nav-dock">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
-                            <span class="small fw-bold text-muted text-uppercase d-none d-xl-inline"
-                                style="font-size: 0.70rem; letter-spacing: 0.5px;">
-                                <i class="bi bi-segmented-nav me-1"></i>Config Section:
-                            </span>
-                            <div class="window-dock-scroll" id="configNavTabs">
-                                <button type="button" class="config-tab-btn active" data-section="all"
-                                    onclick="selectConfigSection('all')">
-                                    <i class="bi bi-grid-fill text-secondary"></i><span>All Sections</span>
-                                </button>
-                                <button type="button" class="config-tab-btn" data-section="deep-inspector"
+                <!-- Workspace-Local Left Side Nav Bar + Dedicated Single-Window Pages (Windows 0-9) -->
+                <div class="orbi-local-workspace">
+                    <aside class="orbi-local-rail" id="onuConfigLeftRail" aria-label="ONU Write Center Window Pages">
+                        <div class="orbi-local-rail-head">
+                            <span class="orbi-local-rail-heading"><i class="bi bi-layout-sidebar text-primary"></i>Write Center Pages</span>
+                            <span class="orbi-local-rail-badge">10 Views</span>
+                        </div>
+                        <div class="orbi-local-rail-groups-wrap">
+                            <div class="orbi-local-rail-group">
+                                <div class="orbi-local-rail-title">Diagnostics &amp; Discovery</div>
+                                <button type="button" class="orbi-local-rail-btn active" data-section="deep-inspector" data-requires-rw="false"
                                     onclick="selectConfigSection('deep-inspector')" title="Full hardware, optical, and live settings summary from the OLT">
-                                    <i class="bi bi-display text-info"></i><span>Full ONU Summary</span>
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-display text-info"></i><span>Full ONU Summary</span></span>
+                                    <span class="orbi-local-rail-meta"><span class="orbi-local-rail-badge">W0</span></span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="lifecycle"
-                                    onclick="selectConfigSection('lifecycle')">
-                                    <i class="bi bi-power text-danger"></i><span>Lifecycle</span>
+                                <button type="button" class="orbi-local-rail-btn" data-section="autofind" data-requires-rw="true"
+                                    onclick="selectConfigSection('autofind')" title="Unassigned Auto-Find Discovery Queue &amp; Onboarding">
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-inbox text-primary"></i><span>Auto-Find Queue</span></span>
+                                    <span class="orbi-local-rail-meta">
+                                        <span class="badge bg-danger rounded-pill font-mono-num d-none" id="navAutoFindBadge" style="font-size:0.6rem;">0</span>
+                                        <i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i>
+                                        <span class="orbi-local-rail-badge">W9</span>
+                                    </span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="wifi"
+                            </div>
+                            <div class="orbi-local-rail-group">
+                                <div class="orbi-local-rail-title">Subscriber Connectivity</div>
+                                <button type="button" class="orbi-local-rail-btn" data-section="wifi" data-requires-rw="true"
                                     onclick="selectConfigSection('wifi')">
-                                    <i class="bi bi-wifi text-success"></i><span>Wi-Fi (WLAN)</span>
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-wifi text-success"></i><span>Wi-Fi (WLAN)</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W3</span></span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="wan"
+                                <button type="button" class="orbi-local-rail-btn" data-section="wan" data-requires-rw="true"
                                     onclick="selectConfigSection('wan')">
-                                    <i class="bi bi-hdd-network text-info"></i><span>WAN &amp; PPPoE</span>
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-hdd-network text-info"></i><span>WAN &amp; PPPoE</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W4</span></span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="lan"
-                                    onclick="selectConfigSection('lan')" title="Subscriber Ethernet LAN ports (UNI)">
-                                    <i class="bi bi-ethernet text-primary"></i><span>Ethernet Ports (LAN)</span>
-                                </button>
-                                <button type="button" class="config-tab-btn" data-section="dhcp"
+                                <button type="button" class="orbi-local-rail-btn" data-section="dhcp" data-requires-rw="true"
                                     onclick="selectConfigSection('dhcp')">
-                                    <i class="bi bi-diagram-3 text-warning"></i><span>LAN DHCP</span>
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-diagram-3 text-warning"></i><span>LAN DHCP Server</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W5</span></span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="speed"
+                            </div>
+                            <div class="orbi-local-rail-group">
+                                <div class="orbi-local-rail-title">Ports, QoS &amp; CATV</div>
+                                <button type="button" class="orbi-local-rail-btn" data-section="lan" data-requires-rw="true"
+                                    onclick="selectConfigSection('lan')" title="Subscriber Ethernet LAN ports (UNI)">
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-ethernet text-primary"></i><span>Ethernet Ports (LAN)</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W2</span></span>
+                                </button>
+                                <button type="button" class="orbi-local-rail-btn" data-section="speed" data-requires-rw="true"
                                     onclick="selectConfigSection('speed')" title="Download/upload bandwidth rate limits (QoS)">
-                                    <i class="bi bi-speedometer2 text-danger"></i><span>Speed Limits (QoS)</span>
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-speedometer2 text-danger"></i><span>Speed Limits (QoS)</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W6</span></span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="security"
-                                    onclick="selectConfigSection('security')" title="Lock physical pin-hole reset button and manage MAC table">
-                                    <i class="bi bi-shield-lock text-dark"></i><span>Reset Pin Lock</span>
-                                </button>
-                                <button type="button" class="config-tab-btn" data-section="catv"
+                                <button type="button" class="orbi-local-rail-btn" data-section="catv" data-requires-rw="true"
                                     onclick="selectConfigSection('catv')" title="1550nm RF Cable TV video port control">
-                                    <i class="bi bi-tv text-purple"></i><span>Cable TV (CATV)</span>
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-tv text-purple"></i><span>Cable TV (CATV)</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W8</span></span>
                                 </button>
-                                <button type="button" class="config-tab-btn" data-section="autofind"
-                                    onclick="selectConfigSection('autofind')">
-                                    <i class="bi bi-inbox text-primary"></i><span>Auto-Find Queue</span>
-                                    <span class="badge bg-danger rounded-pill font-mono-num ms-1 d-none"
-                                        id="navAutoFindBadge">0</span>
+                            </div>
+                            <div class="orbi-local-rail-group">
+                                <div class="orbi-local-rail-title">Lifecycle &amp; Security</div>
+                                <button type="button" class="orbi-local-rail-btn" data-section="lifecycle" data-requires-rw="true"
+                                    onclick="selectConfigSection('lifecycle')">
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-power text-danger"></i><span>Lifecycle &amp; Reboot</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W1</span></span>
+                                </button>
+                                <button type="button" class="orbi-local-rail-btn" data-section="security" data-requires-rw="true"
+                                    onclick="selectConfigSection('security')" title="Lock physical pin-hole reset button and manage MAC table">
+                                    <span class="orbi-local-rail-btn-label"><i class="bi bi-shield-lock text-secondary"></i><span>Reset Pin &amp; Security</span></span>
+                                    <span class="orbi-local-rail-meta"><i class="bi bi-lock-fill orbi-local-rail-lock d-none"></i><span class="orbi-local-rail-badge">W7</span></span>
                                 </button>
                             </div>
                         </div>
-                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                            <span class="badge bg-light text-secondary border font-monospace small"
-                                id="syncStatusBadge" title="Indicates whether settings match live OLT telemetry or last cached poll">Synced with OLT</span>
+                    </aside>
+
+                    <div class="orbi-local-main">
+                        <!-- Active Window Page Context Header -->
+                        <div id="activeSectionBanner" class="orbi-local-page-head">
+                            <div class="d-flex align-items-center gap-2 flex-wrap" id="bannerSectionTitle">
+                                <i class="bi bi-display text-info fs-5"></i>
+                                <span class="fw-bold">Full ONU Hardware &amp; Live OLT Summary</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge bg-light text-secondary border font-monospace small"
+                                    id="syncStatusBadge" title="Indicates whether settings match live OLT telemetry or last cached poll">Synced with OLT</span>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Window Pager">
+                                    <button type="button" class="btn btn-outline-secondary py-1 px-2 font-monospace"
+                                        id="bannerBtnPrev" title="Previous Window Page">
+                                        <i class="bi bi-chevron-left me-1"></i>Prev
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary py-1 px-2 font-monospace"
+                                        id="bannerBtnNext" title="Next Window Page">
+                                        Next<i class="bi bi-chevron-right ms-1"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Isolated Section Context Header Banner (Visible when a specific subsystem is active) -->
-                <div id="activeSectionBanner" class="section-header-banner shadow-xs" style="display: none;">
-                    <div class="d-flex align-items-center gap-2" id="bannerSectionTitle">
-                        <i class="bi bi-sliders text-primary fs-5"></i>
-                        <span class="fw-bold">Configuration Subsystem</span>
-                    </div>
-                    <div class="d-flex align-items-center gap-1.5">
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 font-monospace"
-                            id="bannerBtnPrev" title="Previous Configuration Subsystem">
-                            <i class="bi bi-chevron-left me-1"></i>Prev
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2.5 font-monospace"
-                            onclick="selectConfigSection('all')" title="Display All Configuration Subsystems Together">
-                            <i class="bi bi-grid me-1"></i>All Sections
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 font-monospace"
-                            id="bannerBtnNext" title="Next Configuration Subsystem">
-                            Next<i class="bi bi-chevron-right ms-1"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- =========================================================
-                     SEPARATE WINDOWS FOR EACH OPERATION SUBSYSTEM
-                     ========================================================= -->
-                <div class="row g-3">
+                        <!-- =========================================================
+                             SEPARATE PAGES FOR EACH OPERATION WINDOW (W0 - W9)
+                             ========================================================= -->
+                        <div class="row g-3">
                     <!-- WINDOW 0: SyROtech OLT Ground Truth & Preconfigured Deep Inspector -->
                     <div class="col-12" id="windowDeepInspector" style="display: none;">
                         <div class="window-card">
@@ -1935,6 +1950,8 @@
                         </div>
                     </div>
                 </div>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
@@ -2064,7 +2081,7 @@
     <script src="../../assets/js/common.js?v=2.7.6" defer></script>
     <script src="../../assets/js/modules/olt-subnav.js?v=1.0.3" defer></script>
 
-    <script src="/assets/js/pages/onu-operations.js?v=1.0.0" defer></script>
+    <script src="/assets/js/pages/onu-operations.js?v=1.0.1" defer></script>
     <script src="/assets/js/modules/device-guide.js?v=1.0.0" defer></script>
 </body>
 

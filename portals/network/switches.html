@@ -1401,7 +1401,7 @@
 
                     const cpuVal = (isOnline && s.cpu_usage !== null && s.cpu_usage !== undefined) ? `${s.cpu_usage}%` : '--';
                     const memVal = (isOnline && s.memory_usage !== null && s.memory_usage !== undefined) ? `${s.memory_usage}%` : '--';
-                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '--';
+                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}Â°C` : '--';
 
                     const cpuColor = (isOnline && s.cpu_usage !== null && s.cpu_usage > 80) ? 'text-danger' : ((isOnline && s.cpu_usage > 60) ? 'text-warning' : 'text-dark');
                     const memColor = (isOnline && s.memory_usage !== null && s.memory_usage > 80) ? 'text-danger' : ((isOnline && s.memory_usage > 60) ? 'text-warning' : 'text-dark');
@@ -1522,7 +1522,7 @@
 
                     const cpuVal = (isOnline && s.cpu_usage !== null && s.cpu_usage !== undefined) ? `${s.cpu_usage}%` : '--';
                     const memVal = (isOnline && s.memory_usage !== null && s.memory_usage !== undefined) ? `${s.memory_usage}%` : '--';
-                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '--';
+                    const tempVal = (isOnline && s.temperature !== null && s.temperature !== undefined) ? `${s.temperature}Â°C` : '--';
 
                     return `
                     <tr>
@@ -1874,9 +1874,9 @@
             activeSwitchForModal = { id: switchId, name: switchName };
             if (window.OrbiModuleSubnav) OrbiModuleSubnav.setActiveSwitchId(switchId);
             const sw = allSwitches.find(s => s.id === switchId);
-            const statusLabel = sw ? ` ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ Status: ${sw.status || 'UNKNOWN'}` : '';
-            const ipLabel = sw ? ` ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ IP: ${sw.ip_address || ''}` : '';
-            const vendorLabel = sw ? ` ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ ${sw.vendor || 'Switch'} ${sw.model || ''}` : '';
+            const statusLabel = sw ? ` â€¢ Status: ${sw.status || 'UNKNOWN'}` : '';
+            const ipLabel = sw ? ` â€¢ IP: ${sw.ip_address || ''}` : '';
+            const vendorLabel = sw ? ` â€¢ ${sw.vendor || 'Switch'} ${sw.model || ''}` : '';
             document.getElementById('modalSwitchSubtitle').textContent = `Target Switch: ${switchName} (ID #${switchId})${ipLabel}${vendorLabel}${statusLabel}`;
             
             // Default to Ports tab
@@ -1952,7 +1952,7 @@
                 }
             }
             if (document.getElementById('healthTempVal')) {
-                document.getElementById('healthTempVal').textContent = temp !== null ? `${temp}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C` : '--';
+                document.getElementById('healthTempVal').textContent = temp !== null ? `${temp}Â°C` : '--';
                 const tempBar = document.getElementById('healthTempBar');
                 if (tempBar) {
                     tempBar.style.width = `${Math.min(100, Math.max(0, (temp || 0) * 100 / 90))}%`;
@@ -1980,7 +1980,7 @@
             const model = sw.model || '';
             const titleEl = document.getElementById('faceplateTitle');
             const badgeEl = document.getElementById('faceplateModelBadge');
-            if (titleEl) titleEl.textContent = `${vendor} ${model} ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ ${ports.length} Port Rack Matrix${isOnline ? '' : ' (DEVICE OFFLINE)'}`;
+            if (titleEl) titleEl.textContent = `${vendor} ${model} â€¢ ${ports.length} Port Rack Matrix${isOnline ? '' : ' (DEVICE OFFLINE)'}`;
             if (badgeEl) badgeEl.textContent = `${vendor.toUpperCase()}`;
 
             if (!ports.length) {

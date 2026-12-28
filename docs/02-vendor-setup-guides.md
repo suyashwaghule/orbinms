@@ -3,8 +3,8 @@
 
 ## Understanding Verified vs Beta Badges
 OrbiNMS marks every vendor profile with a support badge so engineers know what to expect on Day 1:
-- **Verified:** Tested against real hardware MIB walks with full chassis health, PON/port metrics, optical DOM levels, and deep parser support (`SyROtech`, `V-SOL`, `MikroTik`, `Cisco`, `Arista`, `Juniper`, standard RFC switches/firewalls/UPS/servers).
-- **Beta:** Recognizes vendor `sysObjectID`, tracks uptime/ICMP latency, system info, and standard `IF-MIB` ports cleanly, while enterprise-specific ONU/optics OIDs continue expanding (`Huawei`, `ZTE`, `BDCOM`, `C-Data`, `Dasan`, `FiberHome`, `Nokia`, `Calix`, `DZS / Zhone`, `Raisecom`, `Ubiquiti`, `ZyXEL`). Whenever you register a reachable OLT, OrbiNMS captures one sanitized SNMP walk to help promote Beta drivers to Verified.
+- **Verified:** Tested against real hardware MIB walks with full chassis health, PON/port metrics, optical DOM levels, and deep parser support (`V-SOL`, `MikroTik`, `Cisco`, `Arista`, `Juniper`, standard RFC switches/firewalls/UPS/servers).
+- **Beta:** Recognizes vendor `sysObjectID`, tracks uptime/ICMP latency, system info, and standard `IF-MIB` ports cleanly, while enterprise-specific ONU/optics OIDs continue expanding (`SyROtech`, `Huawei`, `ZTE`, `BDCOM`, `C-Data`, `Dasan`, `FiberHome`, `Nokia`, `Calix`, `DZS / Zhone`, `Raisecom`, `Ubiquiti`, `ZyXEL`). Whenever you register a reachable OLT, OrbiNMS captures one sanitized SNMP walk to help promote Beta drivers to Verified.
 
 ## SyROtech & V-SOL OLT (GPON / EPON V1600G0)
 - **Web GUI Path:** `System Configuration -> SNMP -> SNMPv1/v2` and verify `System Configuration -> Network Security / ACL` allows `UDP 161` from your OrbiNMS server IP. Always click **Save** on the top bar so configuration persists across reboots.

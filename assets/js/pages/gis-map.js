@@ -279,7 +279,7 @@ function fitAllNetworkNodes() {
 
 function handleMapMouseMove(e) {
     document.getElementById('hudCursorCoords').textContent = 
-        `LAT: ${e.latlng.lat.toFixed(6)}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â° N | LNG: ${e.latlng.lng.toFixed(6)}ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â° E`;
+        `LAT: ${e.latlng.lat.toFixed(6)}Â° N | LNG: ${e.latlng.lng.toFixed(6)}Â° E`;
 }
 
 function togglePaletteTray() {
@@ -1754,7 +1754,7 @@ function openDeviceInspector(d) {
             <div class="fw-bold text-dark mb-1.5"><i class="bi bi-activity text-primary me-1"></i>Live Network Monitoring</div>
             <div class="d-flex justify-content-between mb-1"><span>Ping Latency:</span> <strong class="text-primary">${d.last_response_time_ms ? d.last_response_time_ms + ' ms' : '--'}</strong></div>
             <div class="d-flex justify-content-between mb-1"><span>CPU Usage:</span> <strong>${d.cpu_usage ? d.cpu_usage + '%' : '--'}</strong></div>
-            <div class="d-flex justify-content-between mb-1"><span>Chassis Temp:</span> <strong>${d.temperature ? d.temperature + ' ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C' : '--'}</strong></div>
+            <div class="d-flex justify-content-between mb-1"><span>Chassis Temp:</span> <strong>${d.temperature ? d.temperature + ' Â°C' : '--'}</strong></div>
             ${d.total_pon_ports ? `
                 <div class="d-flex justify-content-between mb-1"><span>PON Ports:</span> <strong>${d.total_pon_ports} Ports</strong></div>
                 <div class="d-flex justify-content-between"><span>Online Subscribers:</span> <strong class="text-success">${d.online_onus}/${d.online_onus + d.offline_onus} ONUs</strong></div>

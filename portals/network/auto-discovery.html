@@ -1079,12 +1079,12 @@
             discoveryCredentialsList = j.credentials || [];
             const sel = document.getElementById('scanCredSelect');
             sel.innerHTML = '<option value="">Default / Inline Community</option>' +
-                discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Default' : ''})</option>`).join('');
+                discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)}${c.is_default ? ' Â· Default' : ''})</option>`).join('');
             const monSel = document.getElementById('monCredProfileId');
             if (monSel) {
                 monSel.innerHTML = discoveryCredentialsList.length
-                    ? discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· port ${c.snmp_port}${c.is_default ? ' ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Default' : ''})</option>`).join('')
-                    : '<option value="">No saved profiles ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â choose Custom SNMP or ICMP</option>';
+                    ? discoveryCredentialsList.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.snmp_version)} Â· port ${c.snmp_port}${c.is_default ? ' Â· Default' : ''})</option>`).join('')
+                    : '<option value="">No saved profiles - choose Custom SNMP or ICMP</option>';
             }
             const tb = document.getElementById('credListTbody');
             if (tb) {
@@ -1815,7 +1815,7 @@
                     <div class="col-md-6">
                         <div class="border rounded p-2">
                             <div class="small text-muted">Vendor / Model / Type</div>
-                            <div class="fw-bold">${esc(d.vendor)} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${esc(d.model)} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${esc(d.device_type)} (${Math.round((d.classification_confidence || 0) * 100)}%)</div>
+                            <div class="fw-bold">${esc(d.vendor)} Â· ${esc(d.model)} Â· ${esc(d.device_type)} (${Math.round((d.classification_confidence || 0) * 100)}%)</div>
                             <div class="small text-muted mt-2">sysObjectID</div>
                             <div class="disc-mono">${esc(d.sys_object_id || '-')}</div>
                             <div class="small text-muted mt-2">sysDescr</div>
@@ -1825,7 +1825,7 @@
                     <div class="col-md-6">
                         <div class="border rounded p-2">
                             <div class="small text-muted">MAC / Uptime / Monitoring</div>
-                            <div class="disc-mono">${esc(d.mac_address || '-')} ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Uptime: ${d.uptime_seconds != null ? Math.floor(d.uptime_seconds / 3600) + 'h' : '-'}</div>
+                            <div class="disc-mono">${esc(d.mac_address || '-')} Â· Uptime: ${d.uptime_seconds != null ? Math.floor(d.uptime_seconds / 3600) + 'h' : '-'}</div>
                             <div class="mt-2 small text-muted">Classification Evidence</div>
                             <div>${evHtml}</div>
                         </div>
